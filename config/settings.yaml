@@ -1,0 +1,68 @@
+# 全局设置：设备连接、逻辑分辨率、通用视觉参数、指令卡 ROI
+
+device:
+  # ADB 连接，例如 127.0.0.1:16384 (MuMu) / 127.0.0.1:5555 (雷电)
+  adb_host: "127.0.0.1"
+  adb_port: 16384
+  # 也可使用完整 serial，若设置则优先于 host:port
+  adb_serial: null
+  # 连接超时（秒）
+  connect_timeout: 10
+  # 截图重试次数
+  screenshot_retries: 3
+
+# 逻辑设计分辨率（业务坐标一律基于此，设备层负责映射到实际截图）
+logic_resolution:
+  width: 1920
+  height: 1080
+
+# 点击随机偏移（逻辑坐标像素），降低机械特征
+click:
+  random_offset: 5
+  # 点击后默认等待（秒）
+  post_click_delay: 0.3
+
+# 指令卡检测 ROI（逻辑分辨率坐标：x, y, w, h）
+# 五张指令卡从左到右，区域需按实际模拟器校准
+card_rois:
+  - [120, 620, 280, 320]   # card 0
+  - [440, 620, 280, 320]   # card 1
+  - [760, 620, 280, 320]   # card 2
+  - [1080, 620, 280, 320]  # card 3
+  - [1400, 620, 280, 320]  # card 4
+
+# 指令卡点击中心点（逻辑坐标），可与 ROI 中心一致
+card_click_points:
+  - [260, 780]
+  - [580, 780]
+  - [900, 780]
+  - [1220, 780]
+  - [1540, 780]
+
+# 结算界面可选点击点（逻辑坐标）；无模板命中时的回退
+result:
+  next_point: [960, 980]
+  close_point: [1800, 80]
+
+# 通用视觉参数
+vision:
+  match_method: "TM_CCOEFF_NORMED"
+  # 调试：是否保存匹配可视化截图到 assets/debug
+  debug: true
+  debug_dir: "assets/debug"
+
+# 主循环
+loop:
+  # 状态机 tick 间隔（秒）
+  tick_interval: 0.5
+  # 连续 UNKNOWN 次数达到后进入 ERROR
+  max_unknown_count: 20
+
+# 日志
+logging:
+  level: "INFO"
+  # 可选：日志文件路径，null 表示仅控制台
+  file: null
+
+# 预留：是否在主页尝试自动进本（核心框架未实现完整刷本）
+auto_start_battle: false

@@ -1,0 +1,27 @@
+# 各模板匹配阈值（0~1，越高越严格）
+
+# 状态检测用模板
+states:
+  home_menu: 0.80
+  battle_command: 0.80
+  battle_result: 0.80
+  ap_recover: 0.80
+  support_select: 0.80
+
+# UI 元素
+ui:
+  attack_button: 0.85
+  next_button: 0.80
+  close_button: 0.80
+  confirm_button: 0.80
+
+# 指令卡颜色模板（在 ROI 内匹配）
+cards:
+  buster: 0.70
+  arts: 0.70
+  quick: 0.70
+  np_indicator: 0.75
+
+# 从者头像归属（在卡牌 ROI 内）
+servants:
+  default: 0.65

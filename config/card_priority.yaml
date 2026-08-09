@@ -1,0 +1,44 @@
+# 指令卡评分权重与优先级（全部可配置，业务代码禁止魔法数字）
+
+# 颜色基础分
+color_weights:
+  buster: 1.0
+  arts: 0.85
+  quick: 0.7
+  unknown: 0.0
+
+# 宝具卡额外分（NP 卡）
+np_card_bonus: 50.0
+
+# 从者优先级（名称或 id -> 权重倍数），未列出的默认 1.0
+# 数值越大越优先
+servant_priority:
+  default: 1.0
+  # 示例：
+  # "merlin": 1.5
+  # "zhuge_liang": 1.4
+
+# 组合加成
+chain_bonuses:
+  # 同一从者三张（Brave Chain）
+  brave_chain: 30.0
+  # 同色三张
+  color_chain: 20.0
+  # 首卡颜色加成（选中的第一张卡的颜色带来的额外分）
+  first_card:
+    buster: 10.0
+    arts: 8.0
+    quick: 5.0
+    unknown: 0.0
+
+# 暴击星相关（若视觉层能提供 crit_stars 字段）
+crit_star_weight: 0.5  # 每颗暴击星加分
+
+# 职阶克制加成（若可检测）
+class_advantage_bonus: 15.0
+
+# 选卡数量
+select_count: 3
+
+# 是否要求严格三张（不足时按最高分补齐已有）
+require_exact_count: true

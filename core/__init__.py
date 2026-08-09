@@ -1,0 +1,1 @@
+"""FGO automation core package."""
