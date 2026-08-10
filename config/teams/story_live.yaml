@@ -7,15 +7,39 @@ ignore_enemy_damage: false
 enable_enemy_damage: true
 runs: 1
 servants:
-- collection: 115
+- collection: 418
   skill_levels:
   - 0
   - 0
   - 0
   np_level: 1
   use_max_stats: false
-  atk: 11111
-  hp: 1711
+  level: 100
+  atk: 14647
+  hp: 17250
+- collection: 284
+  skill_levels:
+  - 0
+  - 0
+  - 0
+  np_level: 1
+  use_max_stats: false
+  level: 60
+  atk: 9306
+  hp: 11475
+- collection: 429
+  name: 娄希
+  class: berserker
+  attribute: earth
+  skill_levels:
+  - 0
+  - 0
+  - 0
+  np_level: 1
+  use_max_stats: false
+  level: 100
+  atk: 15406
+  hp: 14746
 - collection: 113
   skill_levels:
   - 0
@@ -23,27 +47,19 @@ servants:
   - 0
   np_level: 1
   use_max_stats: false
-  atk: 4141
-  hp: 11144
-- empty: true
-- empty: true
-- collection: 400
+  level: 90
+  atk: 12901
+  hp: 13297
+- collection: 38
   skill_levels:
   - 0
   - 0
   - 0
   np_level: 1
   use_max_stats: false
-  atk: 7771
-  hp: 4601
-- collection: 312
-  skill_levels:
-  - 0
-  - 0
-  - 0
-  np_level: 1
-  use_max_stats: false
-  level: 7
-  hp: 7944
+  level: 90
+  atk: 11118
+  hp: 14969
+- empty: true
 mystic_code: 20
 mc_skill_level: 10

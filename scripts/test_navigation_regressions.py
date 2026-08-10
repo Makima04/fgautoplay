@@ -17,7 +17,9 @@ from core.battle.live_policy import (  # noqa: E402
     FrontlineServant,
     LiveBattlePolicy,
     LiveEnemyInfo,
+    SkillPlanItem,
 )
+from core.navigation.actions import NavigationActions
 from core.navigation.flow import StoryFlowController  # noqa: E402
 from core.support.selector import SupportSelector, _FaceHit  # noqa: E402
 from core.vision.types import CardColor  # noqa: E402
@@ -164,12 +166,51 @@ def test_unknown_battle_recovery_is_bounded() -> None:
             raise AssertionError("battle UNKNOWN recovery must fail at its configured limit")
 
 
+def test_skill_points_match_live_layout_and_skip_self_target() -> None:
+    """技能中心不能落到人物立绘；自身技能不能追加目标点击。"""
+
+    class _Device:
+        def __init__(self) -> None:
+            self.clicks: list[tuple[float, float]] = []
+
+        def click_logic(self, x, y, **kwargs):
+            self.clicks.append((x, y))
+
+        def get_design_size(self):
+            return (1920, 1080)
+
+    device = _Device()
+    nav = NavigationActions(device, settings={"navigation": {}})
+    with patch("core.navigation.actions.time.sleep"):
+        clicked = nav.use_frontline_skills(
+            cv2.imread(str(FIXTURES / "battle_wave1.jpg")),
+            force=True,
+            plan=[SkillPlanItem(2, 0, target_slot=None, reason="self")],
+        )
+    assert clicked == 1
+    assert device.clicks == [(1064, 869)]
+
+    policy = LiveBattlePolicy(settings={"navigation": {"skill_mode": "auto"}})
+    policy.frontline = [
+        FrontlineServant(
+            slot=0,
+            collection=1,
+            class_name="saber",
+            attribute="earth",
+            skill_effects=[[{"type": "atk", "value": 0.2, "target": "self"}], [], []],
+        )
+    ]
+    plan = policy.plan_skills(turn=1)
+    assert plan and plan[0].target_slot is None
+
+
 def main() -> int:
     test_support_known_failure_is_not_relaxed()
     test_mixed_frontline_unknown_cards_stay_neutral()
     test_wave_indicator_synchronizes_policy()
     test_unknown_battle_recovers_cards_and_story()
     test_unknown_battle_recovery_is_bounded()
+    test_skill_points_match_live_layout_and_skip_self_target()
     print("ALL navigation regression tests passed")
     return 0
 

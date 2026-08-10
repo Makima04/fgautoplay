@@ -4,6 +4,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+.codegraph/
 .DS_Store
 assets/debug/*
 !assets/debug/.gitkeep

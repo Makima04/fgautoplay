@@ -101,6 +101,18 @@ navigation:
   #   all   = 旧行为前排 9 技能全点
   #   script = 读队伍 YAML battle.skill_script
   skill_mode: auto
+  # 三位从者技能图标中心（设计分辨率 1920x1080）。
+  # 实机布局为非等距排列，必须显式标定，避免点到人物立绘。
+  skill_points:
+    - [111, 869]
+    - [243, 869]
+    - [376, 869]
+    - [587, 869]
+    - [720, 869]
+    - [852, 869]
+    - [1064, 869]
+    - [1196, 869]
+    - [1328, 869]
   use_class_advantage: true
   use_attribute_advantage: true
   # 宝具槽（逻辑 1920×1080，指令卡展开后上方）

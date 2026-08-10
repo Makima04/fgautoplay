@@ -539,9 +539,9 @@ class LiveBattlePolicy:
                 for si in range(3):
                     if self._skill_on_cd(svt.slot, si):
                         continue
-                    items.append(
-                        SkillPlanItem(svt.slot, si, target_slot=svt.slot, reason="all")
-                    )
+                    # 不要默认点击从者立绘作为目标：自身/全体技能没有目标面板，
+                    # 盲点会打开从者详情。只有明确的 ally 目标才填 target_slot。
+                    items.append(SkillPlanItem(svt.slot, si, reason="all"))
             return items
         if mode == "script":
             return self._plan_skills_script()
@@ -599,7 +599,7 @@ class LiveBattlePolicy:
                         (
                             2.0,
                             SkillPlanItem(
-                                svt.slot, si, target_slot=svt.slot, reason="unknown_fx"
+                                svt.slot, si, reason="unknown_fx"
                             ),
                         )
                     )
@@ -637,7 +637,9 @@ class LiveBattlePolicy:
         self, svt: FrontlineServant, effects: list[dict[str, Any]]
     ) -> tuple[float, int | None]:
         score = 0.0
-        target: int | None = svt.slot
+        # None 表示技能释放后不需要点目标。自身、队伍/全体技能都会走这里；
+        # 只有明确的 ally/ptone/other_ally 才需要弹出目标选择面板。
+        target: int | None = None
         has_np_charge = False
         has_atk = False
         has_card = False
@@ -684,10 +686,7 @@ class LiveBattlePolicy:
             if tgt in ("ally", "ptone", "other_ally"):
                 # 选 ATK 未知时：优先 slot0（通常主 C）
                 target = self._best_ally_slot()
-            elif tgt in ("self", "ptself"):
-                target = svt.slot
-            elif tgt in ("party", "ptall", "all"):
-                target = None
+            # self / party / all 均不需要 UI 目标点击；保留已有 ally 目标。
 
         if has_np_charge and not has_atk and not has_card and svt.np_gauge_est >= 100:
             score *= 0.15
