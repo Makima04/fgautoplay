@@ -1199,6 +1199,8 @@ class SupportSelector:
                 reason,
             )
             if not ok:
+                if best_reason == "no_pass":
+                    best_reason = reason
                 continue
             if best is None or hit.conf > best.conf:
                 best = hit
@@ -1207,12 +1209,6 @@ class SupportSelector:
                 best_reason = reason
 
         if best is None:
-            # 仅当置信度足够高时才允许「仅脸」放宽属性
-            strong = self.face_threshold + 0.12
-            if not self.require_stats and hits and hits[0].conf >= strong:
-                h = hits[0]
-                row = image[h.row_y0 : h.row_y1, 30:1600]
-                return h, read_level_from_row(row), read_skills_from_row(row), "face_only"
             return None, None, None, best_reason
         return best, best_level, best_skills, best_reason
 

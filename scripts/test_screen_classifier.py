@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""ScreenClassifier 回归：用 assets/debug 截图校验界面分类。
+"""ScreenClassifier 回归：用仓库内固定截图校验界面分类。
 
 用法::
 
     .venv/bin/python scripts/test_screen_classifier.py
-    .venv/bin/python scripts/test_screen_classifier.py --all   # 打印全部 story_run
+    .venv/bin/python scripts/test_screen_classifier.py --all   # 打印全部夹具
 
 退出码 0 = 全部期望标签通过；1 = 有失败。
 """
@@ -23,31 +23,13 @@ if str(ROOT) not in sys.path:
 
 from core.vision.screen_classifier import ScreenClassifier, ScreenState  # noqa: E402
 
-# 高置信标注（文件名 → 期望 ScreenState.value）
-# 来源：实机 story 跑偏时的 debug 截图 + p0 编队页
+# 高置信标注（文件名 → 期望 ScreenState.value）。夹具均为实机截图的压缩副本。
 EXPECTED: dict[str, str] = {
-    # 主页（文件名含 map 但模板显示 home）
-    "story_run/map_now.png": ScreenState.HOME.value,
-    "story_run/map_after.png": ScreenState.HOME.value,
-    "story_run/now4.png": ScreenState.HOME.value,
-    # 合众为一地图
-    "story_run/now.png": ScreenState.STORY_MAP.value,
-    "story_run/now2.png": ScreenState.STORY_MAP.value,
-    "story_run/s1_backbtn.png": ScreenState.STORY_MAP.value,
-    "story_run/s2_taps.png": ScreenState.STORY_MAP.value,
-    "state_states_home.png": ScreenState.STORY_MAP.value,  # 误命名，实为地图
-    # 助战
-    "story_run/s0.png": ScreenState.SUPPORT.value,
-    # 编队确认
-    "story_run/screen_now.png": ScreenState.FORMATION.value,
-    "p0_formation/annotated.png": ScreenState.FORMATION.value,
-    "p0_party_details/00_start.png": ScreenState.FORMATION.value,
-    "live_now.png": ScreenState.FORMATION.value,
-    # 改名/中央弹窗（story 死循环时的截图簇）
-    # party_dialog 与 dialog 均可（动作都是关弹窗；金框残影时升 party）
-    "story_run/still_dialog.png": ScreenState.DIALOG.value,
-    "story_run/before_dismiss.png": ScreenState.DIALOG.value,
-    "story_run/screen_stuck.png": ScreenState.DIALOG.value,
+    "screen_home.jpg": ScreenState.HOME.value,
+    "screen_map.jpg": ScreenState.STORY_MAP.value,
+    "screen_support.jpg": ScreenState.SUPPORT.value,
+    "screen_formation.jpg": ScreenState.FORMATION.value,
+    "screen_dialog.jpg": ScreenState.DIALOG.value,
 }
 
 
@@ -61,7 +43,8 @@ def main() -> int:
     ap.add_argument(
         "--debug-dir",
         type=Path,
-        default=ROOT / "assets" / "debug",
+        default=ROOT / "tests" / "fixtures",
+        help="fixture directory (option name retained for compatibility)",
     )
     args = ap.parse_args()
     debug: Path = args.debug_dir
@@ -95,8 +78,10 @@ def main() -> int:
         )
 
     if args.all:
-        print("\n=== all story_run ===")
-        for path in sorted((debug / "story_run").glob("*.png")):
+        print("\n=== all fixtures ===")
+        for path in sorted(debug.glob("*")):
+            if path.suffix.lower() not in {".jpg", ".jpeg", ".png"}:
+                continue
             img = cv2.imread(str(path))
             if img is None:
                 continue

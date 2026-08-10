@@ -35,10 +35,8 @@ class _FakeDevice:
 
 
 def test_np_detect_on_mid_battle() -> None:
-    path = _ROOT / "assets/debug/story_run/live_mid_battle.png"
-    if not path.is_file():
-        print("SKIP np detect (no screenshot)")
-        return
+    path = _ROOT / "tests/fixtures/battle_wave1.jpg"
+    assert path.is_file(), f"missing fixture: {path}"
     im = cv2.imread(str(path))
     nav = NavigationActions(_FakeDevice(), settings={})
     ready = nav.detect_np_slots_ready(im)
@@ -170,10 +168,8 @@ def test_formulas_relations() -> None:
 
 
 def test_np_not_on_skill_screen() -> None:
-    path = _ROOT / "assets/debug/story_run/live_now3.png"
-    if not path.is_file():
-        print("SKIP skill-screen NP false positive check")
-        return
+    path = _ROOT / "tests/fixtures/battle_wave3.jpg"
+    assert path.is_file(), f"missing fixture: {path}"
     im = cv2.imread(str(path))
     nav = NavigationActions(_FakeDevice(), settings={})
     # skill screen may still light up NP rois; just ensure API runs

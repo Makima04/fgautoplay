@@ -51,6 +51,10 @@ class StoryFlowController:
         self.phase = "boot"
         self.stuck = 0
         self.popup_dismiss_attempts = 0
+        self.battle_unknown_attempts = 0
+        self.max_battle_unknown_attempts = int(
+            nav_cfg.get("max_battle_unknown_attempts", 8)
+        )
         self.support_done = False
         self.support_attempts = 0
         self.max_support_attempts = int(nav_cfg.get("max_support_attempts", 5))
@@ -346,6 +350,70 @@ class StoryFlowController:
         self.mark("unknown_wait")
         time.sleep(0.4)
         return "unknown_wait"
+
+    @staticmethod
+    def _looks_like_story_skip_frame(image: np.ndarray) -> bool:
+        """Recognize skip-only story frames that miss the usual nameplate signal."""
+        if image is None or image.size == 0:
+            return False
+        import cv2
+
+        if image.shape[1] != 1920 or image.shape[0] != 1080:
+            image = cv2.resize(image, (1920, 1080), interpolation=cv2.INTER_AREA)
+        bottom = image[760:1020, 60:1700]
+        skip = image[20:110, 1580:1900]
+        bottom_dark = float((bottom.mean(axis=2) < 100).mean()) if bottom.size else 0.0
+        skip_white = 0.0
+        if skip.size:
+            hsv = cv2.cvtColor(skip, cv2.COLOR_BGR2HSV)
+            skip_white = float(
+                cv2.inRange(hsv, (0, 0, 170), (180, 60, 255)).mean()
+            ) / 255.0
+        return bottom_dark >= 0.85 and skip_white >= 0.08
+
+    def recover_battle_unknown(self, image: np.ndarray) -> str:
+        """Apply bounded, evidence-based recovery for an UNKNOWN battle frame."""
+        self.battle_unknown_attempts += 1
+
+        if self._looks_like_story_skip_frame(image):
+            self.mark("battle_unknown_story")
+            return self.act_story(image)
+
+        colors = self.nav.classify_card_colors_hsv(image)
+        known = sum(
+            1 for color, conf in colors
+            if color.value != "unknown" and conf > 0.4
+        )
+        if known >= 4:
+            n = self.nav.play_command_cards(
+                image,
+                count=3,
+                prefer_np=self.prefer_np_cards,
+                policy=self.get_live_policy(),
+            )
+            self.skills_used_this_wave = False
+            self.mark(f"battle_unknown_cards_{n}")
+            time.sleep(1.5)
+            return "battle_unknown_cards"
+
+        if self.nav.click_template(image, ["ui.attack_button"], threshold=0.65):
+            self.mark("battle_unknown_attack")
+            time.sleep(0.8)
+            return "battle_unknown_attack"
+
+        if self.popup_dismiss_attempts < 4:
+            return self.act_dismiss_dialog(image, party=False)
+
+        if self.battle_unknown_attempts < self.max_battle_unknown_attempts:
+            self.mark("battle_unknown_bounded_wait")
+            time.sleep(0.6)
+            return "battle_unknown_bounded_wait"
+
+        self.mark("battle_unknown_failed")
+        raise RuntimeError(
+            "battle UNKNOWN recovery exhausted "
+            f"({self.battle_unknown_attempts}/{self.max_battle_unknown_attempts})"
+        )
 
     # ------------------------------------------------------------------
     # 各阶段动作
@@ -692,8 +760,13 @@ class StoryFlowController:
             return self.act_unknown_safe(image)
 
         self.phase = "battle"
+        self.battle_unknown_attempts = 0
         self.battle_turns += 1
         policy = self.get_live_policy()
+        wave_number = policy.detect_wave_number(image)
+        if wave_number is not None and policy.on_wave_seen(wave_number):
+            self.skills_used_this_wave = False
+            self.mark(f"battle_wave_{wave_number}")
         policy.on_battle_turn(self.battle_turns)
 
         # 指令卡已展开 → 只出卡（不放技能）
@@ -785,11 +858,6 @@ class StoryFlowController:
         self.phase = "result"
         self.result_clicks += 1
         self.skills_used_this_wave = False
-        # 结算推进波次估计（供关卡敌人克制表）
-        try:
-            self.get_live_policy().on_wave_clear()
-        except Exception:  # noqa: BLE001
-            pass
         if self.nav.click_template(
             image,
             ["ui.next_button", "ui.close_button", "ui.confirm_button"],
@@ -857,9 +925,11 @@ class StoryFlowController:
         elif st in (ScreenState.BATTLE_COMMAND, ScreenState.BATTLE_SKILL):
             # 成功进入战斗后清弹窗计数
             self.popup_dismiss_attempts = 0
+            self.battle_unknown_attempts = 0
             action = self.act_battle(image)
         elif st == ScreenState.RESULT:
             self.popup_dismiss_attempts = 0
+            self.battle_unknown_attempts = 0
             action = self.act_result(image)
         elif st == ScreenState.LOADING:
             self.mark("loading_wait")
@@ -868,13 +938,7 @@ class StoryFlowController:
         else:
             # UNKNOWN：战斗阶段可能是状态/宝具详情面板（暗底未达 DIALOG 阈值）
             if self.phase == "battle":
-                # 先尝试关 X（act_dismiss_dialog 有多点轮换），再纯等待演出
-                if self.popup_dismiss_attempts < 4:
-                    action = self.act_dismiss_dialog(image, party=False)
-                else:
-                    self.mark("battle_unknown_wait")
-                    time.sleep(0.6)
-                    action = "battle_unknown_wait"
+                action = self.recover_battle_unknown(image)
             else:
                 action = self.act_unknown_safe(image)
 

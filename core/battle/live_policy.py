@@ -436,6 +436,35 @@ class LiveBattlePolicy:
         self.wave_index = min(self.wave_index + 1, max(0, len(self.quest_waves) - 1))
         # soft reset skill tracking between waves is optional; keep CDs
 
+    def on_wave_seen(self, wave_number: int) -> bool:
+        """Synchronize the policy to the 1-based wave number shown in battle UI."""
+        if wave_number < 1:
+            return False
+        if self.quest_waves and wave_number > len(self.quest_waves):
+            return False
+        new_index = wave_number - 1
+        changed = new_index != self.wave_index
+        self.wave_index = new_index
+        return changed
+
+    def detect_wave_number(self, image: np.ndarray | None) -> int | None:
+        """Read the numerator from the stable ``wave/total`` battle indicator."""
+        if image is None or image.size == 0:
+            return None
+        from core.support.digits import read_number
+
+        ih, iw = image.shape[:2]
+        x, y, w, h = scale_roi((1318, 15, 37, 45), self.design_size, (iw, ih))
+        patch = image[max(0, y) : min(ih, y + h), max(0, x) : min(iw, x + w)]
+        return read_number(
+            patch,
+            min_digits=1,
+            max_digits=1,
+            threshold=0.35,
+            min_value=1,
+            max_value=9,
+        )
+
     def reset_battle(self) -> None:
         self.wave_index = 0
         self.turn = 0
@@ -740,36 +769,22 @@ class LiveBattlePolicy:
                         cls = s.class_name
                         attr = s.attribute
                         break
-            # if still unknown, evaluate best-case and worst-case? use mean of frontline
+            # Unknown ownership stays neutral. Applying the best frontline matchup to
+            # every unknown card makes mixed-class parties score all cards identically.
             class_adv = False
             class_dis = False
             attr_adv = False
             attr_dis = False
             if focus and self.use_class_advantage:
-                classes_to_check = [cls] if cls else front_classes
-                mults = []
-                for c in classes_to_check:
-                    if not c:
-                        continue
-                    mults.append(class_advantage(c, focus.class_name))
-                if mults:
-                    # if any card class known use that; else use max mult as soft preference only on best
-                    m = mults[0] if cls else max(mults)
+                if cls:
+                    m = class_advantage(cls, focus.class_name)
                     if m >= 1.5:
                         class_adv = True
                     elif m <= 0.5:
                         class_dis = True
             if focus and self.use_attribute_advantage:
-                attrs_to_check = [attr] if attr else [
-                    s.attribute for s in self.frontline if s.attribute
-                ]
-                mults_a = []
-                for a in attrs_to_check:
-                    if not a or not focus.attribute:
-                        continue
-                    mults_a.append(attribute_advantage(a, focus.attribute))
-                if mults_a:
-                    ma = mults_a[0] if attr else max(mults_a)
+                if attr and focus.attribute:
+                    ma = attribute_advantage(attr, focus.attribute)
                     if ma >= 1.1:
                         attr_adv = True
                     elif ma <= 0.9:
