@@ -1,0 +1,194 @@
+{
+  "quest_id": 1000508,
+  "phase": 1,
+  "name": "My Fair Lady",
+  "recommendLv": "54",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1110,
+  "exp": 24540,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 40,
+          "hp": 9628,
+          "atk": 4773,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 40,
+          "hp": 9628,
+          "atk": 4773,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 58,
+          "hp": 37284,
+          "atk": 6794,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 46,
+          "hp": 14976,
+          "atk": 5450,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        },
+        {
+          "name": "Celtic Soldier C",
+          "lv": 46,
+          "hp": 14976,
+          "atk": 5450,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3
+  ]
+}

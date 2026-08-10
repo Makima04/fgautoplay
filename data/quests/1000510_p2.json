@@ -1,0 +1,214 @@
+{
+  "quest_id": 1000510,
+  "phase": 2,
+  "name": "Ambivalent States",
+  "recommendLv": "54",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1110,
+  "exp": 24540,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Skeleton A",
+          "lv": 42,
+          "hp": 6360,
+          "atk": 4957,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeHuman",
+            "undead",
+            "skeleton",
+            "soldier",
+            "undeadOrDemon",
+            "divineOrDemonOrUndead",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Stand Ready"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99301001.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Skeleton B",
+          "lv": 42,
+          "hp": 6360,
+          "atk": 4957,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeHuman",
+            "undead",
+            "skeleton",
+            "soldier",
+            "undeadOrDemon",
+            "divineOrDemonOrUndead",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Stand Ready"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99301001.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Zombie A",
+          "lv": 48,
+          "hp": 10999,
+          "atk": 5005,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classBerserker",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99315009.png",
+          "serverMod": {
+            "tdRate": 960,
+            "tdAttackRate": 960,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Zombie B",
+          "lv": 48,
+          "hp": 11977,
+          "atk": 5450,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classArcher",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99313009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 1,
+      "enemies": [
+        {
+          "name": "Gazer",
+          "lv": 38,
+          "hp": 211860,
+          "atk": 7108,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "earth",
+          "deathRate": 200,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demon",
+            "undeadOrDemon",
+            "divineOrDemonOrUndead",
+            "demonic",
+            "classArcher"
+          ],
+          "skills": [
+            "Observe"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99358001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3
+  ]
+}

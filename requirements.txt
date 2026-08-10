@@ -4,3 +4,7 @@ PyYAML>=6.0
 loguru>=0.7.0
 adbutils>=2.0.0
 Pillow>=10.0.0
+# 职阶图标可用 SIFT/ORB（OpenCV 主包已含）；可选增强
+scikit-image>=0.22.0
+# 编队 ATK/HP/等级：与 FGO-py 相同的 PaddleOCR ONNX 封装（推荐）
+pponnxcr>=2.0

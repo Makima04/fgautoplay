@@ -1,0 +1,330 @@
+{
+  "quest_id": 1000513,
+  "phase": 2,
+  "name": "Over the Rainbow",
+  "recommendLv": "56",
+  "consume": 20,
+  "warId": 105,
+  "bond": 1150,
+  "exp": 26740,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Wyvern",
+          "lv": 44,
+          "hp": 8158,
+          "atk": 5248,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Claw Sharpening"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325003.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Celtic Soldier A",
+          "lv": 46,
+          "hp": 6920,
+          "atk": 5397,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 46,
+          "hp": 6715,
+          "atk": 5237,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 48,
+          "hp": 10979,
+          "atk": 5450,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        },
+        {
+          "name": "Wyvern Dread",
+          "lv": 35,
+          "hp": 12069,
+          "atk": 5598,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Teeth Gnashing"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325001.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 48,
+          "hp": 10979,
+          "atk": 5450,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Wyvern Dread A",
+          "lv": 47,
+          "hp": 45264,
+          "atk": 7288,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Teeth Gnashing"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325001.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Wyvern Dread B",
+          "lv": 42,
+          "hp": 20262,
+          "atk": 6589,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Teeth Gnashing"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325001.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Celtic Soldier",
+          "lv": 55,
+          "hp": 15902,
+          "atk": 6208,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

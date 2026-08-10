@@ -1,0 +1,260 @@
+{
+  "quest_id": 1000513,
+  "phase": 3,
+  "name": "Over the Rainbow",
+  "recommendLv": "56",
+  "consume": 20,
+  "warId": 105,
+  "bond": 1150,
+  "exp": 26740,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Wyvern A",
+          "lv": 40,
+          "hp": 8163,
+          "atk": 4804,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Claw Sharpening"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325003.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Wyvern B",
+          "lv": 40,
+          "hp": 8163,
+          "atk": 4804,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Claw Sharpening"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325003.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Wyvern Dread",
+          "lv": 33,
+          "hp": 9113,
+          "atk": 5318,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Teeth Gnashing"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325001.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Stone Golem A",
+          "lv": 45,
+          "hp": 11399,
+          "atk": 5022,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "sky",
+          "deathRate": 800,
+          "criticalRate": 100,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeSky",
+            "artificialDemon",
+            "golem",
+            "classBerserker"
+          ],
+          "skills": [
+            "Soften"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99323002.png",
+          "serverMod": {
+            "tdRate": 800,
+            "tdAttackRate": 800,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Wyvern Evil",
+          "lv": 30,
+          "hp": 22481,
+          "atk": 5940,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 200,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Hovering"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325005.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Stone Golem B",
+          "lv": 45,
+          "hp": 11399,
+          "atk": 5022,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "sky",
+          "deathRate": 800,
+          "criticalRate": 100,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeSky",
+            "artificialDemon",
+            "golem",
+            "classBerserker"
+          ],
+          "skills": [
+            "Soften"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99323002.png",
+          "serverMod": {
+            "tdRate": 800,
+            "tdAttackRate": 800,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 1,
+      "enemies": [
+        {
+          "name": "Chimera",
+          "lv": 38,
+          "hp": 96770,
+          "atk": 6839,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "earth",
+          "deathRate": 200,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "chimera",
+            "lamia",
+            "wildbeast",
+            "classBerserker"
+          ],
+          "skills": [
+            "Roar"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99334001.png",
+          "serverMod": {
+            "tdRate": 800,
+            "tdAttackRate": 800,
+            "starRate": 0
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ]
+}

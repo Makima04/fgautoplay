@@ -351,9 +351,9 @@ class InitHandler(StateHandler):
 
 
 class UnknownHandler(StateHandler):
-    """未知界面：重新分析；达上限则 ERROR。
+    """未知界面：用主线导航推进（地图/助战/编队/剧情），再识别。
 
-    Unknown UI: re-analyze each tick; ERROR after max_unknown_count.
+    Unknown UI: story navigation progress clicks, then re-detect.
     """
 
     name = State.UNKNOWN
@@ -381,6 +381,23 @@ class UnknownHandler(StateHandler):
             ctx.unknown_count = 0
             return detected
 
+        # 主线推进：地图 / 助战 / 编队 / 剧情点击
+        story = _ensure_story(ctx)
+        if story is not None and ctx.last_image is not None:
+            try:
+                action = story.tick(
+                    ctx.last_image, vision_state=_vision_state_str(frame)
+                )
+                logger.info("UNKNOWN 导航 / nav tick: {}", action)
+                time.sleep(0.4)
+                frame = ctx.capture_and_analyze()
+                detected = _frame_state(frame)
+                if detected not in (State.UNKNOWN, State.INIT):
+                    ctx.unknown_count = 0
+                    return detected
+            except Exception as exc:
+                logger.warning("UNKNOWN 导航失败: {}", exc)
+
         ctx.unknown_count += 1
         max_u = ctx.max_unknown_count()
         logger.debug(
@@ -396,16 +413,40 @@ class UnknownHandler(StateHandler):
             ctx.extra["error_reason"] = f"max_unknown_count={max_u}"
             return State.ERROR
 
-        # 间隔由 StateMachine.run 的 tick_interval 负责，此处不额外长 sleep
-        # Interval is handled by StateMachine.run tick_interval
         return None
 
 
-class HomeHandler(StateHandler):
-    """主页：每 tick 重检；离开主页则转移。
+def _ensure_story(ctx: StateContext) -> Any:
+    """懒创建 StoryFlowController 挂到 ctx.extra['story']。"""
+    story = ctx.extra.get("story")
+    if story is not None:
+        return story
+    try:
+        from core.navigation import NavigationActions, StoryFlowController
 
-    Home: re-detect each tick; transition when leaving home.
-    核心框架不实现完整刷本循环 / No full farm loop in core framework.
+        matcher = getattr(ctx.vision, "matcher", None) if ctx.vision else None
+        nav = NavigationActions(ctx.device, matcher=matcher, settings=ctx.settings)
+        story = StoryFlowController(nav, settings=ctx.settings)
+        ctx.extra["story"] = story
+        ctx.extra["nav"] = nav
+        logger.info("StoryFlowController 已创建 / story flow ready")
+    except Exception as exc:
+        logger.error("创建 story flow 失败: {}", exc)
+        return None
+    return story
+
+
+def _vision_state_str(frame: Any) -> str:
+    if frame is None:
+        return ""
+    st = getattr(frame, "state", None)
+    return str(getattr(st, "value", st) or "").lower()
+
+
+class HomeHandler(StateHandler):
+    """主页：识别后点击「下一个」主线进本，再随视觉转移。
+
+    Home: open next main-story entry when auto_start_battle / navigation enabled.
     """
 
     name = State.HOME
@@ -419,15 +460,6 @@ class HomeHandler(StateHandler):
         ctx.extra["at_home"] = False
 
     def update(self, ctx: StateContext) -> State | None:
-        auto_start = ctx.get_setting("auto_start_battle", default=False)
-        if auto_start:
-            # 预留：完整刷本循环可在此发起进本操作
-            # Reserved: full farm loop may start quest here
-            logger.debug(
-                "auto_start_battle=true 但核心框架未实现进本 / "
-                "auto start not implemented in core"
-            )
-
         try:
             frame = ctx.capture_and_analyze()
         except Exception as exc:
@@ -435,6 +467,47 @@ class HomeHandler(StateHandler):
             return State.UNKNOWN
 
         detected = _frame_state(frame)
+        auto = bool(ctx.get_setting("auto_start_battle", default=False))
+        nav_cfg = ctx.get_setting("navigation", default={}) or {}
+        nav_on = bool(nav_cfg.get("enabled", True)) if isinstance(nav_cfg, dict) else True
+
+        if (auto or nav_on) and ctx.last_image is not None:
+            story = _ensure_story(ctx)
+            if story is not None:
+                # 入口门禁：统一 ScreenClassifier，非 HOME 立刻走 tick
+                try:
+                    from core.vision.screen_classifier import ScreenState
+
+                    img0 = ctx.last_image
+                    obs = story.classify_screen(img0)
+                    logger.info("HOME gate: {}", obs)
+                    if obs.state != ScreenState.HOME:
+                        action = story.tick(img0, vision_state=_vision_state_str(frame))
+                        logger.info("HOME 实为 {}，tick: {}", obs.state.value, action)
+                    elif detected == State.HOME:
+                        action = story.act_home(img0)
+                        logger.info("HOME 导航动作 / nav: {}", action)
+                    else:
+                        # 视觉 StateDetector 非 HOME 但 classifier 说 HOME：信 classifier
+                        action = story.act_home(img0)
+                        logger.info("HOME classifier 覆盖 vision: {}", action)
+                except Exception as exc:
+                    logger.warning("HOME 导航异常，回退 tick: {}", exc)
+                    try:
+                        action = story.tick(
+                            ctx.last_image, vision_state=_vision_state_str(frame)
+                        )
+                        logger.info("HOME 回退 tick: {}", action)
+                    except Exception as exc2:
+                        logger.warning("HOME 回退失败: {}", exc2)
+                # 动作后重新识别
+                try:
+                    frame = ctx.capture_and_analyze()
+                    detected = _frame_state(frame)
+                except Exception as exc:
+                    logger.warning("HOME 动作后分析失败: {}", exc)
+                    return State.UNKNOWN
+
         if detected == State.HOME:
             logger.debug("仍在 HOME / still on HOME")
             return None
@@ -519,6 +592,32 @@ class BattleCommandHandler(StateHandler):
             )
             return detected if detected != State.INIT else State.UNKNOWN
 
+        # 优先用 story 导航：点攻击 + HSV 出卡（模板缺失时仍可用）
+        # 入口门禁：ScreenClassifier 非战斗则转 tick，禁止在编队/地图上出卡
+        story = _ensure_story(ctx)
+        if story is not None and ctx.last_image is not None:
+            try:
+                from core.vision.screen_classifier import ScreenState
+
+                obs = story.classify_screen(ctx.last_image)
+                logger.info("BATTLE gate: {}", obs)
+                if obs.state not in (
+                    ScreenState.BATTLE_COMMAND,
+                    ScreenState.BATTLE_SKILL,
+                ):
+                    action = story.tick(
+                        ctx.last_image, vision_state=_vision_state_str(frame)
+                    )
+                    logger.info("BATTLE 实为 {}，tick: {}", obs.state.value, action)
+                    ctx.extra["battle_acted"] = True
+                    return State.UNKNOWN
+                action = story.act_battle(ctx.last_image)
+                logger.info("BATTLE 导航 / battle nav: {}", action)
+                ctx.extra["battle_acted"] = True
+                return State.UNKNOWN
+            except Exception as exc:
+                logger.warning("BATTLE 导航失败，回退评分选卡: {}", exc)
+
         if not cards:
             logger.warning(
                 "未检测到指令卡，转 UNKNOWN 重试 / no cards, go UNKNOWN"
@@ -542,8 +641,6 @@ class BattleCommandHandler(StateHandler):
             ctx.extra["battle_acted"] = True
             return State.UNKNOWN
 
-        # 通常点 3 张；尊重 battle 返回顺序与数量
-        # Usually 3 cards; respect order/count from battle
         n_clicked = _click_cards(ctx, ordered)
         logger.info(
             "已点击 {}/{} 张卡 / clicked {}/{} cards",
@@ -553,9 +650,6 @@ class BattleCommandHandler(StateHandler):
             len(ordered),
         )
         ctx.extra["battle_acted"] = True
-
-        # 不立即假定 RESULT，交由视觉在后续 tick 确认
-        # Do not assume RESULT; vision confirms on later ticks
         return State.UNKNOWN
 
 
@@ -585,42 +679,29 @@ class ResultHandler(StateHandler):
             logger.info("离开 RESULT → {} / leave RESULT", detected.value)
             return detected
 
+        story = _ensure_story(ctx)
+        if story is not None and ctx.last_image is not None:
+            try:
+                story.act_result(ctx.last_image)
+                return None
+            except Exception as exc:
+                logger.warning("RESULT story 失败: {}", exc)
+
         targets = _result_click_targets(ctx)
-        if not targets:
-            logger.debug(
-                "RESULT 无点击点，等待下一 tick / no click targets, wait"
-            )
-            return None
-
         click_fn = getattr(ctx.device, "click_logic", None) if ctx.device else None
-        if not callable(click_fn):
-            logger.warning(
-                "无法点击结算按钮 / cannot click result buttons"
-            )
+        if not targets or not callable(click_fn):
+            # 回退固定点
+            if callable(click_fn):
+                click_fn(960, 980)
+                logger.info("RESULT 回退点击中心下 / fallback center")
             return None
 
-        delay = ctx.get_setting("click", "post_click_delay", default=0.3)
-        try:
-            delay_f = float(delay)
-        except (TypeError, ValueError):
-            delay_f = 0.3
-
-        # 只点第一个可用点，避免连点过多；下一 tick 再判断
-        # Click first target only; re-evaluate next tick
         x, y = targets[0]
         try:
             click_fn(x, y)
-            logger.info(
-                "点击结算 / click result at ({:.1f}, {:.1f})",
-                x,
-                y,
-            )
+            logger.info("点击结算 / click result at ({:.1f}, {:.1f})", x, y)
         except Exception as exc:
             logger.error("结算点击失败 / result click failed: {}", exc)
-
-        if delay_f > 0:
-            time.sleep(delay_f)
-
         return None
 
 

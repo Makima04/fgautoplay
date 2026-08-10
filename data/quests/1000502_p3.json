@@ -1,0 +1,66 @@
+{
+  "quest_id": 1000502,
+  "phase": 3,
+  "name": "Crimea's Angel",
+  "recommendLv": "52",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1070,
+  "exp": 22420,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 1,
+      "enemies": [
+        {
+          "name": "Diarmuid",
+          "lv": 78,
+          "hp": 209950,
+          "atk": 7521,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "earth",
+          "deathRate": 2,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "servant",
+          "traits": [
+            "canBeInBattle",
+            "unknown",
+            "genderMale",
+            "attributeEarth",
+            "skyOrEarthServant",
+            "skyOrEarthExceptPseudoAndDemiServant",
+            "alignmentLawful",
+            "alignmentBalanced",
+            "weakToEnumaElish",
+            "servant",
+            "humanoid",
+            "threeStarServant",
+            "brynhildsBeloved",
+            "hominidaeServant",
+            "standardClassServant",
+            "classLancer"
+          ],
+          "skills": [
+            "Mind's Eye (True) B",
+            "Love Spot C"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Faces/f_3002001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3,
+    4
+  ]
+}

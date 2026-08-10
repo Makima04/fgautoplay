@@ -22,6 +22,9 @@ class CardInfo:
             Servant id; Brave Chain requires non-None and identical ids.
         crit_stars: 暴击星数量（若可检测）/ Critical star count if available.
         class_advantage: 是否职阶克制 / Class advantage flag if detectable.
+        class_disadvantage: 是否职阶被克 / Class disadvantage flag.
+        attribute_advantage: 是否属性克制 / Attribute advantage flag.
+        attribute_disadvantage: 是否属性被克 / Attribute disadvantage flag.
     """
 
     index: int
@@ -30,6 +33,9 @@ class CardInfo:
     servant_id: str | None = None
     crit_stars: int = 0
     class_advantage: bool = False
+    class_disadvantage: bool = False
+    attribute_advantage: bool = False
+    attribute_disadvantage: bool = False
 
 
 @dataclass
@@ -94,6 +100,9 @@ def to_card_info(card: Any) -> CardInfo:
             servant_id=card.get("servant_id"),
             crit_stars=int(card.get("crit_stars", 0) or 0),
             class_advantage=bool(card.get("class_advantage", False)),
+            class_disadvantage=bool(card.get("class_disadvantage", False)),
+            attribute_advantage=bool(card.get("attribute_advantage", False)),
+            attribute_disadvantage=bool(card.get("attribute_disadvantage", False)),
         )
 
     # 属性适配：CommandCard 或 mock / attribute adapter
@@ -110,6 +119,9 @@ def to_card_info(card: Any) -> CardInfo:
         servant_id = getattr(card, "servant_id", None)
         crit_stars = int(getattr(card, "crit_stars", 0) or 0)
         class_advantage = bool(getattr(card, "class_advantage", False))
+        class_disadvantage = bool(getattr(card, "class_disadvantage", False))
+        attribute_advantage = bool(getattr(card, "attribute_advantage", False))
+        attribute_disadvantage = bool(getattr(card, "attribute_disadvantage", False))
         return CardInfo(
             index=int(index),
             color=_normalize_color(color),
@@ -117,6 +129,9 @@ def to_card_info(card: Any) -> CardInfo:
             servant_id=str(servant_id) if servant_id is not None else None,
             crit_stars=crit_stars,
             class_advantage=class_advantage,
+            class_disadvantage=class_disadvantage,
+            attribute_advantage=attribute_advantage,
+            attribute_disadvantage=attribute_disadvantage,
         )
     except (TypeError, ValueError, AttributeError) as exc:
         raise TypeError(

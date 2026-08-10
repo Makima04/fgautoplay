@@ -1,0 +1,265 @@
+{
+  "quest_id": 1000501,
+  "phase": 2,
+  "name": "Feet on the Ground, Eyes on the Stars",
+  "recommendLv": "52",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1070,
+  "exp": 22420,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 35,
+          "hp": 6133,
+          "atk": 4176,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 35,
+          "hp": 6133,
+          "atk": 4176,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 38,
+          "hp": 12400,
+          "atk": 4506,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 38,
+          "hp": 12400,
+          "atk": 4506,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 42,
+          "hp": 16356,
+          "atk": 4957,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 50,
+          "hp": 50228,
+          "atk": 5837,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Celtic Soldier C",
+          "lv": 42,
+          "hp": 16356,
+          "atk": 4957,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2
+  ]
+}

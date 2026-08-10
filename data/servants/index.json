@@ -1,0 +1,125 @@
+{
+  "count": 12,
+  "servants": [
+    {
+      "file": "002_100100.json",
+      "collectionNo": 2,
+      "id": 100100,
+      "name": "Altria Pendragon",
+      "className": "saber",
+      "rarity": 5,
+      "atkMax": 11221,
+      "hpMax": 15150
+    },
+    {
+      "file": "037_501900.json",
+      "collectionNo": 37,
+      "id": 501900,
+      "name": "Zhuge Liang (Lord El-Melloi II)",
+      "className": "caster",
+      "rarity": 5,
+      "atkMax": 10598,
+      "hpMax": 14259
+    },
+    {
+      "file": "062_500300.json",
+      "collectionNo": 62,
+      "id": 500300,
+      "name": "Tamamo-no-Mae",
+      "className": "caster",
+      "rarity": 5,
+      "atkMax": 10546,
+      "hpMax": 14259
+    },
+    {
+      "file": "194_503400.json",
+      "collectionNo": 194,
+      "id": 503400,
+      "name": "Queen of Sheba",
+      "className": "caster",
+      "rarity": 4,
+      "atkMax": 8629,
+      "hpMax": 12127
+    },
+    {
+      "file": "215_503900.json",
+      "collectionNo": 215,
+      "id": 503900,
+      "name": "Scáthach-Skadi",
+      "className": "caster",
+      "rarity": 5,
+      "atkMax": 10753,
+      "hpMax": 14406
+    },
+    {
+      "file": "237_504200.json",
+      "collectionNo": 237,
+      "id": 504200,
+      "name": "Murasaki Shikibu",
+      "className": "caster",
+      "rarity": 5,
+      "atkMax": 11374,
+      "hpMax": 12833
+    },
+    {
+      "file": "284_504500.json",
+      "collectionNo": 284,
+      "id": 504500,
+      "name": "Altria Caster",
+      "className": "caster",
+      "rarity": 5,
+      "atkMax": 10546,
+      "hpMax": 14406
+    },
+    {
+      "file": "314_604200.json",
+      "collectionNo": 314,
+      "id": 604200,
+      "name": "Koyanskaya of Light",
+      "className": "assassin",
+      "rarity": 5,
+      "atkMax": 11616,
+      "hpMax": 13081
+    },
+    {
+      "file": "316_2800100.json",
+      "collectionNo": 316,
+      "id": 2800100,
+      "name": "Oberon",
+      "className": "pretender",
+      "rarity": 5,
+      "atkMax": 11810,
+      "hpMax": 13266
+    },
+    {
+      "file": "355_704300.json",
+      "collectionNo": 355,
+      "id": 704300,
+      "name": "Ibuki-Douji",
+      "className": "berserker",
+      "rarity": 5,
+      "atkMax": 12961,
+      "hpMax": 12150
+    },
+    {
+      "file": "385_505300.json",
+      "collectionNo": 385,
+      "id": 505300,
+      "name": "Aesc the Rain Witch",
+      "className": "caster",
+      "rarity": 5,
+      "atkMax": 11828,
+      "hpMax": 13097
+    },
+    {
+      "file": "418_2300900.json",
+      "collectionNo": 418,
+      "id": 2300900,
+      "name": "Mysterious Executor C.I.E.L",
+      "className": "moonCancer",
+      "rarity": 5,
+      "atkMax": 11658,
+      "hpMax": 14742
+    }
+  ]
+}

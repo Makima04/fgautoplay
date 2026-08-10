@@ -92,7 +92,10 @@ class VisionEngine:
             templates_dir=self.templates_dir,
             thresholds=self.thresholds,
             method=method,
+            design_size=self.logic_size,
         )
+        # 自动加载 templates/ 下所有图片为 name=dir.stem
+        self._autoload_templates()
 
         self.state_detector = StateDetector(
             matcher=self.matcher,
@@ -113,12 +116,30 @@ class VisionEngine:
         self.card_detector.load_servant_templates()
 
         log.info(
-            "VisionEngine 初始化完成 / ready (templates={}, logic={}x{}, debug={})",
+            "VisionEngine 初始化完成 / ready (templates={}, loaded={}, logic={}x{}, debug={})",
             self.templates_dir,
+            len(self.matcher.list_templates()),
             self.logic_size[0],
             self.logic_size[1],
             self._debug,
         )
+
+    def _autoload_templates(self) -> None:
+        """扫描 templates 子目录，注册 ``subdir.stem`` → ``subdir/file``。"""
+        if not self.templates_dir.is_dir():
+            return
+        exts = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
+        count = 0
+        for path in sorted(self.templates_dir.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in exts:
+                continue
+            rel = path.relative_to(self.templates_dir).as_posix()
+            # servants/foo.png -> servants.foo ; ui/x.png -> ui.x
+            parts = Path(rel).with_suffix("").parts
+            name = ".".join(parts)
+            self.matcher.load_template(name, rel)
+            count += 1
+        log.info("自动加载模板 / autoloaded {} templates", count)
 
     # ------------------------------------------------------------------
     # 工厂 / Factory
@@ -166,11 +187,43 @@ class VisionEngine:
         """仅检测指令卡 / Detect command cards only."""
         return self.card_detector.detect(image)
 
-    def analyze(self, image: np.ndarray) -> VisionFrame:
+    def normalize_image(self, image: np.ndarray) -> np.ndarray:
+        """将任意尺寸截图归一化到逻辑分辨率（与设备层同一 scale_mode）。
+
+        Normalize any frame to ``logic_size`` using configured scale_mode.
+        """
+        from core.utils.resolution import normalize_to_logic
+
+        mode = "stretch"
+        lr = self.settings.get("logic_resolution") or {}
+        if isinstance(lr, dict):
+            mode = str(lr.get("scale_mode", "stretch"))
+        return normalize_to_logic(image, self.logic_size, mode)
+
+    @staticmethod
+    def _resolve_normalize_flag(
+        settings: dict[str, Any], override: bool | None
+    ) -> bool:
+        """解析是否把输入图归一化到 design。
+
+        默认 true；配置字符串 false/0/no/off 关闭；其余（含 auto）开启。
+        """
+        if override is not None:
+            return bool(override)
+        lr = settings.get("logic_resolution") or {}
+        if not isinstance(lr, dict) or "normalize_screenshot" not in lr:
+            return True
+        v = lr.get("normalize_screenshot")
+        if isinstance(v, str):
+            return v.strip().lower() not in ("false", "0", "no", "off")
+        return bool(v)
+
+    def analyze(self, image: np.ndarray, *, normalize: bool | None = None) -> VisionFrame:
         """完整流水线：状态检测；若为战斗指令卡界面则同时检卡。
 
         Full pipeline: state detection; if BATTLE_COMMAND, also detect cards.
-        模板缺失时安全返回 UNKNOWN / 空匹配，不抛异常。
+        默认保证输入为设计分辨率（与 DeviceController.screenshot 主路径一致）。
+        已是 design 尺寸时跳过 resize。模板缺失时安全返回 UNKNOWN。
         """
         if image is None or getattr(image, "size", 0) == 0:
             return VisionFrame(
@@ -180,6 +233,12 @@ class VisionEngine:
                 matches={},
                 image_size=(0, 0),
             )
+
+        do_norm = self._resolve_normalize_flag(self.settings, normalize)
+        if do_norm:
+            ih0, iw0 = image.shape[:2]
+            if (int(iw0), int(ih0)) != self.logic_size:
+                image = self.normalize_image(image)
 
         ih, iw = image.shape[:2]
         image_size = (iw, ih)

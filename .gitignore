@@ -7,4 +7,14 @@ __pycache__/
 .DS_Store
 assets/debug/*
 !assets/debug/.gitkeep
+# Atlas 全从者 Face 图库子目录（体积大，用脚本重新拉取；保留 index/lookup/README）
+assets/templates/servants/all/*/
+# 关卡完整 raw JSON 体积大
+data/quests/*_raw.json
+data/servants/*.json
+!data/servants/index.json
 *.log
+
+# 项目级 ADB（由 scripts/setup_adb.py 下载，勿提交二进制）
+tools/platform-tools/
+assets/cache/

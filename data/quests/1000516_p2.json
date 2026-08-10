@@ -1,0 +1,377 @@
+{
+  "quest_id": 1000516,
+  "phase": 2,
+  "name": "The Fellowship",
+  "recommendLv": "56",
+  "consume": 20,
+  "warId": 105,
+  "bond": 1150,
+  "exp": 26740,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Pirate Zombie A",
+          "lv": 45,
+          "hp": 9687,
+          "atk": 5287,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classSaber",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99314009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Pirate Zombie B",
+          "lv": 45,
+          "hp": 9687,
+          "atk": 5287,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classSaber",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99314009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Pirate Zombie C",
+          "lv": 45,
+          "hp": 9687,
+          "atk": 5287,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classSaber",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99314009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Pirate Zombie A",
+          "lv": 50,
+          "hp": 14961,
+          "atk": 5837,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classSaber",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99314009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Pirate Zombie B",
+          "lv": 50,
+          "hp": 14516,
+          "atk": 5663,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classArcher",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99313009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 50
+          }
+        },
+        {
+          "name": "Pirate Zombie C",
+          "lv": 50,
+          "hp": 14516,
+          "atk": 5663,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classArcher",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99313009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Pirate Zombie A",
+          "lv": 57,
+          "hp": 21576,
+          "atk": 5897,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classBerserker",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99315009.png",
+          "serverMod": {
+            "tdRate": 960,
+            "tdAttackRate": 960,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Pirate Zombie B",
+          "lv": 57,
+          "hp": 21576,
+          "atk": 5897,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classBerserker",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99315009.png",
+          "serverMod": {
+            "tdRate": 960,
+            "tdAttackRate": 960,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Pirate Zombie C",
+          "lv": 66,
+          "hp": 54052,
+          "atk": 7392,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "classArcher",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "undead",
+            "zombie",
+            "undeadOrDemon",
+            "demonic",
+            "divineOrDemonOrUndead"
+          ],
+          "skills": [
+            "Decay"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99313009.png",
+          "serverMod": {
+            "tdRate": 1200,
+            "tdAttackRate": 1200,
+            "starRate": 50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "quest_id": 1000508,
+  "phase": 3,
+  "name": "My Fair Lady",
+  "recommendLv": "54",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1110,
+  "exp": 24540,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Werewolf A",
+          "lv": 34,
+          "hp": 8052,
+          "atk": 4831,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Howl"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99339001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Werewolf B",
+          "lv": 34,
+          "hp": 8052,
+          "atk": 4831,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Howl"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99339001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Werewolf A",
+          "lv": 41,
+          "hp": 10233,
+          "atk": 5385,
+          "className": "assassin",
+          "classId": 6,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 600,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classAssassin"
+          ],
+          "skills": [
+            "Howl"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99341001.png",
+          "serverMod": {
+            "tdRate": 900,
+            "tdAttackRate": 900,
+            "starRate": -100
+          }
+        },
+        {
+          "name": "Werewolf B",
+          "lv": 41,
+          "hp": 10233,
+          "atk": 5385,
+          "className": "assassin",
+          "classId": 6,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 600,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classAssassin"
+          ],
+          "skills": [
+            "Howl"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99341001.png",
+          "serverMod": {
+            "tdRate": 900,
+            "tdAttackRate": 900,
+            "starRate": -100
+          }
+        },
+        {
+          "name": "Werewolf C",
+          "lv": 39,
+          "hp": 10340,
+          "atk": 5461,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "earth",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Howl"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99339001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Werejaguar A",
+          "lv": 37,
+          "hp": 15245,
+          "atk": 6477,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 200,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Clear Aim"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99342001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Werejaguar B",
+          "lv": 42,
+          "hp": 40391,
+          "atk": 7263,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 200,
+          "chargeTurn": 4,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Clear Aim"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99342001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Werejaguar C",
+          "lv": 37,
+          "hp": 15245,
+          "atk": 6477,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 200,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeEarth",
+            "demonBeast",
+            "werebeast",
+            "humanoid",
+            "wildbeast",
+            "demonic",
+            "classSaber"
+          ],
+          "skills": [
+            "Clear Aim"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99342001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3
+  ]
+}

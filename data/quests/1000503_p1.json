@@ -1,0 +1,203 @@
+{
+  "quest_id": 1000503,
+  "phase": 1,
+  "name": "Fragment of the Star",
+  "recommendLv": "52",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1070,
+  "exp": 22420,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Mechanized Infantry A",
+          "lv": 36,
+          "hp": 11405,
+          "atk": 4462,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "artificialDemon",
+            "mechanical",
+            "classArcher"
+          ],
+          "skills": [
+            "Aim Adjustment"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99360001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        },
+        {
+          "name": "Mechanized Infantry B",
+          "lv": 36,
+          "hp": 11405,
+          "atk": 4462,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "artificialDemon",
+            "mechanical",
+            "classArcher"
+          ],
+          "skills": [
+            "Aim Adjustment"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99360001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Mechanized Infantry A",
+          "lv": 43,
+          "hp": 21720,
+          "atk": 5247,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "artificialDemon",
+            "mechanical",
+            "classArcher"
+          ],
+          "skills": [
+            "Aim Adjustment"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99360001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        },
+        {
+          "name": "Mechanized Infantry B",
+          "lv": 43,
+          "hp": 21720,
+          "atk": 5247,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "artificialDemon",
+            "mechanical",
+            "classArcher"
+          ],
+          "skills": [
+            "Aim Adjustment"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99360001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        },
+        {
+          "name": "Mechanized Infantry C",
+          "lv": 58,
+          "hp": 50930,
+          "atk": 6917,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 800,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "artificialDemon",
+            "mechanical",
+            "classArcher"
+          ],
+          "skills": [
+            "Aim Adjustment"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99360001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2
+  ]
+}

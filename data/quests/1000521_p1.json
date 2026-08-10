@@ -1,0 +1,184 @@
+{
+  "quest_id": 1000521,
+  "phase": 1,
+  "name": "North American Myth War (Ending)",
+  "recommendLv": "58",
+  "consume": 20,
+  "warId": 105,
+  "bond": 1190,
+  "exp": 29020,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Shadow Servant A",
+          "lv": 55,
+          "hp": 24449,
+          "atk": 5305,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 100,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "servant",
+          "traits": [
+            "canBeInBattle",
+            "unknown",
+            "classLancer",
+            "genderMale",
+            "attributeHuman",
+            "alignmentLawful",
+            "alignmentBalanced",
+            "weakToEnumaElish",
+            "servant",
+            "humanoid",
+            "twoStarServant",
+            "king",
+            "hominidaeServant",
+            "defender",
+            "standardClassServant",
+            "shadow"
+          ],
+          "skills": [
+            "Rear Guard's Pride A",
+            "Battle Continuation A"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Faces/f_3009001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        },
+        {
+          "name": "Shadow Servant B",
+          "lv": 55,
+          "hp": 23370,
+          "atk": 6029,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "human",
+          "deathRate": 100,
+          "criticalRate": 100,
+          "chargeTurn": 5,
+          "roleType": "servant",
+          "traits": [
+            "canBeInBattle",
+            "unknown",
+            "classBerserker",
+            "genderMale",
+            "attributeHuman",
+            "alignmentChaotic",
+            "alignmentEvil",
+            "weakToEnumaElish",
+            "servant",
+            "humanoid",
+            "threeStarServant",
+            "hominidaeServant",
+            "mechanical",
+            "standardClassServant",
+            "shadow"
+          ],
+          "skills": [
+            "Valor B",
+            "Defiant B"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Faces/f_7003001.png",
+          "serverMod": {
+            "tdRate": 800,
+            "tdAttackRate": 800,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 1,
+      "enemies": [
+        {
+          "name": "White Chimera",
+          "lv": 36,
+          "hp": 94339,
+          "atk": 6896,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "earth",
+          "deathRate": 100,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "chimera",
+            "lamia",
+            "wildbeast",
+            "classBerserker"
+          ],
+          "skills": [
+            "Immense Roar"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99334002.png",
+          "serverMod": {
+            "tdRate": 800,
+            "tdAttackRate": 800,
+            "starRate": 0
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 1,
+      "enemies": [
+        {
+          "name": "Dragon",
+          "lv": 34,
+          "hp": 149568,
+          "atk": 3529,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 10,
+          "criticalRate": 150,
+          "chargeTurn": 5,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "dragonType",
+            "dragon",
+            "superGiant",
+            "classRider"
+          ],
+          "skills": [
+            "Dragon Spirit"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99326101.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3
+  ]
+}

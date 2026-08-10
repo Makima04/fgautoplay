@@ -10,10 +10,46 @@ states:
 
 # UI 元素
 ui:
-  attack_button: 0.85
+  attack_button: 0.62   # 攻击圆钮；过严易 miss
   next_button: 0.80
   close_button: 0.80
   confirm_button: 0.80
+  home_menu: 0.72
+  home_ap: 0.70
+  home_reward: 0.70
+  home_notify: 0.70
+  next_quest_label: 0.78
+  # 第五特异点 / 合众为一（小图，阈值可略高）
+  story_e5_title: 0.80
+  story_e5_subtitle: 0.78
+  story_e5_banner: 0.75
+  story_e5_crest: 0.78
+  map_office: 0.75
+  map_next_label: 0.78
+  map_next_label_text: 0.78
+  map_next_node: 0.72
+  map_e5_title: 0.78
+  quest_main_banner: 0.72
+  quest_main_title: 0.78
+  quest_main_quest: 0.75
+  quest_section: 0.75
+  quest_ap0: 0.75
+  close_button: 0.75
+  # 助战职阶筛选
+  class_all: 0.70
+  class_saber: 0.70
+  class_archer: 0.70
+  class_lancer: 0.70
+  class_rider: 0.70
+  class_caster: 0.70
+  class_assassin: 0.70
+  class_berserker: 0.70
+  class_extra: 0.70
+  class_mix: 0.70
+  class_join: 0.70
+  support_list_refresh: 0.65
+  confirm_yes: 0.70
+  confirm_no: 0.70
 
 # 指令卡颜色模板（在 ROI 内匹配）
 cards:

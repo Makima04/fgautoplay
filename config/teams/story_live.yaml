@@ -1,0 +1,49 @@
+# story 主线编队确认自动导出
+# ATK/HP/等级: 卡面；技能: 默认/助战缓存（未长按详情）
+name: formation_live
+seed: 42
+max_turns: 40
+ignore_enemy_damage: false
+enable_enemy_damage: true
+runs: 1
+servants:
+- collection: 115
+  skill_levels:
+  - 0
+  - 0
+  - 0
+  np_level: 1
+  use_max_stats: false
+  atk: 11111
+  hp: 1711
+- collection: 113
+  skill_levels:
+  - 0
+  - 0
+  - 0
+  np_level: 1
+  use_max_stats: false
+  atk: 4141
+  hp: 11144
+- empty: true
+- empty: true
+- collection: 400
+  skill_levels:
+  - 0
+  - 0
+  - 0
+  np_level: 1
+  use_max_stats: false
+  atk: 7771
+  hp: 4601
+- collection: 312
+  skill_levels:
+  - 0
+  - 0
+  - 0
+  np_level: 1
+  use_max_stats: false
+  level: 7
+  hp: 7944
+mystic_code: 20
+mc_skill_level: 10

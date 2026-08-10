@@ -1,0 +1,55 @@
+{
+  "quest_id": 1000521,
+  "phase": 2,
+  "name": "North American Myth War (Ending)",
+  "recommendLv": "58",
+  "consume": 20,
+  "warId": 105,
+  "bond": 1190,
+  "exp": 29020,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 1,
+      "enemies": [
+        {
+          "name": "Spriggan",
+          "lv": 30,
+          "hp": 303329,
+          "atk": 6058,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "earth",
+          "deathRate": 10,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "superGiant",
+            "giant",
+            "fae",
+            "classSaber"
+          ],
+          "skills": [
+            "Guardian's Fighting Spirit"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99356001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3
+  ]
+}

@@ -1,0 +1,332 @@
+{
+  "quest_id": 1000507,
+  "phase": 2,
+  "name": "Young Guns",
+  "recommendLv": "54",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1110,
+  "exp": 24540,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 42,
+          "hp": 8817,
+          "atk": 4810,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 42,
+          "hp": 9177,
+          "atk": 5006,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        },
+        {
+          "name": "Celtic Soldier C",
+          "lv": 42,
+          "hp": 8817,
+          "atk": 4810,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 44,
+          "hp": 14230,
+          "atk": 5177,
+          "className": "saber",
+          "classId": 1,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classSaber"
+          ],
+          "skills": [
+            "Roar of the Ox"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99365001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 44,
+          "hp": 13807,
+          "atk": 5023,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        },
+        {
+          "name": "Celtic Soldier C",
+          "lv": 44,
+          "hp": 13807,
+          "atk": 5023,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Celtic Soldier A",
+          "lv": 60,
+          "hp": 35929,
+          "atk": 7016,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        },
+        {
+          "name": "Celtic Soldier B",
+          "lv": 55,
+          "hp": 17733,
+          "atk": 6461,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classLancer"
+          ],
+          "skills": [
+            "Roar of Victory"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99364001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        },
+        {
+          "name": "Celtic Soldier C",
+          "lv": 55,
+          "hp": 17038,
+          "atk": 6208,
+          "className": "archer",
+          "classId": 2,
+          "attribute": "human",
+          "deathRate": 1000,
+          "criticalRate": 200,
+          "chargeTurn": 3,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "genderMale",
+            "attributeHuman",
+            "human",
+            "soldier",
+            "humanoid",
+            "classArcher"
+          ],
+          "skills": [
+            "Tree of Knowledge"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99363001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": 50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3
+  ]
+}

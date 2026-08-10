@@ -1,0 +1,74 @@
+# 身份: scripts/read_formation_once.py SIFT 全库识别 (servants/all)
+# 技能: 卡面直读确认（OCR 轮播中；数字识别仍不稳，已人工对齐 10/5/2 等）
+name: formation_auto_the_rock
+quest_id: 1000511
+phase: 1
+seed: 42
+max_turns: 40
+ignore_enemy_damage: false
+enable_enemy_damage: true
+runs: 1
+mystic_code: 20
+mc_skill_level: 10
+servants:
+- collection: 418
+  skill_levels:
+  - 10
+  - 5
+  - 2
+  np_level: 1
+  use_max_stats: false
+  atk: 13861
+  hp: 17250
+  level: 100
+- collection: 284
+  skill_levels:
+  - 2
+  - 1
+  - 0
+  np_level: 1
+  use_max_stats: false
+  atk: 9306
+  hp: 11475
+  level: 60
+- collection: 355
+  skill_levels:
+  - 10
+  - 10
+  - 10
+  np_level: 1
+  use_max_stats: false
+  atk: 19687
+  hp: 16904
+  level: 120
+  is_support: true
+- collection: 385
+  skill_levels:
+  - 1
+  - 1
+  - 1
+  np_level: 1
+  use_max_stats: false
+  atk: 12901
+  hp: 13297
+  level: 90
+- collection: 37
+  skill_levels:
+  - 6
+  - 2
+  - 2
+  np_level: 1
+  use_max_stats: false
+  atk: 11118
+  hp: 14969
+  level: 90
+- collection: 2
+  skill_levels:
+  - 2
+  - 1
+  - 0
+  np_level: 1
+  use_max_stats: false
+  atk: 9346
+  hp: 12661
+  level: 70

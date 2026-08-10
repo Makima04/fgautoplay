@@ -1,0 +1,58 @@
+# 助战选择策略（通用打法可改 target / 等级 / 技能）
+# 当前默认：狂战士 伊吹童子（泳装，No.355）
+
+enabled: true
+
+# 职阶筛选：all|saber|archer|lancer|rider|caster|assassin|berserker|extra|mix|join
+class_filter: berserker
+
+# 目标从者（对应 assets/templates/servants/<id>/ 下的 face/status 模板）
+servant_id: ibuki_douji_berserker
+servant_name: 伊吹童子
+# Atlas 图鉴编号：用于 servants/all/{collection}_* 补充 SIFT 脸 + 技能缓存 collection
+collection: 355
+# 同时加载 all/ 下同编号 face（泳装伊吹等跨目录对齐）
+use_all_faces: true
+
+# 匹配阈值
+# 脸：SIFT 用 inlier 比、ORB 用 good/40；TM 回退用 0–1 CCOEFF
+# 职阶已 class_filter 点选，脸不必再区分剑/狂
+face_threshold: 0.50
+# 从者脸：sift | orb | auto（SIFT→ORB→TM）| tm
+face_match_method: auto
+# 职阶栏：SIFT/ORB 特征匹配；auto=先SIFT再ORB
+class_match_method: auto
+class_threshold: 0.45
+# TM 回退时的多尺度（特征匹配自带尺度）
+face_scales: [0.45, 0.55, 0.70, 0.85, 1.0, 1.15, 1.30, 1.50]
+
+# 等级 / 技能要求（0 表示不检查该项）
+min_level: 80
+# 三个技能最低等级；null 或 [] 表示不检查技能
+skill_min: [6, 6, 6]
+# true：等级/技能读失败则跳过该助战；false：读失败仍可按脸选（需 conf 更高）
+require_stats: false
+
+# 列表区域与滚动（逻辑 1920×1080）
+list_roi: [30, 190, 1700, 850]
+# 头像列 ROI（列表左侧大立绘区，略加宽）
+face_column_roi: [20, 190, 320, 880]
+# 单次滑动：手指上滑看下面 → 更慢，避免糊帧 / OCR 失败
+# 助战列表技能直接从行内读（read_skills_from_row），不长按详情
+scroll:
+  start: [700, 820]
+  end: [700, 420]
+  duration_ms: 950
+  # 滑动后等待列表稳定再截图
+  settle_sec: 1.15
+  max_scrolls_per_refresh: 8
+
+# 整表刷完仍没有 → 点「列表更新」，最多刷新次数
+max_list_refresh: 3
+refresh_settle_sec: 1.5
+
+# 职阶栏 ROI（加宽含右侧「合」）
+class_bar_roi: [20, 100, 1000, 100]
+
+# 点击从者后等待进入编队
+after_select_sec: 1.0

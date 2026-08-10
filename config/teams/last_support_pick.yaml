@@ -1,0 +1,10 @@
+# story 选助战列表采样
+success: true
+servant_id: ibuki_douji_berserker
+collection: 355
+level: 77
+skills:
+- 7
+- 10
+- 1
+confidence: 0.9893939393939395

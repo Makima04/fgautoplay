@@ -1,0 +1,100 @@
+{
+  "quest_id": 1000511,
+  "phase": 3,
+  "name": "The Rock",
+  "recommendLv": "56",
+  "consume": 20,
+  "warId": 105,
+  "bond": 1150,
+  "exp": 26740,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 2,
+      "enemies": [
+        {
+          "name": "Beowulf",
+          "lv": 50,
+          "hp": 158175,
+          "atk": 7001,
+          "className": "berserker",
+          "classId": 7,
+          "attribute": "earth",
+          "deathRate": 2,
+          "criticalRate": 100,
+          "chargeTurn": 5,
+          "roleType": "servant",
+          "traits": [
+            "canBeInBattle",
+            "unknown",
+            "genderMale",
+            "attributeEarth",
+            "skyOrEarthServant",
+            "skyOrEarthExceptPseudoAndDemiServant",
+            "alignmentChaotic",
+            "alignmentGood",
+            "weakToEnumaElish",
+            "servant",
+            "humanoid",
+            "fourStarServant",
+            "brynhildsBeloved",
+            "king",
+            "hominidaeServant",
+            "standardClassServant",
+            "classBerserker"
+          ],
+          "skills": [
+            "Berserk A",
+            "Intuition B"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Faces/f_7008001.png",
+          "serverMod": {
+            "tdRate": 800,
+            "tdAttackRate": 800,
+            "starRate": 0
+          }
+        },
+        {
+          "name": "Great Dragon",
+          "lv": 25,
+          "hp": 92743,
+          "atk": 3057,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 2,
+          "criticalRate": 150,
+          "chargeTurn": 5,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "dragonType",
+            "dragon",
+            "superGiant",
+            "classRider"
+          ],
+          "skills": [
+            "Dragon Spirit"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99326301.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3,
+    4
+  ]
+}

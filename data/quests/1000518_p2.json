@@ -1,0 +1,222 @@
+{
+  "quest_id": 1000518,
+  "phase": 2,
+  "name": "The Killing Fields",
+  "recommendLv": "58",
+  "consume": 20,
+  "warId": 105,
+  "bond": 1190,
+  "exp": 29020,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Wyvern Dread A",
+          "lv": 37,
+          "hp": 12746,
+          "atk": 5877,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Teeth Gnashing"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325001.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Wyvern Dread B",
+          "lv": 37,
+          "hp": 12746,
+          "atk": 5877,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Teeth Gnashing"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325001.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Wyvern Dread C",
+          "lv": 37,
+          "hp": 50985,
+          "atk": 5877,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 500,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Teeth Gnashing"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325001.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "enemy_count": 3,
+      "enemies": [
+        {
+          "name": "Wyvern Evil A",
+          "lv": 38,
+          "hp": 29491,
+          "atk": 7295,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 200,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Hovering"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325005.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Wyvern Evil B",
+          "lv": 41,
+          "hp": 69069,
+          "atk": 7813,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 200,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "danger",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Hovering"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325005.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        },
+        {
+          "name": "Wyvern Evil C",
+          "lv": 38,
+          "hp": 29491,
+          "atk": 7295,
+          "className": "rider",
+          "classId": 4,
+          "attribute": "earth",
+          "deathRate": 200,
+          "criticalRate": 300,
+          "chargeTurn": 5,
+          "roleType": "normal",
+          "traits": [
+            "canBeInBattle",
+            "notBasedOnServant",
+            "attributeEarth",
+            "demonBeast",
+            "wyvern",
+            "dragon",
+            "classRider"
+          ],
+          "skills": [
+            "Hovering"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Enemys/99325005.png",
+          "serverMod": {
+            "tdRate": 1100,
+            "tdAttackRate": 1100,
+            "starRate": 100
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2,
+    3,
+    4
+  ]
+}

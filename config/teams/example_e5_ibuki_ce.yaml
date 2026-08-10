@@ -1,0 +1,25 @@
+# E5 early example with Kaleidoscope CE + Chaldea Combat Uniform MC
+# Usage:
+#   python scripts/simulate_battle.py --team config/teams/example_e5_ibuki_ce.yaml
+
+name: example_e5_ibuki_ce
+quest_id: 1000501
+phase: 1
+
+seed: 42
+max_turns: 30
+ignore_enemy_damage: false
+enable_enemy_damage: true
+runs: 1
+
+mystic_code: 20
+mc_skill_level: 10
+
+servants:
+  - collection: 355
+    skill_levels: [10, 10, 10]
+    np_level: 1
+    use_max_stats: true
+    ce: 40                 # Kaleidoscope (data/ce/40_kaleidoscope.json)
+    ce_mlb: true           # 100% starting NP
+    ce_level: 100

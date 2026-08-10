@@ -81,6 +81,21 @@ class AdbDevice:
         """
         serial = self.serial
         try:
+            # 优先使用项目内 tools/platform-tools/adb，避免依赖系统全局安装
+            # Prefer project-local platform-tools so a system adb is optional.
+            try:
+                from core.device.adb_bootstrap import ensure_adb
+
+                adb_bin = ensure_adb(download_if_missing=True)
+                logger.debug("using adb binary: {}", adb_bin)
+            except Exception as boot_exc:  # noqa: BLE001
+                # 若本机已有 adb server 在 5037，纯协议客户端仍可能成功
+                logger.warning(
+                    "项目 adb 准备失败，尝试直连已有 server / "
+                    "project adb bootstrap failed, try existing server: {}",
+                    boot_exc,
+                )
+
             # AdbClient 指向本机 adb server（默认 127.0.0.1:5037）
             # AdbClient talks to the local adb server, not the emulator port.
             self._client = adbutils.AdbClient(host="127.0.0.1", port=5037)
@@ -254,19 +269,65 @@ class AdbDevice:
     # ------------------------------------------------------------------
 
     def tap(self, x: int, y: int) -> None:
-        """在物理像素坐标点击 / Tap at physical pixel coordinates.
+        """在物理像素坐标短按。
 
-        Args:
-            x: 设备像素 x。
-            y: 设备像素 y。
+        优先 ``input tap`` / 极短 swipe，避免 adbutils ``click`` 在部分模拟器上
+        按住过长，导致 FGO 指令卡弹出「状态/宝具详情」而非选卡。
         """
         device = self._require_device()
+        ix, iy = int(x), int(y)
         try:
-            device.click(int(x), int(y))
-            logger.debug("tap ({}, {})", int(x), int(y))
+            # 极短同点 swipe ≈ 短按（约 50ms），比 device.click 更稳
+            try:
+                device.shell(f"input swipe {ix} {iy} {ix} {iy} 50")
+            except Exception:
+                device.shell(f"input tap {ix} {iy}")
+            logger.debug("tap ({}, {})", ix, iy)
         except Exception as exc:
-            logger.error("点击失败 / tap failed at ({}, {}): {}", x, y, exc)
-            raise DeviceError(f"点击失败 / tap failed at ({x}, {y}): {exc}") from exc
+            try:
+                device.click(ix, iy)
+                logger.debug("tap fallback click ({}, {})", ix, iy)
+            except Exception as exc2:
+                logger.error(
+                    "点击失败 / tap failed at ({}, {}): {} / {}", ix, iy, exc, exc2
+                )
+                raise DeviceError(
+                    f"点击失败 / tap failed at ({ix}, {iy}): {exc2}"
+                ) from exc2
+
+    def long_press(self, x: int, y: int, duration_ms: int = 900) -> None:
+        """物理像素长按（同点 swipe 模拟）。
+
+        Args:
+            x, y: 设备像素坐标。
+            duration_ms: 按住时长（毫秒）。
+        """
+        device = self._require_device()
+        duration_s = max(0.05, float(duration_ms) / 1000.0)
+        try:
+            # 同点滑动 = 长按；adbutils duration 单位为秒
+            device.swipe(int(x), int(y), int(x), int(y), duration_s)
+            logger.debug("long_press ({}, {}) {}ms", int(x), int(y), duration_ms)
+        except Exception as exc:
+            # 回退 shell input swipe
+            try:
+                device.shell(
+                    f"input swipe {int(x)} {int(y)} {int(x)} {int(y)} {int(duration_ms)}"
+                )
+                logger.debug(
+                    "long_press shell ({}, {}) {}ms", int(x), int(y), duration_ms
+                )
+            except Exception as exc2:
+                logger.error(
+                    "长按失败 / long_press failed at ({}, {}): {} / {}",
+                    x,
+                    y,
+                    exc,
+                    exc2,
+                )
+                raise DeviceError(
+                    f"长按失败 / long_press failed at ({x}, {y}): {exc2}"
+                ) from exc2
 
     def swipe(
         self,

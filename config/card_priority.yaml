@@ -36,6 +36,11 @@ crit_star_weight: 0.5  # 每颗暴击星加分
 
 # 职阶克制加成（若可检测）
 class_advantage_bonus: 15.0
+# 职阶被克惩罚（避免选被克制的牌）
+class_disadvantage_penalty: 20.0
+# 属性（天地人星兽）克制
+attribute_advantage_bonus: 8.0
+attribute_disadvantage_penalty: 10.0
 
 # 选卡数量
 select_count: 3

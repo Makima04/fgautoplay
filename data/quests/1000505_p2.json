@@ -1,0 +1,69 @@
+{
+  "quest_id": 1000505,
+  "phase": 2,
+  "name": "Cool Hand Florence",
+  "recommendLv": "52",
+  "consume": 19,
+  "warId": 105,
+  "bond": 1070,
+  "exp": 22420,
+  "stages": [
+    {
+      "wave": 1,
+      "enemy_count": 1,
+      "enemies": [
+        {
+          "name": "Karna",
+          "lv": 62,
+          "hp": 166611,
+          "atk": 7743,
+          "className": "lancer",
+          "classId": 3,
+          "attribute": "sky",
+          "deathRate": 2,
+          "criticalRate": 100,
+          "chargeTurn": 4,
+          "roleType": "servant",
+          "traits": [
+            "canBeInBattle",
+            "unknown",
+            "genderMale",
+            "attributeSky",
+            "skyOrEarthServant",
+            "skyOrEarthExceptPseudoAndDemiServant",
+            "servantsWithSkyAttribute",
+            "alignmentLawful",
+            "alignmentGood",
+            "weakToEnumaElish",
+            "servant",
+            "humanoid",
+            "fiveStarServant",
+            "divine",
+            "riding",
+            "divineOrDemonOrUndead",
+            "brynhildsBeloved",
+            "hominidaeServant",
+            "hasCostume",
+            "standardClassServant",
+            "classLancer"
+          ],
+          "skills": [
+            "Knowledge of the Deprived A",
+            "Mana Burst (Flame) A"
+          ],
+          "noblePhantasm": null,
+          "face": "https://static.atlasacademy.io/JP/Faces/f_3004001.png",
+          "serverMod": {
+            "tdRate": 1000,
+            "tdAttackRate": 1000,
+            "starRate": -50
+          }
+        }
+      ]
+    }
+  ],
+  "phasesWithEnemies": [
+    1,
+    2
+  ]
+}

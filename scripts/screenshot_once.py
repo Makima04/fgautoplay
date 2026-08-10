@@ -27,6 +27,16 @@ def main() -> int:
         default=None,
         help="输出路径（默认 assets/debug/screenshot_时间戳.png）",
     )
+    parser.add_argument(
+        "--raw",
+        action="store_true",
+        help="保存设备原始分辨率（默认按配置归一化到逻辑分辨率）",
+    )
+    parser.add_argument(
+        "--logic",
+        action="store_true",
+        help="强制保存逻辑分辨率截图（1920×1080 等）",
+    )
     args = parser.parse_args()
 
     import cv2
@@ -42,7 +52,25 @@ def main() -> int:
 
     try:
         controller.connect()
-        image = controller.screenshot()
+        if args.raw:
+            image = controller.screenshot_raw()
+        elif args.logic:
+            image = controller.screenshot_logic()
+        else:
+            image = controller.screenshot()
+        mapper = controller.get_mapper()
+        log.info("分辨率匹配: {}", mapper.describe())
+        # 校验点击映射（逻辑中心 → 设备）
+        cx, cy = controller.logic_to_device(
+            controller.get_logic_size()[0] // 2,
+            controller.get_logic_size()[1] // 2,
+        )
+        log.info(
+            "逻辑中心 → 设备像素: ({}, {}) / device size {}",
+            cx,
+            cy,
+            controller.get_device_size(),
+        )
     except Exception as exc:
         log.error("截图失败: {}", exc)
         return 1

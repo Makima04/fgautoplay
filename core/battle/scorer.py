@@ -41,6 +41,9 @@ DEFAULT_CHAIN_BONUSES: dict[str, Any] = {
 
 DEFAULT_CRIT_STAR_WEIGHT: float = 0.5
 DEFAULT_CLASS_ADVANTAGE_BONUS: float = 15.0
+DEFAULT_CLASS_DISADVANTAGE_PENALTY: float = 20.0
+DEFAULT_ATTRIBUTE_ADVANTAGE_BONUS: float = 8.0
+DEFAULT_ATTRIBUTE_DISADVANTAGE_PENALTY: float = 10.0
 DEFAULT_SELECT_COUNT: int = 3
 
 
@@ -103,6 +106,22 @@ class CardScorer:
         self.class_advantage_bonus: float = float(
             cfg.get("class_advantage_bonus", DEFAULT_CLASS_ADVANTAGE_BONUS)
         )
+        self.class_disadvantage_penalty: float = float(
+            cfg.get(
+                "class_disadvantage_penalty", DEFAULT_CLASS_DISADVANTAGE_PENALTY
+            )
+        )
+        self.attribute_advantage_bonus: float = float(
+            cfg.get(
+                "attribute_advantage_bonus", DEFAULT_ATTRIBUTE_ADVANTAGE_BONUS
+            )
+        )
+        self.attribute_disadvantage_penalty: float = float(
+            cfg.get(
+                "attribute_disadvantage_penalty",
+                DEFAULT_ATTRIBUTE_DISADVANTAGE_PENALTY,
+            )
+        )
         self.select_count: int = int(cfg.get("select_count", DEFAULT_SELECT_COUNT))
 
     def _servant_multiplier(self, servant_id: str | None) -> float:
@@ -120,7 +139,7 @@ class CardScorer:
 
         Single-card score:
         ``color_weight * servant_priority + np_bonus + crit_stars * weight
-        + class_advantage``.
+        + class/attribute advantage − disadvantages``.
 
         Args:
             card: 标准化卡信息 / Normalized card info.
@@ -137,14 +156,22 @@ class CardScorer:
         np_part = self.np_card_bonus if card.is_np else 0.0
         crit_part = float(card.crit_stars) * self.crit_star_weight
         class_part = self.class_advantage_bonus if card.class_advantage else 0.0
+        if getattr(card, "class_disadvantage", False):
+            class_part -= self.class_disadvantage_penalty
+        attr_part = 0.0
+        if getattr(card, "attribute_advantage", False):
+            attr_part += self.attribute_advantage_bonus
+        if getattr(card, "attribute_disadvantage", False):
+            attr_part -= self.attribute_disadvantage_penalty
 
-        total = color_part + np_part + crit_part + class_part
+        total = color_part + np_part + crit_part + class_part + attr_part
         prefix = f"card{card.index}"
         breakdown: dict[str, float] = {
             f"{prefix}_color_x_servant": color_part,
             f"{prefix}_np": np_part,
             f"{prefix}_crit": crit_part,
             f"{prefix}_class": class_part,
+            f"{prefix}_attr": attr_part,
             f"{prefix}_total": total,
         }
         return total, breakdown

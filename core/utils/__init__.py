@@ -23,6 +23,7 @@ from core.utils.geometry import (
     scale_rect,
 )
 from core.utils.logger import get_logger, setup_logger
+from core.utils.resolution import ResolutionMapper, normalize_to_logic
 
 __all__ = [
     # config
@@ -44,4 +45,7 @@ __all__ = [
     "clamp_point",
     "scale_point",
     "scale_rect",
+    # resolution matching
+    "ResolutionMapper",
+    "normalize_to_logic",
 ]

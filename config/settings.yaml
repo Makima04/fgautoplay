@@ -1,9 +1,9 @@
 # 全局设置：设备连接、逻辑分辨率、通用视觉参数、指令卡 ROI
 
 device:
-  # ADB 连接，例如 127.0.0.1:16384 (MuMu) / 127.0.0.1:5555 (雷电)
+  # ADB 连接：BlueStacks 默认 5555；MuMu 常见 16384；雷电常见 5555
   adb_host: "127.0.0.1"
-  adb_port: 16384
+  adb_port: 5555
   # 也可使用完整 serial，若设置则优先于 host:port
   adb_serial: null
   # 连接超时（秒）
@@ -11,10 +11,22 @@ device:
   # 截图重试次数
   screenshot_retries: 3
 
-# 逻辑设计分辨率（业务坐标一律基于此，设备层负责映射到实际截图）
+# 坐标与分辨率（多分辨率统一策略）
+# - design_* / width×height：模板、YAML、硬编码点的唯一标定画布（保持 1920×1080）
+# - auto: 连接后读取模拟器真实分辨率（1280/1920/2560…），仅用于点击映射
+# - normalize_screenshot: true → 截图默认压到 design，匹配/ROI 不感知设备分辨率
+#   false 仅用于调试/裁原图模板（业务路径请保持 true）
 logic_resolution:
   width: 1920
   height: 1080
+  design_width: 1920
+  design_height: 1080
+  auto: true
+  auto_resolution: true
+  # stretch: 轴独立缩放（同 16:9 即纯比例，推荐）
+  # letterbox: 等比 + 黑边（非 16:9 时用）
+  scale_mode: stretch
+  normalize_screenshot: true
 
 # 点击随机偏移（逻辑坐标像素），降低机械特征
 click:
@@ -31,13 +43,13 @@ card_rois:
   - [1080, 620, 280, 320]  # card 3
   - [1400, 620, 280, 320]  # card 4
 
-# 指令卡点击中心点（逻辑坐标），可与 ROI 中心一致
+# 指令卡点击：中下部色带（1920×1080）；偏上易开状态面板，偏右易点到返回
 card_click_points:
-  - [260, 780]
-  - [580, 780]
-  - [900, 780]
-  - [1220, 780]
-  - [1540, 780]
+  - [280, 850]
+  - [560, 850]
+  - [840, 850]
+  - [1120, 850]
+  - [1400, 850]
 
 # 结算界面可选点击点（逻辑坐标）；无模板命中时的回退
 result:
@@ -54,9 +66,9 @@ vision:
 # 主循环
 loop:
   # 状态机 tick 间隔（秒）
-  tick_interval: 0.5
-  # 连续 UNKNOWN 次数达到后进入 ERROR
-  max_unknown_count: 20
+  tick_interval: 0.8
+  # 连续 UNKNOWN 次数达到后进入 ERROR（进本/剧情界面多，放宽）
+  max_unknown_count: 80
 
 # 日志
 logging:
@@ -64,5 +76,64 @@ logging:
   # 可选：日志文件路径，null 表示仅控制台
   file: null
 
-# 预留：是否在主页尝试自动进本（核心框架未实现完整刷本）
-auto_start_battle: false
+# 主页自动点「下一个」主线并推进地图/助战/战斗
+auto_start_battle: true
+
+# 主线导航
+navigation:
+  enabled: true
+  match_threshold: 0.72
+  # 目标副本小图匹配阈值（列表 ROI 内）
+  story_match_threshold: 0.78
+  # 地图轻拖次数上限（单次 ≤150px）；进图后「下一个」通常已可见，优先截图识别
+  max_map_drags: 4
+  max_list_scrolls: 12
+  # 队伍确认页：读身份+卡面 ATK/HP/等级并导出 YAML（不长按详情）
+  read_party_on_confirm: true
+  party_team_out: config/teams/story_live.yaml
+  # 战斗：技能效果启发式 + 真实宝具槽 + 职阶/属性克制选卡
+  use_battle_skills: true
+  prefer_np_cards: true
+  # skill_mode: auto | all | script | off
+  #   auto  = 按技能效果优先级（充 NP / 加攻 / 色卡…）
+  #   all   = 旧行为前排 9 技能全点
+  #   script = 读队伍 YAML battle.skill_script
+  skill_mode: auto
+  use_class_advantage: true
+  use_attribute_advantage: true
+  # 宝具槽（逻辑 1920×1080，指令卡展开后上方）
+  np_clicks:
+    - [682, 270]
+    - [960, 270]
+    - [1238, 270]
+  np_rois:
+    - [580, 160, 200, 220]
+    - [860, 160, 200, 220]
+    - [1140, 160, 200, 220]
+  np_ready_color_ratio: 0.32
+  np_ready_v_min: 95
+  # 主页右侧副本列表 ROI [x, y, w, h] 逻辑 1920×1080
+  quest_list_roi: [950, 100, 950, 900]
+  # 目标副本识别模板（优先序：越独特越靠前）
+  target_story_templates:
+    - ui.story_e5_title      # 「合众为一」
+    - ui.story_e5_subtitle   # 「北美神话大战」
+    - ui.story_e5_banner     # 整条紫色条目
+    - ui.story_e5_crest      # 左侧紫徽
+  clicks:
+    story_banner: [1380, 320]   # 合众为一条目中心（仅极端回退）
+    next_quest_label: [1150, 190]
+    attack: [1700, 905]   # 攻击圆钮中心（2560 实机标定 design）
+    support_first: [500, 400]
+    party_start: [1700, 1000]
+    quest_start: [1400, 950]
+    result_center: [960, 980]
+    result_next: [1400, 980]
+    dialog_skip: [1800, 60]
+    map_center: [960, 540]
+    menu: [1760, 1000]
+
+# 助战策略见 config/support.yaml（职阶/从者/等级/技能/慢滑/列表更新）
+
+# 主循环稍放宽 UNKNOWN 上限（进本过程界面多）
+# loop.max_unknown_count 在下方

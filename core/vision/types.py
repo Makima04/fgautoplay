@@ -27,6 +27,7 @@ class GameState(str, Enum):
     ERROR = "error"
     # 预留给后续扩展 / Reserved for future
     SUPPORT = "support"
+    FORMATION = "formation"  # 队伍确认 / Formation
     AP_RECOVER = "ap_recover"
 
 

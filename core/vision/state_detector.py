@@ -33,6 +33,12 @@ _DEFAULT_STATE_TEMPLATES: dict[GameState, list[tuple[str, str]]] = {
         ("states.home", "states/home.png"),
         ("states.home_menu", "states/home_menu.png"),
         ("ui.home_menu", "ui/home_menu.png"),
+        ("ui.home_ap", "ui/home_ap.png"),
+        ("ui.home_reward", "ui/home_reward.png"),
+        ("ui.home_notify", "ui/home_notify.png"),
+        ("ui.next_quest_label", "ui/next_quest_label.png"),
+        ("ui.story_e5_title", "ui/story_e5_title.png"),
+        ("ui.story_e5_banner", "ui/story_e5_banner.png"),
     ],
 }
 

@@ -121,6 +121,10 @@ class TemplateMatcher:
     Templates are registered by name; paths are relative to ``templates_dir``.
     缺失模板不会导致崩溃：匹配时返回 ``found=False``。
     Missing templates do not crash — match returns ``found=False``.
+
+    **约定：** 模板按 ``design_size``（默认 1920×1080）裁切；主路径截图
+    也已归一化到 design，匹配时 scale≈1。若传入非 design 尺寸图（原图调试），
+    会按 ``image_size / design_size`` 缩放模板作为兼容回退。
     """
 
     def __init__(
@@ -128,10 +132,15 @@ class TemplateMatcher:
         templates_dir: Path | str,
         thresholds: dict[str, Any] | None = None,
         method: int = cv2.TM_CCOEFF_NORMED,
+        design_size: tuple[int, int] = (1920, 1080),
     ) -> None:
         self.templates_dir = Path(templates_dir)
         self.thresholds: dict[str, Any] = dict(thresholds) if thresholds else {}
         self.method = method
+        self.design_size: tuple[int, int] = (
+            int(design_size[0]),
+            int(design_size[1]),
+        )
         # name -> BGR/gray ndarray (as loaded)
         self._templates: dict[str, np.ndarray] = {}
         # name -> relative path (for diagnostics)
@@ -239,6 +248,8 @@ class TemplateMatcher:
             else _lookup_threshold(self.thresholds, template_name)
         )
 
+        # 主路径：image 已是 design 尺寸，ROI 也是设计/同图像素坐标。
+        # 回退：非 design 原图时按比例缩放模板（模板假定按 design 裁切）。
         crop, off_x, off_y = _crop_roi(image, roi)
         if crop is None or crop.size == 0:
             return _not_found(template_name)
@@ -247,17 +258,38 @@ class TemplateMatcher:
         gray_img = _to_gray(crop)
         gray_tmpl = _to_gray(tmpl)
 
+        full_h, full_w = image.shape[:2]
+        dw, dh = self.design_size
+        scale = 1.0
+        if dw > 0 and dh > 0 and full_w > 0 and full_h > 0:
+            if (full_w, full_h) != (dw, dh):
+                scale_x = float(full_w) / float(dw)
+                scale_y = float(full_h) / float(dh)
+                scale = (
+                    (scale_x + scale_y) * 0.5
+                    if abs(scale_x - scale_y) > 0.02
+                    else scale_x
+                )
+
+        th0, tw0 = gray_tmpl.shape[:2]
+        if abs(scale - 1.0) > 0.02 and th0 >= 1 and tw0 >= 1:
+            nw = max(1, int(round(tw0 * scale)))
+            nh = max(1, int(round(th0 * scale)))
+            interp = cv2.INTER_AREA if scale < 1.0 else cv2.INTER_CUBIC
+            gray_tmpl = cv2.resize(gray_tmpl, (nw, nh), interpolation=interp)
+
         th, tw = gray_tmpl.shape[:2]
         ih, iw = gray_img.shape[:2]
         if th > ih or tw > iw or th < 1 or tw < 1:
             log.debug(
                 "模板大于搜索区域或尺寸非法 / Template larger than search region "
-                "or invalid size: {} tmpl={}x{} region={}x{}",
+                "or invalid size: {} tmpl={}x{} region={}x{} scale={:.3f}",
                 template_name,
                 tw,
                 th,
                 iw,
                 ih,
+                scale,
             )
             return _not_found(template_name)
 
