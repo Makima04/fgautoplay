@@ -12,7 +12,7 @@ from core.utils.config import get_project_root
 from core.utils.logger import get_logger
 from core.vision.card_detector import CardDetector
 from core.vision.matcher import DEFAULT_MATCH_THRESHOLD, TemplateMatcher
-from core.vision.state_detector import StateDetector
+from core.vision.screen_classifier import ScreenClassifier, ScreenState
 from core.vision.types import CommandCard, GameState, VisionFrame
 
 log = get_logger("vision.engine")
@@ -97,9 +97,10 @@ class VisionEngine:
         # 自动加载 templates/ 下所有图片为 name=dir.stem
         self._autoload_templates()
 
-        self.state_detector = StateDetector(
+        self.screen_classifier = ScreenClassifier(
             matcher=self.matcher,
-            thresholds=self.thresholds,
+            templates_dir=self.templates_dir,
+            logic_size=self.logic_size,
         )
 
         card_rois = self.settings.get("card_rois") or []
@@ -180,8 +181,19 @@ class VisionEngine:
 
     def detect_state(self, image: np.ndarray) -> GameState:
         """仅检测界面状态 / Detect UI state only."""
-        state, _, _ = self.state_detector.detect(image)
-        return state
+        observation = self.screen_classifier.classify(image)
+        return self._game_state_from_screen(observation.state)
+
+    @staticmethod
+    def _game_state_from_screen(state: ScreenState) -> GameState:
+        """Project detailed screen observations onto the coarse public state."""
+        if state in (ScreenState.BATTLE_COMMAND, ScreenState.BATTLE_SKILL):
+            return GameState.BATTLE_COMMAND
+        if state == ScreenState.RESULT:
+            return GameState.RESULT
+        if state == ScreenState.HOME:
+            return GameState.HOME
+        return GameState.UNKNOWN
 
     def detect_cards(self, image: np.ndarray) -> list[CommandCard]:
         """仅检测指令卡 / Detect command cards only."""
@@ -243,10 +255,13 @@ class VisionEngine:
         ih, iw = image.shape[:2]
         image_size = (iw, ih)
 
-        state, conf, matches = self.state_detector.detect(image)
+        observation = self.screen_classifier.classify(image)
+        state = self._game_state_from_screen(observation.state)
+        conf = observation.confidence
+        matches: dict[str, Any] = {}
         cards: list[CommandCard] = []
 
-        if state == GameState.BATTLE_COMMAND:
+        if observation.state == ScreenState.BATTLE_COMMAND:
             cards = self.card_detector.detect(image)
 
         if self._debug and matches:

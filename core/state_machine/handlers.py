@@ -389,6 +389,14 @@ class UnknownHandler(StateHandler):
                     ctx.last_image, vision_state=_vision_state_str(frame)
                 )
                 logger.info("UNKNOWN 导航 / nav tick: {}", action)
+                flow_state = _state_after_story_tick(story)
+                if flow_state is not None:
+                    if flow_state == State.ERROR:
+                        ctx.extra["error_reason"] = str(
+                            getattr(story, "last_action", action) or action
+                        )
+                    ctx.unknown_count = 0
+                    return flow_state
                 time.sleep(0.4)
                 frame = ctx.capture_and_analyze()
                 detected = _frame_state(frame)
@@ -426,7 +434,12 @@ def _ensure_story(ctx: StateContext) -> Any:
 
         matcher = getattr(ctx.vision, "matcher", None) if ctx.vision else None
         nav = NavigationActions(ctx.device, matcher=matcher, settings=ctx.settings)
-        story = StoryFlowController(nav, settings=ctx.settings)
+        classifier = getattr(ctx.vision, "screen_classifier", None)
+        story = StoryFlowController(
+            nav,
+            settings=ctx.settings,
+            classifier=classifier,
+        )
         ctx.extra["story"] = story
         ctx.extra["nav"] = nav
         logger.info("StoryFlowController 已创建 / story flow ready")
@@ -441,6 +454,20 @@ def _vision_state_str(frame: Any) -> str:
         return ""
     st = getattr(frame, "state", None)
     return str(getattr(st, "value", st) or "").lower()
+
+
+def _state_after_story_tick(story: Any) -> State | None:
+    """Map the flow controller's durable phase to the coarse top-level FSM."""
+    phase = str(getattr(story, "phase", "") or "")
+    if phase == "battle":
+        return State.BATTLE_COMMAND
+    if phase == "result":
+        return State.RESULT
+    if phase == "home":
+        return State.HOME
+    if phase == "error":
+        return State.ERROR
+    return None
 
 
 class HomeHandler(StateHandler):
@@ -543,57 +570,14 @@ class BattleCommandHandler(StateHandler):
     def on_enter(self, ctx: StateContext) -> None:
         logger.info("进入 BATTLE_COMMAND / enter BATTLE_COMMAND")
         ctx.unknown_count = 0
-        # 防止同一帧重复出卡 / avoid re-picking on the same frame
-        ctx.extra["battle_acted"] = False
-
-    def on_exit(self, ctx: StateContext) -> None:
-        ctx.extra["battle_acted"] = False
 
     def update(self, ctx: StateContext) -> State | None:
-        # 若本轮已点击，重新识别等待界面变化
-        # After acting, re-detect until UI leaves command phase
-        if ctx.extra.get("battle_acted"):
-            try:
-                frame = ctx.capture_and_analyze()
-            except Exception as exc:
-                logger.warning(
-                    "BATTLE_COMMAND 等待态分析失败 / wait analyze failed: {}",
-                    exc,
-                )
-                return State.UNKNOWN
-
-            detected = _frame_state(frame)
-            if detected == State.BATTLE_COMMAND:
-                # 仍在指令界面（动画/延迟）→ 再等一轮
-                # Still on command screen (anim/lag) → wait another tick
-                logger.debug(
-                    "出卡后仍在 BATTLE_COMMAND，继续等待 / "
-                    "still battle_command after pick"
-                )
-                return None
-            if detected == State.INIT:
-                return State.UNKNOWN
-            logger.info(
-                "出卡后界面变化 → {} / after pick → {}",
-                detected.value,
-                detected.value,
-            )
-            return detected
-
-        # 首次进入或尚未出卡：用 last_frame 或重新检测
-        # First enter or not yet acted: use last_frame or re-detect
-        frame = ctx.last_frame
+        try:
+            frame = ctx.capture_and_analyze()
+        except Exception as exc:
+            logger.warning("BATTLE_COMMAND 分析失败 / analyze failed: {}", exc)
+            return None
         cards = _frame_cards(frame)
-        if not cards:
-            try:
-                frame = ctx.capture_and_analyze()
-            except Exception as exc:
-                logger.warning(
-                    "BATTLE_COMMAND 分析失败 / analyze failed: {}",
-                    exc,
-                )
-                return State.UNKNOWN
-            cards = _frame_cards(frame)
 
         detected = _frame_state(frame)
         if detected not in (State.BATTLE_COMMAND, State.UNKNOWN, State.INIT):
@@ -621,12 +605,19 @@ class BattleCommandHandler(StateHandler):
                         ctx.last_image, vision_state=_vision_state_str(frame)
                     )
                     logger.info("BATTLE 实为 {}，tick: {}", obs.state.value, action)
-                    ctx.extra["battle_acted"] = True
+                    flow_state = _state_after_story_tick(story)
+                    if flow_state is not None:
+                        if flow_state == State.ERROR:
+                            ctx.extra["error_reason"] = str(
+                                getattr(story, "last_action", action) or action
+                            )
+                        return flow_state
+                    if detected not in (State.UNKNOWN, State.INIT):
+                        return detected
                     return State.UNKNOWN
                 action = story.act_battle(ctx.last_image)
                 logger.info("BATTLE 导航 / battle nav: {}", action)
-                ctx.extra["battle_acted"] = True
-                return State.UNKNOWN
+                return None
             except Exception as exc:
                 logger.warning("BATTLE 导航失败，回退评分选卡: {}", exc)
 
@@ -642,16 +633,14 @@ class BattleCommandHandler(StateHandler):
             logger.warning(
                 "battle 未设置，跳过选卡点击 / battle is None, skip pick"
             )
-            ctx.extra["battle_acted"] = True
-            return State.UNKNOWN
+            return None
 
         ordered = _select_cards_via_battle(ctx.battle, cards)
         if not ordered:
             logger.warning(
                 "选卡结果为空，跳过点击 / empty select result, skip click"
             )
-            ctx.extra["battle_acted"] = True
-            return State.UNKNOWN
+            return None
 
         n_clicked = _click_cards(ctx, ordered)
         logger.info(
@@ -661,8 +650,7 @@ class BattleCommandHandler(StateHandler):
             n_clicked,
             len(ordered),
         )
-        ctx.extra["battle_acted"] = True
-        return State.UNKNOWN
+        return None
 
 
 class ResultHandler(StateHandler):

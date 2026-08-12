@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import cv2
 import numpy as np
@@ -21,9 +21,13 @@ from core.battle.live_policy import (  # noqa: E402
     SkillPlanItem,
 )
 from core.navigation.actions import NavigationActions
-from core.navigation.flow import StoryFlowController  # noqa: E402
+from core.navigation.flow import BattlePhase, StoryFlowController  # noqa: E402
+from core.state_machine.context import StateContext  # noqa: E402
+from core.state_machine.handlers import BattleCommandHandler, UnknownHandler  # noqa: E402
+from core.state_machine.states import State  # noqa: E402
 from core.support.selector import SupportSelector, _FaceHit  # noqa: E402
-from core.vision.types import CardColor  # noqa: E402
+from core.vision.screen_classifier import ScreenState  # noqa: E402
+from core.vision.types import CardColor, GameState, VisionFrame  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -54,6 +58,17 @@ class _FakeNav:
 
     def screenshot(self):
         return cv2.imread(str(FIXTURES / "story_skip_unknown.jpg"))
+
+    def find_template(self, image, name, threshold=0.0):
+        return None
+
+    def click_attack(self, image=None):
+        self.clicks.append(("attack", None))
+        return True
+
+    def use_frontline_skills(self, image, **kwargs):
+        self.clicks.append(("skills", kwargs))
+        return 1
 
 
 def _servant(slot: int, collection: int, cls: str, attr: str) -> FrontlineServant:
@@ -200,6 +215,115 @@ def test_unknown_battle_recovery_is_bounded() -> None:
         a3 = flow.recover_battle_unknown(image)
         assert a3 == "battle_unknown_soft_wait", a3
     assert not any(kind == "cards" for kind, _ in nav.clicks)
+
+
+def _battle_observation(state):
+    from core.vision.screen_classifier import ScreenObservation
+
+    return ScreenObservation(state=state, confidence=0.99)
+
+
+def test_battle_sequence_commits_turn_once() -> None:
+    """Skill -> attack -> cards is multi-tick and advances exactly one turn."""
+    from core.vision.screen_classifier import ScreenState
+
+    nav = _FakeNav()
+    nav.colors = [(CardColor.ARTS, 0.9)] * 5
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    policy = Mock()
+    policy.detect_wave_number.return_value = 1
+    policy.on_wave_seen.return_value = False
+    policy.plan_skills.return_value = []
+    policy.frontline = []
+    flow._live_policy = policy
+    skill = cv2.imread(str(FIXTURES / "battle_wave3.jpg"))
+    hand = cv2.imread(str(FIXTURES / "battle_wave1.jpg"))
+
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(flow, "classify_screen", return_value=_battle_observation(ScreenState.BATTLE_SKILL)),
+        patch.object(flow, "_looks_like_command_hand", return_value=True),
+        patch.object(flow, "_command_hand_is_degenerate", return_value=False),
+    ):
+        assert flow.act_battle(skill) == "skills"
+        assert flow.battle_turns == 0
+        assert [kind for kind, _ in nav.clicks] == ["skills"]
+
+        assert flow.act_battle(skill) == "attack_pending"
+        assert flow.battle_turns == 0
+        assert [kind for kind, _ in nav.clicks] == ["skills", "attack"]
+
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(flow, "classify_screen", return_value=_battle_observation(ScreenState.BATTLE_COMMAND)),
+        patch.object(flow, "_looks_like_command_hand", return_value=True),
+        patch.object(flow, "_command_hand_is_degenerate", return_value=False),
+    ):
+        assert flow.act_battle(hand) == "cards"
+        assert flow.battle_turns == 1
+        assert flow.battle_phase == BattlePhase.COMMAND_COMMITTED
+        assert [kind for kind, _ in nav.clicks] == ["skills", "attack", "cards"]
+
+        # Same stale command frame must not submit another turn.
+        assert flow.act_battle(hand) == "cards_committed_wait"
+        assert flow.battle_turns == 1
+        assert [kind for kind, _ in nav.clicks] == ["skills", "attack", "cards"]
+
+
+def test_battle_dialog_recovery_is_bounded() -> None:
+    """A persistent battle panel terminates explicitly instead of deadlocking."""
+    nav = _FakeNav()
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    flow.phase = "battle"
+    image = cv2.imread(str(FIXTURES / "screen_dialog.jpg"))
+
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(flow, "_looks_like_black_transition", return_value=False),
+        patch.object(flow, "_looks_like_status_panel", return_value=True),
+    ):
+        actions = [flow.act_dismiss_dialog(image) for _ in range(9)]
+
+    assert actions[:8] == ["dialog_status_x"] * 8
+    assert actions[-1] == "battle_dialog_recovery_failed"
+    assert flow.phase == "error"
+    assert len([item for item in nav.clicks if item[0] == "xy"]) == 8
+
+
+def test_top_fsm_keeps_detailed_battle_frames_in_battle() -> None:
+    """Detailed battle observations must not bounce through global UNKNOWN."""
+
+    class _Device:
+        def screenshot(self):
+            return np.zeros((1080, 1920, 3), dtype=np.uint8)
+
+    class _Vision:
+        def analyze(self, image):
+            return VisionFrame(GameState.UNKNOWN, 0.0)
+
+    story = Mock()
+    story.phase = "battle"
+    story.classify_screen.return_value = _battle_observation(ScreenState.DIALOG)
+    story.tick.return_value = "dialog_battle_wait"
+    ctx = StateContext(
+        device=_Device(),
+        vision=_Vision(),
+        battle=None,
+        settings={"loop": {"max_unknown_count": 2}},
+        config={},
+        extra={"story": story},
+    )
+
+    with patch("core.state_machine.handlers.time.sleep"):
+        assert UnknownHandler().update(ctx) == State.BATTLE_COMMAND
+    assert ctx.unknown_count == 0
+
+    with patch.object(story, "act_battle", return_value="attack_pending"):
+        story.classify_screen.return_value = _battle_observation(
+            ScreenState.BATTLE_SKILL
+        )
+        assert BattleCommandHandler().update(ctx) is None
+    assert ctx.unknown_count == 0
 
 
 def test_skill_points_match_live_layout_and_skip_self_target() -> None:
@@ -598,6 +722,9 @@ def main() -> int:
     test_wave_indicator_synchronizes_policy()
     test_unknown_battle_recovers_cards_and_story()
     test_unknown_battle_recovery_is_bounded()
+    test_battle_sequence_commits_turn_once()
+    test_battle_dialog_recovery_is_bounded()
+    test_top_fsm_keeps_detailed_battle_frames_in_battle()
     test_skill_points_match_live_layout_and_skip_self_target()
     test_skill_ui_detect_target_vs_confirm_vs_idle()
     test_skill_target_index_castoria_s2_is_ally()

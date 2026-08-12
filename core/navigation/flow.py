@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import time
+from enum import Enum
 from typing import Any
 
 import numpy as np
@@ -25,10 +26,28 @@ from core.vision.screen_classifier import (
 logger = get_logger("nav.flow")
 
 
+class BattlePhase(str, Enum):
+    """Observable progress within one live battle session."""
+
+    WAITING = "waiting"
+    SKILL = "skill"
+    ATTACK_PENDING = "attack_pending"
+    COMMAND = "command"
+    COMMAND_COMMITTED = "command_committed"
+    ANIMATION = "animation"
+    RESULT = "result"
+
+
 class StoryFlowController:
     """有状态的主线推进逻辑（挂在 StateContext.extra['story']）。"""
 
-    def __init__(self, nav: NavigationActions, settings: dict | None = None) -> None:
+    def __init__(
+        self,
+        nav: NavigationActions,
+        settings: dict | None = None,
+        *,
+        classifier: ScreenClassifier | None = None,
+    ) -> None:
         self.nav = nav
         self.settings = settings or {}
         nav_cfg = self.settings.get("navigation") or {}
@@ -62,8 +81,9 @@ class StoryFlowController:
         self.support_verify_fails = 0
         self.max_support_verify_fails = int(nav_cfg.get("max_support_verify_fails", 3))
         self.skills_used_this_wave = False
+        self.battle_phase = BattlePhase.WAITING
         self._support_selector = None  # lazy SupportSelector
-        self._classifier: ScreenClassifier | None = None
+        self._classifier = classifier
         # 编队确认：默认读身份+卡面数值（不长按详情，避免拖慢主线）
         self.read_party_on_confirm = bool(nav_cfg.get("read_party_on_confirm", True))
         self.party_team_out = str(
@@ -80,6 +100,31 @@ class StoryFlowController:
         self._suppress_status_x_until: float = 0.0
         # 刚进战斗时优先技能阶段（除非手牌已确认）
         self._battle_entry_ticks: int = 0
+        self.max_battle_dialog_attempts = int(
+            nav_cfg.get("max_battle_dialog_attempts", 8)
+        )
+
+    def _begin_battle(self) -> None:
+        """Start a new battle session and reset battle-local progress."""
+        self.phase = "battle"
+        self.battle_phase = BattlePhase.WAITING
+        self.battle_turns = 0
+        self.battle_unknown_attempts = 0
+        self.skills_used_this_wave = False
+        self._battle_entry_ticks = 0
+        self._suppress_status_x_until = 0.0
+        try:
+            self.get_live_policy().reset_battle()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("battle reset skipped: {}", exc)
+
+    def _commit_battle_turn(self, policy: Any) -> None:
+        """Advance the logical turn only after three cards were submitted."""
+        self.battle_turns += 1
+        self.battle_phase = BattlePhase.COMMAND_COMMITTED
+        self.skills_used_this_wave = False
+        policy.on_battle_turn(self.battle_turns)
+        self._note_battle_action()
 
     def get_live_policy(self):
         """实机战斗策略（宝具 / 克制 / 技能效果）。"""
@@ -188,9 +233,9 @@ class StoryFlowController:
             panel_ok
             and not suppress_x
             and (in_battle or not party)
-            and n < len(status_x_pts)
+            and (not in_battle or n < self.max_battle_dialog_attempts)
         ):
-            x, y = status_x_pts[n]
+            x, y = status_x_pts[n % len(status_x_pts)]
             self.nav.click_xy(x, y, random_offset=2)
             self.popup_dismiss_attempts += 1
             self.mark(f"dialog_status_x_{x}_{y}")
@@ -198,6 +243,11 @@ class StoryFlowController:
             if in_battle:
                 self.phase = "battle"
             return "dialog_status_x"
+
+        if in_battle and panel_ok and n >= self.max_battle_dialog_attempts:
+            self.phase = "error"
+            self.mark("battle_dialog_recovery_failed")
+            return "battle_dialog_recovery_failed"
 
         if in_battle and (not panel_ok or suppress_x):
             # 战斗中弱 dialog / 出卡后 FX 暗层 → 等待
@@ -540,8 +590,15 @@ class StoryFlowController:
 
     def recover_battle_unknown(self, image: np.ndarray) -> str:
         """UNKNOWN 战斗帧恢复：过场只等，确认 UI 后再点；禁止盲放宝具。"""
+        if self.battle_phase == BattlePhase.COMMAND_COMMITTED:
+            self.battle_phase = BattlePhase.ANIMATION
+            self.mark("battle_command_committed")
+            time.sleep(0.7)
+            return "battle_command_committed"
+
         # 黑屏/波次切换：只等待，不计入失败次数（避免长过场耗尽预算）
         if self._looks_like_black_transition(image):
+            self.battle_phase = BattlePhase.ANIMATION
             self.mark("battle_unknown_black_wait")
             time.sleep(0.9)
             return "battle_unknown_black_wait"
@@ -1047,22 +1104,32 @@ class StoryFlowController:
             return self.act_unknown_safe(image)
 
         entering_battle = self.phase != "battle"
-        self.phase = "battle"
-        self.battle_unknown_attempts = 0
         if entering_battle:
-            self._battle_entry_ticks = 0
+            self._begin_battle()
+        else:
+            self.phase = "battle"
+        self.battle_unknown_attempts = 0
         self._battle_entry_ticks += 1
-        self.battle_turns += 1
         policy = self.get_live_policy()
         # 仅确认波次**增加**时清 skills_used（OCR 闪烁不重置）
         wave_number = policy.detect_wave_number(image)
         if wave_number is not None and policy.on_wave_seen(wave_number):
             self.skills_used_this_wave = False
             self.mark(f"battle_wave_{wave_number}")
-        policy.on_battle_turn(self.battle_turns)
+
+        # Policy plans the pending turn, while battle_turns counts only turns
+        # whose three cards have actually been submitted.
+        next_turn = self.battle_turns + 1
+        policy.on_battle_turn(next_turn)
 
         # ---- BATTLE_COMMAND：真手牌才出卡；退化/未确认则 wait 或转技能 ----
         if obs.state == ScreenState.BATTLE_COMMAND:
+            if self.battle_phase == BattlePhase.COMMAND_COMMITTED:
+                self.mark("battle_cards_committed_wait")
+                time.sleep(0.5)
+                return "cards_committed_wait"
+
+            self.battle_phase = BattlePhase.COMMAND
             colors = self.nav.classify_card_colors_hsv(image)
             known = sum(
                 1 for c, conf in colors if c.value != "unknown" and conf > 0.4
@@ -1078,10 +1145,10 @@ class StoryFlowController:
                     policy=policy,
                 )
                 self.mark(f"battle_cards_{n}")
-                self.skills_used_this_wave = False
-                self._note_battle_action()
+                if n == 3:
+                    self._commit_battle_turn(policy)
                 time.sleep(1.5)
-                return "cards"
+                return "cards" if n == 3 else "cards_partial"
 
             if hand_ok and not degenerate and known >= 1:
                 n = self.nav.play_command_cards(
@@ -1092,10 +1159,10 @@ class StoryFlowController:
                 )
                 if n > 0:
                     self.mark(f"battle_cards_weakhsv_{n}")
-                    self.skills_used_this_wave = False
-                    self._note_battle_action()
+                    if n == 3:
+                        self._commit_battle_turn(policy)
                     time.sleep(1.5)
-                    return "cards"
+                    return "cards" if n == 3 else "cards_partial"
 
             # 假手牌 / 过场：短等；进本初期攻击钮在则当技能阶段
             self.mark(
@@ -1118,6 +1185,14 @@ class StoryFlowController:
             self.mark("battle_command_prefer_skill")
 
         # ---- BATTLE_SKILL（或 command 降级）：技能再攻击 ----
+        if self.battle_phase in (
+            BattlePhase.COMMAND_COMMITTED,
+            BattlePhase.ANIMATION,
+            BattlePhase.WAITING,
+            BattlePhase.COMMAND,
+        ):
+            self.battle_phase = BattlePhase.SKILL
+
         if self.use_battle_skills and not self.skills_used_this_wave:
             try:
                 policy.capture_frontline_faces(image, skill_phase=True)
@@ -1135,7 +1210,7 @@ class StoryFlowController:
                 logger.debug("skill-phase NP sync skip: {}", exc)
             plan = None
             if self.skill_mode not in ("all",):
-                plan = policy.plan_skills(turn=self.battle_turns)
+                plan = policy.plan_skills(turn=next_turn)
                 if not plan and self.skill_mode == "auto" and not policy.frontline:
                     plan = None
                     logger.info("技能 auto 无前排数据，回退全开")
@@ -1168,6 +1243,7 @@ class StoryFlowController:
                 except Exception:  # noqa: BLE001
                     pass
                 self._note_battle_action(suppress_status_x_s=2.8)
+                return "skills"
             else:
                 logger.warning("技能点击数为 0，下 tick 重试")
         elif self.use_battle_skills and self.skills_used_this_wave:
@@ -1175,77 +1251,14 @@ class StoryFlowController:
 
         self.nav.click_attack(image)
         self.mark("battle_attack")
+        self.battle_phase = BattlePhase.ATTACK_PENDING
         self._note_battle_action(suppress_status_x_s=2.8)
-
-        # 攻击后轮询手牌；仍 skill 则原地重试（不清 skills_used）
-        img2 = image
-        hand_ready = False
-        for attempt in range(3):
-            time.sleep(0.55 if attempt == 0 else 0.45)
-            img2 = self.nav.screenshot()
-            if self._looks_like_command_hand(img2):
-                colors2 = self.nav.classify_card_colors_hsv(img2)
-                if not self._command_hand_is_degenerate(img2, colors2):
-                    hand_ready = True
-                    break
-            try:
-                obs2 = self.classify_screen(img2)
-            except Exception:  # noqa: BLE001
-                obs2 = None
-            if obs2 is not None and obs2.state == ScreenState.BATTLE_COMMAND:
-                if (
-                    self._looks_like_command_hand(img2)
-                    and not self._command_hand_is_degenerate(
-                        img2, self.nav.classify_card_colors_hsv(img2)
-                    )
-                ):
-                    hand_ready = True
-                    break
-            if obs2 is not None and obs2.state == ScreenState.BATTLE_SKILL:
-                self.nav.click_attack(img2)
-                self.mark(f"battle_attack_retry_{attempt + 1}")
-                continue
-            atk2 = self.nav.find_template(img2, "ui.attack_button", threshold=0.65)
-            if (atk2 is None or not atk2.found) and self._looks_like_command_hand(
-                img2
-            ):
-                hand_ready = True
-                break
-
-        if not hand_ready:
-            try:
-                obs2 = self.classify_screen(img2)
-                if obs2.state == ScreenState.BATTLE_SKILL:
-                    self.mark("battle_attack_still_skill")
-                    time.sleep(0.4)
-                    return "attack_pending"
-            except Exception:  # noqa: BLE001
-                pass
-            if not self._looks_like_command_hand(img2):
-                self.mark("battle_attack_pending_hand")
-                time.sleep(0.4)
-                return "attack_pending"
-
-        colors2 = self.nav.classify_card_colors_hsv(img2)
-        if self._command_hand_is_degenerate(img2, colors2):
-            self.mark("battle_attack_then_degenerate_wait")
-            time.sleep(0.5)
-            return "attack_pending"
-
-        n = self.nav.play_command_cards(
-            img2,
-            count=3,
-            prefer_np=self.prefer_np_cards,
-            policy=policy,
-        )
-        self.mark(f"battle_attack_then_cards_{n}")
-        self.skills_used_this_wave = False
-        self._note_battle_action()
-        time.sleep(1.5)
-        return "attack_cards"
+        time.sleep(0.6)
+        return "attack_pending"
 
     def act_result(self, image: np.ndarray) -> str:
         self.phase = "result"
+        self.battle_phase = BattlePhase.RESULT
         self.result_clicks += 1
         self.skills_used_this_wave = False
         if self.nav.click_template(
