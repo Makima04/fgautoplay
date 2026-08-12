@@ -17,7 +17,6 @@ from core.battle.sim.stars import allocate_and_roll_crits
 from core.battle.sim.state import BattleState
 from core.battle.sim.targeting import FocusTarget, pick_default_target
 
-
 @dataclass
 class EngineConfig:
     """Battle engine switches (full-sim defaults)."""
@@ -102,7 +101,9 @@ class BattleEngine:
     ) -> None:
         self.config = config or EngineConfig()
         self.const = const or CombatConstants.from_data()
-        self.planner = planner or GreedyPlanner(self.const)
+        if planner is None:
+            planner = self._make_default_planner(quest_meta)
+        self.planner = planner
         self.quest_meta = quest_meta or {}
 
         if isinstance(party, PartyState):
@@ -166,6 +167,17 @@ class BattleEngine:
             wave_index=0,
         )
         party_state.on_frontline_change = self._on_frontline_change
+
+    @staticmethod
+    def _make_default_planner(quest_meta: dict[str, Any] | None) -> GreedyPlanner:
+        """有完整关卡数据时启用角色策略规划器，否则回退贪心。"""
+        qm = quest_meta or {}
+        if not qm.get("stages"):
+            return GreedyPlanner()
+        from core.battle.sim.quest_profile import build_quest_profile
+        from core.battle.sim.strategy import RosterAwarePlanner
+
+        return RosterAwarePlanner(quest=build_quest_profile(qm))
 
     @classmethod
     def from_quest_and_team(
@@ -320,6 +332,15 @@ class BattleEngine:
             self._log(
                 f"  enemy {e.name} id={e.actor_id} hp={e.hp:.0f} class={e.class_name}"
             )
+
+        # 策略规划器每波重建计划（角色画像 + 技能节奏）
+        on_wave_start = getattr(self.planner, "on_wave_start", None)
+        if on_wave_start is not None:
+            on_wave_start(st.party, enemies, wave_index)
+            plan_summary = getattr(self.planner, "plan_summary", None)
+            if wave_index == 0 and plan_summary is not None:
+                for ln in plan_summary().splitlines():
+                    self._log(f"  [strategy] {ln}")
 
         wave_turns = 0
         while (

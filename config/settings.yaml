@@ -5,7 +5,9 @@ device:
   adb_host: "127.0.0.1"
   adb_port: 5555
   # 也可使用完整 serial，若设置则优先于 host:port
-  adb_serial: null
+  # BlueStacks 同时暴露 emulator-5554 与 127.0.0.1:5555；优先 emulator 避免
+  # 其它脚本 adb disconnect 网络 serial 时把主循环设备踢掉。
+  adb_serial: "emulator-5554"
   # 连接超时（秒）
   connect_timeout: 10
   # 截图重试次数
@@ -35,21 +37,22 @@ click:
   post_click_delay: 0.3
 
 # 指令卡检测 ROI（逻辑分辨率坐标：x, y, w, h）
-# 五张指令卡从左到右，区域需按实际模拟器校准
+# 与 card_vision.DEFAULT_CARD_ROIS 对齐：等距 5 卡（2026-08 实机标定）
 card_rois:
-  - [120, 620, 280, 320]   # card 0
-  - [440, 620, 280, 320]   # card 1
-  - [760, 620, 280, 320]   # card 2
-  - [1080, 620, 280, 320]  # card 3
-  - [1400, 620, 280, 320]  # card 4
+  - [150, 620, 240, 300]   # card 0
+  - [500, 620, 240, 300]   # card 1
+  - [850, 620, 240, 300]   # card 2
+  - [1200, 620, 240, 300]  # card 3
+  - [1550, 620, 240, 300]  # card 4
 
-# 指令卡点击：中下部色带（1920×1080）；偏上易开状态面板，偏右易点到返回
+# 指令卡点击：ROI 中心偏下（色带附近）。旧点 [280/560/840/1120/1400,850]
+# 相对真卡偏左，3 选 1 易点到邻卡导致卡死在选卡界面。
 card_click_points:
-  - [280, 850]
-  - [560, 850]
-  - [840, 850]
-  - [1120, 850]
-  - [1400, 850]
+  - [270, 800]
+  - [620, 800]
+  - [970, 800]
+  - [1320, 800]
+  - [1670, 800]
 
 # 结算界面可选点击点（逻辑坐标）；无模板命中时的回退
 result:
@@ -82,8 +85,9 @@ auto_start_battle: true
 # 主线导航
 navigation:
   enabled: true
-  # 战斗画面连续 UNKNOWN 的本地恢复上限；耗尽后交给状态机进入 ERROR
-  max_battle_unknown_attempts: 8
+  # 战斗画面连续 UNKNOWN 的本地恢复上限（黑屏等待不计入）
+  # 过场后禁止盲点宝具/状态 X；耗尽后 soft wait 而非乱点
+  max_battle_unknown_attempts: 24
   match_threshold: 0.72
   # 目标副本小图匹配阈值（列表 ROI 内）
   story_match_threshold: 0.78
@@ -92,6 +96,9 @@ navigation:
   max_list_scrolls: 12
   # 队伍确认页：读身份+卡面 ATK/HP/等级并导出 YAML（不长按详情）
   read_party_on_confirm: true
+  # 编队二次校验助战 collection，不对则返回重选
+  verify_support_on_formation: true
+  max_support_verify_fails: 3
   party_team_out: config/teams/story_live.yaml
   # 战斗：技能效果启发式 + 真实宝具槽 + 职阶/属性克制选卡
   use_battle_skills: true
@@ -101,18 +108,53 @@ navigation:
   #   all   = 旧行为前排 9 技能全点
   #   script = 读队伍 YAML battle.skill_script
   skill_mode: auto
+  # 战场模拟接管（模式 B）：技能/选卡走 RosterAwarePlanner / GreedyPlanner
+  # 识别不全时降级为原 LiveBattlePolicy 启发式
+  use_sim_planner: true
+  # 指令卡立绘归属 + 助战角标；敌方血条/存活数
+  use_card_vision: true
+  use_enemy_vision: true
   # 三位从者技能图标中心（设计分辨率 1920x1080）。
-  # 实机布局为非等距排列，必须显式标定，避免点到人物立绘。
+  # 实机布局为非等距排列，必须显式标定。Y 略偏下（885）避开站场立绘，
+  # 配合 adb input tap（非 swipe）降低误开状态面板概率。
   skill_points:
-    - [111, 869]
-    - [243, 869]
-    - [376, 869]
-    - [587, 869]
-    - [720, 869]
-    - [852, 869]
-    - [1064, 869]
-    - [1196, 869]
-    - [1328, 869]
+    - [111, 885]
+    - [243, 885]
+    - [376, 885]
+    - [587, 885]
+    - [720, 885]
+    - [852, 885]
+    - [1064, 885]
+    - [1196, 885]
+    - [1328, 885]
+  # 技能使用确认（游戏内「技能使用时确认」开启时必开）
+  skill_confirm: true
+  skill_confirm_point: [1275, 635]   # 「决定」按钮中心
+  skill_confirm_delay: 0.45
+  # 「请选择对象」弹窗内前排立绘中心（非底部头像区）
+  skill_target_points:
+    - [500, 560]
+    - [960, 580]
+    - [1440, 580]
+  skill_target_delay: 0.40
+  skill_click_delay: 0.45
+  skill_post_delay: 1.2             # 释放后等动画/CD 图标刷新
+  skill_random_offset: 0            # 技能路径关闭抖动，避免漏点图标边缘
+  # 技能栏：空间锚定（底栏职阶框 → 技能偏移），不靠技能图标认人
+  skill_vision_locate: true
+  skill_anchor_locate: true         # 检测 3 个从者底栏锚点，按 X 排序
+  skill_anchor_y_shift: false       # 锚点 Y 漂移是否带动技能 Y（默认只修 X）
+  skill_geometry_refine: true       # 格内饱和度质心微调
+  skill_icon_match: false           # Atlas 图标匹配默认关（战斗 UI 风格不同）
+  skill_icon_match_threshold: 0.52
+  skill_skip_unusable: true         # 跳过视觉判为冷却/空槽的技能
+  skill_usable_min_sat: 55
+  skill_usable_min_val: 90
+  # 方案 C：数据先验 + 截图选人保底
+  skill_ui_target_fallback: true    # 截图检出「请选择对象」则补点立绘
+  skill_default_ally_slot: 0        # 默认友方目标（主 C / 左）
+  skill_target_max_retries: 3       # 选人界面最多补点次数
+  skill_target_deadline_sec: 4.0    # 单技能选人阶段超时
   use_class_advantage: true
   use_attribute_advantage: true
   # 宝具槽（逻辑 1920×1080，指令卡展开后上方）
@@ -126,6 +168,17 @@ navigation:
     - [1140, 160, 200, 220]
   np_ready_color_ratio: 0.32
   np_ready_v_min: 95
+  # 技能阶段底栏「宝具 xx%」OCR ROI + 金色条 fill 兜底（1920×1080）
+  # 进指令卡前写入 LiveSim，避免初始 np_gauge=0 导致 plan 不出宝具
+  skill_phase_np_pct_rois:
+    - [314, 985, 120, 32]
+    - [807, 985, 110, 32]
+    - [1250, 988, 100, 30]
+  skill_phase_np_bar_rois:
+    - [224, 1016, 200, 10]
+    - [650, 1016, 200, 10]
+    - [1120, 1016, 200, 10]
+  skill_phase_np_bar_fill_thr: 0.72
   # 主页右侧副本列表 ROI [x, y, w, h] 逻辑 1920×1080
   quest_list_roi: [950, 100, 950, 900]
   # 目标副本识别模板（优先序：越独特越靠前）

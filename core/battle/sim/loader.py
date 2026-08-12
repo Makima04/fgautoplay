@@ -32,6 +32,9 @@ def resolve_servant_path(
         cno = None
     if cno is not None:
         matches = sorted(sdir.glob(f"{cno}_*.json"))
+        if not matches:
+            # 兼容 037_xxx.json 这类零填充文件名
+            matches = sorted(sdir.glob(f"{cno:03d}_*.json"))
         if matches:
             return matches[0]
         index_path = sdir / "index.json"

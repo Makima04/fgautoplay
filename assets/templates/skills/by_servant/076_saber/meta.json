@@ -1,0 +1,32 @@
+{
+  "collectionNo": 76,
+  "id": 100900,
+  "name": "モードレッド",
+  "className": "saber",
+  "rarity": 5,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 2214551,
+      "name": "赤雷の騎士 A+",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00306.png",
+      "atlas": "skill_00306.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 745451,
+      "name": "シガレット・ライオン B+",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00308.png",
+      "atlas": "skill_00308.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 134650,
+      "name": "不貞隠しの兜 EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00400.png",
+      "atlas": "skill_00400.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

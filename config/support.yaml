@@ -17,7 +17,9 @@ use_all_faces: true
 # 匹配阈值
 # 脸：SIFT 用 inlier 比、ORB 用 good/40；TM 回退用 0–1 CCOEFF
 # 职阶已 class_filter 点选，脸不必再区分剑/狂
-face_threshold: 0.50
+# 0.50 易把阿周那Alter 等黑皮狂误判为泳装伊吹；0.68 仍可能南丁假阳
+# 0.72：提高脸门槛，降低 conf~0.85 误点南丁（仍靠编队 #355 校验兜底）
+face_threshold: 0.72
 # 从者脸：sift | orb | auto（SIFT→ORB→TM）| tm
 face_match_method: auto
 # 职阶栏：SIFT/ORB 特征匹配；auto=先SIFT再ORB
@@ -27,8 +29,11 @@ class_threshold: 0.45
 face_scales: [0.45, 0.55, 0.70, 0.85, 1.0, 1.15, 1.30, 1.50]
 
 # 等级 / 技能要求（0 表示不检查该项）
+# 120 级助战合法；列表角标 OCR 支持 1–120
 min_level: 80
 # 三个技能最低等级；null 或 [] 表示不检查技能
+# 技能读取：锚定「持有技能」下方数字，丢弃宝具「等级5」等噪声
+# 门槛略低于满技，容忍单格 OCR 抖动；真正满技优先靠脸+等级
 skill_min: [6, 6, 6]
 # true：等级/技能读失败则跳过该助战；false：读失败仍可按脸选（需 conf 更高）
 require_stats: false

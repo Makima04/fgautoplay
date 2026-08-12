@@ -7,6 +7,8 @@
 | `constants/` | `scripts/fetch_combat_constants.py` | 伤害常量、职阶/属性相性 |
 | `quests/` | `scripts/fetch_quest_enemies.py` | 关卡波次敌 HP/ATK/职阶/充能/特性 |
 | `servants/` | `scripts/fetch_servant_stats.py` | 从者 ATK/HP/技能/宝具摘要（见下） |
+| `skill_target_index.json` | `scripts/build_skill_target_index.py` | 技能是否需 UI 选人（ally/enemy/none） |
+| `../assets/templates/skills/` | `scripts/fetch_servant_skill_icons.py` | 从者技能图标（Atlas SkillIcons，按从者分配 skill_1..3） |
 | `ce/` | `scripts/fetch_craft_essence.py` | 概念礼装 ATK/HP/开场 NP/效果 |
 | `mystic_codes/` | `scripts/fetch_mystic_code.py` | 魔术礼装技能 CD 与效果 |
 
@@ -46,6 +48,30 @@
 4. `atlas_funcs.parse_skill_functions(skills[i].functions)`
 
 Atlas Value 换算见 `core/battle/sim/atlas_funcs.py`（rate buff 多为 milli：1000=100%；NP 充能 3000→30%）。
+
+## 技能图标 `assets/templates/skills/`
+
+供后续战斗中「按技能图标动态定位点击」使用。
+
+```bash
+# data/servants 索引 + story_live 队伍
+.venv/bin/python scripts/fetch_servant_skill_icons.py --from-data --from-team config/teams/story_live.yaml
+
+# 指定图鉴号
+.venv/bin/python scripts/fetch_servant_skill_icons.py --collection 355 418 284
+
+# 全量（先缓存 nice_servant ~60MB）
+.venv/bin/python scripts/fetch_servant_skill_icons.py --all
+```
+
+| 路径 | 说明 |
+|------|------|
+| `atlas/skill_XXXXX.png` | Atlas 全局去重图标 |
+| `by_servant/{col}_{class}/skill_1.png` … `skill_3.png` | 该从者当前（强化后）三技能 |
+| `by_servant/.../meta.json` | skillId / name / atlas 映射 |
+| `index.json` | collectionNo → 目录索引 |
+
+代码加载：`core.data.skill_icons.resolve_servant_skill_icons(collection_no)`。
 
 ## 离线战斗模拟
 

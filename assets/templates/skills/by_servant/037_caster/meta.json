@@ -1,0 +1,32 @@
+{
+  "collectionNo": 37,
+  "id": 501900,
+  "name": "諸葛孔明〔エルメロイⅡ世〕",
+  "className": "caster",
+  "rarity": 5,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 2525650,
+      "name": "時計塔の奇宝 EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00303.png",
+      "atlas": "skill_00303.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 100551,
+      "name": "軍師の忠言 A+",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00400.png",
+      "atlas": "skill_00400.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 101551,
+      "name": "軍師の指揮 A+",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00300.png",
+      "atlas": "skill_00300.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

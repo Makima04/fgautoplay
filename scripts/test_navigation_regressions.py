@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import cv2
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -124,6 +125,7 @@ def test_wave_indicator_synchronizes_policy() -> None:
 
 
 def test_unknown_battle_recovers_cards_and_story() -> None:
+    """UNKNOWN 恢复：看似手牌也只 wait reclassify，禁止出卡（防演出误点）。"""
     nav = _FakeNav()
     flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
     flow.phase = "battle"
@@ -131,64 +133,134 @@ def test_unknown_battle_recovers_cards_and_story() -> None:
 
     card_frame = cv2.imread(str(FIXTURES / "battle_cards_unknown.jpg"))
     nav.colors = [(CardColor.ARTS, 0.9)] * 5
-    with patch("core.navigation.flow.time.sleep"):
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(flow, "_looks_like_black_transition", return_value=False),
+        patch.object(flow, "_looks_like_command_hand", return_value=True),
+        patch.object(flow, "_looks_like_status_panel", return_value=False),
+        patch.object(flow, "_command_hand_is_degenerate", return_value=False),
+    ):
         action = flow.recover_battle_unknown(card_frame)
-    assert action == "battle_unknown_cards"
-    assert any(kind == "cards" for kind, _ in nav.clicks)
+    assert action == "battle_unknown_hand_wait", action
+    # 不得在 UNKNOWN 恢复路径出卡；真出卡交给 BATTLE_COMMAND handler
+    assert not any(kind == "cards" for kind, _ in nav.clicks)
 
     story = cv2.imread(str(FIXTURES / "story_skip_unknown.jpg"))
     assert flow._looks_like_story_skip_frame(story)
-    with patch.object(flow, "act_story", return_value="story_skip") as act_story:
+    with (
+        patch.object(flow, "act_story", return_value="story_skip") as act_story,
+        patch.object(flow, "_looks_like_black_transition", return_value=False),
+    ):
         assert flow.recover_battle_unknown(story) == "story_skip"
     act_story.assert_called_once_with(story)
 
 
+def test_unknown_battle_black_screen_only_waits() -> None:
+    """波次间黑屏只等待，不点卡/宝具/状态 X。"""
+    nav = _FakeNav()
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    flow.phase = "battle"
+    black = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    with patch("core.navigation.flow.time.sleep"):
+        action = flow.recover_battle_unknown(black)
+    assert action == "battle_unknown_black_wait"
+    assert nav.clicks == []
+    assert flow.battle_unknown_attempts == 0  # 黑屏不计失败次数
+
+
 def test_unknown_battle_recovery_is_bounded() -> None:
+    """耗尽恢复预算后 soft wait，不再抛错乱点。"""
     nav = _FakeNav()
     flow = StoryFlowController(
         nav,
         settings={
             "navigation": {
                 "enabled": True,
-                "max_battle_unknown_attempts": 1,
+                "max_battle_unknown_attempts": 2,
             }
         },
     )
     flow.phase = "battle"
     flow.popup_dismiss_attempts = 4
     image = cv2.imread(str(FIXTURES / "battle_wave1.jpg"))
-    with patch("core.navigation.flow.time.sleep"):
-        try:
-            flow.recover_battle_unknown(image)
-        except RuntimeError as exc:
-            assert "recovery exhausted" in str(exc)
-        else:
-            raise AssertionError("battle UNKNOWN recovery must fail at its configured limit")
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(flow, "_looks_like_black_transition", return_value=False),
+        patch.object(flow, "_looks_like_story_skip_frame", return_value=False),
+        patch.object(flow, "_looks_like_status_panel", return_value=False),
+        patch.object(flow, "_looks_like_command_hand", return_value=False),
+    ):
+        nav.click_template = lambda *a, **k: False  # type: ignore[method-assign]
+        # attempt 1–2：bounded wait
+        a1 = flow.recover_battle_unknown(image)
+        assert a1 == "battle_unknown_bounded_wait", a1
+        a2 = flow.recover_battle_unknown(image)
+        assert a2 == "battle_unknown_bounded_wait", a2
+        # 超过预算：soft wait（不抛、不乱点）
+        a3 = flow.recover_battle_unknown(image)
+        assert a3 == "battle_unknown_soft_wait", a3
+    assert not any(kind == "cards" for kind, _ in nav.clicks)
 
 
 def test_skill_points_match_live_layout_and_skip_self_target() -> None:
-    """技能中心不能落到人物立绘；自身技能不能追加目标点击。"""
+    """技能中心不能落到人物立绘；无选人 UI 时不点立绘（含 plan 带 target）。"""
 
     class _Device:
         def __init__(self) -> None:
             self.clicks: list[tuple[float, float]] = []
+            self._frame = cv2.imread(str(FIXTURES / "battle_wave1.jpg"))
 
         def click_logic(self, x, y, **kwargs):
-            self.clicks.append((x, y))
+            self.clicks.append((float(x), float(y)))
 
         def get_design_size(self):
             return (1920, 1080)
 
+        def screenshot(self):
+            return self._frame
+
     device = _Device()
-    nav = NavigationActions(device, settings={"navigation": {}})
+    # 关闭截图保底与技能视觉精修；无确认/选人 UI 时不得盲点
+    nav = NavigationActions(
+        device,
+        settings={
+            "navigation": {
+                "skill_ui_target_fallback": False,
+                "skill_vision_locate": False,
+                "skill_confirm_wait_sec": 0.05,
+                "skill_target_probe_sec": 0.05,
+                "skill_target_deadline_sec": 0.05,
+                "skill_post_delay": 0,
+                "skill_confirm_delay": 0,
+                "skill_target_delay": 0,
+                "skill_click_delay": 0,
+            }
+        },
+    )
     with patch("core.navigation.actions.time.sleep"):
         clicked = nav.use_frontline_skills(
-            cv2.imread(str(FIXTURES / "battle_wave1.jpg")),
+            device._frame,
             force=True,
             plan=[SkillPlanItem(2, 0, target_slot=None, reason="self")],
         )
     assert clicked == 1
-    assert device.clicks == [(1064, 869)]
+    # 仅图标；无确认框则不点决定；自身技能不点立绘
+    assert device.clicks == [(1064.0, 885.0)]
+    assert (500.0, 560.0) not in device.clicks
+    assert (960.0, 580.0) not in device.clicks
+    assert (1440.0, 580.0) not in device.clicks
+
+    device.clicks.clear()
+    with patch("core.navigation.actions.time.sleep"):
+        clicked = nav.use_frontline_skills(
+            device._frame,
+            force=True,
+            plan=[SkillPlanItem(2, 1, target_slot=1, reason="ally")],
+        )
+    assert clicked == 1
+    # 有 target_slot 但截图无选人 UI → 禁止盲点立绘
+    assert device.clicks == [(1196.0, 885.0)]
+    assert (960.0, 580.0) not in device.clicks
 
     policy = LiveBattlePolicy(settings={"navigation": {"skill_mode": "auto"}})
     policy.frontline = [
@@ -204,6 +276,322 @@ def test_skill_points_match_live_layout_and_skip_self_target() -> None:
     assert plan and plan[0].target_slot is None
 
 
+def test_skill_ui_detect_target_vs_confirm_vs_idle() -> None:
+    """实机截图：选人 / 确认 / 技能待命 三态可分。"""
+    from core.navigation.skill_ui import (
+        detect_ally_target_select,
+        detect_skill_confirm,
+    )
+
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "live_test" / "20260810_2343"
+    target = art / "s3_skill2_target_select.png"
+    confirm = art / "s3_skill2_confirm_dialog.png"
+    idle = art / "codefix_self_after.png"
+    if not target.is_file():
+        print("skip skill_ui live artifacts (missing)")
+        return
+    t_img = cv2.imread(str(target))
+    c_img = cv2.imread(str(confirm))
+    i_img = cv2.imread(str(idle))
+    assert detect_ally_target_select(t_img) is True
+    assert detect_skill_confirm(t_img) is False
+    assert detect_ally_target_select(c_img) is False
+    assert detect_skill_confirm(c_img) is True
+    assert detect_ally_target_select(i_img) is False
+    assert detect_skill_confirm(i_img) is False
+
+
+def test_skill_target_index_castoria_s2_is_ally() -> None:
+    from core.battle.skill_target_index import skill_ui_target
+
+    # 284 Altria Caster S2 湖之加护 = ptOne
+    assert skill_ui_target(284, 2) == "ally"
+    assert skill_ui_target(284, 1) == "none"
+    assert skill_ui_target(99999, 1) == "unknown"
+
+
+def test_skill_ui_fallback_clicks_portrait_when_panel_open() -> None:
+    """有选人 UI 时才点立绘；target_slot=None 走 ui_fallback。"""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "live_test" / "20260810_2343"
+    panel = art / "s3_skill2_target_select.png"
+    idle = art / "codefix_self_after.png"
+    if not panel.is_file() or not idle.is_file():
+        print("skip skill_ui_fallback (missing artifacts)")
+        return
+
+    panel_img = cv2.imread(str(panel))
+    idle_img = cv2.imread(str(idle))
+
+    class _Device:
+        def __init__(self) -> None:
+            self.clicks: list[tuple[float, float]] = []
+            self._cleared = False
+
+        def click_logic(self, x, y, **kwargs):
+            self.clicks.append((float(x), float(y)))
+            # 点到友方立绘区后视为选人结束
+            if abs(float(x) - 960) < 80 and abs(float(y) - 580) < 80:
+                self._cleared = True
+
+        def get_design_size(self):
+            return (1920, 1080)
+
+        def screenshot(self):
+            return idle_img if self._cleared else panel_img
+
+    device = _Device()
+    nav = NavigationActions(
+        device,
+        settings={
+            "navigation": {
+                "skill_confirm": True,
+                "skill_ui_target_fallback": True,
+                "skill_vision_locate": False,
+                "skill_post_delay": 0,
+                "skill_confirm_delay": 0,
+                "skill_target_delay": 0,
+                "skill_click_delay": 0,
+                "skill_confirm_wait_sec": 0.05,
+                "skill_default_ally_slot": 1,
+            }
+        },
+    )
+    with patch("core.navigation.actions.time.sleep"):
+        nav.use_frontline_skills(
+            idle_img,
+            force=True,
+            plan=[SkillPlanItem(1, 1, target_slot=None, reason="missed_target")],
+        )
+    # icon + 选人 UI 保底中位立绘（无确认框则不点决定）
+    assert (720.0, 885.0) in device.clicks  # s1 skill2 icon
+    assert (960.0, 580.0) in device.clicks
+
+
+def test_skill_target_no_ui_never_clicks_portrait() -> None:
+    """无选人 UI：即使 plan 带 target_slot 也不得点 skill_target 立绘。"""
+
+    class _Device:
+        def __init__(self) -> None:
+            self.clicks: list[tuple[float, float]] = []
+            self._frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+
+        def click_logic(self, x, y, **kwargs):
+            self.clicks.append((float(x), float(y)))
+
+        def get_design_size(self):
+            return (1920, 1080)
+
+        def screenshot(self):
+            return self._frame
+
+    device = _Device()
+    nav = NavigationActions(
+        device,
+        settings={
+            "navigation": {
+                "skill_vision_locate": False,
+                "skill_ui_target_fallback": True,
+                "skill_confirm": True,
+                "skill_post_delay": 0,
+                "skill_confirm_delay": 0,
+                "skill_target_delay": 0,
+                "skill_click_delay": 0,
+                "skill_confirm_wait_sec": 0.02,
+                "skill_target_deadline_sec": 0.05,
+                "skill_target_probe_sec": 0.02,
+            }
+        },
+    )
+    with patch("core.navigation.actions.time.sleep"):
+        nav.use_frontline_skills(
+            device._frame,
+            force=True,
+            plan=[SkillPlanItem(0, 0, target_slot=1, reason="forced_target")],
+        )
+    # 仅技能图标
+    assert (111.0, 885.0) in device.clicks
+    portrait_pts = {(500.0, 560.0), (960.0, 580.0), (1440.0, 580.0)}
+    assert portrait_pts.isdisjoint(set(device.clicks)), device.clicks
+    # 无确认框也不点决定
+    assert (1275.0, 635.0) not in device.clicks
+
+
+def test_skill_target_with_ui_clicks_plan_slot() -> None:
+    """有选人 UI：点 plan target_slot 对应立绘。"""
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "live_test" / "20260810_2343"
+    panel = art / "s3_skill2_target_select.png"
+    if not panel.is_file():
+        # 合成近似选人 UI（满足 detect_ally_target_select）
+        panel_img = np.zeros((1080, 1920, 3), dtype=np.uint8)
+        for x, y in ((500, 560), (960, 580), (1440, 580)):
+            cv2.circle(panel_img, (x, y), 40, (180, 180, 180), -1)
+        # bottom dark + skill row dark + title dark already zeros
+    else:
+        panel_img = cv2.imread(str(panel))
+
+    idle = np.zeros((1080, 1920, 3), dtype=np.uint8)
+
+    class _Device:
+        def __init__(self) -> None:
+            self.clicks: list[tuple[float, float]] = []
+            self._cleared = False
+
+        def click_logic(self, x, y, **kwargs):
+            self.clicks.append((float(x), float(y)))
+            if abs(float(x) - 500) < 80 and abs(float(y) - 560) < 80:
+                self._cleared = True
+
+        def get_design_size(self):
+            return (1920, 1080)
+
+        def screenshot(self):
+            return idle if self._cleared else panel_img
+
+    device = _Device()
+    nav = NavigationActions(
+        device,
+        settings={
+            "navigation": {
+                "skill_vision_locate": False,
+                "skill_ui_target_fallback": True,
+                "skill_confirm": False,  # 直接进选人
+                "skill_post_delay": 0,
+                "skill_target_delay": 0,
+                "skill_click_delay": 0,
+                "skill_target_deadline_sec": 1.0,
+            }
+        },
+    )
+    with patch("core.navigation.actions.time.sleep"):
+        nav.use_frontline_skills(
+            idle,
+            force=True,
+            plan=[SkillPlanItem(0, 1, target_slot=0, reason="ally")],
+        )
+    assert (243.0, 885.0) in device.clicks  # s0 skill2
+    assert (500.0, 560.0) in device.clicks  # plan slot 0 portrait
+
+
+def test_np_detect_all_slots_bright_not_all_false() -> None:
+    """三槽都亮时绝对阈值达标应判 ready，不得因相对差全否。"""
+
+    class _D:
+        def click_logic(self, *a, **k):
+            pass
+
+        def screenshot(self):
+            return None
+
+        def get_design_size(self):
+            return (1920, 1080)
+
+    # 构造指令卡手牌区偏亮 + 三宝具槽高饱和高亮
+    im = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    # 指令卡 ROI 填色（B/A/Q 可辨）
+    card_rois = [
+        (150, 620, 240, 300),
+        (500, 620, 240, 300),
+        (850, 620, 240, 300),
+        (1200, 620, 240, 300),
+        (1550, 620, 240, 300),
+    ]
+    # BGR: buster~red, arts~blue, quick~green
+    colors_bgr = [(40, 40, 200), (200, 80, 40), (40, 180, 40), (40, 40, 200), (200, 80, 40)]
+    for roi, col in zip(card_rois, colors_bgr):
+        x, y, w, h = roi
+        im[y : y + h, x : x + w] = col
+
+    np_rois = [(580, 160, 200, 220), (860, 160, 200, 220), (1140, 160, 200, 220)]
+    for roi in np_rois:
+        x, y, w, h = roi
+        # high S + high V colorful (HSV will see bright)
+        im[y : y + h, x : x + w] = (60, 90, 220)  # BGR purple-ish bright
+
+    nav = NavigationActions(
+        _D(),
+        settings={
+            "navigation": {
+                "np_ready_color_ratio": 0.30,
+                "np_ready_v_min": 90,
+            },
+            "card_rois": card_rois,
+        },
+    )
+    # 强制 np_rois
+    nav.np_rois = list(np_rois)
+    nav.card_rois = list(card_rois)
+    ready = nav.detect_np_slots_ready(im)
+    print("synthetic all-bright NP ready:", ready)
+    assert any(ready), f"expected at least one ready when all bright, got {ready}"
+    # 理想：三槽均 ready（绝对达标且相近）
+    assert sum(1 for r in ready if r) >= 2, ready
+
+
+def test_sync_np_skill_phase_enables_plan_np() -> None:
+    """skill-phase sync / sync_np_ready 后 plan_cards 可含 np。"""
+    from core.battle.live_sim import LiveSimController
+    from core.vision.types import CardColor
+
+    # 三前排队伍（story_live）；缺则回退单卡 example
+    team = ROOT / "config/teams/story_live.yaml"
+    if not team.is_file():
+        team = ROOT / "config/teams/example_e5_ibuki.yaml"
+    if not team.is_file():
+        print("skip sync_np plan (no team yaml)")
+        return
+    sim = LiveSimController(team=str(team), settings={"navigation": {"use_sim_planner": True}})
+    before = sim.np_gauge_snapshot()
+    sim.sync_np_from_skill_phase(gauges=[166.0, 100.0, 126.0], ready=[True, True, True])
+    after = sim.np_gauge_snapshot()
+    # 至少同步到存活前排
+    n_front = sum(1 for i in range(3) if sim.party.get(i) is not None)
+    assert sum(1 for g in after if g >= 100.0) >= min(1, n_front), (before, after, n_front)
+    for i in range(3):
+        if sim.party.get(i) is not None:
+            assert after[i] >= 100.0, (i, after)
+
+    colors = [
+        (CardColor.BUSTER, 0.9),
+        (CardColor.ARTS, 0.8),
+        (CardColor.QUICK, 0.7),
+        (CardColor.BUSTER, 0.6),
+        (CardColor.ARTS, 0.5),
+    ]
+    pick = sim.plan_cards(colors, np_ready=[False, False, False], count=3, allow_np=True)
+    print("plan after skill-phase sync:", pick.np_slots, pick.command_indices, pick.notes)
+    # vision 全 false 时仍应按 sim gauge 放宝具（force path notes）
+    assert pick.np_slots, f"expected NP in plan after gauge sync, got {pick}"
+
+    # sync_np_ready 路径
+    sim2 = LiveSimController(team=str(team), settings={})
+    sim2.sync_np_ready([True, False, True])
+    snap = sim2.np_gauge_snapshot()
+    if sim2.party.get(0) is not None:
+        assert snap[0] >= 100.0
+    if sim2.party.get(2) is not None:
+        assert snap[2] >= 100.0
+
+
+def test_policy_fills_target_from_skill_index() -> None:
+    """Castoria S2 在索引中为 ally，auto/all 计划应带 target_slot。"""
+    policy = LiveBattlePolicy(settings={"navigation": {"skill_mode": "all"}})
+    policy.frontline = [
+        FrontlineServant(
+            slot=0,
+            collection=284,
+            class_name="caster",
+            attribute="star",
+            skill_effects=[[], [], []],
+        )
+    ]
+    plan = policy.plan_skills(turn=1)
+    # S2 (index 1) 湖之加护
+    s2 = [p for p in plan if p.skill_index == 1]
+    assert s2 and s2[0].target_slot == 0 and s2[0].expect_ally_target is True
+    s1 = [p for p in plan if p.skill_index == 0]
+    assert s1 and s1[0].target_slot is None and s1[0].expect_ally_target is False
+
+
 def main() -> int:
     test_support_known_failure_is_not_relaxed()
     test_mixed_frontline_unknown_cards_stay_neutral()
@@ -211,6 +599,14 @@ def main() -> int:
     test_unknown_battle_recovers_cards_and_story()
     test_unknown_battle_recovery_is_bounded()
     test_skill_points_match_live_layout_and_skip_self_target()
+    test_skill_ui_detect_target_vs_confirm_vs_idle()
+    test_skill_target_index_castoria_s2_is_ally()
+    test_skill_ui_fallback_clicks_portrait_when_panel_open()
+    test_skill_target_no_ui_never_clicks_portrait()
+    test_skill_target_with_ui_clicks_plan_slot()
+    test_np_detect_all_slots_bright_not_all_false()
+    test_sync_np_skill_phase_enables_plan_np()
+    test_policy_fills_target_from_skill_index()
     print("ALL navigation regression tests passed")
     return 0
 

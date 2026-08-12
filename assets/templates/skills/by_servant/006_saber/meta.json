@@ -1,0 +1,32 @@
+{
+  "collectionNo": 6,
+  "id": 100800,
+  "name": "ジークフリート",
+  "className": "saber",
+  "rarity": 4,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 2077550,
+      "name": "貪欲なる黄金 A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00601.png",
+      "atlas": "skill_00601.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 12550,
+      "name": "仕切り直し A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00608.png",
+      "atlas": "skill_00608.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 103552,
+      "name": "竜殺し A++",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00301.png",
+      "atlas": "skill_00301.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

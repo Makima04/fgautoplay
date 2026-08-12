@@ -1,0 +1,32 @@
+{
+  "collectionNo": 2,
+  "id": 100100,
+  "name": "アルトリア・ペンドラゴン",
+  "className": "saber",
+  "rarity": 5,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 2695650,
+      "name": "理想郷の騎士 EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00300.png",
+      "atlas": "skill_00300.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 756450,
+      "name": "竜の炉心 B",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00306.png",
+      "atlas": "skill_00306.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 501650,
+      "name": "輝ける路 EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00601.png",
+      "atlas": "skill_00601.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

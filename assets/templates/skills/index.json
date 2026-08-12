@@ -1,0 +1,481 @@
+{
+  "count": 19,
+  "root": "assets/templates/skills",
+  "servants": [
+    {
+      "collectionNo": 2,
+      "id": 100100,
+      "name": "アルトリア・ペンドラゴン",
+      "className": "saber",
+      "dir": "by_servant/002_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00300.png",
+          "skillId": 2695650,
+          "name": "理想郷の騎士 EX"
+        },
+        "2": {
+          "atlas": "skill_00306.png",
+          "skillId": 756450,
+          "name": "竜の炉心 B"
+        },
+        "3": {
+          "atlas": "skill_00601.png",
+          "skillId": 501650,
+          "name": "輝ける路 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 3,
+      "id": 100200,
+      "name": "アルトリア・ペンドラゴン〔オルタ〕",
+      "className": "saber",
+      "dir": "by_servant/003_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00306.png",
+          "skillId": 2241550,
+          "name": "魔力放出（逆鱗） A"
+        },
+        "2": {
+          "atlas": "skill_00601.png",
+          "skillId": 713550,
+          "name": "宵闇の星 A"
+        },
+        "3": {
+          "atlas": "skill_00300.png",
+          "skillId": 5150,
+          "name": "カリスマ E"
+        }
+      }
+    },
+    {
+      "collectionNo": 4,
+      "id": 100300,
+      "name": "アルトリア・ペンドラゴン〔リリィ〕",
+      "className": "saber",
+      "dir": "by_servant/004_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00603.png",
+          "skillId": 909550,
+          "name": "花の降る路 A"
+        },
+        "2": {
+          "atlas": "skill_00306.png",
+          "skillId": 92550,
+          "name": "魔力放出 A"
+        },
+        "3": {
+          "atlas": "skill_00602.png",
+          "skillId": 73650,
+          "name": "花の旅路 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 5,
+      "id": 100500,
+      "name": "ネロ・クラウディウス",
+      "className": "saber",
+      "dir": "by_servant/005_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00601.png",
+          "skillId": 583450,
+          "name": "富の杯 B"
+        },
+        "2": {
+          "atlas": "skill_00600.png",
+          "skillId": 2215650,
+          "name": "皇帝特権（喝采） EX"
+        },
+        "3": {
+          "atlas": "skill_00404.png",
+          "skillId": 154650,
+          "name": "三度、落陽を迎えても EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 6,
+      "id": 100800,
+      "name": "ジークフリート",
+      "className": "saber",
+      "dir": "by_servant/006_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00601.png",
+          "skillId": 2077550,
+          "name": "貪欲なる黄金 A"
+        },
+        "2": {
+          "atlas": "skill_00608.png",
+          "skillId": 12550,
+          "name": "仕切り直し A"
+        },
+        "3": {
+          "atlas": "skill_00301.png",
+          "skillId": 103552,
+          "name": "竜殺し A++"
+        }
+      }
+    },
+    {
+      "collectionNo": 7,
+      "id": 101300,
+      "name": "ガイウス・ユリウス・カエサル",
+      "className": "saber",
+      "dir": "by_servant/007_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00302.png",
+          "skillId": 77450,
+          "name": "軍略 B"
+        },
+        "2": {
+          "atlas": "skill_00300.png",
+          "skillId": 5350,
+          "name": "カリスマ C"
+        },
+        "3": {
+          "atlas": "skill_00303.png",
+          "skillId": 42900,
+          "name": "扇動 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 37,
+      "id": 501900,
+      "name": "諸葛孔明〔エルメロイⅡ世〕",
+      "className": "caster",
+      "dir": "by_servant/037_caster",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00303.png",
+          "skillId": 2525650,
+          "name": "時計塔の奇宝 EX"
+        },
+        "2": {
+          "atlas": "skill_00400.png",
+          "skillId": 100551,
+          "name": "軍師の忠言 A+"
+        },
+        "3": {
+          "atlas": "skill_00300.png",
+          "skillId": 101551,
+          "name": "軍師の指揮 A+"
+        }
+      }
+    },
+    {
+      "collectionNo": 72,
+      "id": 101400,
+      "name": "フェルグス・マック・ロイ",
+      "className": "saber",
+      "dir": "by_servant/072_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00300.png",
+          "skillId": 16550,
+          "name": "勇猛 A"
+        },
+        "2": {
+          "atlas": "skill_00306.png",
+          "skillId": 2102550,
+          "name": "勇士の矜持 A"
+        },
+        "3": {
+          "atlas": "skill_00402.png",
+          "skillId": 37550,
+          "name": "心眼（真） A"
+        }
+      }
+    },
+    {
+      "collectionNo": 76,
+      "id": 100900,
+      "name": "モードレッド",
+      "className": "saber",
+      "dir": "by_servant/076_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00306.png",
+          "skillId": 2214551,
+          "name": "赤雷の騎士 A+"
+        },
+        "2": {
+          "atlas": "skill_00308.png",
+          "skillId": 745451,
+          "name": "シガレット・ライオン B+"
+        },
+        "3": {
+          "atlas": "skill_00400.png",
+          "skillId": 134650,
+          "name": "不貞隠しの兜 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 90,
+      "id": 100600,
+      "name": "ネロ・クラウディウス〔ブライド〕",
+      "className": "saber",
+      "dir": "by_servant/090_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00602.png",
+          "skillId": 158650,
+          "name": "天に星を EX"
+        },
+        "2": {
+          "atlas": "skill_00300.png",
+          "skillId": 159550,
+          "name": "地に花を A"
+        },
+        "3": {
+          "atlas": "skill_00600.png",
+          "skillId": 160650,
+          "name": "人に愛を EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 123,
+      "id": 100700,
+      "name": "ガウェイン",
+      "className": "saber",
+      "dir": "by_servant/123_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00300.png",
+          "skillId": 242650,
+          "name": "聖者の数字 EX"
+        },
+        "2": {
+          "atlas": "skill_00300.png",
+          "skillId": 658450,
+          "name": "不夜のカリスマ B"
+        },
+        "3": {
+          "atlas": "skill_00601.png",
+          "skillId": 243650,
+          "name": "ベルシラックの帯 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 126,
+      "id": 101200,
+      "name": "ベディヴィエール",
+      "className": "saber",
+      "dir": "by_servant/126_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00302.png",
+          "skillId": 874450,
+          "name": "騎士の軍略 B"
+        },
+        "2": {
+          "atlas": "skill_00601.png",
+          "skillId": 246450,
+          "name": "沈着冷静 B"
+        },
+        "3": {
+          "atlas": "skill_00400.png",
+          "skillId": 247450,
+          "name": "守護の誓約 B"
+        }
+      }
+    },
+    {
+      "collectionNo": 138,
+      "id": 101000,
+      "name": "エリザベート・バートリー〔ブレイブ〕",
+      "className": "saber",
+      "dir": "by_servant/138_saber",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00403.png",
+          "skillId": 297650,
+          "name": "勇者大原則 EX"
+        },
+        "2": {
+          "atlas": "skill_00306.png",
+          "skillId": 298250,
+          "name": "魔力放出（勇気） D"
+        },
+        "3": {
+          "atlas": "skill_00301.png",
+          "skillId": 945650,
+          "name": "真紅の勇者伝説・劇場版 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 247,
+      "id": 703300,
+      "name": "アルジュナ〔オルタ〕",
+      "className": "berserker",
+      "dir": "by_servant/247_berserker",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00300.png",
+          "skillId": 602650,
+          "name": "対邪悪（特殊） EX"
+        },
+        "2": {
+          "atlas": "skill_00308.png",
+          "skillId": 618650,
+          "name": "千里眼（超越） EX"
+        },
+        "3": {
+          "atlas": "skill_00404.png",
+          "skillId": 603650,
+          "name": "魂の灯火 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 284,
+      "id": 504500,
+      "name": "アルトリア・キャスター",
+      "className": "caster",
+      "dir": "by_servant/284_caster",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00300.png",
+          "skillId": 761450,
+          "name": "希望のカリスマ B"
+        },
+        "2": {
+          "atlas": "skill_00601.png",
+          "skillId": 762550,
+          "name": "湖の加護 A"
+        },
+        "3": {
+          "atlas": "skill_00305.png",
+          "skillId": 763650,
+          "name": "選定の剣 EX"
+        }
+      }
+    },
+    {
+      "collectionNo": 355,
+      "id": 704300,
+      "name": "伊吹童子",
+      "className": "berserker",
+      "dir": "by_servant/355_berserker",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00300.png",
+          "skillId": 2118450,
+          "name": "真夏の女神 B"
+        },
+        "2": {
+          "atlas": "skill_00315.png",
+          "skillId": 2119350,
+          "name": "サマー・チアリーダー C"
+        },
+        "3": {
+          "atlas": "skill_00601.png",
+          "skillId": 2120551,
+          "name": "ビーチ・アポカリプス A+"
+        }
+      }
+    },
+    {
+      "collectionNo": 385,
+      "id": 505300,
+      "name": "雨の魔女トネリコ",
+      "className": "caster",
+      "dir": "by_servant/385_caster",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00607.png",
+          "skillId": 2238550,
+          "name": "雨の国の妖精 A"
+        },
+        "2": {
+          "atlas": "skill_00300.png",
+          "skillId": 2239550,
+          "name": "逆境のカリスマ A"
+        },
+        "3": {
+          "atlas": "skill_00601.png",
+          "skillId": 2240550,
+          "name": "ラスト・リゾート A"
+        }
+      }
+    },
+    {
+      "collectionNo": 386,
+      "id": 704700,
+      "name": "アルトリア・キャスター",
+      "className": "berserker",
+      "dir": "by_servant/386_berserker",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00303.png",
+          "skillId": 2248650,
+          "name": "春の鼓動 EX"
+        },
+        "2": {
+          "atlas": "skill_00601.png",
+          "skillId": 2249450,
+          "name": "夏の妖精 B"
+        },
+        "3": {
+          "atlas": "skill_00305.png",
+          "skillId": 2250550,
+          "name": "聖剣操縦 A"
+        }
+      }
+    },
+    {
+      "collectionNo": 418,
+      "id": 2300900,
+      "name": "謎の代行者C.I.E.L",
+      "className": "moonCancer",
+      "dir": "by_servant/418_moonCancer",
+      "ok": 3,
+      "skills": {
+        "1": {
+          "atlas": "skill_00607.png",
+          "skillId": 2388550,
+          "name": "人間魔力工場 A"
+        },
+        "2": {
+          "atlas": "skill_00315.png",
+          "skillId": 2389451,
+          "name": "位相滑剣 B+"
+        },
+        "3": {
+          "atlas": "skill_00703.png",
+          "skillId": 2390450,
+          "name": "原理血戒 B"
+        }
+      }
+    }
+  ]
+}

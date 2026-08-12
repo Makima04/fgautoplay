@@ -540,7 +540,7 @@ def resolve_attack_sequence(
         result.cards.append(car)
         result.log.append(car.log)
 
-        # If target died mid-chain, next resolve_st_target retargets
+        # 同从者连卡：尸体仍共锁 overkill；换从者时 resolve_st_target 会在存活中重选
         if not target.is_alive:
             focus = ensure_focus(enemies, focus)
 

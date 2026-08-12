@@ -36,6 +36,11 @@
 | `core/battle/sim/stars.py` | 星分配 → 暴击率 |
 | `core/battle/sim/enemy.py` | 敌方阶段（`calc_damage`） |
 | `core/battle/sim/planner.py` | 贪心技能 / MC / 选卡 |
+| `core/battle/sim/quest_profile.py` | 关卡画像（波次形态 → ST/AoE 偏好） |
+| `core/battle/sim/roles.py` | 动态角色分类（主C/拐，自动推导） |
+| `core/battle/sim/np_cycle.py` | NP 回收预测 + 宝具回合序列 |
+| `core/battle/sim/timing.py` | 技能节奏规划（长buff提前/1T憋宝具） |
+| `core/battle/sim/strategy.py` | RosterAwarePlanner（角色+节奏策略，回退贪心） |
 | `core/battle/sim/loader.py` | 关卡 / 队伍 YAML |
 | `config/teams/*.yaml` | 队伍配置（可挂 `ce` / `mystic_code`） |
 | `scripts/simulate_battle.py` | CLI |

@@ -1,0 +1,32 @@
+{
+  "collectionNo": 247,
+  "id": 703300,
+  "name": "アルジュナ〔オルタ〕",
+  "className": "berserker",
+  "rarity": 5,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 602650,
+      "name": "対邪悪（特殊） EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00300.png",
+      "atlas": "skill_00300.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 618650,
+      "name": "千里眼（超越） EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00308.png",
+      "atlas": "skill_00308.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 603650,
+      "name": "魂の灯火 EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00404.png",
+      "atlas": "skill_00404.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

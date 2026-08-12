@@ -481,6 +481,18 @@ class HomeHandler(StateHandler):
                     img0 = ctx.last_image
                     obs = story.classify_screen(img0)
                     logger.info("HOME gate: {}", obs)
+                    # 战斗中弱 HOME：勿 act_home，回 unknown 继续战斗恢复
+                    if (
+                        getattr(story, "phase", "") == "battle"
+                        and obs.state == ScreenState.HOME
+                        and obs.confidence < 0.95
+                    ):
+                        logger.info(
+                            "HOME mid-battle weak conf={:.2f} → stay battle/unknown",
+                            obs.confidence,
+                        )
+                        story.mark("battle_ignore_weak_home")
+                        return State.UNKNOWN
                     if obs.state != ScreenState.HOME:
                         action = story.tick(img0, vision_state=_vision_state_str(frame))
                         logger.info("HOME 实为 {}，tick: {}", obs.state.value, action)

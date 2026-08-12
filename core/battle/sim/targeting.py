@@ -48,7 +48,11 @@ class FocusTarget:
 
 @dataclass
 class TargetLock:
-    """Per-servant consecutive-card lock (same servant shares lock until death)."""
+    """同从者连续指令卡的目标锁。
+
+    连续同一从者时：整段共锁一只怪；目标死亡后 **不换目标**（后续卡继续
+    砸同一只 → overkill / 空挥），直到换从者才重新选活怪。
+    """
 
     servant_slot: int | None = None
     enemy_slot: int | None = None
@@ -64,14 +68,23 @@ class TargetLock:
         self.enemy_slot = _enemy_slot(enemy)
         self.enemy_id = _enemy_id(enemy)
 
-    def resolve(self, enemies: Sequence[Any]) -> Any | None:
+    def resolve(self, enemies: Sequence[Any], *, living_only: bool = True) -> Any | None:
+        """按 id/slot 找回锁定目标。
+
+        living_only=True：仅存活（换从者/焦点解析用）。
+        living_only=False：含尸体（同从者连卡 overkill）。
+        """
         if self.enemy_id is not None:
             for e in enemies:
-                if _is_alive(e) and _enemy_id(e) == self.enemy_id:
+                if _enemy_id(e) == self.enemy_id:
+                    if living_only and not _is_alive(e):
+                        continue
                     return e
         if self.enemy_slot is not None:
             for e in enemies:
-                if _is_alive(e) and _enemy_slot(e) == self.enemy_slot:
+                if _enemy_slot(e) == self.enemy_slot:
+                    if living_only and not _is_alive(e):
+                        continue
                     return e
         return None
 
@@ -114,31 +127,44 @@ def resolve_st_target(
     card_owner_slot: int,
     previous_lock: TargetLock | None,
 ) -> tuple[Any | None, TargetLock]:
-    """Resolve single-target for one card in the attack chain.
+    """解析攻击链中一张 ST 指令卡的目标。
 
-    Rules:
-    - One focus enemy for the attack chain.
-    - All ST attacks hit focus until dead; then retarget to next living
-      (prefer lowest HP or original order via FocusTarget.prefer_lowest_hp).
-    - Same-servant consecutive cards share the same lock_target; do not
-      re-pick mid-servant until target dies.
+    规则（与实机「同从者连卡共锁」对齐）::
+
+      1. **同从者连续卡**：共享 TargetLock；目标存活则一直打它；
+         目标已死则 **仍锁尸体 overkill**，不在中途换下一只怪。
+         （因此 222 清低血群时通常只有 1 次有效斩杀。）
+      2. **换从者**：解除「连续同从者」共锁，在 **存活** 敌人中按焦点重选。
+      3. 焦点仍存活时，新从者优先打焦点；焦点已死则 retarget 下一存活。
+      4. 场上已无存活且非同从者 overkill 路径 → 无目标。
     """
     lock = previous_lock or TargetLock()
     alive = living(enemies)
-    if not alive:
-        lock.clear()
-        return None, lock
 
+    # --- 同从者连续：共锁一只（含尸体 overkill）---
     if lock.servant_slot is not None and lock.servant_slot == card_owner_slot:
-        locked = lock.resolve(alive)
-        if locked is not None:
-            return locked, lock
+        locked_live = lock.resolve(enemies, living_only=True)
+        if locked_live is not None:
+            return locked_live, lock
+        # 已死：继续砸同一只，不换目标
+        locked_dead = lock.resolve(enemies, living_only=False)
+        if locked_dead is not None:
+            return locked_dead, lock
+        # 锁丢了（异常）才在存活里补锁
+        if not alive:
+            lock.clear()
+            return None, lock
         nxt = retarget_after_death(alive, focus)
         if nxt is None:
             lock.clear()
             return None, lock
         lock.set_from_enemy(card_owner_slot, nxt)
         return nxt, lock
+
+    # --- 换从者 / 首卡：只在存活中选 ---
+    if not alive:
+        lock.clear()
+        return None, lock
 
     target: Any | None = None
     if focus is not None:
@@ -150,6 +176,7 @@ def resolve_st_target(
         if focus is not None and (
             focus.enemy_slot is not None or focus.enemy_id is not None
         ):
+            # 焦点已死 → 下一存活
             target = retarget_after_death(alive, focus)
         else:
             target = pick_default_target(

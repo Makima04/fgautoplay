@@ -100,7 +100,7 @@ class SupportSelector:
         except (TypeError, ValueError):
             self.collection_no = None
         self.use_all_faces = bool(self.cfg.get("use_all_faces", True))
-        self.face_threshold = float(self.cfg.get("face_threshold", 0.55))
+        self.face_threshold = float(self.cfg.get("face_threshold", 0.68))
         # class_threshold：SIFT 用 inlier 比；ORB 用 good/40 归一化；TM 兜底用 0–1
         self.class_threshold = float(self.cfg.get("class_threshold", 0.45))
         self.face_scales = [float(s) for s in (self.cfg.get("face_scales") or [0.8, 1.0, 1.2])]

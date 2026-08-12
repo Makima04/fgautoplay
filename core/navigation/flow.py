@@ -53,12 +53,14 @@ class StoryFlowController:
         self.popup_dismiss_attempts = 0
         self.battle_unknown_attempts = 0
         self.max_battle_unknown_attempts = int(
-            nav_cfg.get("max_battle_unknown_attempts", 8)
+            nav_cfg.get("max_battle_unknown_attempts", 24)
         )
         self.support_done = False
         self.support_attempts = 0
         self.max_support_attempts = int(nav_cfg.get("max_support_attempts", 5))
         self.party_read_done = False
+        self.support_verify_fails = 0
+        self.max_support_verify_fails = int(nav_cfg.get("max_support_verify_fails", 3))
         self.skills_used_this_wave = False
         self._support_selector = None  # lazy SupportSelector
         self._classifier: ScreenClassifier | None = None
@@ -67,10 +69,17 @@ class StoryFlowController:
         self.party_team_out = str(
             nav_cfg.get("party_team_out") or "config/teams/story_live.yaml"
         )
+        self.verify_support_on_formation = bool(
+            nav_cfg.get("verify_support_on_formation", True)
+        )
         self.use_battle_skills = bool(nav_cfg.get("use_battle_skills", True))
         self.prefer_np_cards = bool(nav_cfg.get("prefer_np_cards", True))
         self.skill_mode = str(nav_cfg.get("skill_mode", "auto")).lower()
         self._live_policy = None  # lazy LiveBattlePolicy
+        # 出卡/攻击后短时抑制 status_x，避免 FX 暗层误关
+        self._suppress_status_x_until: float = 0.0
+        # 刚进战斗时优先技能阶段（除非手牌已确认）
+        self._battle_entry_ticks: int = 0
 
     def get_live_policy(self):
         """实机战斗策略（宝具 / 克制 / 技能效果）。"""
@@ -148,6 +157,7 @@ class StoryFlowController:
 
         战斗中常见「宝具详细 / 状态数值」大面板（暗底 + 右上 X），
         **禁止** 乱点 (760,720) 取消位（会打不开/点到别的）。
+        黑屏/波次过场禁止点 X。
         """
         prev_phase = self.phase
         in_battle = prev_phase == "battle" or (
@@ -156,8 +166,15 @@ class StoryFlowController:
             in (ScreenState.BATTLE_COMMAND, ScreenState.BATTLE_SKILL)
         )
 
+        # 黑屏只等
+        if in_battle and self._looks_like_black_transition(image):
+            self.mark("dialog_black_wait")
+            time.sleep(0.8)
+            self.phase = "battle"
+            return "dialog_black_wait"
+
         # 1) 战斗内「状态数值/宝具详细」面板：右上白 X 约 (1740,120)
-        #    勿先信弱 close_button 模板（常误点面板内部装饰， conf~0.65）
+        #    仅在有面板证据时点击，避免过场/弱 dialog 误点
         n = self.popup_dismiss_attempts
         status_x_pts = [
             (1740, 120),  # 状态/宝具详情 X（实测有效）
@@ -165,7 +182,14 @@ class StoryFlowController:
             (1700, 140),
             (1800, 80),
         ]
-        if (in_battle or not party) and n < len(status_x_pts):
+        suppress_x = time.time() < float(self._suppress_status_x_until or 0.0)
+        panel_ok = (not in_battle) or self._looks_like_status_panel(image)
+        if (
+            panel_ok
+            and not suppress_x
+            and (in_battle or not party)
+            and n < len(status_x_pts)
+        ):
             x, y = status_x_pts[n]
             self.nav.click_xy(x, y, random_offset=2)
             self.popup_dismiss_attempts += 1
@@ -174,6 +198,13 @@ class StoryFlowController:
             if in_battle:
                 self.phase = "battle"
             return "dialog_status_x"
+
+        if in_battle and (not panel_ok or suppress_x):
+            # 战斗中弱 dialog / 出卡后 FX 暗层 → 等待
+            self.mark("dialog_battle_wait" if not suppress_x else "dialog_status_x_suppress")
+            time.sleep(0.7)
+            self.phase = "battle"
+            return "dialog_battle_wait"
 
         # 2) 强模板关闭（仅高置信，避免误点）
         if self.nav.click_template(
@@ -352,6 +383,139 @@ class StoryFlowController:
         return "unknown_wait"
 
     @staticmethod
+    def _ensure_design_frame(image: np.ndarray) -> np.ndarray:
+        import cv2
+
+        if image is None or image.size == 0:
+            return image
+        if image.shape[1] != 1920 or image.shape[0] != 1080:
+            return cv2.resize(image, (1920, 1080), interpolation=cv2.INTER_AREA)
+        return image
+
+    @staticmethod
+    def _frame_mean_brightness(image: np.ndarray) -> float:
+        if image is None or image.size == 0:
+            return 0.0
+        if image.ndim == 3:
+            return float(image.mean())
+        return float(image.astype(np.float32).mean())
+
+    def _looks_like_black_transition(self, image: np.ndarray) -> bool:
+        """波次切换 / 黑屏演出：几乎全黑或极暗，禁止任何点击。"""
+        if image is None or image.size == 0:
+            return True
+        import cv2
+
+        img = self._ensure_design_frame(image)
+        mean = self._frame_mean_brightness(img)
+        if mean < 28.0:
+            return True
+        # 中央大块暗 + 底部无指令卡色带
+        center = img[200:880, 200:1720]
+        dark_ratio = float((center.mean(axis=2) < 40).mean()) if center.size else 1.0
+        hand = img[640:980, 80:1840]
+        hand_mean = float(hand.mean()) if hand.size else 0.0
+        if dark_ratio >= 0.88 and hand_mean < 45.0:
+            return True
+        # 整体很暗且无 attack 按钮高置信（由调用方再判）
+        if mean < 42.0 and dark_ratio >= 0.75 and hand_mean < 55.0:
+            return True
+        return False
+
+    def _looks_like_command_hand(self, image: np.ndarray) -> bool:
+        """指令卡区是否真像展开手牌（避免黑屏/技能页误出卡）。"""
+        if image is None or image.size == 0:
+            return False
+        img = self._ensure_design_frame(image)
+        hand = img[640:980, 80:1840]
+        if hand.size == 0:
+            return False
+        mean = float(hand.mean())
+        if mean < 55.0:
+            return False
+        # 手牌区应有一定饱和色（B/A/Q）
+        import cv2
+
+        hsv = cv2.cvtColor(hand, cv2.COLOR_BGR2HSV)
+        sat = float(hsv[:, :, 1].mean())
+        return sat >= 35.0
+
+    def _command_hand_is_degenerate(
+        self,
+        image: np.ndarray,
+        colors: list | None = None,
+    ) -> bool:
+        """True when card arts look cloned (transition frame) — skip clicks."""
+        try:
+            from core.battle.card_vision import (
+                CommandCardVision,
+                is_degenerate_pairwise,
+                pairwise_art_matrix,
+            )
+
+            cv = CommandCardVision()
+            n = 5
+            arts = [cv.crop_card_art(image, i) for i in range(n)]
+            if sum(1 for a in arts if a is not None) < 3:
+                return True
+            sim = pairwise_art_matrix(arts)
+            color_names = None
+            if colors:
+                color_names = []
+                for item in colors[:n]:
+                    if isinstance(item, tuple):
+                        c0 = item[0]
+                        color_names.append(
+                            c0.value if hasattr(c0, "value") else str(c0)
+                        )
+                    else:
+                        color_names.append(
+                            item.value if hasattr(item, "value") else str(item)
+                        )
+            return is_degenerate_pairwise(sim, colors=color_names)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("degenerate hand check: {}", exc)
+            return False
+
+    def _looks_like_status_panel(self, image: np.ndarray) -> bool:
+        """宝具/状态详情大面板：暗底但不至于全黑，右上有亮区（白 X）。
+
+        战斗中技能/宝具 FX 也会偏暗，故提高 dark 与 corner 门槛，
+        并要求右上存在高亮像素簇（像关闭钮）。
+        """
+        if image is None or image.size == 0:
+            return False
+        img = self._ensure_design_frame(image)
+        mean = self._frame_mean_brightness(img)
+        if mean < 25.0 or mean > 110.0:
+            return False
+        import cv2
+
+        mid = img[120:900, 200:1700]
+        dark = float((mid.mean(axis=2) < 65).mean()) if mid.size else 0.0
+        corner = img[40:160, 1650:1900]
+        if corner.size == 0:
+            return False
+        corner_bright = float((corner.mean(axis=2) > 170).mean())
+        # 右上高亮连通区域（近似 X 按钮）
+        gray = cv2.cvtColor(corner, cv2.COLOR_BGR2GRAY)
+        _, bw = cv2.threshold(gray, 175, 255, cv2.THRESH_BINARY)
+        bright_px = int(np.count_nonzero(bw))
+        # 真面板：中部大暗 + 右上明显亮块；FX 往往全暗或无稳定亮点
+        if dark >= 0.62 and corner_bright >= 0.035 and bright_px >= 80:
+            return True
+        if dark >= 0.70 and corner_bright >= 0.05 and bright_px >= 40:
+            return True
+        return False
+
+    def _note_battle_action(self, *, suppress_status_x_s: float = 2.8) -> None:
+        """Mark recent cards/NP/attack so status_x is suppressed briefly.
+
+        Default ≥2.5s：出卡/技能后 FX 暗层勿当状态面板乱点 X。
+        """
+        self._suppress_status_x_until = time.time() + float(suppress_status_x_s)
+
+    @staticmethod
     def _looks_like_story_skip_frame(image: np.ndarray) -> bool:
         """Recognize skip-only story frames that miss the usual nameplate signal."""
         if image is None or image.size == 0:
@@ -360,6 +524,9 @@ class StoryFlowController:
 
         if image.shape[1] != 1920 or image.shape[0] != 1080:
             image = cv2.resize(image, (1920, 1080), interpolation=cv2.INTER_AREA)
+        # 极暗黑屏不是剧情
+        if float(image.mean()) < 35.0:
+            return False
         bottom = image[760:1020, 60:1700]
         skip = image[20:110, 1580:1900]
         bottom_dark = float((bottom.mean(axis=2) < 100).mean()) if bottom.size else 0.0
@@ -372,48 +539,63 @@ class StoryFlowController:
         return bottom_dark >= 0.85 and skip_white >= 0.08
 
     def recover_battle_unknown(self, image: np.ndarray) -> str:
-        """Apply bounded, evidence-based recovery for an UNKNOWN battle frame."""
+        """UNKNOWN 战斗帧恢复：过场只等，确认 UI 后再点；禁止盲放宝具。"""
+        # 黑屏/波次切换：只等待，不计入失败次数（避免长过场耗尽预算）
+        if self._looks_like_black_transition(image):
+            self.mark("battle_unknown_black_wait")
+            time.sleep(0.9)
+            return "battle_unknown_black_wait"
+
         self.battle_unknown_attempts += 1
 
         if self._looks_like_story_skip_frame(image):
             self.mark("battle_unknown_story")
             return self.act_story(image)
 
+        # 状态面板：只在有面板证据时关 X（出卡/技能后 ≥2.5s 内抑制；动画暗层优先 wait）
+        if time.time() < float(self._suppress_status_x_until or 0.0):
+            self.mark("battle_unknown_status_x_suppress")
+            time.sleep(0.6)
+            return "battle_unknown_status_x_suppress"
+        if (
+            self._looks_like_status_panel(image)
+            and self.popup_dismiss_attempts < 4
+        ):
+            return self.act_dismiss_dialog(image, party=False)
+
+        # UNKNOWN 恢复默认禁止出卡：动画/过场/假手牌只 sleep 等待，交下一 tick 再分类。
+        # 真出卡仅由正式 BATTLE_COMMAND handler 负责，避免演出帧误点指令卡。
         colors = self.nav.classify_card_colors_hsv(image)
         known = sum(
-            1 for color, conf in colors
-            if color.value != "unknown" and conf > 0.4
+            1
+            for color, conf in colors
+            if color.value != "unknown" and conf > 0.55
         )
-        if known >= 4:
-            n = self.nav.play_command_cards(
-                image,
-                count=3,
-                prefer_np=self.prefer_np_cards,
-                policy=self.get_live_policy(),
-            )
-            self.skills_used_this_wave = False
-            self.mark(f"battle_unknown_cards_{n}")
-            time.sleep(1.5)
-            return "battle_unknown_cards"
+        if known >= 4 and self._command_hand_is_degenerate(image, colors):
+            self.mark("battle_unknown_degenerate_wait")
+            time.sleep(0.5)
+            return "battle_unknown_degenerate_wait"
+        if known >= 4 and self._looks_like_command_hand(image):
+            # 看似手牌但分类仍是 UNKNOWN → 多半过场/过渡，等待 reclassify
+            self.mark("battle_unknown_hand_wait")
+            time.sleep(0.55)
+            return "battle_unknown_hand_wait"
 
-        if self.nav.click_template(image, ["ui.attack_button"], threshold=0.65):
+        # 攻击钮：提高阈值，避免演出误点
+        if self.nav.click_template(image, ["ui.attack_button"], threshold=0.78):
             self.mark("battle_unknown_attack")
             time.sleep(0.8)
             return "battle_unknown_attack"
 
-        if self.popup_dismiss_attempts < 4:
-            return self.act_dismiss_dialog(image, party=False)
-
-        if self.battle_unknown_attempts < self.max_battle_unknown_attempts:
+        if self.battle_unknown_attempts <= self.max_battle_unknown_attempts:
             self.mark("battle_unknown_bounded_wait")
-            time.sleep(0.6)
+            time.sleep(0.7)
             return "battle_unknown_bounded_wait"
 
-        self.mark("battle_unknown_failed")
-        raise RuntimeError(
-            "battle UNKNOWN recovery exhausted "
-            f"({self.battle_unknown_attempts}/{self.max_battle_unknown_attempts})"
-        )
+        # 耗尽后仍只等待，不再乱点；由外层 max_unknown 兜底
+        self.mark("battle_unknown_soft_wait")
+        time.sleep(1.0)
+        return "battle_unknown_soft_wait"
 
     # ------------------------------------------------------------------
     # 各阶段动作
@@ -526,8 +708,59 @@ class StoryFlowController:
             self._support_selector = False  # type: ignore[assignment]
         return self._support_selector
 
+    def _load_support_pick_cache(self) -> dict:
+        try:
+            import yaml
+            from core.utils.config import get_project_root
+
+            cache_path = (
+                get_project_root() / "config" / "teams" / "last_support_pick.yaml"
+            )
+            if cache_path.is_file():
+                return yaml.safe_load(cache_path.read_text(encoding="utf-8")) or {}
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("助战缓存读取失败: {}", exc)
+        return {}
+
+    def _expected_support_collection(self) -> int | None:
+        """目标助战 collection：缓存优先，其次 support.yaml。"""
+        cache = self._load_support_pick_cache()
+        col = cache.get("collection")
+        if col is not None:
+            try:
+                return int(col)
+            except (TypeError, ValueError):
+                pass
+        try:
+            import yaml
+            from core.utils.config import get_project_root
+
+            path = get_project_root() / "config" / "support.yaml"
+            if path.is_file():
+                cfg = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+                if cfg.get("collection") is not None:
+                    return int(cfg["collection"])
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("support.yaml collection 读取失败: {}", exc)
+        return None
+
+    def _click_formation_back(self, image: np.ndarray | None = None) -> bool:
+        """编队确认页点「返回」回助战列表。"""
+        if image is not None and self.nav.click_template(
+            image,
+            ["ui.back_button", "ui.return_button", "ui.close_button"],
+            threshold=0.72,
+        ):
+            return True
+        # 设计分辨率左上角「返回」
+        self.nav.click_xy(90, 48, random_offset=2)
+        return True
+
     def _try_read_party_on_confirm(self, image: np.ndarray) -> bool:
-        """队伍确认页：读身份 + 卡面 ATK/HP/等级，写出 team YAML（不长按详情）。"""
+        """队伍确认页：读身份 + 卡面 ATK/HP/等级，写出 team YAML（不长按详情）。
+
+        返回 True 表示本 tick 已处理（含校验失败返回助战）。
+        """
         if self.party_read_done or not self.read_party_on_confirm:
             return False
         try:
@@ -548,25 +781,77 @@ class StoryFlowController:
             reader = FormationReader()
             slots = reader.identify_all(image)
             reader.apply_atk_hp_from_image(slots, image)
-            # 助战技能缓存注入（若有）
-            try:
-                import yaml
-                from pathlib import Path
 
-                cache_path = get_project_root() / "config" / "teams" / "last_support_pick.yaml"
-                cache: dict = {}
-                if cache_path.is_file():
-                    cache = yaml.safe_load(cache_path.read_text(encoding="utf-8")) or {}
-                col = cache.get("collection")
-                skills = cache.get("skills")
-                if col is not None and skills:
-                    for sl in slots:
-                        if sl.is_support and sl.collection_no == int(col):
+            cache = self._load_support_pick_cache()
+            expected_col = self._expected_support_collection()
+            skills = cache.get("skills")
+            cache_level = cache.get("level")
+
+            # 助战角标 / collection 对齐
+            support_slots = [s for s in slots if s.is_support and not s.is_empty]
+            matched_support = None
+            if expected_col is not None:
+                for sl in slots:
+                    if sl.is_empty or sl.collection_no is None:
+                        continue
+                    if int(sl.collection_no) == int(expected_col):
+                        matched_support = sl
+                        break
+
+            # 校验：目标 collection 必须出现在编队（防助战脸假阳性）
+            if (
+                self.verify_support_on_formation
+                and expected_col is not None
+                and matched_support is None
+                and self.support_verify_fails < self.max_support_verify_fails
+            ):
+                found = [
+                    s.collection_no
+                    for s in slots
+                    if not s.is_empty and s.collection_no is not None
+                ]
+                self.support_verify_fails += 1
+                logger.warning(
+                    "助战校验失败: 期望 #{} 不在编队 {} (fail {}/{})",
+                    expected_col,
+                    found,
+                    self.support_verify_fails,
+                    self.max_support_verify_fails,
+                )
+                self.mark(f"support_verify_fail:{expected_col}")
+                self._click_formation_back(image)
+                self.support_done = False
+                self.party_read_done = False
+                time.sleep(1.0)
+                return True
+
+            # 注入：优先角标位；否则匹配 collection；再否则唯一高 ATK 位
+            target_sl = matched_support
+            if target_sl is None and support_slots:
+                target_sl = support_slots[0]
+            if target_sl is not None:
+                target_sl.is_support = True
+                if skills:
+                    target_sl.skill_levels = [int(x) for x in list(skills)[:3]]
+                    while len(target_sl.skill_levels) < 3:
+                        target_sl.skill_levels.append(0)
+                if cache_level is not None and target_sl.level is None:
+                    try:
+                        target_sl.level = int(cache_level)
+                    except (TypeError, ValueError):
+                        pass
+            elif expected_col is not None:
+                # 校验关闭或已耗尽重试：仍尝试按 collection 标 is_support
+                for sl in slots:
+                    if sl.collection_no is not None and int(sl.collection_no) == int(
+                        expected_col
+                    ):
+                        sl.is_support = True
+                        if skills:
                             sl.skill_levels = [int(x) for x in list(skills)[:3]]
                             while len(sl.skill_levels) < 3:
                                 sl.skill_levels.append(0)
-            except Exception as exc:  # noqa: BLE001
-                logger.debug("助战缓存注入跳过: {}", exc)
+                        break
 
             from core.party.formation_reader import FormationReadResult
 
@@ -578,7 +863,7 @@ class StoryFlowController:
 
             header = (
                 "# story 主线编队确认自动导出\n"
-                "# ATK/HP/等级: 卡面；技能: 默认/助战缓存（未长按详情）\n"
+                "# ATK/HP/等级: 卡面；技能: 助战列表缓存（未长按详情）\n"
             )
             out.write_text(
                 header + yaml.safe_dump(data, allow_unicode=True, sort_keys=False),
@@ -588,7 +873,6 @@ class StoryFlowController:
             self.party_read_done = True
             self.mark(f"party_read:{n_occ}slots->{out.name}")
             logger.info("编队确认已导出 {} 人 -> {}", n_occ, out)
-            # 刷新实机策略前排/技能效果
             try:
                 self.get_live_policy().reload_team(out)
                 self.get_live_policy().reset_battle()
@@ -673,7 +957,11 @@ class StoryFlowController:
         self.phase = "setup"
         self.setup_clicks += 1
 
-        if self._try_read_party_on_confirm(image):
+        handled = self._try_read_party_on_confirm(image)
+        if handled and not self.party_read_done:
+            # 助战二次校验失败已点返回，本 tick 不再点开始任务
+            return self.last_action or "support_verify_fail"
+        if handled and self.party_read_done:
             time.sleep(0.2)
             if self.nav.click_template(
                 image,
@@ -746,7 +1034,6 @@ class StoryFlowController:
             ScreenState.BATTLE_SKILL,
         ):
             logger.warning("act_battle 拒绝非战斗界面: {}", obs)
-            # 避免递归 tick；按已分类结果分发
             if obs.state == ScreenState.HOME:
                 return self.act_home(image)
             if obs.state == ScreenState.STORY_MAP:
@@ -759,24 +1046,31 @@ class StoryFlowController:
                 return self.act_result(image)
             return self.act_unknown_safe(image)
 
+        entering_battle = self.phase != "battle"
         self.phase = "battle"
         self.battle_unknown_attempts = 0
+        if entering_battle:
+            self._battle_entry_ticks = 0
+        self._battle_entry_ticks += 1
         self.battle_turns += 1
         policy = self.get_live_policy()
+        # 仅确认波次**增加**时清 skills_used（OCR 闪烁不重置）
         wave_number = policy.detect_wave_number(image)
         if wave_number is not None and policy.on_wave_seen(wave_number):
             self.skills_used_this_wave = False
             self.mark(f"battle_wave_{wave_number}")
         policy.on_battle_turn(self.battle_turns)
 
-        # 指令卡已展开 → 只出卡（不放技能）
-        # 注意：技能阶段技能图标 HSV 会假冒卡色，禁止用 cards 把 SKILL 当 COMMAND
+        # ---- BATTLE_COMMAND：真手牌才出卡；退化/未确认则 wait 或转技能 ----
         if obs.state == ScreenState.BATTLE_COMMAND:
             colors = self.nav.classify_card_colors_hsv(image)
             known = sum(
                 1 for c, conf in colors if c.value != "unknown" and conf > 0.4
             )
-            if known >= 2:
+            hand_ok = self._looks_like_command_hand(image)
+            degenerate = self._command_hand_is_degenerate(image, colors)
+
+            if hand_ok and not degenerate and known >= 2:
                 n = self.nav.play_command_cards(
                     image,
                     count=3,
@@ -785,64 +1079,159 @@ class StoryFlowController:
                 )
                 self.mark(f"battle_cards_{n}")
                 self.skills_used_this_wave = False
-                time.sleep(1.5)
-                return "cards"
-            n = self.nav.play_command_cards(
-                image,
-                count=3,
-                prefer_np=self.prefer_np_cards,
-                policy=policy,
-            )
-            if n > 0:
-                self.mark(f"battle_cards_weakhsv_{n}")
-                self.skills_used_this_wave = False
+                self._note_battle_action()
                 time.sleep(1.5)
                 return "cards"
 
-        # 技能阶段（BATTLE_SKILL）：按效果启发式/脚本放技能，再点攻击
-        # force=True：技能图标 HSV 会假冒指令卡，禁止 early-return 0
-        if (
-            obs.state == ScreenState.BATTLE_SKILL
-            and self.use_battle_skills
-            and not self.skills_used_this_wave
-        ):
+            if hand_ok and not degenerate and known >= 1:
+                n = self.nav.play_command_cards(
+                    image,
+                    count=3,
+                    prefer_np=self.prefer_np_cards,
+                    policy=policy,
+                )
+                if n > 0:
+                    self.mark(f"battle_cards_weakhsv_{n}")
+                    self.skills_used_this_wave = False
+                    self._note_battle_action()
+                    time.sleep(1.5)
+                    return "cards"
+
+            # 假手牌 / 过场：短等；进本初期攻击钮在则当技能阶段
+            self.mark(
+                "battle_cards_degenerate_wait"
+                if degenerate
+                else "battle_cards_no_hand_wait"
+            )
+            time.sleep(0.45)
+            atk = self.nav.find_template(
+                image, "ui.attack_button", threshold=0.62
+            )
+            prefer_skill = (
+                atk is not None
+                and atk.found
+                and (self._battle_entry_ticks <= 4 or not hand_ok)
+            )
+            if not prefer_skill:
+                return "cards_wait"
+            # fall through as skill phase
+            self.mark("battle_command_prefer_skill")
+
+        # ---- BATTLE_SKILL（或 command 降级）：技能再攻击 ----
+        if self.use_battle_skills and not self.skills_used_this_wave:
+            try:
+                policy.capture_frontline_faces(image, skill_phase=True)
+            except Exception:  # noqa: BLE001
+                pass
+            try:
+                policy.observe_enemies(image)
+            except Exception:  # noqa: BLE001
+                pass
+            # 技能阶段读底栏宝具% → LiveSim，保证进指令卡前 can_use_np
+            try:
+                if hasattr(policy, "sync_np_from_skill_phase"):
+                    policy.sync_np_from_skill_phase(image, nav=self.nav)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("skill-phase NP sync skip: {}", exc)
             plan = None
             if self.skill_mode not in ("all",):
                 plan = policy.plan_skills(turn=self.battle_turns)
-                # 无队伍数据时 auto 会得到空计划 → 回退全开
                 if not plan and self.skill_mode == "auto" and not policy.frontline:
                     plan = None
                     logger.info("技能 auto 无前排数据，回退全开")
-            n_sk = self.nav.use_frontline_skills(image, force=True, plan=plan)
+            fl_cols = None
+            try:
+                from core.battle.skill_vision import collections_from_frontline
+
+                fl_cols = collections_from_frontline(
+                    getattr(policy, "frontline", None)
+                )
+            except Exception:  # noqa: BLE001
+                fl_cols = None
+            n_sk = self.nav.use_frontline_skills(
+                image,
+                force=True,
+                plan=plan,
+                frontline_collections=fl_cols,
+            )
             self.mark(f"battle_skills_{n_sk}")
             if n_sk > 0:
                 self.skills_used_this_wave = True
                 if plan:
                     policy.mark_skills_used(plan)
-                time.sleep(0.9)
+                time.sleep(1.1)
                 image = self.nav.screenshot()
+                # 技能后 NP 可能变化，再同步一次
+                try:
+                    if hasattr(policy, "sync_np_from_skill_phase"):
+                        policy.sync_np_from_skill_phase(image, nav=self.nav)
+                except Exception:  # noqa: BLE001
+                    pass
+                self._note_battle_action(suppress_status_x_s=2.8)
             else:
                 logger.warning("技能点击数为 0，下 tick 重试")
-        elif (
-            obs.state == ScreenState.BATTLE_SKILL
-            and self.use_battle_skills
-            and self.skills_used_this_wave
-        ):
+        elif self.use_battle_skills and self.skills_used_this_wave:
             self.mark("battle_skills_already_used")
 
         self.nav.click_attack(image)
         self.mark("battle_attack")
-        time.sleep(1.0)
-        img2 = self.nav.screenshot()
-        # 攻击后应进入指令卡；若仍在技能界面则只点攻击
-        try:
-            obs2 = self.classify_screen(img2)
-            if obs2.state == ScreenState.BATTLE_SKILL:
-                self.mark("battle_attack_still_skill")
-                time.sleep(0.5)
+        self._note_battle_action(suppress_status_x_s=2.8)
+
+        # 攻击后轮询手牌；仍 skill 则原地重试（不清 skills_used）
+        img2 = image
+        hand_ready = False
+        for attempt in range(3):
+            time.sleep(0.55 if attempt == 0 else 0.45)
+            img2 = self.nav.screenshot()
+            if self._looks_like_command_hand(img2):
+                colors2 = self.nav.classify_card_colors_hsv(img2)
+                if not self._command_hand_is_degenerate(img2, colors2):
+                    hand_ready = True
+                    break
+            try:
+                obs2 = self.classify_screen(img2)
+            except Exception:  # noqa: BLE001
+                obs2 = None
+            if obs2 is not None and obs2.state == ScreenState.BATTLE_COMMAND:
+                if (
+                    self._looks_like_command_hand(img2)
+                    and not self._command_hand_is_degenerate(
+                        img2, self.nav.classify_card_colors_hsv(img2)
+                    )
+                ):
+                    hand_ready = True
+                    break
+            if obs2 is not None and obs2.state == ScreenState.BATTLE_SKILL:
+                self.nav.click_attack(img2)
+                self.mark(f"battle_attack_retry_{attempt + 1}")
+                continue
+            atk2 = self.nav.find_template(img2, "ui.attack_button", threshold=0.65)
+            if (atk2 is None or not atk2.found) and self._looks_like_command_hand(
+                img2
+            ):
+                hand_ready = True
+                break
+
+        if not hand_ready:
+            try:
+                obs2 = self.classify_screen(img2)
+                if obs2.state == ScreenState.BATTLE_SKILL:
+                    self.mark("battle_attack_still_skill")
+                    time.sleep(0.4)
+                    return "attack_pending"
+            except Exception:  # noqa: BLE001
+                pass
+            if not self._looks_like_command_hand(img2):
+                self.mark("battle_attack_pending_hand")
+                time.sleep(0.4)
                 return "attack_pending"
-        except Exception:  # noqa: BLE001
-            pass
+
+        colors2 = self.nav.classify_card_colors_hsv(img2)
+        if self._command_hand_is_degenerate(img2, colors2):
+            self.mark("battle_attack_then_degenerate_wait")
+            time.sleep(0.5)
+            return "attack_pending"
+
         n = self.nav.play_command_cards(
             img2,
             count=3,
@@ -850,7 +1239,8 @@ class StoryFlowController:
             policy=policy,
         )
         self.mark(f"battle_attack_then_cards_{n}")
-        self.skills_used_this_wave = False  # 下回合技能阶段可再放
+        self.skills_used_this_wave = False
+        self._note_battle_action()
         time.sleep(1.5)
         return "attack_cards"
 
@@ -896,7 +1286,13 @@ class StoryFlowController:
         )
 
         if st == ScreenState.HOME:
-            action = self.act_home(image)
+            # 战斗中弱 HOME 匹配勿跳回主页（演出/UI 碎片）
+            if self.phase == "battle" and obs.confidence < 0.95:
+                self.mark("battle_ignore_weak_home")
+                time.sleep(0.5)
+                action = "battle_wait"
+            else:
+                action = self.act_home(image)
         elif st == ScreenState.STORY_MAP:
             action = self.act_map(image)
         elif st == ScreenState.SUPPORT:

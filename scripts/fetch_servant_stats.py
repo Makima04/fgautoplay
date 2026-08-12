@@ -118,7 +118,11 @@ def _sval_sample(svals, level: int = 10) -> dict | None:
 
 
 def _summarize_functions(functions, *, skill_level: int = 10, limit: int = 8) -> list[dict]:
-    """Compact function list: funcType + buff types + sval at skill level."""
+    """Compact function list: funcType + buff types + sval at skill level(s).
+
+    存全部 1..10 级 sval（sval_lv1..sval_lv10），支持练度不足用户的
+    技能等级缩放解析；单技能缺失多级时以已有级别为准。
+    """
     out: list[dict] = []
     for fn in (functions or [])[:limit]:
         if not isinstance(fn, dict):
@@ -144,9 +148,11 @@ def _summarize_functions(functions, *, skill_level: int = 10, limit: int = 8) ->
         }
         if buffs:
             entry["buffs"] = buffs
-        sample = _sval_sample(fn.get("svals"), level=skill_level)
-        if sample:
-            entry["sval_lv10" if skill_level == 10 else f"sval_lv{skill_level}"] = sample
+        # 存全部 1..10 级 sval，供练度不足用户按技能等级精确解析
+        for lv in range(1, 11):
+            sample = _sval_sample(fn.get("svals"), level=lv)
+            if sample:
+                entry[f"sval_lv{lv}"] = sample
         out.append(entry)
     return out
 

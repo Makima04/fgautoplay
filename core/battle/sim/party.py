@@ -231,6 +231,8 @@ class EnemyActor:
     np_multiplier: float = 3.0
     np_is_aoe: bool = True
     lv: int = 1
+    # 视觉无绝对值时的占位血：planner 应弱依赖 kill_bonus，改用覆盖/多样性启发
+    hp_is_placeholder: bool = False
     # Recent break / death event messages (consumers may clear)
     event_log: list[str] = field(default_factory=list)
     raw: dict[str, Any] = field(default_factory=dict, repr=False)

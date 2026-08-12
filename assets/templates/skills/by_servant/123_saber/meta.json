@@ -1,0 +1,32 @@
+{
+  "collectionNo": 123,
+  "id": 100700,
+  "name": "ガウェイン",
+  "className": "saber",
+  "rarity": 4,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 242650,
+      "name": "聖者の数字 EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00300.png",
+      "atlas": "skill_00300.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 658450,
+      "name": "不夜のカリスマ B",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00300.png",
+      "atlas": "skill_00300.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 243650,
+      "name": "ベルシラックの帯 EX",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00601.png",
+      "atlas": "skill_00601.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

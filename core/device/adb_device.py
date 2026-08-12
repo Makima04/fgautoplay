@@ -145,22 +145,17 @@ class AdbDevice:
             ) from exc
 
     def disconnect(self) -> None:
-        """断开与当前设备的连接（网络设备会 adb disconnect）。
+        """释放本进程设备句柄；**不**执行 ``adb disconnect``。
 
-        Disconnect from the current device (adb disconnect for network serials).
+        对 ``127.0.0.1:port`` 做 adb disconnect 会把模拟器从 server 列表踢掉，
+        并行截图/监控脚本一 disconnect 就会让主循环截图全部失败。
+        仅清空本地引用即可；网络侧连接由模拟器 / adb server 维持。
         """
         serial = self.serial
-        try:
-            if self._client is not None and self._needs_network_connect(serial):
-                try:
-                    self._client.disconnect(serial, raise_error=False)
-                except Exception as exc:  # noqa: BLE001
-                    logger.warning("adb disconnect 警告 / disconnect warning: {}", exc)
-        finally:
-            self._device = None
-            self._client = None
-            self._resolution = None
-            logger.info("已断开设备 / Disconnected: {}", serial)
+        self._device = None
+        self._client = None
+        self._resolution = None
+        logger.info("已释放设备句柄 / Released device handle: {}", serial)
 
     def is_connected(self) -> bool:
         """是否已连接且设备状态为 ``device``。
@@ -271,17 +266,18 @@ class AdbDevice:
     def tap(self, x: int, y: int) -> None:
         """在物理像素坐标短按。
 
-        优先 ``input tap`` / 极短 swipe，避免 adbutils ``click`` 在部分模拟器上
-        按住过长，导致 FGO 指令卡弹出「状态/宝具详情」而非选卡。
+        **优先 ``input tap``**（瞬时点击）。同点 ``swipe 50ms`` 在部分模拟器
+        （BlueStacks）上仍会被 FGO 当成偏长按，技能阶段易打开从者**状态面板**
+        而非释放技能。仅在 tap 失败时才回退极短 swipe / adbutils click。
         """
         device = self._require_device()
         ix, iy = int(x), int(y)
         try:
-            # 极短同点 swipe ≈ 短按（约 50ms），比 device.click 更稳
             try:
-                device.shell(f"input swipe {ix} {iy} {ix} {iy} 50")
-            except Exception:
                 device.shell(f"input tap {ix} {iy}")
+            except Exception:
+                # 回退：极短同点 swipe（约 30ms，比旧 50ms 更短）
+                device.shell(f"input swipe {ix} {iy} {ix} {iy} 30")
             logger.debug("tap ({}, {})", ix, iy)
         except Exception as exc:
             try:

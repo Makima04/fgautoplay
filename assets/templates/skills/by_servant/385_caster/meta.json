@@ -1,0 +1,32 @@
+{
+  "collectionNo": 385,
+  "id": 505300,
+  "name": "雨の魔女トネリコ",
+  "className": "caster",
+  "rarity": 5,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 2238550,
+      "name": "雨の国の妖精 A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00607.png",
+      "atlas": "skill_00607.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 2239550,
+      "name": "逆境のカリスマ A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00300.png",
+      "atlas": "skill_00300.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 2240550,
+      "name": "ラスト・リゾート A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00601.png",
+      "atlas": "skill_00601.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

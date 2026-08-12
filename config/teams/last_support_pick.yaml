@@ -2,6 +2,9 @@
 success: true
 servant_id: ibuki_douji_berserker
 collection: 355
-level: 111
-skills: null
-confidence: 0.8500000000000001
+level: 120
+skills:
+- 10
+- 10
+- 10
+confidence: 0.925

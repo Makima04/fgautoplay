@@ -1,0 +1,32 @@
+{
+  "collectionNo": 72,
+  "id": 101400,
+  "name": "フェルグス・マック・ロイ",
+  "className": "saber",
+  "rarity": 3,
+  "region": "JP",
+  "skills": {
+    "1": {
+      "skillId": 16550,
+      "name": "勇猛 A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00300.png",
+      "atlas": "skill_00300.png",
+      "file": "skill_1.png"
+    },
+    "2": {
+      "skillId": 2102550,
+      "name": "勇士の矜持 A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00306.png",
+      "atlas": "skill_00306.png",
+      "file": "skill_2.png"
+    },
+    "3": {
+      "skillId": 37550,
+      "name": "心眼（真） A",
+      "icon": "https://static.atlasacademy.io/JP/SkillIcons/skill_00402.png",
+      "atlas": "skill_00402.png",
+      "file": "skill_3.png"
+    }
+  },
+  "ok": 3
+}

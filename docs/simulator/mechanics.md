@@ -36,9 +36,9 @@
 | 规则 | 状态 | 说明 |
 |------|------|------|
 | 每个攻击阶段 **一个焦点敌人** | **Implemented** | `FocusTarget`；planner 指定 / 默认存活优先 |
-| 全部 **ST** 卡打焦点，直到其死亡 | **Implemented** | 焦点存活时全链锁同一目标（含不同从者混排） |
-| 焦点死亡后 **立即 retarget** 后续卡 | **Implemented** | 测例：A 被第 1 卡击杀 → 第 2/3 卡打 B |
-| **同从者连续卡** 共享目标锁 | **Implemented** | `TargetLock`；存活焦点不中途换锁 |
+| 焦点存活时 ST 优先打焦点 | **Implemented** | 换从者仍优先焦点；焦点死了才换下一只存活 |
+| **同从者连续卡** 共享目标锁 | **Implemented** | `TargetLock`：222 共锁一只；斩杀后 **不换目标**（后序 overkill） |
+| 换从者后可重锁存活敌人 | **Implemented** | 202/212 等可清多只低血杂兵；测例见 strategy_planner |
 | AoE 宝具 / 全体效果无视焦点锁 | **Implemented** | `np_is_aoe` / `resolve_aoe_targets` 对存活列表逐个结算 |
 
 ---

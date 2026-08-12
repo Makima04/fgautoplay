@@ -837,20 +837,59 @@ class FormationReader:
 
     @staticmethod
     def _detect_support_badge(card: np.ndarray) -> bool:
-        """粗检「+助战」红标（卡面右上）。"""
-        if card.size == 0:
+        """检测编队卡「+助战」角标（国服为亮色文字，非整块红底）。
+
+        使用 ``assets/templates/ui/support_badge_plus.png`` 多尺度模板匹配。
+        阈值偏严，避免把立绘高光/礼装边误判为助战。
+        """
+        if card is None or card.size == 0:
             return False
         h, w = card.shape[:2]
-        # 角标通常在右上角一小块，缩小 ROI 降低立绘红边误报
-        patch = card[0 : max(1, h // 7), int(w * 0.62) : w]
-        if patch.size == 0:
+        if h < 40 or w < 40:
             return False
-        hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
-        mask = cv2.inRange(hsv, (0, 100, 100), (10, 255, 255)) | cv2.inRange(
-            hsv, (165, 100, 100), (180, 255, 255)
-        )
-        # 阈值略高，避免礼装金框/立绘红边误判为助战角标
-        return float(mask.mean()) / 255.0 > 0.12
+
+        y0, y1 = int(h * 0.05), max(int(h * 0.05) + 8, int(h * 0.26))
+        x0 = int(w * 0.18)
+        search = card[y0:y1, x0:w]
+        if search.size == 0:
+            return False
+
+        hsv = cv2.cvtColor(search, cv2.COLOR_BGR2HSV)
+        gray = cv2.cvtColor(search, cv2.COLOR_BGR2GRAY)
+        light = cv2.inRange(hsv, (0, 0, 165), (180, 110, 255))
+        light2 = ((gray > 165) & (hsv[:, :, 1] < 120)).astype(np.uint8) * 255
+        light_m = cv2.bitwise_or(light, light2)
+
+        root = get_project_root() / "assets" / "templates" / "ui"
+        tmpl_path = root / "support_badge_plus.png"
+        if not tmpl_path.is_file():
+            # 无模板时：仅极强亮色条带（宁缺毋滥）
+            band = light_m[
+                0 : max(8, light_m.shape[0] // 2), int(light_m.shape[1] * 0.25) :
+            ]
+            return bool(band.size) and float(band.mean()) / 255.0 > 0.28
+
+        tmpl = cv2.imread(str(tmpl_path), cv2.IMREAD_GRAYSCALE)
+        if tmpl is None or tmpl.size == 0:
+            return False
+        # 二值化模板
+        _, tmpl_bin = cv2.threshold(tmpl, 40, 255, cv2.THRESH_BINARY)
+
+        best = 0.0
+        for sc in (0.55, 0.7, 0.85, 1.0, 1.15, 1.3):
+            th = max(10, int(tmpl_bin.shape[0] * sc))
+            tw = max(16, int(tmpl_bin.shape[1] * sc))
+            if th >= light_m.shape[0] or tw >= light_m.shape[1]:
+                continue
+            t = cv2.resize(tmpl_bin, (tw, th), interpolation=cv2.INTER_AREA)
+            try:
+                res = cv2.matchTemplate(light_m, t, cv2.TM_CCOEFF_NORMED)
+            except cv2.error:
+                continue
+            best = max(best, float(res.max()))
+            if best >= 0.75:
+                return True
+        return best >= 0.75
 
     def identify_all(self, image: np.ndarray) -> list[FormationSlot]:
         slots: list[FormationSlot] = []

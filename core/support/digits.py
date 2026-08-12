@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -979,52 +980,417 @@ def read_formation_card_stats(
 
 
 def read_level_from_row(row_bgr: np.ndarray) -> int | None:
-    """从助战行左侧头像区读等级（「等级xx」角标）。"""
+    """从助战行左侧头像区读等级（「等级xx」/「120/120」角标，支持 1–120）。
+
+    避免把右侧「111日前 / 等级151 玩家等级」当成从者等级。
+    """
+    import re
+
     if row_bgr is None or row_bgr.size == 0:
         return None
     h, w = row_bgr.shape[:2]
-    # 角标约在头像右上
-    x0, y0 = int(w * 0.35), 0
-    x1, y1 = min(w, int(w * 0.95)), max(18, int(h * 0.28))
+    # 角标约在头像左上/左列，不要扫到行右半登录信息
+    x0, y0 = 0, 0
+    x1, y1 = min(w, max(220, int(w * 0.22))), max(28, int(h * 0.55))
     patch = row_bgr[y0:y1, x0:x1]
+    ocr = _get_pponnxcr()
+
+    def _lv_from_text(t: str) -> int | None:
+        t = (t or "").strip()
+        if not t:
+            return None
+        # 明确拒绝登录/玩家信息
+        if any(k in t for k in ("日前", "登录", "友情", "分值", "最后")):
+            return None
+        # 「120/120」优先
+        m = re.search(r"(\d{1,3})\s*/\s*\d{1,3}", t)
+        if m:
+            v = int(m.group(1))
+            if 1 <= v <= 120:
+                return v
+        # 「等级120」「等级 64」
+        m2 = re.search(r"等级\s*(\d{1,3})", t)
+        if m2:
+            v = int(m2.group(1))
+            if 1 <= v <= 120:
+                return v
+        lv = parse_level_text(t)
+        if lv is not None and 1 <= lv <= 120:
+            return lv
+        return None
+
+    if ocr is not None and patch.size:
+        try:
+            items = ocr.detect_and_ocr(patch) or []
+            # 优先带「等级」或 a/b 形式的文本
+            scored: list[tuple[int, int]] = []
+            for it in items:
+                t = (getattr(it, "text", None) or "").strip()
+                lv = _lv_from_text(t)
+                if lv is None:
+                    continue
+                prio = 2 if ("等级" in t or "/" in t) else 1
+                scored.append((prio, lv))
+            if scored:
+                scored.sort(key=lambda x: x[0], reverse=True)
+                return scored[0][1]
+        except Exception:  # noqa: BLE001
+            pass
     val = read_number(patch, min_digits=1, max_digits=3, threshold=0.50)
-    if val is not None:
+    if val is not None and 1 <= val <= 120:
         return val
-    # 整行左半再试
-    patch2 = row_bgr[0 : max(30, h // 4), 0 : min(w, 220)]
-    return read_number(patch2, min_digits=1, max_digits=3, threshold=0.48)
+    # 头像列再缩紧试一次
+    patch2 = row_bgr[0 : max(30, int(h * 0.4)), 0 : min(w, 200)]
+    if ocr is not None and patch2.size:
+        try:
+            for it in ocr.detect_and_ocr(patch2) or []:
+                lv = _lv_from_text((getattr(it, "text", None) or "").strip())
+                if lv is not None:
+                    return lv
+        except Exception:  # noqa: BLE001
+            pass
+    val2 = read_number(patch2, min_digits=1, max_digits=3, threshold=0.48)
+    if val2 is not None and 1 <= val2 <= 120:
+        return val2
+    return None
+
+
+def _ocr_item_box(it) -> tuple[float, float, float, float] | None:
+    """pponnxcr item → (x0, y0, x1, y1) 轴对齐框。"""
+    box = getattr(it, "box", None)
+    if box is None:
+        return None
+    try:
+        arr = np.asarray(box, dtype=np.float64).reshape(-1, 2)
+        if arr.shape[0] < 2:
+            return None
+        xs, ys = arr[:, 0], arr[:, 1]
+        return float(xs.min()), float(ys.min()), float(xs.max()), float(ys.max())
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _ocr_collect_items(
+    ocr,
+    image: np.ndarray,
+    *,
+    scales: tuple[float, ...] = (1.0, 2.0),
+) -> list[dict[str, Any]]:
+    """对 image 多尺度 OCR，返回带绝对坐标的条目列表。"""
+    out: list[dict[str, Any]] = []
+    if ocr is None or image is None or image.size == 0:
+        return out
+    for scale in scales:
+        if scale == 1.0:
+            patch = image
+        else:
+            patch = cv2.resize(
+                image, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC
+            )
+        try:
+            items = ocr.detect_and_ocr(patch) or []
+        except Exception:  # noqa: BLE001
+            continue
+        inv = 1.0 / scale
+        for it in items:
+            t = (getattr(it, "text", None) or "").strip()
+            if not t:
+                continue
+            bb = _ocr_item_box(it)
+            if bb is None:
+                continue
+            x0, y0, x1, y1 = (v * inv for v in bb)
+            out.append(
+                {
+                    "text": t,
+                    "x0": x0,
+                    "y0": y0,
+                    "x1": x1,
+                    "y1": y1,
+                    "cx": 0.5 * (x0 + x1),
+                    "cy": 0.5 * (y0 + y1),
+                    "w": max(1.0, x1 - x0),
+                    "h": max(1.0, y1 - y0),
+                }
+            )
+    return out
+
+
+# 整句含这些时，其中的数字不是技能等级（宝具等级5 / 友情点 / 登录…）
+_SKILL_TEXT_NOISE = (
+    "等级",
+    "宝具",
+    "友情",
+    "登录",
+    "日前",
+    "分值",
+    "从者",
+    "客将",
+    "助战",
+    "编队",
+    "持有技能",
+    "最后",
+)
+
+
+def _text_is_skill_noise(text: str) -> bool:
+    t = str(text or "")
+    return any(k in t for k in _SKILL_TEXT_NOISE)
+
+
+def _expand_skill_digit_token(text: str) -> list[int]:
+    """把 OCR 技能数字串拆成 1–10 列表（支持 10 / 101 / 1010 粘连）。"""
+    import re
+
+    t = str(text or "").strip()
+    t = (
+        t.replace("°", "")
+        .replace("ｏ", "0")
+        .replace("O", "0")
+        .replace("个", "")
+        .replace(" ", "")
+    )
+    if not t:
+        return []
+    # 纯噪声句不拆数字（宝具「…等级5」等）
+    if _text_is_skill_noise(t) and not re.fullmatch(r"10+|[1-9]|10", t):
+        return []
+    if re.fullmatch(r"10", t):
+        return [10]
+    if re.fullmatch(r"[1-9]", t):
+        return [int(t)]
+    # 满技粘连（助战列表常见）：
+    #   "10" "1010" "101010" → 重复的 "10"
+    #   "101" "10101" → OCR 把两个/三个 10 糊成 101…
+    if re.fullmatch(r"(10)+", t):
+        return [10] * min(3, len(t) // 2)
+    if re.fullmatch(r"1(01)+", t):
+        # 101 → 2 个 10；10101 → 3 个 10
+        n = min(3, (len(t) + 1) // 2)
+        return [10] * n
+    # 仅当整串几乎是数字时才扫 10|[1-9]，避免长句
+    if re.fullmatch(r"[\dOｏ°]+", t):
+        vals: list[int] = []
+        for m in re.finditer(r"10|[1-9]", t):
+            chunk = m.group(0)
+            vals.append(10 if chunk == "10" else int(chunk))
+        return vals[:3]
+    return []
+
+
+def _parse_skill_level_tokens(texts: list[str]) -> list[int] | None:
+    """从 OCR 文本片段解析最多 3 个技能等级 (1–10)。
+
+    旧入口：无坐标时的兜底。含「等级/宝具…」的句子直接丢弃，避免宝具等级5污染。
+    """
+    vals: list[int] = []
+    for raw in texts:
+        if not raw or _text_is_skill_noise(raw):
+            # 纯数字例外
+            import re
+
+            if not re.fullmatch(r"\s*10+\s*|\s*[1-9]\s*", str(raw or "")):
+                continue
+        vals.extend(_expand_skill_digit_token(raw))
+        if len(vals) >= 3:
+            break
+    if not vals:
+        return None
+    while len(vals) < 3:
+        vals.append(0)
+    vals = [v if 1 <= v <= 10 else 0 for v in vals[:3]]
+    if all(v == 0 for v in vals):
+        return None
+    return vals
+
+
+def _skills_from_anchor_items(
+    items: list[dict[str, Any]],
+    *,
+    row_w: int,
+    row_h: int,
+) -> list[int] | None:
+    """用「持有技能」标签锚点，只收其下方/右侧技能数字。"""
+    if not items:
+        return None
+    anchors = [it for it in items if "持有技能" in str(it.get("text") or "")]
+    if not anchors:
+        return None
+    # 取最靠右的「持有技能」（真标签在行右）
+    anc = max(anchors, key=lambda it: float(it["cx"]))
+    ax0, ay0, ax1, ay1 = anc["x0"], anc["y0"], anc["x1"], anc["y1"]
+    acy = float(anc["cy"])
+    # 技能角标在标签下方；三图标横向大致覆盖标签宽度并向右略延
+    label_w = max(40.0, ax1 - ax0)
+    x_lo = ax0 - 0.15 * label_w
+    x_hi = ax1 + 1.35 * label_w
+    y_lo = acy + 0.15 * max(8.0, ay1 - ay0)  # 标签中线以下
+    y_hi = row_h * 0.98
+
+    digit_items: list[tuple[float, list[int], float]] = []  # cx, vals, width
+    for it in items:
+        t = str(it.get("text") or "")
+        if _text_is_skill_noise(t):
+            continue
+        cx, cy = float(it["cx"]), float(it["cy"])
+        if cy < y_lo or cy > y_hi:
+            continue
+        if cx < x_lo or cx > x_hi:
+            continue
+        vals = _expand_skill_digit_token(t)
+        if not vals:
+            continue
+        # 过宽框（如 101 盖两格）按宽度估计个数，但 expand 已处理
+        digit_items.append((cx, vals, float(it["w"])))
+
+    if not digit_items:
+        return None
+    digit_items.sort(key=lambda x: x[0])
+    merged: list[int] = []
+    for _cx, vals, _w in digit_items:
+        merged.extend(vals)
+        if len(merged) >= 3:
+            break
+    if not merged:
+        return None
+    while len(merged) < 3:
+        merged.append(0)
+    merged = [v if 1 <= v <= 10 else 0 for v in merged[:3]]
+    if sum(1 for v in merged if v > 0) < 1:
+        return None
+    return merged
+
+
+def _skills_from_right_digit_items(
+    items: list[dict[str, Any]],
+    *,
+    row_w: int,
+    min_x_ratio: float = 0.58,
+) -> list[int] | None:
+    """无「持有技能」锚时：只取行右半、非噪声的纯数字 token，按 x 排序。"""
+    x_min = row_w * min_x_ratio
+    digit_items: list[tuple[float, list[int]]] = []
+    for it in items:
+        t = str(it.get("text") or "")
+        if _text_is_skill_noise(t):
+            continue
+        if float(it["cx"]) < x_min:
+            continue
+        vals = _expand_skill_digit_token(t)
+        if not vals:
+            continue
+        digit_items.append((float(it["cx"]), vals))
+    if not digit_items:
+        return None
+    digit_items.sort(key=lambda x: x[0])
+    merged: list[int] = []
+    for _cx, vals in digit_items:
+        merged.extend(vals)
+        if len(merged) >= 3:
+            break
+    while len(merged) < 3:
+        merged.append(0)
+    merged = [v if 1 <= v <= 10 else 0 for v in merged[:3]]
+    if sum(1 for v in merged if v > 0) < 2:
+        return None
+    return merged
+
+
+def _read_skill_slot_number(patch: np.ndarray) -> int | None:
+    """单技能角标小图读 1–10。"""
+    if patch is None or patch.size == 0:
+        return None
+    val = read_number(patch, min_digits=1, max_digits=2, threshold=0.50)
+    if val is None:
+        hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
+        yellow = cv2.inRange(hsv, (10, 60, 140), (40, 255, 255))
+        if float(yellow.mean()) > 5:
+            inv = np.full(patch.shape[:2], 255, dtype=np.uint8)
+            inv[yellow > 0] = 0
+            inv_bgr = cv2.cvtColor(inv, cv2.COLOR_GRAY2BGR)
+            val = read_number(inv_bgr, min_digits=1, max_digits=2, threshold=0.48)
+    if val is None:
+        return None
+    if 1 <= val <= 10:
+        return int(val)
+    if 11 <= val <= 15:
+        return 10
+    return None
+
+
+def _skills_template_triple(row_bgr: np.ndarray) -> list[int] | None:
+    """右侧技能带三等分模板匹配兜底。"""
+    h, w = row_bgr.shape[:2]
+    roi_specs = [
+        (0.48, 0.98, 0.62, 0.90),
+        (0.50, 0.98, 0.58, 0.92),
+        (0.45, 0.98, 0.60, 0.88),
+    ]
+    for y0r, y1r, x0r, x1r in roi_specs:
+        y0, y1 = int(h * y0r), int(h * y1r)
+        x0, x1 = int(w * x0r), int(w * x1r)
+        if y1 <= y0 or x1 <= x0:
+            continue
+        band = row_bgr[y0:y1, x0:x1]
+        bw = band.shape[1]
+        skills: list[int] = []
+        for i in range(3):
+            sx0 = int(i * bw / 3)
+            sx1 = int((i + 1) * bw / 3)
+            val = _read_skill_slot_number(band[:, sx0:sx1])
+            skills.append(int(val) if val is not None else 0)
+        if sum(1 for s in skills if s > 0) >= 2:
+            return skills
+    return None
 
 
 def read_skills_from_row(row_bgr: np.ndarray) -> list[int] | None:
-    """从助战行技能数字区读三个技能等级。
+    """从助战行「持有技能」图标下读三个技能等级。
 
-    技能图标下方金色数字；ROI 在行右中部。
+    策略（避免宝具「等级5」/ 友情点 等污染）::
+
+      1. 整行 pponnxcr 带坐标 → 定位「持有技能」→ 只收其下方数字框
+      2. 无锚点时：仅行右半纯数字 token，按 x 排序
+      3. 右侧三等分模板匹配兜底
+
+    绝不把含「等级/宝具/登录…」长句里的数字当技能。
     """
     if row_bgr is None or row_bgr.size == 0:
         return None
     h, w = row_bgr.shape[:2]
-    # 经验位置：技能图标在行中下部偏右
-    y0, y1 = int(h * 0.55), int(h * 0.92)
-    x0, x1 = int(w * 0.52), int(w * 0.78)
-    if y1 <= y0 or x1 <= x0:
+    if h < 40 or w < 80:
         return None
-    band = row_bgr[y0:y1, x0:x1]
-    bw = band.shape[1]
-    # 三等分
-    skills: list[int] = []
-    for i in range(3):
-        sx0 = int(i * bw / 3)
-        sx1 = int((i + 1) * bw / 3)
-        patch = band[:, sx0:sx1]
-        val = read_number(patch, min_digits=1, max_digits=2, threshold=0.48)
-        if val is None:
-            # 允许单技能失败
-            skills.append(0)
-        else:
-            skills.append(min(10, val) if val <= 15 else 0)
-    if all(s == 0 for s in skills):
-        return None
-    return skills
+
+    ocr = _get_pponnxcr()
+    if ocr is not None:
+        # 全行 + 右侧条（坐标统一到 row 空间）
+        items = _ocr_collect_items(ocr, row_bgr, scales=(1.0, 1.5))
+        # 右侧局部再扫一遍，box 加 x 偏移
+        x_off = int(w * 0.52)
+        right = row_bgr[:, x_off:]
+        for it in _ocr_collect_items(ocr, right, scales=(1.0, 2.0)):
+            it = dict(it)
+            it["x0"] += x_off
+            it["x1"] += x_off
+            it["cx"] += x_off
+            items.append(it)
+
+        anchored = _skills_from_anchor_items(items, row_w=w, row_h=h)
+        if anchored is not None and sum(1 for v in anchored if v > 0) >= 2:
+            logger.debug("skills via 持有技能 anchor: {}", anchored)
+            return anchored
+
+        right_only = _skills_from_right_digit_items(items, row_w=w)
+        if right_only is not None:
+            logger.debug("skills via right-digit filter: {}", right_only)
+            return right_only
+
+    # 模板三等分
+    tm = _skills_template_triple(row_bgr)
+    if tm is not None:
+        logger.debug("skills via template triple: {}", tm)
+        return tm
+    return None
 
 
 def load_optional_digit_dir(path: Path | str) -> None:

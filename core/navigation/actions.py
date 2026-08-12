@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from typing import Any
+from typing import Any, Sequence
 
 import cv2
 import numpy as np
@@ -43,22 +43,21 @@ DEFAULT_TARGET_STORY_TEMPLATES: list[str] = [
     "ui.story_e5_crest",  # 左侧紫徽
 ]
 
-# 指令卡 ROI 默认（与 settings 对齐时可覆盖）
+# 指令卡 ROI 默认（与 settings / card_vision 等距 5 卡对齐）
 DEFAULT_CARD_ROIS = [
-    (120, 620, 280, 320),
-    (440, 620, 280, 320),
-    (760, 620, 280, 320),
-    (1080, 620, 280, 320),
-    (1400, 620, 280, 320),
+    (150, 620, 240, 300),
+    (500, 620, 240, 300),
+    (850, 620, 240, 300),
+    (1200, 620, 240, 300),
+    (1550, 620, 240, 300),
 ]
-# 点卡面中下部（色带），勿点立绘上半（易弹出状态/宝具详情）
-# 第 5 张勿偏右到「技击/返回」区
+# 点 ROI 中心偏下（色带）；偏左旧坐标会导致邻卡误点、三选不满
 DEFAULT_CARD_CLICKS = [
-    (280, 850),
-    (560, 850),
-    (840, 850),
-    (1120, 850),
-    (1400, 850),
+    (270, 800),
+    (620, 800),
+    (970, 800),
+    (1320, 800),
+    (1670, 800),
 ]
 
 # 指令卡界面上方宝具槽（逻辑 1920×1080）
@@ -535,68 +534,128 @@ class NavigationActions:
     # ------------------------------------------------------------------
 
     def click_attack(self, image: np.ndarray | None = None) -> bool:
-        """点右下「攻击」。优先模板匹配，失败再固定设计坐标。"""
+        """点右下「攻击」。优先高置信模板中心；失败再固定点（与模板中心对齐）。"""
         if image is None:
             image = self.screenshot()
-        # 模板 conf 在 2560 上实测约 0.73；阈值略放宽
-        if self.click_template(
-            image, ["ui.attack_button"], threshold=0.60
-        ):
+        # 模板 conf 高时优先（实机攻击钮中心约 1740,910，固定 1700,905 易偏）
+        hit = self.find_template(image, "ui.attack_button", threshold=0.55)
+        if hit is not None and hit.found and hit.confidence >= 0.55:
+            cx = hit.location[0] + hit.size[0] // 2
+            cy = hit.location[1] + hit.size[1] // 2
+            self.click_image_xy(cx, cy, image, random_offset=0)
+            # 对齐固定点，供后续模板失败时使用
+            design = self.design_size()
+            ih, iw = int(image.shape[0]), int(image.shape[1])
+            if (iw, ih) == design:
+                dx, dy = int(cx), int(cy)
+            else:
+                dx, dy = scale_xy(float(cx), float(cy), (iw, ih), design)
+            self.clicks["attack"] = (dx, dy)
+            logger.info(
+                "click_attack template conf={:.3f} design=({}, {})",
+                hit.confidence,
+                dx,
+                dy,
+            )
             return True
-        # 固定点回退（已按实机标定）
+        # 固定点回退
         return self.click_named("attack", random_offset=2)
 
     def classify_card_colors_hsv(
         self, image: np.ndarray
     ) -> list[tuple[CardColor, float]]:
-        """用 ROI 主色调估计 B/A/Q（ROI 为设计坐标，自动缩放到截图）。"""
+        """用 ROI 主色调估计 B/A/Q（ROI 为设计坐标，自动缩放到截图）。
+
+        合并采样：
+        - 左右竖条色边（Quick 绿边可能只在一侧）
+        - 下方力击/迅击/魔术字带
+        避免只采立绘中心导致蓝发/红衣误判。
+        """
         results: list[tuple[CardColor, float]] = []
         for i, roi in enumerate(self.card_rois[:5]):
             x, y, w, h = self.design_roi_on_image(roi, image)
-            # 取 ROI 中心偏上区域（图标更稳定）
-            x0 = max(0, x + w // 4)
-            y0 = max(0, y + h // 5)
-            x1 = min(image.shape[1], x + 3 * w // 4)
-            y1 = min(image.shape[0], y + h // 2)
-            patch = image[y0:y1, x0:x1]
-            if patch.size == 0:
-                results.append((CardColor.UNKNOWN, 0.0))
-                continue
-            hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
-            h_ch = hsv[:, :, 0]
-            s_ch = hsv[:, :, 1]
-            v_ch = hsv[:, :, 2]
-            # 过滤低饱和
-            mask = (s_ch > 50) & (v_ch > 40)
-            if int(mask.sum()) < 20:
-                results.append((CardColor.UNKNOWN, 0.2))
-                continue
-            hues = h_ch[mask]
-            # OpenCV H: 0-180
-            # red buster ~0-10 & 160-180, blue arts ~100-130, green quick ~35-85
-            red = int(((hues < 12) | (hues > 160)).sum())
-            blue = int(((hues >= 95) & (hues <= 135)).sum())
-            green = int(((hues >= 30) & (hues <= 90)).sum())
+            ih, iw = int(image.shape[0]), int(image.shape[1])
+            bands = [
+                # left color bar
+                (x + int(w * 0.04), y + int(h * 0.22), x + int(w * 0.22), y + int(h * 0.78)),
+                # right color bar
+                (x + int(w * 0.78), y + int(h * 0.22), x + int(w * 0.96), y + int(h * 0.78)),
+                # bottom name/color band
+                (x + int(w * 0.12), y + int(h * 0.70), x + int(w * 0.88), y + int(h * 0.96)),
+            ]
+            red = blue = green = 0
+            # 任一侧边出现强绿色 → 直接判 Quick（立绘常压过底边）
+            strong_quick = 0.0
+            strong_arts = 0.0
+            strong_buster = 0.0
+            for bi, (x0, y0, x1, y1) in enumerate(bands):
+                x0c, y0c = max(0, x0), max(0, y0)
+                x1c, y1c = min(iw, x1), min(ih, y1)
+                if x1c <= x0c or y1c <= y0c:
+                    continue
+                patch = image[y0c:y1c, x0c:x1c]
+                if patch.size == 0:
+                    continue
+                hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
+                h_ch = hsv[:, :, 0]
+                s_ch = hsv[:, :, 1]
+                v_ch = hsv[:, :, 2]
+                mask = (s_ch > 55) & (v_ch > 45) & (v_ch < 250)
+                if int(mask.sum()) < 8:
+                    continue
+                hues = h_ch[mask]
+                # OpenCV H: 0-180
+                # Buster 红+橙 (力击字/边框常偏橙 ~10-25)
+                r = int(((hues < 22) | (hues > 160)).sum())
+                b = int(((hues >= 95) & (hues <= 135)).sum())
+                # Quick 绿：收紧下限避免吞掉橙色
+                g = int(((hues >= 40) & (hues <= 90)).sum())
+                red += r
+                blue += b
+                green += g
+                t = max(1, r + b + g)
+                # 左右边（bi 0/1）权重大
+                wgt = 1.35 if bi < 2 else 1.0
+                strong_quick = max(strong_quick, wgt * g / t)
+                strong_arts = max(strong_arts, wgt * b / t)
+                strong_buster = max(strong_buster, wgt * r / t)
             total = max(1, red + blue + green)
+            if red + blue + green < 20:
+                results.append((CardColor.UNKNOWN, 0.15))
+                logger.debug("card[{}] HSV unknown (too few chroma pixels)", i)
+                continue
             scores = {
                 CardColor.BUSTER: red / total,
                 CardColor.ARTS: blue / total,
                 CardColor.QUICK: green / total,
             }
-            color = max(scores, key=scores.get)  # type: ignore[arg-type]
-            conf = float(scores[color])
-            if conf < 0.35:
+            # 侧边强绿 → Quick（不受另一侧立绘红否决）
+            # 否则用三色合计；侧边强红/蓝仅作轻微加成
+            if strong_quick >= 0.52:
+                color, conf = CardColor.QUICK, min(0.99, float(strong_quick))
+            else:
+                # 侧边证据微加成后取合计最大
+                adj = {
+                    CardColor.BUSTER: scores[CardColor.BUSTER] + 0.08 * max(0.0, strong_buster - 0.45),
+                    CardColor.ARTS: scores[CardColor.ARTS] + 0.08 * max(0.0, strong_arts - 0.45),
+                    CardColor.QUICK: scores[CardColor.QUICK] + 0.12 * max(0.0, strong_quick - 0.35),
+                }
+                color = max(adj, key=adj.get)  # type: ignore[arg-type]
+                conf = float(max(scores[color], adj[color] * 0.9))
+                conf = min(0.99, conf)
+            if conf < 0.32:
                 results.append((CardColor.UNKNOWN, conf))
             else:
                 results.append((color, conf))
             logger.debug(
-                "card[{}] HSV {} conf={:.2f} (R{} B{} G{})",
+                "card[{}] HSV {} conf={:.2f} (R{} B{} G{} edgeQ={:.2f})",
                 i,
                 color.value,
                 conf,
                 red,
                 blue,
                 green,
+                strong_quick,
             )
         return results
 
@@ -638,6 +697,9 @@ class NavigationActions:
         """检测指令卡界面上方 3 个宝具槽是否就绪（满 NP 立绘高亮）。
 
         仅在下方指令卡颜色可辨时启用，避免技能阶段战场背景误触发。
+
+        判定以**绝对阈值**为主（ratio/V/S 达标即 ready）；相对亮度仅作
+        弱槽辅助，**不得**在三槽都满时因相对差过小全部否决。
         """
         flags: list[bool] = []
         if image is None or getattr(image, "size", 0) == 0:
@@ -648,23 +710,46 @@ class NavigationActions:
             known = sum(
                 1 for c, conf in colors if c.value != "unknown" and conf > 0.45
             )
-            # 技能阶段 HSV 也会“认出”色，再要求卡区方差/亮度：指令卡 ROI 平均 V 较高
-            card_v = []
             hsv_full = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+            # 技能阶段「攻击」圆钮仍在右下：高亮 → 绝非指令卡界面
+            ax, ay, aw, ah = self.design_roi_on_image((1580, 840, 280, 180), image)
+            atk_patch = image[
+                max(0, ay) : min(image.shape[0], ay + ah),
+                max(0, ax) : min(image.shape[1], ax + aw),
+            ]
+            atk_bright = 0.0
+            if atk_patch.size:
+                atk_bright = float((atk_patch.mean(axis=2) > 150).mean())
+            if atk_bright >= 0.12:
+                logger.debug(
+                    "NP skip: attack button visible bright={:.2f} (skill phase)",
+                    atk_bright,
+                )
+                return [False, False, False]
+            # 指令卡色带：下半 ROI 高饱和；技能阶段立绘区 S/V 形态不同
+            card_v: list[float] = []
+            band_s: list[float] = []
             for roi in self.card_rois[:5]:
                 x, y, w, h = self.design_roi_on_image(roi, image)
                 patch = hsv_full[y : y + h, x : x + w]
                 if patch.size:
                     card_v.append(float(patch[:, :, 2].mean()))
+                y_band = y + int(h * 0.55)
+                band = hsv_full[y_band : y + h, x : x + w]
+                if band.size:
+                    band_s.append(float(band[:, :, 1].mean()))
             mean_card_v = float(np.mean(card_v)) if card_v else 0.0
             max_card_v = float(np.max(card_v)) if card_v else 0.0
-            # 指令卡展开时至少部分卡面偏亮；技能阶段底部偏暗
-            if known < 2 or (mean_card_v < 40 and max_card_v < 55):
+            mean_band_s = float(np.mean(band_s)) if band_s else 0.0
+            # 指令卡展开：能认色 + 色带够饱和；技能阶段底部偏暗则直接否
+            if known < 2 or (mean_card_v < 40 and max_card_v < 55) or mean_band_s < 70:
                 logger.debug(
-                    "NP skip: not command-like known={} cardVmean={:.0f} max={:.0f}",
+                    "NP skip: not command-like known={} cardVmean={:.0f} "
+                    "max={:.0f} bandS={:.0f}",
                     known,
                     mean_card_v,
                     max_card_v,
+                    mean_band_s,
                 )
                 return [False, False, False]
         except Exception as exc:  # noqa: BLE001
@@ -673,9 +758,9 @@ class NavigationActions:
         # card ROI 亮度已在守卫中用设计坐标缩放计算
         hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
         nav = (self.settings.get("navigation") or {}) if self.settings else {}
-        thr = float(nav.get("np_ready_color_ratio", 0.32))
-        v_min = float(nav.get("np_ready_v_min", 95.0))
-        stats: list[tuple[float, float]] = []
+        thr = float(nav.get("np_ready_color_ratio", 0.40))
+        v_min = float(nav.get("np_ready_v_min", 110.0))
+        stats: list[tuple[float, float, float]] = []
         for i, roi in enumerate(self.np_rois[:3]):
             x, y, w, h = self.design_roi_on_image(roi, image)
             x0, y0 = max(0, x), max(0, y)
@@ -683,52 +768,294 @@ class NavigationActions:
             y1 = min(image.shape[0], y + h)
             patch = hsv[y0:y1, x0:x1]
             if patch.size == 0:
-                stats.append((0.0, 0.0))
+                stats.append((0.0, 0.0, 0.0))
                 continue
-            mask = (patch[:, :, 1] > 70) & (patch[:, :, 2] > v_min)
+            mask = (patch[:, :, 1] > 85) & (patch[:, :, 2] > v_min)
             ratio = float(mask.mean())
             v_mean = float(patch[:, :, 2].mean())
-            stats.append((ratio, v_mean))
-        # 相对亮度：满 NP 立绘通常显著亮于空槽；三槽都亮多半是战场背景误检
-        v_vals = [v for _, v in stats] or [0.0]
+            s_mean = float(patch[:, :, 1].mean())
+            stats.append((ratio, v_mean, s_mean))
+        v_vals = [v for _, v, _ in stats] or [0.0]
         v_floor = min(v_vals)
-        for i, (ratio, v_mean) in enumerate(stats):
-            ready = ratio >= thr and v_mean >= v_min and (v_mean >= v_floor + 35)
-            # 三槽同时极亮时抬高阈值
-            if sum(1 for r, v in stats if r >= thr and v >= v_min) >= 3:
-                ready = ratio >= max(thr, 0.55) and v_mean >= max(v_min, 150)
+        ratios_dbg: list[float] = []
+        for i, (ratio, v_mean, s_mean) in enumerate(stats):
+            ratios_dbg.append(ratio)
+            absolute_ok = (
+                ratio >= thr and v_mean >= v_min and s_mean >= 40.0
+            )
+            # 相对差：仅辅助弱绝对信号；三槽都满时绝对达标即可
+            relative_ok = v_mean >= (v_floor + 25.0)
+            if absolute_ok:
+                # 强绝对信号直接 ready；边缘信号再看是否相对偏亮
+                strong = ratio >= thr + 0.08 or v_mean >= v_min + 25.0
+                ready = True if strong else relative_ok
+            else:
+                ready = False
             flags.append(ready)
             logger.debug(
-                "NP slot{} ready={} ratio={:.2f} V={:.0f} floor={:.0f}",
+                "NP slot{} ready={} ratio={:.2f} V={:.0f} S={:.0f} floor={:.0f}",
                 i,
                 ready,
                 ratio,
                 v_mean,
+                s_mean,
                 v_floor,
             )
         while len(flags) < 3:
             flags.append(False)
-        return flags[:3]
+        flags = flags[:3]
+        # 实机可查：每帧 DEBUG；ready 有变化时 INFO（含 ratios）
+        prev = getattr(self, "_last_np_ready_flags", None)
+        msg = "np_ready=[{}] ratios=[{}]".format(
+            ",".join("T" if f else "F" for f in flags),
+            ",".join(f"{r:.2f}" for r in ratios_dbg),
+        )
+        if prev is None or list(prev) != list(flags):
+            logger.info(msg)
+        else:
+            logger.debug(msg)
+        self._last_np_ready_flags = list(flags)
+        return flags
+
+    # 技能阶段底栏「宝具 xx%」文字 ROI（1920×1080，实机 2026-08 标定）
+    DEFAULT_SKILL_NP_PCT_ROIS: list[tuple[int, int, int, int]] = [
+        (314, 985, 120, 32),
+        (807, 985, 110, 32),
+        (1250, 988, 100, 30),
+    ]
+    # 技能阶段宝具条（金色填充）ROI — OCR 失败时的 fill 兜底
+    DEFAULT_SKILL_NP_BAR_ROIS: list[tuple[int, int, int, int]] = [
+        (224, 1016, 200, 10),
+        (650, 1016, 200, 10),
+        (1120, 1016, 200, 10),
+    ]
+
+    @staticmethod
+    def _parse_np_percent_text(text: str) -> float | None:
+        """从 OCR 文本解析 NP 百分比（0–300）。"""
+        import re
+
+        if not text:
+            return None
+        raw = re.sub(r"[^0-9]", "", str(text))
+        if not raw:
+            return None
+        try:
+            n = int(raw)
+        except ValueError:
+            return None
+        if 0 <= n <= 300:
+            return float(n)
+        # 常见粘连：1662→166，1002→100，1262→126
+        if 1000 <= n <= 3009:
+            return float(n // 10)
+        if n > 300 and n // 10 <= 300:
+            return float(n // 10)
+        return None
+
+    def detect_skill_phase_np_gauges(
+        self, image: np.ndarray | None = None
+    ) -> list[float]:
+        """技能阶段读取前排 3 槽 NP 百分比（OCR 优先，金色条 fill 兜底）。
+
+        Returns:
+            长度 3 的 gauge 列表（0–300）；读不到为 0.0（不表示确定为 0，
+            调用方应用 ready 掩码区分）。
+        """
+        gauges, _ready = self.detect_skill_phase_np(image)
+        return gauges
+
+    def detect_skill_phase_np(
+        self, image: np.ndarray | None = None
+    ) -> tuple[list[float], list[bool]]:
+        """技能阶段 NP：返回 (gauges[3], ready_ge_100[3])。
+
+        - OCR 解析「宝具 xx%」
+        - 金色条列填充率 ≥ 阈值 → 视为 ≥100
+        """
+        if image is None:
+            image = self.screenshot()
+        if image is None or getattr(image, "size", 0) == 0:
+            return [0.0, 0.0, 0.0], [False, False, False]
+
+        nav = self._skill_nav_cfg()
+        pct_rois = list(self.DEFAULT_SKILL_NP_PCT_ROIS)
+        bar_rois = list(self.DEFAULT_SKILL_NP_BAR_ROIS)
+        custom_pct = nav.get("skill_phase_np_pct_rois")
+        custom_bar = nav.get("skill_phase_np_bar_rois")
+        if isinstance(custom_pct, list) and custom_pct:
+            pct_rois = [
+                (int(r[0]), int(r[1]), int(r[2]), int(r[3]))
+                for r in custom_pct
+                if len(r) >= 4
+            ]
+        if isinstance(custom_bar, list) and custom_bar:
+            bar_rois = [
+                (int(r[0]), int(r[1]), int(r[2]), int(r[3]))
+                for r in custom_bar
+                if len(r) >= 4
+            ]
+        fill_thr = float(nav.get("skill_phase_np_bar_fill_thr", 0.72))
+
+        gauges: list[float] = [0.0, 0.0, 0.0]
+        ready: list[bool] = [False, False, False]
+        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+        gold = cv2.inRange(hsv, (12, 90, 130), (40, 255, 255))
+
+        ocr_fn = None
+        try:
+            import pytesseract  # type: ignore
+
+            ocr_fn = pytesseract.image_to_string
+        except Exception:  # noqa: BLE001
+            ocr_fn = None
+
+        # 每槽主 ROI + 小幅平移，抗分辨率/布局抖动
+        pct_offsets = ((0, 0), (8, 0), (-8, 0), (0, 3), (12, 2))
+
+        for i in range(3):
+            gauge: float | None = None
+            candidates: list[float] = []
+            if i < len(pct_rois) and ocr_fn is not None:
+                base = pct_rois[i]
+                for dx, dy in pct_offsets:
+                    roi = (base[0] + dx, base[1] + dy, base[2], base[3])
+                    x, y, w, h = self.design_roi_on_image(roi, image)
+                    x0, y0 = max(0, x), max(0, y)
+                    x1 = min(image.shape[1], x + w)
+                    y1 = min(image.shape[0], y + h)
+                    patch = image[y0:y1, x0:x1]
+                    if not patch.size:
+                        continue
+                    gray = cv2.cvtColor(patch, cv2.COLOR_BGR2GRAY)
+                    up = cv2.resize(
+                        gray, None, fx=3.0, fy=3.0, interpolation=cv2.INTER_CUBIC
+                    )
+                    for img in (up, 255 - up):
+                        try:
+                            txt = ocr_fn(
+                                img,
+                                config=(
+                                    "--psm 7 -c "
+                                    "tessedit_char_whitelist=0123456789%"
+                                ),
+                            )
+                        except Exception:  # noqa: BLE001
+                            continue
+                        parsed = self._parse_np_percent_text(txt)
+                        if parsed is not None:
+                            candidates.append(parsed)
+                if candidates:
+                    # 优先 ≥100 的读数（满 NP 场景）；否则取众数/最大合理值
+                    full = [c for c in candidates if c >= 100.0]
+                    if full:
+                        # 取出现最多的；并列取较大
+                        best = max(set(full), key=lambda v: (full.count(v), v))
+                        gauge = best
+                    else:
+                        gauge = max(candidates)
+
+            fill = 0.0
+            if i < len(bar_rois):
+                x, y, w, h = self.design_roi_on_image(bar_rois[i], image)
+                x0, y0 = max(0, x), max(0, y)
+                x1 = min(image.shape[1], x + w)
+                y1 = min(image.shape[0], y + h)
+                band = gold[y0:y1, x0:x1]
+                if band.size:
+                    fill = float((band.max(axis=0) > 0).mean()) if band.ndim == 2 else 0.0
+
+            if gauge is None and fill >= fill_thr:
+                gauge = 100.0
+            if gauge is None:
+                gauge = 0.0
+            # fill 高但 OCR 偏低/失败：抬到至少 100
+            if fill >= fill_thr and gauge < 100.0:
+                gauge = max(gauge, 100.0)
+
+            gauges[i] = float(min(300.0, max(0.0, gauge)))
+            ready[i] = gauges[i] >= 100.0 - 1e-6
+
+        logger.info(
+            "skill_phase NP gauges={} ready=[{}] fill_thr={:.2f}",
+            [round(g) for g in gauges],
+            ",".join("T" if r else "F" for r in ready),
+            fill_thr,
+        )
+        return gauges, ready
+
+    def click_np_slots(
+        self,
+        slots: Sequence[int],
+        *,
+        image: np.ndarray | None = None,
+        max_nps: int = 3,
+        source: str = "plan",
+    ) -> int:
+        """按槽位列表强制点击宝具（不依赖 HSV 就绪检测）。
+
+        sim / policy 计划优先时使用；每槽占用一次出卡位。
+        """
+        _ = image  # 保留签名对称；点击走设计坐标
+        clicked = 0
+        seen: set[int] = set()
+        for raw in slots:
+            if clicked >= max_nps:
+                break
+            try:
+                i = int(raw)
+            except (TypeError, ValueError):
+                continue
+            if i in seen or i < 0 or i >= len(self.np_clicks):
+                continue
+            seen.add(i)
+            x, y = self.np_clicks[i]
+            self.click_xy(x, y)
+            clicked += 1
+            logger.info("出宝具 slot={} source={} @({},{})", i, source, x, y)
+            time.sleep(0.35)
+        return clicked
 
     def click_ready_nps(
         self,
         image: np.ndarray | None = None,
         max_nps: int = 3,
+        *,
+        force_slots: Sequence[int] | None = None,
     ) -> int:
-        """点击就绪宝具槽，返回点击数（每宝具占用一次出卡位）。"""
+        """点击就绪宝具槽，返回点击数（每宝具占用一次出卡位）。
+
+        ``force_slots``：sim 计划强制点击的槽（无视 HSV 假阴性），优先执行；
+        其余槽仍按视觉就绪补点（在 max_nps 配额内）。
+        """
         if image is None:
             image = self.screenshot()
-        ready = self.detect_np_slots_ready(image)
         clicked = 0
+        used: set[int] = set()
+        if force_slots:
+            n_force = self.click_np_slots(
+                force_slots, image=image, max_nps=max_nps, source="sim_plan"
+            )
+            clicked += n_force
+            for raw in force_slots:
+                try:
+                    used.add(int(raw))
+                except (TypeError, ValueError):
+                    pass
+            if clicked >= max_nps:
+                return clicked
+
+        ready = self.detect_np_slots_ready(image)
         for i, is_ready in enumerate(ready):
-            if not is_ready or clicked >= max_nps:
+            if not is_ready or clicked >= max_nps or i in used:
                 continue
             if i >= len(self.np_clicks):
                 continue
             x, y = self.np_clicks[i]
             self.click_xy(x, y)
             clicked += 1
-            logger.info("放宝具 slot={} @({},{})", i, x, y)
+            used.add(i)
+            logger.info("出宝具 slot={} source=vision @({},{})", i, x, y)
             time.sleep(0.35)
         return clicked
 
@@ -737,19 +1064,265 @@ class NavigationActions:
     DEFAULT_SKILL_POINTS: list[tuple[int, int]] = [
         # 2560x1440 实机截图归一化到 1920x1080 后的技能图标中心。
         # 三位从者的技能间距不是固定 110px，不能按槽位线性外推。
+        # Y=885 略低于旧 869，减少点到站场立绘误开状态面板。
         # servant 0（左）
-        (111, 869),
-        (243, 869),
-        (376, 869),
+        (111, 885),
+        (243, 885),
+        (376, 885),
         # servant 1（中）
-        (587, 869),
-        (720, 869),
-        (852, 869),
+        (587, 885),
+        (720, 885),
+        (852, 885),
         # servant 2（右）
-        (1064, 869),
-        (1196, 869),
-        (1328, 869),
+        (1064, 885),
+        (1196, 885),
+        (1328, 885),
     ]
+
+    # 技能使用确认「决定」按钮中心（游戏开启技能确认时必点）
+    DEFAULT_SKILL_CONFIRM: tuple[int, int] = (1275, 635)
+
+    # 「请选择对象」弹窗内前排三立绘中心（非底部血条/头像区）
+    # 实测：旧 (260/640/1020, 720) 落在对话框下方纯黑遮罩上
+    DEFAULT_SKILL_TARGET_POINTS: list[tuple[int, int]] = [
+        (500, 560),
+        (960, 580),
+        (1440, 580),
+        (960, 480),  # 敌方中央兜底（无计划盲点时用）
+    ]
+
+    def _skill_nav_cfg(self) -> dict:
+        return (self.settings.get("navigation") or {}) if self.settings else {}
+
+    def _skill_points(self) -> list[tuple[int, int]]:
+        pts = list(self.DEFAULT_SKILL_POINTS)
+        custom = self._skill_nav_cfg().get("skill_points")
+        if isinstance(custom, list) and custom:
+            pts = [(int(p[0]), int(p[1])) for p in custom if len(p) >= 2]
+        return pts
+
+    def _skill_target_points(self) -> list[tuple[int, int]]:
+        nav_cfg = self._skill_nav_cfg()
+        custom = nav_cfg.get("skill_target_points")
+        if isinstance(custom, list) and custom:
+            return [(int(p[0]), int(p[1])) for p in custom if len(p) >= 2]
+        return list(self.DEFAULT_SKILL_TARGET_POINTS)
+
+    def _skill_confirm_point(self) -> tuple[int, int]:
+        nav_cfg = self._skill_nav_cfg()
+        custom = nav_cfg.get("skill_confirm_point")
+        if isinstance(custom, (list, tuple)) and len(custom) >= 2:
+            return (int(custom[0]), int(custom[1]))
+        return self.DEFAULT_SKILL_CONFIRM
+
+    def _click_ally_target(
+        self,
+        target_slot: int,
+        *,
+        target_pts: list[tuple[int, int]] | None = None,
+        skill_offset: int = 0,
+        reason: str = "",
+    ) -> None:
+        pts = target_pts if target_pts is not None else self._skill_target_points()
+        slot = max(0, min(2, int(target_slot)))
+        if slot >= len(pts):
+            return
+        tx, ty = pts[slot]
+        self.click_xy(tx, ty, random_offset=skill_offset)
+        logger.info(
+            "技能对象 slot={} @({},{}) {}",
+            slot,
+            tx,
+            ty,
+            reason,
+        )
+
+    def _confirm_skill_and_select_target(
+        self,
+        target_slot: int | None,
+        *,
+        target_pts: list[tuple[int, int]] | None = None,
+        expect_ally_target: bool = False,
+    ) -> None:
+        """技能图标后状态机：截图确认「决定」→ 截图确认选人 UI 再点立绘。
+
+        门闩（防盲点战场立绘开状态详情）：
+        1. 「决定」优先截图检出确认框再点；配置 skill_confirm 时短等重试，
+           **禁止**无确认框连点后立刻盲点立绘。
+        2. 点立绘前 **必须** ``detect_ally_target_select(shot)==True``；
+           计划 target / ui_fallback 同样受此约束。
+        3. 技能未弹出确认/选人（CD/空点/自身技能）→ 记录原因并 return。
+        """
+        from core.navigation.skill_ui import (
+            detect_ally_target_select,
+            detect_skill_confirm,
+        )
+
+        nav_cfg = self._skill_nav_cfg()
+        confirm_enabled = bool(nav_cfg.get("skill_confirm", True))
+        confirm_delay = float(nav_cfg.get("skill_confirm_delay", 0.45))
+        target_delay = float(nav_cfg.get("skill_target_delay", 0.40))
+        post_delay = float(nav_cfg.get("skill_post_delay", 1.2))
+        skill_offset = int(nav_cfg.get("skill_random_offset", 0))
+        ui_fallback = bool(nav_cfg.get("skill_ui_target_fallback", True))
+        default_tgt = int(nav_cfg.get("skill_default_ally_slot", 0))
+        default_tgt = max(0, min(2, default_tgt))
+        max_target_retries = int(nav_cfg.get("skill_target_max_retries", 3))
+        # 单技能选人阶段硬上限（秒），避免死等
+        target_deadline = float(nav_cfg.get("skill_target_deadline_sec", 4.0))
+        confirm_wait = float(nav_cfg.get("skill_confirm_wait_sec", 0.9))
+        confirm_poll = float(nav_cfg.get("skill_confirm_poll_sec", 0.12))
+        # 非预期选人时仅短探，避免每技能多等 4s
+        target_probe = float(nav_cfg.get("skill_target_probe_sec", 0.55))
+
+        pts = target_pts if target_pts is not None else self._skill_target_points()
+        plan_slot: int | None = None
+        if target_slot is not None and 0 <= int(target_slot) < 3:
+            plan_slot = int(target_slot)
+
+        saw_confirm = False
+        saw_target_ui = False
+
+        # --- 1) 「决定」：截图确认后再点（禁止盲点） ---
+        if confirm_enabled:
+            t_end = time.time() + max(0.05, confirm_wait)
+            while time.time() < t_end:
+                try:
+                    shot = self.screenshot()
+                except Exception as exc:  # noqa: BLE001
+                    logger.debug("skill confirm shot failed: {}", exc)
+                    break
+                if detect_ally_target_select(shot):
+                    saw_target_ui = True
+                    logger.info("技能 UI：直接进入选人（无确认框）")
+                    break
+                if detect_skill_confirm(shot):
+                    cx, cy = self._skill_confirm_point()
+                    self.click_xy(cx, cy, random_offset=skill_offset)
+                    logger.info("技能确认 决定(截图确认) @({},{})", cx, cy)
+                    saw_confirm = True
+                    time.sleep(confirm_delay)
+                    try:
+                        shot2 = self.screenshot()
+                        if detect_skill_confirm(shot2):
+                            self.click_xy(cx, cy, random_offset=skill_offset)
+                            logger.info(
+                                "技能确认 决定(二次,截图仍在) @({},{})", cx, cy
+                            )
+                            time.sleep(confirm_delay)
+                        if detect_ally_target_select(shot2):
+                            saw_target_ui = True
+                    except Exception as exc:  # noqa: BLE001
+                        logger.debug("skill confirm reshot failed: {}", exc)
+                    break
+                time.sleep(confirm_poll)
+            if not saw_confirm and not saw_target_ui:
+                logger.info(
+                    "技能确认：未检出确认框/选人 UI（可能灰技能/无需确认），"
+                    "不盲点决定"
+                )
+
+        # --- 2) 选人：仅当 detect_ally_target_select 才点立绘 ---
+        expect_target = plan_slot is not None or expect_ally_target
+        if not expect_target and not ui_fallback:
+            if post_delay > 0:
+                time.sleep(post_delay)
+            return
+
+        wait_budget = target_deadline if expect_target else min(target_probe, target_deadline)
+        t0 = time.time()
+        retries = 0
+        clicked_portrait = False
+
+        while retries < max_target_retries and (time.time() - t0) < wait_budget:
+            try:
+                shot = self.screenshot()
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("skill target shot failed: {}", exc)
+                break
+            if not detect_ally_target_select(shot):
+                # 尚无选人 UI：短等后继续；超时则绝不盲点立绘
+                if (time.time() - t0) + 0.05 < wait_budget:
+                    time.sleep(min(0.12, confirm_poll + 0.05))
+                    continue
+                break
+
+            saw_target_ui = True
+            # 优先计划槽 → 默认槽 → 0/1/2
+            order: list[int] = []
+            if plan_slot is not None:
+                order.append(plan_slot)
+            if expect_ally_target and default_tgt not in order:
+                order.append(default_tgt)
+            if ui_fallback:
+                if default_tgt not in order:
+                    order.append(default_tgt)
+                for s in (0, 1, 2):
+                    if s not in order:
+                        order.append(s)
+            if not order:
+                logger.info("技能选人：有选人 UI 但无可用目标槽，停止")
+                break
+            pick = order[min(retries, len(order) - 1)]
+            reason = "plan" if plan_slot is not None and pick == plan_slot and retries == 0 else (
+                "index_default" if expect_ally_target and pick == default_tgt and retries == 0 else f"ui_fallback#{retries}"
+            )
+            self._click_ally_target(
+                pick,
+                target_pts=pts,
+                skill_offset=skill_offset,
+                reason=reason,
+            )
+            clicked_portrait = True
+            time.sleep(target_delay)
+            retries += 1
+            # 点后复查：已离开选人则结束
+            try:
+                after = self.screenshot()
+                if not detect_ally_target_select(after):
+                    break
+            except Exception:  # noqa: BLE001
+                break
+
+        if expect_target and not clicked_portrait:
+            logger.info(
+                "技能选人：期望目标但未检出选人 UI，跳过立绘 "
+                "(plan_slot={} expect_ally={} saw_confirm={})",
+                plan_slot,
+                expect_ally_target,
+                saw_confirm,
+            )
+        elif clicked_portrait:
+            logger.info(
+                "技能选人完成 clicks={} elapsed={:.2f}s",
+                retries,
+                time.time() - t0,
+            )
+        elif saw_target_ui and not clicked_portrait:
+            logger.info("技能选人：检出 UI 但未点击（配置限制）")
+
+        if post_delay > 0:
+            time.sleep(post_delay)
+
+    def _skill_bar_locator(self):
+        """懒创建 SkillBarLocator（槽位几何 + 可选图标 + 可用性）。"""
+        if getattr(self, "_skill_locator", None) is not None:
+            return self._skill_locator
+        from core.battle.skill_vision import SkillBarLocator
+
+        nav = self._skill_nav_cfg()
+        self._skill_locator = SkillBarLocator(
+            skill_points=self._skill_points(),
+            use_anchor=bool(nav.get("skill_anchor_locate", True)),
+            icon_match_threshold=float(nav.get("skill_icon_match_threshold", 0.52)),
+            # 默认关：战斗 UI ≠ Atlas 图标；主路径是锚点偏移
+            use_icon_match=bool(nav.get("skill_icon_match", False)),
+            refine_geometry=bool(nav.get("skill_geometry_refine", True)),
+            apply_anchor_y_shift=bool(nav.get("skill_anchor_y_shift", False)),
+            min_sat=float(nav.get("skill_usable_min_sat", 55)),
+            min_val=float(nav.get("skill_usable_min_val", 90)),
+        )
+        return self._skill_locator
 
     def use_frontline_skills(
         self,
@@ -758,6 +1331,8 @@ class NavigationActions:
         *,
         force: bool = False,
         plan: list | None = None,
+        frontline_collections: list | None = None,
+        skip_unusable: bool | None = None,
     ) -> int:
         """点击前排技能。
 
@@ -765,7 +1340,13 @@ class NavigationActions:
             force: True 时跳过「指令卡色」守卫（技能阶段技能图标 HSV 易假阳性）。
             plan: 可选 ``SkillPlanItem`` 或 ``(servant_slot, skill_index[, target_slot])``
                 列表；提供时只点计划内技能（含效果启发式/脚本）。
+            frontline_collections: 前排 0..2 的 collectionNo，用于槽内图标匹配
+                （同图标跨从者时靠 **slot ROI** 区分，不靠图标唯一性）。
+            skip_unusable: 跳过视觉判为冷却/空槽的技能；默认读配置。
         返回点击次数。指令卡已展开时（force=False）不点技能。
+
+        每个技能流程：定位(槽位+精修/图标) → 可用性 → 点击 → 决定确认 → 选人。
+        技能点击默认关闭随机抖动（``skill_random_offset``，默认 0）。
         """
         if image is None:
             image = self.screenshot()
@@ -782,25 +1363,44 @@ class NavigationActions:
                 )
                 return 0
 
-        pts = list(self.DEFAULT_SKILL_POINTS)
-        nav_cfg = (self.settings.get("navigation") or {}) if self.settings else {}
-        custom = nav_cfg.get("skill_points")
-        if isinstance(custom, list) and custom:
-            pts = [(int(p[0]), int(p[1])) for p in custom if len(p) >= 2]
+        nav_cfg = self._skill_nav_cfg()
+        pts = self._skill_points()
+        target_pts = self._skill_target_points()
+        skill_offset = int(nav_cfg.get("skill_random_offset", 0))
+        click_delay = float(nav_cfg.get("skill_click_delay", 0.45))
+        use_vision = bool(nav_cfg.get("skill_vision_locate", True))
+        if skip_unusable is None:
+            skip_unusable = bool(nav_cfg.get("skill_skip_unusable", True))
 
-        # 目标选择：前排三从者中心（比纯屏幕中央更稳）
-        target_pts = [
-            (260, 720),
-            (640, 720),
-            (1020, 720),
-            (960, 480),  # 敌方中央兜底
-        ]
+        cols: list | None = frontline_collections
+        locator = self._skill_bar_locator() if use_vision else None
+        # 整轮技能只检测一次底栏锚点
+        if locator is not None:
+            try:
+                locator.refresh_layout(image)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("skill layout refresh failed: {}", exc)
+
+        def _resolve_xy(slot: int, si: int) -> tuple[int, int, str, bool, float]:
+            """返回 (x, y, method, usable, conf)。"""
+            idx = slot * 3 + si
+            fx, fy = pts[idx] if 0 <= idx < len(pts) else (0, 0)
+            if locator is None:
+                return fx, fy, "fixed", True, 0.0
+            col = None
+            if cols is not None and 0 <= slot < len(cols) and cols[slot] is not None:
+                try:
+                    col = int(cols[slot])
+                except (TypeError, ValueError):
+                    col = None
+            hit = locator.locate(
+                image, slot, si, collection=col, check_usable=True, refresh=False
+            )
+            return hit.x, hit.y, hit.method, hit.usable, hit.conf
 
         # 有计划：只点指定技能
         if plan is not None:
             clicked = 0
-            delay = float(nav_cfg.get("skill_click_delay", 0.45))
-            target_delay = float(nav_cfg.get("skill_target_delay", 0.35))
             for item in plan:
                 if clicked >= max_skills:
                     break
@@ -809,46 +1409,80 @@ class NavigationActions:
                     si = int(item.skill_index)
                     tgt = getattr(item, "target_slot", None)
                     reason = getattr(item, "reason", "")
+                    expect_ally = bool(getattr(item, "expect_ally_target", False))
                 elif isinstance(item, (list, tuple)) and len(item) >= 2:
                     slot, si = int(item[0]), int(item[1])
                     tgt = int(item[2]) if len(item) >= 3 else None
                     reason = "tuple"
+                    expect_ally = False
                 else:
                     continue
                 idx = slot * 3 + si
                 if idx < 0 or idx >= len(pts):
                     continue
-                x, y = pts[idx]
-                self.click_xy(x, y)
+                x, y, method, usable, conf = _resolve_xy(slot, si)
+                if skip_unusable and not usable:
+                    logger.info(
+                        "技能 plan 跳过(不可用) slot={} skill={} reason={} method={}",
+                        slot,
+                        si,
+                        reason,
+                        method,
+                    )
+                    continue
+                self.click_xy(x, y, random_offset=skill_offset)
                 clicked += 1
                 logger.info(
-                    "技能 plan slot={} skill={} reason={} @({},{})",
+                    "技能 plan slot={} skill={} reason={} target={} expect_ally={} "
+                    "@({},{}) via={} conf={:.2f} usable={}",
                     slot,
                     si,
                     reason,
+                    tgt,
+                    expect_ally,
                     x,
                     y,
+                    method,
+                    conf,
+                    usable,
                 )
-                time.sleep(delay)
-                # 目标选择：单体友方
-                if tgt is not None and 0 <= int(tgt) < 3:
-                    tx, ty = target_pts[int(tgt)]
-                    self.click_xy(tx, ty, random_offset=4)
-                    time.sleep(target_delay)
+                time.sleep(click_delay)
+                self._confirm_skill_and_select_target(
+                    tgt,
+                    target_pts=target_pts,
+                    expect_ally_target=expect_ally,
+                )
             logger.info("计划技能点击 {} 次 force={}", clicked, force)
             return clicked
-        click_delay = float(nav_cfg.get("skill_click_delay", 0.45))
-        target_delay = float(nav_cfg.get("skill_target_delay", 0.35))
 
+        # 无计划：盲点前排技能（旧 all 模式）；确认 + 截图选人保底
         clicked = 0
-        for i, (x, y) in enumerate(pts[: max(0, max_skills)]):
-            self.click_xy(x, y, random_offset=3)
+        for i, (fx, fy) in enumerate(pts[: max(0, max_skills)]):
+            slot, si = divmod(i, 3)
+            x, y, method, usable, conf = _resolve_xy(slot, si)
+            if skip_unusable and not usable:
+                logger.info(
+                    "技能 blind 跳过(不可用) index={} slot={} skill={} via={}",
+                    i,
+                    slot,
+                    si,
+                    method,
+                )
+                continue
+            self.click_xy(x, y, random_offset=skill_offset)
             clicked += 1
+            logger.info(
+                "技能 blind index={} @({},{}) via={} conf={:.2f}",
+                i,
+                x,
+                y,
+                method,
+                conf,
+            )
             time.sleep(click_delay)
-            # 目标型技能：依次点前排 / 敌方中心（多余点击在无面板时通常无害）
-            tx, ty = target_pts[i % len(target_pts)]
-            self.click_xy(tx, ty, random_offset=4)
-            time.sleep(target_delay)
+            self._confirm_skill_and_select_target(
+                None, target_pts=target_pts, expect_ally_target=False
+            )
         logger.info("前排技能点击 {} 次 force={}", clicked, force)
         return clicked
 
@@ -860,22 +1494,65 @@ class NavigationActions:
         prefer_np: bool = True,
         policy: Any | None = None,
     ) -> int:
-        """出卡：优先上方宝具槽，再选下方指令卡（可带职阶/属性克制评分）。
+        """出卡：优先执行 sim/policy 的宝具计划，再点下方指令卡。
 
         Args:
-            prefer_np: 是否点击就绪宝具。
-            policy: 可选 ``LiveBattlePolicy``，用于克制评分选卡。
+            prefer_np: 是否允许点击宝具（vision 就绪补点或 sim 计划强制）。
+            policy: 可选 ``LiveBattlePolicy``；有 ``plan_attack`` 时完整保留 np_slots。
         返回点击总数（宝具 + 指令卡）。
         """
         if image is None:
             image = self.screenshot()
 
         total_clicked = 0
-        remaining = max(0, int(count))
+        remaining = max(0, min(3, int(count)))
+        clicked_cmd: set[int] = set()
 
-        # 1) 真实宝具槽（上方 3 格）
-        if prefer_np and remaining > 0:
-            n_np = self.click_ready_nps(image, max_nps=remaining)
+        colors = self.classify_card_colors_hsv(image)
+        np_ready = None
+        try:
+            np_ready = self.detect_np_slots_ready(image)
+        except Exception:  # noqa: BLE001
+            np_ready = None
+
+        # 完整出卡计划（sim np_slots + command_indices）；避免只拿指令卡丢宝具
+        plan_np: list[int] = []
+        plan_cmd: list[int] | None = None
+        if policy is not None and hasattr(policy, "plan_attack"):
+            try:
+                attack = policy.plan_attack(
+                    colors,
+                    image=image,
+                    card_rois=self.card_rois,
+                    count=remaining,
+                    np_ready=np_ready,
+                    allow_np=prefer_np,
+                )
+                if attack is not None:
+                    plan_np = [int(s) for s in (getattr(attack, "np_slots", None) or [])]
+                    plan_cmd = list(getattr(attack, "command_indices", None) or [])
+                    logger.info(
+                        "play plan np={} cmd={} score={}",
+                        plan_np,
+                        plan_cmd,
+                        getattr(attack, "score", 0.0),
+                    )
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("policy plan_attack failed: {}", exc)
+                plan_np, plan_cmd = [], None
+
+        # 1) 宝具：sim 计划强制点槽；prefer_np 时 vision 就绪可补点
+        if remaining > 0 and (prefer_np or plan_np):
+            force = plan_np if plan_np else None
+            if force:
+                # sim 要求出宝具：即使 HSV 假阴性也要点对应槽
+                n_np = self.click_ready_nps(
+                    image, max_nps=remaining, force_slots=force
+                )
+            elif prefer_np:
+                n_np = self.click_ready_nps(image, max_nps=remaining)
+            else:
+                n_np = 0
             total_clicked += n_np
             remaining -= n_np
             if n_np:
@@ -884,16 +1561,33 @@ class NavigationActions:
         if remaining <= 0:
             return total_clicked
 
-        # 2) 指令卡
-        colors = self.classify_card_colors_hsv(image)
-        if policy is not None and hasattr(policy, "select_card_indices"):
+        # 2) 指令卡：优先 plan 的 command_indices
+        picks: list[int]
+        if plan_cmd is not None:
+            picks = list(plan_cmd)
+        elif policy is not None and hasattr(policy, "select_card_indices"):
             try:
                 picks = policy.select_card_indices(
                     colors,
                     image=image,
                     card_rois=self.card_rois,
                     count=remaining,
+                    np_ready=np_ready,
                 )
+            except TypeError:
+                # 旧签名无 np_ready
+                try:
+                    picks = policy.select_card_indices(
+                        colors,
+                        image=image,
+                        card_rois=self.card_rois,
+                        count=remaining,
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("policy select failed: {}", exc)
+                    picks = self.pick_cards_by_priority(
+                        colors, count=remaining, prefer_np=False
+                    )
             except Exception as exc:  # noqa: BLE001
                 logger.warning("policy select failed: {}", exc)
                 picks = self.pick_cards_by_priority(
@@ -909,9 +1603,34 @@ class NavigationActions:
             picks = list(range(min(remaining, 5)))
             logger.warning("卡色全 UNKNOWN，点前 {} 张", remaining)
 
-        for idx in picks[:remaining]:
-            if idx >= len(self.card_clicks):
+        # 去重 + 合法下标，避免重复/越界无效点
+        clean: list[int] = []
+        for idx in picks:
+            try:
+                i = int(idx)
+            except (TypeError, ValueError):
                 continue
+            if i in clicked_cmd or i < 0 or i >= len(self.card_clicks):
+                logger.warning("跳过无效/重复选牌 index={}", idx)
+                continue
+            clean.append(i)
+            clicked_cmd.add(i)
+            if len(clean) >= remaining:
+                break
+
+        if len(clean) < remaining:
+            for i in range(min(5, len(self.card_clicks))):
+                if i in clicked_cmd:
+                    continue
+                clean.append(i)
+                clicked_cmd.add(i)
+                if len(clean) >= remaining:
+                    break
+            if len(clean) > remaining:
+                clean = clean[:remaining]
+            logger.info("选牌不足，补齐为 {}", clean)
+
+        for idx in clean:
             x, y = self.card_clicks[idx]
             # 短按、无抖动：长按/偏上会开从者状态面板
             self.click_xy(x, y, random_offset=0)
@@ -925,7 +1644,7 @@ class NavigationActions:
                 x,
                 y,
             )
-            time.sleep(0.18)
+            time.sleep(0.22)
         return total_clicked
 
     def progress_click(self, image: np.ndarray | None = None) -> bool:

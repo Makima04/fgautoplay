@@ -237,6 +237,12 @@ class ServantCombatant:
                     np_multiplier = v / 1000.0 if v > 100 else v / 100.0
                 else:
                     np_multiplier = v
+            elif not any(
+                str(fn.get("funcType") or "").startswith("damageNp")
+                for fn in np0.get("functions") or []
+            ):
+                # 辅助宝具（无敌/回血/充能等，无伤害函数）倍率 = 0
+                np_multiplier = 0.0
             else:
                 np_multiplier = 4.5
 
@@ -246,7 +252,13 @@ class ServantCombatant:
         skills_out: list[dict[str, Any]] = []
         for i, sk in enumerate(data.get("skills") or []):
             cds = sk.get("coolDown") or [8]
-            lv = skill_levels[i] if i < len(skill_levels) else 10
+            raw_lv = skill_levels[i] if i < len(skill_levels) else 10
+            try:
+                lv = int(raw_lv) if raw_lv is not None else 10
+            except (TypeError, ValueError):
+                lv = 10
+            if lv <= 0:
+                lv = 10
             # coolDown 列表 index 0 = lv1
             cd_idx = max(0, min(len(cds) - 1, lv - 1))
             cd_max = int(cds[cd_idx]) if cds else 7

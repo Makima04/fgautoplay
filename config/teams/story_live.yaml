@@ -1,5 +1,5 @@
 # story 主线编队确认自动导出
-# ATK/HP/等级: 卡面；技能: 默认/助战缓存（未长按详情）
+# ATK/HP/等级: 卡面；技能: 助战列表缓存（未长按详情）
 name: formation_live
 seed: 42
 max_turns: 40
@@ -27,20 +27,18 @@ servants:
   level: 60
   atk: 9306
   hp: 11475
-- collection: 429
-  name: 娄希
-  class: berserker
-  attribute: earth
+- collection: 355
   skill_levels:
-  - 0
-  - 0
-  - 0
+  - 10
+  - 10
+  - 10
   np_level: 1
   use_max_stats: false
-  level: 100
-  atk: 15406
-  hp: 14746
-- collection: 113
+  level: 120
+  atk: 19687
+  hp: 16904
+  is_support: true
+- collection: 385
   skill_levels:
   - 0
   - 0
@@ -50,7 +48,7 @@ servants:
   level: 90
   atk: 12901
   hp: 13297
-- collection: 38
+- collection: 37
   skill_levels:
   - 0
   - 0

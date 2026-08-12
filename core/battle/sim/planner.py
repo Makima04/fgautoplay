@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import itertools
 from dataclasses import dataclass, field
 from typing import Sequence
@@ -10,7 +11,14 @@ from core.battle.formulas import CombatConstants, DamageInput, calc_damage
 from core.battle.sim.deck import CommandCard
 from core.battle.sim.party import EnemyActor, PartyState, ServantActor
 from core.battle.sim.stars import crit_rate_for_servant, distribute_stars
-from core.battle.sim.targeting import pick_default_target
+from core.battle.sim.targeting import (
+    FocusTarget,
+    TargetLock,
+    ensure_focus,
+    pick_default_target,
+    resolve_aoe_targets,
+    resolve_st_target,
+)
 
 
 @dataclass
@@ -53,6 +61,10 @@ class GreedyPlanner:
         arts_chain_bonus: float = 2_000.0,
         quick_chain_bonus: float = 1_500.0,
         stars_for_full_crit: float = 50.0,
+        # 多怪：换从者 / 覆盖启发（占位高 HP 时 kill_bonus 失效仍偏好 202/212）
+        multi_switch_bonus: float = 6_000.0,
+        overkill_penalty: float = 8_000.0,
+        mono_brave_dampen: float = 0.65,
     ) -> None:
         self.const = const or CombatConstants.from_data()
         self.prefer_np = prefer_np
@@ -63,6 +75,9 @@ class GreedyPlanner:
         self.arts_chain_bonus = arts_chain_bonus
         self.quick_chain_bonus = quick_chain_bonus
         self.stars_for_full_crit = stars_for_full_crit
+        self.multi_switch_bonus = multi_switch_bonus
+        self.overkill_penalty = overkill_penalty
+        self.mono_brave_dampen = mono_brave_dampen
 
     def plan_skills(
         self,
@@ -347,12 +362,23 @@ class GreedyPlanner:
         *,
         focus: EnemyActor,
     ) -> TurnPlan:
+        """Score a 3-card sequence under the same ST targeting as combat.
+
+        与 ``combat.resolve_attack_sequence`` 共用 ``resolve_st_target``：
+        同从者连卡共锁一只怪，斩杀后 **不换目标**（overkill）；换从者才在
+        存活敌人中重选。AoE 宝具清 ST 锁并对全体存活结算。
+        """
         if not cards:
             return TurnPlan(score=float("-inf"))
 
         first_color = cards[0].color
         colors = [c.color for c in cards if not c.is_np]
         slots = [c.servant_slot for c in cards]
+        n_alive_start = sum(1 for e in enemies if e.is_alive)
+        n_unique_servants = len(set(slots))
+        hp_placeholder = any(
+            bool(getattr(e, "hp_is_placeholder", False)) for e in enemies if e.is_alive
+        )
         is_brave = (
             len(slots) == 3
             and len(set(slots)) == 1
@@ -362,18 +388,25 @@ class GreedyPlanner:
         arts_chain = len(colors) == 3 and all(c == "arts" for c in colors)
         quick_chain = len(colors) == 3 and all(c == "quick" for c in colors)
 
-        hp_left = {e.actor_id: e.hp for e in enemies}
-        focus_id = focus.actor_id
+        # Shadow copies so HP mutations during scoring never touch caller state.
+        sim_enemies: list[EnemyActor] = [copy.copy(e) for e in enemies]
+        for e in sim_enemies:
+            e.hp = float(e.hp)
+            e.hp_bars = list(getattr(e, "hp_bars", None) or [])
+            e.hp_is_placeholder = bool(getattr(e, "hp_is_placeholder", False))
+
+        focus_ft = FocusTarget(
+            enemy_slot=focus.slot,
+            enemy_id=focus.actor_id,
+            prefer_lowest_hp=True,
+        )
+        focus_ft = ensure_focus(sim_enemies, focus_ft)
+        lock = TargetLock()
+
         total_dmg = 0.0
         score = 0.0
         notes: list[str] = []
-
-        def retarget() -> str | None:
-            alive = [(eid, h) for eid, h in hp_left.items() if h > 0]
-            if not alive:
-                return None
-            alive.sort(key=lambda x: x[1])
-            return alive[0][0]
+        overkill_hits = 0
 
         for pos, card in enumerate(cards, start=1):
             svt = party.get(card.servant_slot)
@@ -385,9 +418,8 @@ class GreedyPlanner:
             crit_chance = 0.0 if is_np else float(crit_rates.get(svt.slot, 0.0))
 
             if is_aoe:
-                for e in enemies:
-                    if hp_left.get(e.actor_id, 0) <= 0:
-                        continue
+                aoe_targets = list(resolve_aoe_targets(sim_enemies))
+                for e in aoe_targets:
                     dmg = self._est_dmg(
                         svt,
                         e,
@@ -401,25 +433,33 @@ class GreedyPlanner:
                     )
                     total_dmg += dmg
                     score += dmg
-                    if dmg >= hp_left[e.actor_id] > 0:
+                    if dmg >= e.hp > 0:
                         score += self.kill_bonus
-                        notes.append(f"aoe_kill@{pos}")
-                    hp_left[e.actor_id] = max(0.0, hp_left[e.actor_id] - dmg)
-                score += self.splash_bonus
-                if sum(1 for h in hp_left.values() if h > 0) == 0:
+                        notes.append(f"aoe_kill@{pos}:{e.actor_id}")
+                    e.hp = max(0.0, e.hp - dmg)
+                # 群攻：多目标覆盖大分（占位高 HP 时 kill 难触发，靠 splash 抬分）
+                n_splash = max(1, len(aoe_targets))
+                score += self.splash_bonus * n_splash
+                if n_alive_start >= 2:
+                    score += self.splash_bonus * (n_alive_start - 1)
+                    notes.append(f"aoe_multi:{n_alive_start}")
+                if not any(e.is_alive for e in sim_enemies):
                     score += self.splash_bonus * 2
-                if focus_id and hp_left.get(focus_id, 0) <= 0:
-                    focus_id = retarget() or focus_id
+                    notes.append("aoe_clear")
+                # Match combat: AoE clears ST lock; rebind focus if needed.
+                lock = TargetLock()
+                focus_ft = ensure_focus(sim_enemies, focus_ft)
                 continue
 
-            if not focus_id or hp_left.get(focus_id, 0) <= 0:
-                focus_id = retarget()
-            if not focus_id:
+            target, lock = resolve_st_target(
+                sim_enemies, focus_ft, card.servant_slot, lock
+            )
+            if target is None:
                 break
-            enemy = next(e for e in enemies if e.actor_id == focus_id)
+
             dmg_n = self._est_dmg(
                 svt,
-                enemy,
+                target,
                 color=color,
                 position=pos,
                 first_card=first_color,
@@ -433,7 +473,7 @@ class GreedyPlanner:
             else:
                 dmg_c = self._est_dmg(
                     svt,
-                    enemy,
+                    target,
                     color=color,
                     position=pos,
                     first_card=first_color,
@@ -444,33 +484,57 @@ class GreedyPlanner:
                 )
                 dmg = dmg_n * (1.0 - crit_chance) + dmg_c * crit_chance
 
-            total_dmg += dmg
-            score += dmg
-            if dmg >= hp_left[focus_id] > 0:
+            notes.append(f"tgt@{pos}:{target.actor_id}")
+            if target.hp > 0 and dmg >= target.hp:
+                total_dmg += dmg
+                score += dmg
                 score += self.kill_bonus
-                notes.append(f"kill@{pos}")
-                hp_left[focus_id] = 0.0
-                focus_id = retarget() or focus_id
+                notes.append(f"kill@{pos}:{target.actor_id}")
+                target.hp = 0.0
+                # 同从者后续卡仍锁此尸体 overkill；换从者时 ensure_focus 选下一存活
+                focus_ft = ensure_focus(sim_enemies, focus_ft)
+            elif target.hp > 0:
+                total_dmg += dmg
+                score += dmg
+                target.hp = max(0.0, target.hp - dmg)
             else:
-                hp_left[focus_id] = max(0.0, hp_left[focus_id] - dmg)
+                # already dead — overkill：多怪场不计伤害分（避免 122/222 靠空挥分压过 212）
+                overkill_hits += 1
+                notes.append(f"overkill@{pos}:{target.actor_id}")
+                if n_alive_start < 2:
+                    # 单怪 overkill 仍计部分伤害（无换目标价值）
+                    total_dmg += dmg
+                    score += dmg * 0.25
 
         if is_brave:
             svt = party.get(cards[0].servant_slot)
-            if svt and svt.is_alive and focus_id and hp_left.get(focus_id, 0) > 0:
-                enemy = next(e for e in enemies if e.actor_id == focus_id)
-                extra_dmg = self._est_dmg(
-                    svt,
-                    enemy,
-                    color="extra",
-                    position=4,
-                    first_card=first_color,
-                    is_np=False,
-                    is_critical=False,
-                    buster_chain=False,
-                    is_brave_extra=True,
+            if svt and svt.is_alive and any(e.is_alive for e in sim_enemies):
+                extra_tgt, lock = resolve_st_target(
+                    sim_enemies, focus_ft, cards[0].servant_slot, lock
                 )
-                score += extra_dmg + self.brave_bonus
-                total_dmg += extra_dmg
+                if extra_tgt is not None:
+                    extra_dmg = self._est_dmg(
+                        svt,
+                        extra_tgt,
+                        color="extra",
+                        position=4,
+                        first_card=first_color,
+                        is_np=False,
+                        is_critical=False,
+                        buster_chain=False,
+                        is_brave_extra=True,
+                    )
+                    score += extra_dmg + self.brave_bonus
+                    total_dmg += extra_dmg
+                    notes.append(f"extra_tgt:{extra_tgt.actor_id}")
+                    if extra_tgt.hp > 0 and extra_dmg >= extra_tgt.hp:
+                        score += self.kill_bonus
+                        notes.append(f"kill@extra:{extra_tgt.actor_id}")
+                        extra_tgt.hp = 0.0
+                    elif extra_tgt.hp > 0:
+                        extra_tgt.hp = max(0.0, extra_tgt.hp - extra_dmg)
+                    else:
+                        overkill_hits += 1
             if party.alive_frontline():
                 main = max(party.alive_frontline(), key=lambda s: s.atk)
                 if cards[0].servant_slot == main.slot:
@@ -484,8 +548,35 @@ class GreedyPlanner:
             score += self.quick_chain_bonus
         if any(c.is_np for c in cards):
             score += 1_500.0
-            if sum(1 for h in hp_left.values() if h > 0) == 0:
+            if not any(e.is_alive for e in sim_enemies):
                 score += 10_000.0
+
+        # ---- 多怪：偏好换从者（202/212），惩罚同从者 overkill / 空 brave ----
+        n_alive_end = sum(1 for e in sim_enemies if e.is_alive)
+        kills = max(0, n_alive_start - n_alive_end)
+        if n_alive_start >= 2:
+            if n_unique_servants >= 2:
+                # 每多 1 个不同从者 +switch（212 两从者、202 两从者同权；三从者更高）
+                switch_gain = self.multi_switch_bonus * (n_unique_servants - 1)
+                score += switch_gain
+                notes.append(f"switch_bonus:{n_unique_servants}")
+            if overkill_hits > 0:
+                pen = self.overkill_penalty * overkill_hits
+                score -= pen
+                notes.append(f"overkill_pen:{overkill_hits}")
+            if is_brave and kills <= 1:
+                # 多怪场 brave 只杀 0～1 只时降权，避免 222 永远压过 212
+                damp = self.brave_bonus * self.mono_brave_dampen
+                score -= damp
+                notes.append("brave_dampen_multi")
+            if n_unique_servants == 1 and not any(c.is_np for c in cards):
+                # 纯同从者三连在多怪时轻度扣分（仍保留 ST 锁语义）
+                score -= self.multi_switch_bonus * 0.35
+                notes.append("mono_multi_pen")
+            # 占位高 HP：无斩杀时用「潜在覆盖」——换从者序列仍优
+            if hp_placeholder and kills == 0 and n_unique_servants >= 2:
+                score += self.multi_switch_bonus * 0.5
+                notes.append("placeholder_switch")
 
         actions = [
             CardAction(card=c, is_np=c.is_np, hand_index=hand_indices[i])
@@ -494,7 +585,7 @@ class GreedyPlanner:
         return TurnPlan(
             cards=actions,
             score=score,
-            notes=notes + [f"dmg≈{total_dmg:.0f}", f"focus={focus.actor_id}"],
+            notes=notes + [f"dmg≈{total_dmg:.0f}", f"focus={focus.actor_id}", f"kills={kills}"],
             focus_enemy_id=focus.actor_id,
         )
 

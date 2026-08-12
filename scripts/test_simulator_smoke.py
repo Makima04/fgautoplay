@@ -3,8 +3,8 @@
 
 - Import sim package
 - Deck shape (solo = 5 cards)
-- Targeting lock: two enemies, same servant 3 cards; first kills A with overkill
-  → remaining cards of chain follow lock retarget (not stuck on dead focus)
+- Targeting lock: two enemies, same servant 3 cards; first kills A
+  → remaining same-servant cards overkill A (do NOT retarget to B)
 - Enemy damage path does not crash
 - Quest 1000501 still runnable
 - Exit 0
@@ -42,14 +42,7 @@ from core.battle.simulator import BattleSimulator, SimulatorConfig
 
 
 def test_targeting_lock() -> None:
-    """First card overkills enemy A; cards 2–3 must lock onto B.
-
-    Expected lock rule (documented):
-    - Chain starts with focus = enemy A
-    - Card 1 kills A (possibly overkill on remaining hits of card 1)
-    - remaining ST cards retarget to next living (B) and stay locked
-    - Cards 2 and 3 deal damage to B, not A
-    """
+    """同从者 222：首卡斩 A 后，后两卡仍锁 A overkill，不打 B。"""
     svt = load_servant(
         355,
         level_config={
@@ -73,13 +66,13 @@ def test_targeting_lock() -> None:
         actor_id="B",
         name="DummyB",
         slot=1,
-        # High enough that cards 2–3 both land while B still lives after card 2
         hp=200_000.0,
         max_hp=200_000.0,
         atk=100.0,
         class_name="saber",
         attribute="man",
     )
+    b_hp_before = b.hp
     party = PartyState(slots=[svt, None, None, None, None, None])
     const = CombatConstants.from_data()
     cards = [
@@ -103,20 +96,15 @@ def test_targeting_lock() -> None:
 
     assert not a.is_alive, "enemy A should be dead after chain"
     assert len(result.cards) >= 3, f"need >=3 card results, got {len(result.cards)}"
-    # Card 1 targets A
-    assert any("DummyA" in t or t == "DummyA" for t in result.cards[0].targets) or (
-        "A" in str(result.cards[0].targets)
-    ), f"card1 should hit A, got {result.cards[0].targets}"
-    # Cards 2+ should target B
-    for i, hr in enumerate(result.cards[1:3], start=2):
-        assert any("DummyB" in t or t == "DummyB" for t in hr.targets), (
-            f"card{i} should follow lock onto B after A death, got {hr.targets}; "
+    # 三张同从者都应记目标为 A（含 overkill）
+    for i, hr in enumerate(result.cards[:3], start=1):
+        assert any("DummyA" in t or t == "DummyA" or "A" in str(t) for t in hr.targets), (
+            f"card{i} should stay locked on A (overkill after death), got {hr.targets}; "
             f"log={result.log}"
         )
-        assert hr.total_damage > 0, f"card{i} should deal damage to B"
-    assert b.hp < b.max_hp, "enemy B should have taken damage"
+    assert b.hp == b_hp_before, f"B must be untouched under same-servant lock, hp={b.hp}"
     print(
-        f"OK targeting lock: A dead, B hp={b.hp:.0f}/{b.max_hp:.0f}, "
+        f"OK targeting lock: A dead, B untouched hp={b.hp:.0f}, "
         f"targets={[c.targets for c in result.cards[:3]]}"
     )
 

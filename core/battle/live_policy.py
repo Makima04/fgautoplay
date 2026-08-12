@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 import cv2
 import numpy as np
@@ -19,6 +19,10 @@ import numpy as np
 from core.battle.formulas import attribute_advantage, class_advantage
 from core.battle.scorer import CardScorer
 from core.battle.selector import CardSelector
+from core.battle.skill_target_index import (
+    effects_suggest_ally_target,
+    skill_ui_target,
+)
 from core.battle.skills_presets import get_skill_effects
 from core.battle.types import CardInfo
 from core.utils.config import get_project_root, load_yaml
@@ -119,6 +123,7 @@ class FrontlineServant:
     # skill_index 0–2 → list of effect dicts
     skill_effects: list[list[dict[str, Any]]] = field(default_factory=list)
     np_gauge_est: float = 0.0
+    is_support: bool = False
 
 
 @dataclass
@@ -127,6 +132,8 @@ class SkillPlanItem:
     skill_index: int  # 0–2
     target_slot: int | None = None  # ally frontline slot for target skills
     reason: str = ""
+    # 索引/效果表明需要友方选人，但尚未指定 slot 时，执行层用默认槽 + 截图保底
+    expect_ally_target: bool = False
 
 
 @dataclass
@@ -179,11 +186,12 @@ class LiveBattlePolicy:
                 if len(r) >= 4
             ]
 
+        # 略抬高默认阈值，减少未满 NP 时三槽齐点
         self.np_ready_threshold = float(
-            nav.get("np_ready_color_ratio", self.battle_cfg.get("np_ready_color_ratio", 0.32))
+            nav.get("np_ready_color_ratio", self.battle_cfg.get("np_ready_color_ratio", 0.40))
         )
         self.np_ready_v_min = float(
-            nav.get("np_ready_v_min", self.battle_cfg.get("np_ready_v_min", 95.0))
+            nav.get("np_ready_v_min", self.battle_cfg.get("np_ready_v_min", 110.0))
         )
 
         self.priority_config = priority_config or {}
@@ -202,6 +210,9 @@ class LiveBattlePolicy:
         self.quest_waves: list[list[LiveEnemyInfo]] = []
         self.enemies_override: list[LiveEnemyInfo] = []
         self.turn: int = 0
+        # wave OCR temporal buffer (recent raw readings for vote/median)
+        self._wave_raw_hist: list[int] = []
+        self._wave_confirmed: int | None = None
         # skill CD tracking: (slot, skill_index) -> turn last used
         self._skill_last_used: dict[tuple[int, int], int] = {}
         self._skill_cd_default: int = int(
@@ -211,6 +222,26 @@ class LiveBattlePolicy:
         self._class_templates: dict[str, np.ndarray] = {}
         self._load_class_badge_templates()
 
+        # 战场模拟接管（模式 B 精简）：技能/选卡走 sim planner
+        self.use_sim_planner = bool(
+            nav.get("use_sim_planner", self.battle_cfg.get("use_sim_planner", False))
+        )
+        self._live_sim: Any | None = None
+        # 卡面/敌方视觉
+        self.use_card_vision = bool(
+            nav.get("use_card_vision", self.battle_cfg.get("use_card_vision", True))
+        )
+        self.use_enemy_vision = bool(
+            nav.get("use_enemy_vision", self.battle_cfg.get("use_enemy_vision", True))
+        )
+        self._card_vision: Any | None = None
+        self._enemy_vision: Any | None = None
+        self._last_identified_cards: list[Any] = []
+        self._last_enemy_obs: Any | None = None
+        # 技能阶段同步的 NP 就绪（进指令卡前保留，供 plan / 假阴性兜底）
+        self._skill_phase_np_ready: list[bool] = [False, False, False]
+        self._skill_phase_np_gauges: list[float] = [0.0, 0.0, 0.0]
+
         # Auto-load team path from navigation config
         team_path = (
             nav.get("party_team_out")
@@ -218,6 +249,9 @@ class LiveBattlePolicy:
             or "config/teams/story_live.yaml"
         )
         self.reload_team(str(team_path))
+        if self.use_sim_planner:
+            self._ensure_live_sim()
+        self._init_vision_helpers()
 
     # ------------------------------------------------------------------ load
     def _load_class_badge_templates(self) -> None:
@@ -301,7 +335,10 @@ class LiveBattlePolicy:
             )
             name = str(m.get("name") or (svt_json or {}).get("name") or f"c{cno_i}")
             levels = m.get("skill_levels") or [10, 10, 10]
-            levels = [int(x) for x in levels][:3]
+            # 0/None = 未识别，战斗按满技估（避免 skill_levels:[0,0,0] 把效果算没）
+            levels = [
+                (int(x) if x is not None and int(x) > 0 else 10) for x in levels
+            ][:3]
             while len(levels) < 3:
                 levels.append(10)
             manual_se = m.get("skill_effects") or {}
@@ -331,6 +368,12 @@ class LiveBattlePolicy:
                     skill_levels=levels,
                     skill_effects=effects_list,
                     np_gauge_est=float(m.get("np_gauge", 0) or 0),
+                    is_support=bool(
+                        m.get("is_support")
+                        or m.get("support")
+                        or m.get("isSupport")
+                        or m.get("friend")
+                    ),
                 )
             )
             slot += 1
@@ -425,30 +468,179 @@ class LiveBattlePolicy:
             [(e.class_name, e.attribute) for e in (self.quest_waves[0] if self.quest_waves else [])],
         )
 
+    # ------------------------------------------------------------------ vision
+    def _init_vision_helpers(self) -> None:
+        if self.use_card_vision and self._card_vision is None:
+            try:
+                from core.battle.card_vision import CommandCardVision
+                from core.utils.config import get_project_root
+
+                cap = get_project_root() / "artifacts" / "live_test" / "card_faces"
+                self._card_vision = CommandCardVision(capture_dir=cap)
+                meta = [
+                    {
+                        "collection": s.collection,
+                        "name": s.name,
+                        "className": s.class_name,
+                        "is_support": bool(getattr(s, "is_support", False)),
+                    }
+                    for s in self.frontline
+                ]
+                self._card_vision.set_frontline_meta(meta)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("card_vision init fail: {}", exc)
+                self._card_vision = None
+        if self.use_enemy_vision and self._enemy_vision is None:
+            try:
+                from core.battle.enemy_vision import EnemyFieldVision
+
+                self._enemy_vision = EnemyFieldVision()
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("enemy_vision init fail: {}", exc)
+                self._enemy_vision = None
+
+    def capture_frontline_faces(self, image: np.ndarray, *, skill_phase: bool = True) -> int:
+        """技能阶段抓取前排立绘参考，供指令卡归属。"""
+        self._init_vision_helpers()
+        if self._card_vision is None or image is None:
+            return 0
+        return int(self._card_vision.capture_frontline_refs(image, skill_phase=skill_phase))
+
+    def observe_enemies(self, image: np.ndarray) -> Any | None:
+        """读敌方存活/血条，缓存到 ``_last_enemy_obs``。"""
+        self._init_vision_helpers()
+        if self._enemy_vision is None or image is None:
+            return None
+        quest = self.current_enemies()
+        qdicts = [
+            {
+                "name": e.name,
+                "className": e.class_name,
+                "attribute": e.attribute,
+            }
+            for e in quest
+        ]
+        # max hp：优先 quest 数据；sim 占位超大值（dummy）不用
+        max_hps = None
+        sim = self._live_sim
+        if sim is not None:
+            try:
+                ens = sim.current_enemies()
+                cand = [float(e.max_hp or e.hp or 0) for e in ens]
+                # 过滤 dummy（LiveSim 无 quest 时常用 1e5）
+                if cand and all(500 <= h <= 50_000 for h in cand):
+                    max_hps = cand
+            except Exception:  # noqa: BLE001
+                max_hps = None
+        obs = self._enemy_vision.observe(
+            image, max_hps=max_hps, quest_enemies=qdicts or None
+        )
+        self._last_enemy_obs = obs
+        if sim is not None:
+            try:
+                sim.sync_enemies_from_vision(obs)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("sim enemy sync: {}", exc)
+        return obs
+
+    def identify_command_cards(
+        self,
+        image: np.ndarray,
+        colors: list[tuple[CardColor, float]] | None = None,
+    ) -> list[Any]:
+        """指令卡立绘归属 + 助战标记。"""
+        self._init_vision_helpers()
+        if self._card_vision is None or image is None:
+            return []
+        ids = self._card_vision.identify_hand(image, colors=colors or [], save_crops=True)
+        self._last_identified_cards = list(ids)
+        return ids
+
+    # ------------------------------------------------------------------ sim
+    def _ensure_live_sim(self) -> Any | None:
+        """懒加载 LiveSimController；失败时保持 None 并降级旧策略。"""
+        if self._live_sim is not None:
+            return self._live_sim
+        if not self.use_sim_planner:
+            return None
+        try:
+            from core.battle.live_sim import LiveSimController
+
+            team = self._loaded_team_path or "config/teams/story_live.yaml"
+            self._live_sim = LiveSimController(
+                team,
+                quest_id=self.quest_id,
+                phase=self.quest_phase,
+                settings=self.settings,
+            )
+            logger.info(
+                "live_sim attached quest={} p{} summary={}",
+                self.quest_id,
+                self.quest_phase,
+                self._live_sim.plan_summary().splitlines()[0]
+                if self._live_sim.plan_summary()
+                else "",
+            )
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("live_sim init failed, fallback heuristics: {}", exc)
+            self._live_sim = None
+        return self._live_sim
+
     # ------------------------------------------------------------------ state
     def on_battle_turn(self, turn: int | None = None) -> None:
         if turn is not None:
             self.turn = int(turn)
         else:
             self.turn += 1
+        sim = self._ensure_live_sim() if self.use_sim_planner else None
+        if sim is not None:
+            sim.on_turn(self.turn)
 
     def on_wave_clear(self) -> None:
         self.wave_index = min(self.wave_index + 1, max(0, len(self.quest_waves) - 1))
         # soft reset skill tracking between waves is optional; keep CDs
 
+    def _wave_max_allowed(self) -> int:
+        """Story waves are usually 1–3; allow up to 5 without quest data."""
+        if self.quest_waves:
+            return max(1, min(5, len(self.quest_waves)))
+        return 5
+
     def on_wave_seen(self, wave_number: int) -> bool:
-        """Synchronize the policy to the 1-based wave number shown in battle UI."""
+        """Synchronize policy to 1-based wave. Return True only on *confirmed increase*.
+
+        Decreases / flicker / impossible jumps do not clear skills or advance sim.
+        """
         if wave_number < 1:
+            return False
+        max_w = self._wave_max_allowed()
+        if wave_number > max_w:
             return False
         if self.quest_waves and wave_number > len(self.quest_waves):
             return False
         new_index = wave_number - 1
-        changed = new_index != self.wave_index
-        self.wave_index = new_index
+        # only advance on increase (never jump backwards from OCR flicker)
+        if new_index < self.wave_index:
+            logger.debug(
+                "on_wave_seen ignore decrease {}→{}",
+                self.wave_index + 1,
+                wave_number,
+            )
+            return False
+        changed = new_index > self.wave_index
+        if new_index != self.wave_index:
+            self.wave_index = new_index
+            self._wave_confirmed = wave_number
+            if changed:
+                sim = self._ensure_live_sim() if self.use_sim_planner else None
+                if sim is not None:
+                    sim.on_wave(wave_number)
+        elif self._wave_confirmed is None:
+            self._wave_confirmed = wave_number
         return changed
 
     def detect_wave_number(self, image: np.ndarray | None) -> int | None:
-        """Read the numerator from the stable ``wave/total`` battle indicator."""
+        """Read ``wave/total`` with temporal vote + impossible-jump rejection."""
         if image is None or image.size == 0:
             return None
         from core.support.digits import read_number
@@ -456,7 +648,7 @@ class LiveBattlePolicy:
         ih, iw = image.shape[:2]
         x, y, w, h = scale_roi((1318, 15, 37, 45), self.design_size, (iw, ih))
         patch = image[max(0, y) : min(ih, y + h), max(0, x) : min(iw, x + w)]
-        return read_number(
+        raw = read_number(
             patch,
             min_digits=1,
             max_digits=1,
@@ -464,11 +656,78 @@ class LiveBattlePolicy:
             min_value=1,
             max_value=9,
         )
+        if raw is None:
+            return self._wave_confirmed
+
+        max_w = self._wave_max_allowed()
+        # hard reject out-of-range (e.g. OCR 7 on 3-wave story)
+        if raw < 1 or raw > max_w:
+            logger.info("wave OCR reject out-of-range raw={}", raw)
+            return self._wave_confirmed if self._wave_confirmed is not None else None
+
+        confirmed = self._wave_confirmed
+        if confirmed is None and self.wave_index >= 0:
+            # wave_index starts 0 before any reading; don't invent confirmed=1 yet
+            confirmed = self.wave_index + 1 if self.wave_index > 0 else None
+
+        # always record raw once, then vote
+        self._wave_raw_hist.append(int(raw))
+        self._wave_raw_hist = self._wave_raw_hist[-5:]
+
+        # reject impossible jumps (1→7) unless buffered votes agree
+        if confirmed is not None and raw > confirmed + 1:
+            votes = sum(1 for v in self._wave_raw_hist if v == raw)
+            if votes < 3:
+                logger.info(
+                    "wave OCR jump {}→{} rejected (votes={}/{})",
+                    confirmed,
+                    raw,
+                    votes,
+                    len(self._wave_raw_hist),
+                )
+                return confirmed
+        elif confirmed is not None and raw < confirmed:
+            # wave never decreases mid-battle
+            votes = sum(1 for v in self._wave_raw_hist if v == raw)
+            if votes < 3:
+                return confirmed
+
+        # median / mode over recent frames
+        hist = list(self._wave_raw_hist)
+        if len(hist) >= 3:
+            med = int(np.median(np.array(hist, dtype=np.int32)))
+            # prefer value that appears most if tied with median
+            from collections import Counter
+
+            mode_val, mode_n = Counter(hist).most_common(1)[0]
+            if mode_n >= 2:
+                voted = int(mode_val)
+            else:
+                voted = med
+        else:
+            voted = int(raw)
+
+        # second clamp after vote
+        if voted < 1 or voted > max_w:
+            return confirmed
+        if confirmed is not None and voted > confirmed + 1:
+            # still a jump: need strong agreement
+            if hist.count(voted) < 3:
+                return confirmed
+        if confirmed is not None and voted < confirmed:
+            if hist.count(voted) < 3:
+                return confirmed
+        return voted
 
     def reset_battle(self) -> None:
         self.wave_index = 0
         self.turn = 0
+        self._wave_raw_hist.clear()
+        self._wave_confirmed = None
         self._skill_last_used.clear()
+        if self.use_sim_planner:
+            self._live_sim = None
+            self._ensure_live_sim()
 
     def current_enemies(self) -> list[LiveEnemyInfo]:
         if self.enemies_override:
@@ -484,12 +743,18 @@ class LiveBattlePolicy:
 
     # ------------------------------------------------------------------ NP
     def detect_np_ready(self, image: np.ndarray) -> list[bool]:
-        """检测上方 3 个宝具槽是否可点（满 NP 时立绘区域高饱和/高亮）。"""
+        """检测上方 3 个宝具槽是否可点（满 NP 时立绘区域高饱和/高亮）。
+
+        以绝对阈值为准；相对差不作为否决条件（与 NavigationActions 对齐）。
+        """
         if image is None or image.size == 0:
             return [False, False, False]
         flags: list[bool] = []
         hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
         ih, iw = image.shape[:2]
+        thr = self.np_ready_threshold
+        v_min = self.np_ready_v_min
+        stats: list[tuple[float, float, float]] = []
         for i, roi in enumerate(self.np_rois[:3]):
             x, y, w, h = scale_roi(roi, self.design_size, (iw, ih))
             x1 = min(image.shape[1], x + w)
@@ -498,13 +763,22 @@ class LiveBattlePolicy:
             y0 = max(0, y)
             patch = hsv[y0:y1, x0:x1]
             if patch.size == 0:
-                flags.append(False)
+                stats.append((0.0, 0.0, 0.0))
                 continue
             # colorful + bright pixels (NP portrait ready vs empty dark slot)
-            mask = (patch[:, :, 1] > 70) & (patch[:, :, 2] > self.np_ready_v_min)
+            mask = (patch[:, :, 1] > 85) & (patch[:, :, 2] > v_min)
             ratio = float(mask.mean())
             v_mean = float(patch[:, :, 2].mean())
-            ready = ratio >= self.np_ready_threshold and v_mean >= self.np_ready_v_min
+            s_mean = float(patch[:, :, 1].mean())
+            stats.append((ratio, v_mean, s_mean))
+        v_floor = min((v for _, v, _ in stats), default=0.0)
+        for i, (ratio, v_mean, s_mean) in enumerate(stats):
+            absolute_ok = ratio >= thr and v_mean >= v_min and s_mean >= 40.0
+            if absolute_ok:
+                strong = ratio >= thr + 0.08 or v_mean >= v_min + 25.0
+                ready = True if strong else (v_mean >= v_floor + 25.0)
+            else:
+                ready = False
             flags.append(ready)
             logger.debug(
                 "NP slot{} ready={} ratio={:.2f} V={:.0f}",
@@ -516,6 +790,90 @@ class LiveBattlePolicy:
         while len(flags) < 3:
             flags.append(False)
         return flags[:3]
+
+    def sync_np_from_skill_phase(
+        self,
+        image: np.ndarray | None = None,
+        *,
+        gauges: Sequence[float] | None = None,
+        ready: Sequence[bool] | None = None,
+        nav: Any | None = None,
+    ) -> list[bool]:
+        """技能阶段同步 NP 到 frontline 估计与 LiveSim。
+
+        可传入已算好的 gauges/ready，或 image（经 nav.detect_skill_phase_np）。
+        返回 ready_ge_100 列表。
+        """
+        if gauges is None or ready is None:
+            gauges_out: list[float] | None = None
+            ready_out: list[bool] | None = None
+            if image is not None:
+                try:
+                    if nav is not None and hasattr(nav, "detect_skill_phase_np"):
+                        gauges_out, ready_out = nav.detect_skill_phase_np(image)
+                    else:
+                        from core.navigation.actions import NavigationActions
+
+                        class _D:
+                            def __init__(self, im: np.ndarray, design: tuple[int, int]):
+                                self._im = im
+                                self._design = design
+
+                            def screenshot(self) -> np.ndarray:
+                                return self._im
+
+                            def get_design_size(self) -> tuple[int, int]:
+                                return self._design
+
+                            def click_logic(self, *a: Any, **k: Any) -> None:
+                                return None
+
+                        tmp = NavigationActions(
+                            _D(image, self.design_size), settings=self.settings
+                        )
+                        gauges_out, ready_out = tmp.detect_skill_phase_np(image)
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("detect_skill_phase_np failed: {}", exc)
+            gauges = gauges_out if gauges_out is not None else (gauges or [0.0, 0.0, 0.0])
+            ready = ready_out if ready_out is not None else (ready or [False, False, False])
+
+        gauges_l = [float(g) for g in list(gauges)[:3]]
+        while len(gauges_l) < 3:
+            gauges_l.append(0.0)
+        ready_l = [bool(r) for r in list(ready)[:3]]
+        while len(ready_l) < 3:
+            ready_l.append(False)
+        for i, g in enumerate(gauges_l):
+            if g >= 100.0:
+                ready_l[i] = True
+
+        self._skill_phase_np_gauges = gauges_l
+        self._skill_phase_np_ready = ready_l
+
+        for svt in self.frontline:
+            slot = int(svt.slot)
+            if 0 <= slot < 3:
+                g = gauges_l[slot]
+                if g > svt.np_gauge_est:
+                    svt.np_gauge_est = g
+                elif ready_l[slot] and svt.np_gauge_est < 100.0:
+                    svt.np_gauge_est = 100.0
+
+        sim = self._live_sim
+        if sim is None and self.use_sim_planner:
+            sim = self._ensure_live_sim()
+        if sim is not None and hasattr(sim, "sync_np_from_skill_phase"):
+            try:
+                sim.sync_np_from_skill_phase(gauges=gauges_l, ready=ready_l)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("live_sim skill-phase NP sync: {}", exc)
+
+        logger.info(
+            "policy skill-phase NP gauges={} ready={}",
+            [round(g) for g in gauges_l],
+            ready_l,
+        )
+        return ready_l
 
     def np_click_points(self, ready: list[bool] | None = None) -> list[tuple[int, int]]:
         pts: list[tuple[int, int]] = []
@@ -533,20 +891,63 @@ class LiveBattlePolicy:
         if mode in ("off", "none", "false", "0"):
             return []
         if mode == "all":
-            # 兼容旧行为：前排全技能
+            # 兼容旧行为：前排全技能；索引标明需友方选人时填默认目标
             items: list[SkillPlanItem] = []
             for svt in self.frontline:
                 for si in range(3):
                     if self._skill_on_cd(svt.slot, si):
                         continue
-                    # 不要默认点击从者立绘作为目标：自身/全体技能没有目标面板，
-                    # 盲点会打开从者详情。只有明确的 ally 目标才填 target_slot。
-                    items.append(SkillPlanItem(svt.slot, si, reason="all"))
+                    items.append(self._make_skill_plan_item(svt, si, reason="all"))
             return items
         if mode == "script":
             return self._plan_skills_script()
-        # auto
+        # auto：优先 sim planner
+        if self.use_sim_planner:
+            sim = self._ensure_live_sim()
+            if sim is not None:
+                try:
+                    items = sim.plan_skills(turn=self.turn)
+                    if items:
+                        return items
+                    logger.info("sim plan_skills empty, fallback heuristics")
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("sim plan_skills error: {}", exc)
         return self._plan_skills_auto()
+
+    def _ally_ui_needed(
+        self, svt: FrontlineServant, skill_index: int, effects: list[dict] | None
+    ) -> bool:
+        """效果 target=ally 或技能索引 ui_target=ally/mixed → 需要友方选人。"""
+        if effects_suggest_ally_target(effects):
+            return True
+        kind = skill_ui_target(svt.collection, skill_index + 1)
+        return kind in ("ally", "mixed")
+
+    def _make_skill_plan_item(
+        self,
+        svt: FrontlineServant,
+        skill_index: int,
+        *,
+        reason: str,
+        effects: list[dict] | None = None,
+        target_slot: int | None = None,
+        score: float | None = None,
+    ) -> SkillPlanItem:
+        fx = effects
+        if fx is None and skill_index < len(svt.skill_effects):
+            fx = svt.skill_effects[skill_index]
+        need = self._ally_ui_needed(svt, skill_index, fx)
+        tgt = target_slot
+        if need and tgt is None:
+            tgt = self._best_ally_slot()
+        r = reason if score is None else f"{reason}={score:.1f}"
+        return SkillPlanItem(
+            servant_slot=svt.slot,
+            skill_index=skill_index,
+            target_slot=tgt,
+            reason=r,
+            expect_ally_target=need,
+        )
 
     def _skill_on_cd(self, slot: int, skill_index: int) -> bool:
         key = (slot, skill_index)
@@ -558,6 +959,12 @@ class LiveBattlePolicy:
     def mark_skills_used(self, items: list[SkillPlanItem]) -> None:
         for it in items:
             self._skill_last_used[(it.servant_slot, it.skill_index)] = self.turn
+        sim = self._live_sim if self.use_sim_planner else None
+        if sim is not None:
+            try:
+                sim.mark_skills_used(items)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("sim mark_skills_used: {}", exc)
 
     def _plan_skills_script(self) -> list[SkillPlanItem]:
         script = self.battle_cfg.get("skill_script") or []
@@ -594,12 +1001,12 @@ class LiveBattlePolicy:
                 if self._skill_on_cd(svt.slot, si):
                     continue
                 if not effects:
-                    # 无数据时仍给低优先级，避免完全不放
+                    # 无数据时仍给低优先级；索引可补选人信息
                     candidates.append(
                         (
                             2.0,
-                            SkillPlanItem(
-                                svt.slot, si, reason="unknown_fx"
+                            self._make_skill_plan_item(
+                                svt, si, reason="unknown_fx", effects=[]
                             ),
                         )
                     )
@@ -610,11 +1017,13 @@ class LiveBattlePolicy:
                 candidates.append(
                     (
                         score,
-                        SkillPlanItem(
-                            svt.slot,
+                        self._make_skill_plan_item(
+                            svt,
                             si,
+                            reason="auto",
+                            effects=effects,
                             target_slot=target,
-                            reason=f"auto={score:.1f}",
+                            score=score,
                         ),
                     )
                 )
@@ -638,7 +1047,7 @@ class LiveBattlePolicy:
     ) -> tuple[float, int | None]:
         score = 0.0
         # None 表示技能释放后不需要点目标。自身、队伍/全体技能都会走这里；
-        # 只有明确的 ally/ptone/other_ally 才需要弹出目标选择面板。
+        # 只有明确的 ally/ptone/other_ally 或索引 ally 才需要弹出目标选择面板。
         target: int | None = None
         has_np_charge = False
         has_atk = False
@@ -683,10 +1092,11 @@ class LiveBattlePolicy:
             else:
                 score += 3.0
 
-            if tgt in ("ally", "ptone", "other_ally"):
+            if tgt in ("ally", "ptone", "other_ally", "ptother", "ptanother"):
                 # 选 ATK 未知时：优先 slot0（通常主 C）
                 target = self._best_ally_slot()
             # self / party / all 均不需要 UI 目标点击；保留已有 ally 目标。
+            # 索引先验在 _make_skill_plan_item / _ally_ui_needed 中补全。
 
         if has_np_charge and not has_atk and not has_card and svt.np_gauge_est >= 100:
             score *= 0.15
@@ -804,7 +1214,97 @@ class LiveBattlePolicy:
             )
         return cards
 
-    def select_card_indices(
+    def plan_attack(
+        self,
+        colors: list[tuple[CardColor, float]],
+        *,
+        image: np.ndarray | None = None,
+        card_rois: list | None = None,
+        count: int = 3,
+        np_ready: list[bool] | None = None,
+        allow_np: bool = True,
+    ) -> Any:
+        """完整出卡计划：``np_slots`` + ``command_indices``（sim 优先）。
+
+        ``play_command_cards`` 应先按 ``np_slots`` 点宝具，再点指令卡，
+        避免 ``select_card_indices`` 丢弃 sim 的宝具计划。
+        """
+        from core.battle.live_sim import LiveCardPick
+
+        count = max(0, min(int(count), 5, len(colors) or 5))
+        if count <= 0:
+            return LiveCardPick()
+
+        identified = None
+        enemy_obs = None
+        if image is not None:
+            try:
+                if self.use_enemy_vision:
+                    enemy_obs = self.observe_enemies(image)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("enemy vision: {}", exc)
+            try:
+                if self.use_card_vision:
+                    identified = self.identify_command_cards(image, colors)
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("card vision: {}", exc)
+
+        if self.use_sim_planner:
+            sim = self._ensure_live_sim()
+            if sim is not None:
+                try:
+                    if np_ready is None and image is not None and allow_np:
+                        np_ready = self.detect_np_ready(image)
+                    # skill-phase 已同步满 NP 时，vision 假阴性仍并入 ready 供日志/sync
+                    if allow_np and any(self._skill_phase_np_ready):
+                        merged = list(np_ready or [False, False, False])
+                        while len(merged) < 3:
+                            merged.append(False)
+                        for i, flag in enumerate(self._skill_phase_np_ready[:3]):
+                            if flag:
+                                merged[i] = True
+                        np_ready = merged
+                        # 再次确保 sim gauge 至少 100
+                        if hasattr(sim, "sync_np_from_skill_phase"):
+                            sim.sync_np_from_skill_phase(
+                                gauges=self._skill_phase_np_gauges,
+                                ready=self._skill_phase_np_ready,
+                            )
+                    sim_g = (
+                        sim.np_gauge_snapshot()
+                        if hasattr(sim, "np_gauge_snapshot")
+                        else []
+                    )
+                    logger.info(
+                        "plan_attack pre np_ready_vision={} np_gauge_sim={}",
+                        list(np_ready) if np_ready is not None else None,
+                        [round(g) for g in sim_g],
+                    )
+                    pick = sim.plan_cards(
+                        colors,
+                        np_ready=np_ready if allow_np else None,
+                        count=count,
+                        identified=identified,
+                        enemy_obs=enemy_obs or self._last_enemy_obs,
+                        allow_np=allow_np,
+                    )
+                    logger.info(
+                        "plan_attack sim np={} cmd={} score={:.0f}",
+                        pick.np_slots,
+                        pick.command_indices,
+                        pick.score,
+                    )
+                    return pick
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("sim plan_attack failed: {}", exc)
+
+        # 非 sim / sim 失败：指令卡 selector；宝具留给 vision click_ready_nps
+        cmd = self._select_command_indices_fallback(
+            colors, image=image, card_rois=card_rois, count=count
+        )
+        return LiveCardPick(command_indices=cmd, np_slots=[], notes=["selector_fallback"])
+
+    def _select_command_indices_fallback(
         self,
         colors: list[tuple[CardColor, float]],
         *,
@@ -812,14 +1312,27 @@ class LiveBattlePolicy:
         card_rois: list | None = None,
         count: int = 3,
     ) -> list[int]:
-        """Return ordered command-card indices using scorer (with advantage)."""
+        """CardSelector / 颜色优先级，不含 sim 宝具计划。"""
+        count = max(0, min(int(count), 5, len(colors) or 5))
+        if count <= 0:
+            return []
         infos = self.annotate_cards(colors, image=image, card_rois=card_rois)
         if len(infos) < count:
             return list(range(min(count, len(infos))))
-        # unknown colors get low score already
         try:
-            selected = self.selector.select(infos)
-            return [c.index for c in selected]
+            if count != self.selector.select_count:
+                sel = CardSelector(self.scorer, select_count=count)
+                selected = sel.select(infos)
+            else:
+                selected = self.selector.select(infos)
+            idxs = [c.index for c in selected]
+            seen: set[int] = set()
+            out: list[int] = []
+            for i in idxs:
+                if i not in seen and 0 <= i < len(colors):
+                    seen.add(i)
+                    out.append(i)
+            return out[:count]
         except Exception as exc:  # noqa: BLE001
             logger.warning("selector failed, fallback B>A>Q: {}", exc)
             order = {"buster": 0, "arts": 1, "quick": 2, "unknown": 9}
@@ -835,6 +1348,56 @@ class LiveBattlePolicy:
                 ),
             )
             return [i for i, _ in ranked[:count]]
+
+    def select_card_indices(
+        self,
+        colors: list[tuple[CardColor, float]],
+        *,
+        image: np.ndarray | None = None,
+        card_rois: list | None = None,
+        count: int = 3,
+        np_ready: list[bool] | None = None,
+    ) -> list[int]:
+        """Return ordered command-card indices (unique, length ≤ count).
+
+        When ``use_sim_planner`` is on, prefer sim damage plan; else CardSelector.
+        注意：完整计划（含宝具）请用 :meth:`plan_attack`；本方法只返回指令卡下标。
+        """
+        count = max(0, min(int(count), 5, len(colors) or 5))
+        if count <= 0:
+            return []
+
+        # sim 路径：走 plan_attack，只暴露 command_indices（兼容旧调用）
+        if self.use_sim_planner:
+            try:
+                pick = self.plan_attack(
+                    colors,
+                    image=image,
+                    card_rois=card_rois,
+                    count=count,
+                    np_ready=np_ready,
+                    allow_np=True,
+                )
+                idxs = [
+                    i
+                    for i in (getattr(pick, "command_indices", None) or [])
+                    if 0 <= int(i) < len(colors)
+                ]
+                seen: set[int] = set()
+                out: list[int] = []
+                for i in idxs:
+                    ii = int(i)
+                    if ii not in seen:
+                        seen.add(ii)
+                        out.append(ii)
+                if out:
+                    return out[:count]
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("sim select_card_indices failed: {}", exc)
+
+        return self._select_command_indices_fallback(
+            colors, image=image, card_rois=card_rois, count=count
+        )
 
     # ------------------------------------------------------------------ vision class
     def detect_class_in_roi(
