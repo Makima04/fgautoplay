@@ -319,6 +319,7 @@ class LiveSimController:
                     atk=1000.0,
                     hp=100_000.0,
                     max_hp=100_000.0,
+                    hp_is_placeholder=True,
                 )
             ]
         wi = min(self.wave_index, len(self.waves) - 1)
@@ -475,8 +476,9 @@ class LiveSimController:
         for s in front:
             pools[s.slot] = list(s.cards or [])[:5]
 
-        # index -> slot from vision
+        # index -> slot from vision（servant_slot is None 不进 vis_slot）
         vis_slot: dict[int, int] = {}
+        vision_ran = identified is not None
         if identified:
             for ic in identified:
                 idx = int(getattr(ic, "index", -1))
@@ -491,7 +493,11 @@ class LiveSimController:
             else:
                 col = _normalize_color(item)
 
-            if i in vis_slot:
+            if vision_ran:
+                if i not in vis_slot:
+                    # 无归属：不塞给 atk 最高槽；unknown 色更不能当伊吹/Ciel
+                    logger.debug("skip card{} col={} no vision slot", i, col)
+                    continue
                 owner = vis_slot[i]
                 pool = pools.get(owner) or []
                 if col in pool:
@@ -513,6 +519,9 @@ class LiveSimController:
                         if pool:
                             pool.pop(0)
                             pools[owner] = pool
+                    if col == "unknown":
+                        # 无视觉且颜色 unknown：不要硬派给主 C
+                        continue
             sid = ""
             svt = self.party.get(owner)
             if svt is not None:
@@ -567,7 +576,7 @@ class LiveSimController:
         )
         hand = self._assign_hand(colors, identified=identified)
         if not hand:
-            return LiveCardPick(command_indices=list(range(min(count, 5))), notes=["empty hand fallback"])
+            return LiveCardPick(command_indices=[], notes=["empty hand"])
 
         enemies = self.current_enemies()
         star_pool = self.stars if stars is None else float(stars)
@@ -581,10 +590,15 @@ class LiveSimController:
             )
         except Exception as exc:  # noqa: BLE001
             logger.warning("sim plan_cards failed: {}", exc)
-            return LiveCardPick(
-                command_indices=list(range(min(count, len(hand)))),
-                notes=[f"fallback:{exc}"],
-            )
+            fb: list[int] = []
+            for c in hand:
+                vi = int(getattr(c, "card_index_in_servant", -1))
+                if vi < 0 or str(c.color) == "unknown":
+                    continue
+                fb.append(vi)
+                if len(fb) >= count:
+                    break
+            return LiveCardPick(command_indices=fb, notes=[f"fallback:{exc}"])
 
         np_slots: list[int] = []
         cmd: list[int] = []
@@ -592,17 +606,18 @@ class LiveSimController:
 
         for ca in plan.cards:
             if ca.is_np or (ca.card and ca.card.is_np):
-                # NP → 前排 slot。sim 已 can_use_np 才进 plan：计划优先，
-                # 不因 HSV 假阴性丢弃（实机由 play_command_cards 强制点槽）。
+                # 计划仍可列 np_slots；执行层无 face_match 则跳过（notes=np_needs_face）
                 slot = int(ca.card.servant_slot)
                 if 0 <= slot <= 2 and slot not in np_slots:
                     if np_ready is not None and slot < len(np_ready) and not np_ready[slot]:
-                        notes.append(f"np_force_sim:{slot}")
+                        notes.append(f"np_needs_face:{slot}")
                     else:
                         notes.append(f"np_plan:{slot}")
                     np_slots.append(slot)
                 continue
-            hi = int(ca.hand_index)
+            # 视觉下标存在 card_index_in_servant（hand 可能因 unknown 变短）
+            card = ca.card
+            hi = int(getattr(card, "card_index_in_servant", ca.hand_index)) if card else int(ca.hand_index)
             if hi < 0:
                 continue
             if hi not in cmd:
@@ -614,7 +629,7 @@ class LiveSimController:
         remaining -= len(use_np)
         use_cmd = cmd[:remaining]
 
-        # 不够则按颜色优先级补
+        # 不够则按颜色优先级补；unknown 不拿来凑 012
         if len(use_np) + len(use_cmd) < count:
             need = count - len(use_np) - len(use_cmd)
             order = {"buster": 0, "arts": 1, "quick": 2, "unknown": 9}
@@ -626,9 +641,12 @@ class LiveSimController:
                 ),
             )
             for i in ranked:
-                if i in use_cmd:
+                vis = int(getattr(hand[i], "card_index_in_servant", i))
+                if vis in use_cmd or vis < 0:
                     continue
-                use_cmd.append(i)
+                if str(hand[i].color) == "unknown":
+                    continue
+                use_cmd.append(vis)
                 need -= 1
                 if need <= 0:
                     break

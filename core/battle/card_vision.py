@@ -1,16 +1,18 @@
-"""指令卡视觉：选卡阶段**立绘**匹配 + 助战角标。
+"""指令卡视觉：选卡阶段 **face/strip** 聚类 + 助战角标。
 
-核心不是 Atlas 小头像，而是：
-1. 在指令卡展开时，裁每张卡的**大立绘区**（卡面中间角色画）
-2. 立绘 ↔ 立绘 相似度聚类（同一从者多张 B/A/Q 立绘仍更接近）
-3. 「+助战」角标区分同从者自机/助战
-4. 簇 → 前排槽：助战簇进 is_support 槽；自机簇按与技能阶段站场立绘的相似度分配
+主路径不是 Atlas 小头像，也不是技能阶段站场半身像：
+1. 裁每张指令卡的 command-card FACE 与眼部 strip
+2. face/strip 两两相似度 → 完全链接聚类
+3. 「+助战」角标簇进 is_support 槽；其余簇对**本场指令卡 face 样本**
+4. 低置信 → ``servant_slot=None``（禁止 ``card_art_weak`` 塞槽）
 
-不写死 313；归属正确后由 sim 动态搜索。
+不写死 collection；归属正确后由 sim 动态搜索。
 """
 
 from __future__ import annotations
 
+import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Sequence
@@ -33,11 +35,22 @@ DEFAULT_CARD_ROIS: list[tuple[int, int, int, int]] = [
     (1550, 620, 240, 300),
 ]
 
-# 技能阶段站场**立绘**（半身角色画，非 Atlas 小头像）— 左中右
+# 技能阶段站场**立绘**（半身角色画，非 Atlas 小头像）— 仅弱先验，不用于主归属
 DEFAULT_SKILL_PORTRAIT_ROIS: list[tuple[int, int, int, int]] = [
     (50, 500, 380, 400),
     (500, 500, 380, 400),
     (950, 500, 380, 400),
+]
+
+# 1920 指令卡 FACE / strip / B·A·Q 徽标（FGO-py 1280 盒 ×1.5）
+DEFAULT_CARD_FACE_ROIS: list[tuple[int, int, int, int]] = [
+    (114 + 386 * i, 646, 162, 100) for i in range(5)
+]
+DEFAULT_CARD_STRIP_ROIS: list[tuple[int, int, int, int]] = [
+    (170 + 386 * i, 690, 46, 18) for i in range(5)
+]
+DEFAULT_CARD_ICON_ROIS: list[tuple[int, int, int, int]] = [
+    (120 + 386 * i, 806, 76, 66) for i in range(5)
 ]
 
 SUPPORT_BADGE_PATH = "assets/templates/battle/support_badge.png"
@@ -46,14 +59,143 @@ SUPPORT_TM_THRESHOLD = 0.65
 SUPPORT_TM_SOFT = 0.58
 # 低于此 conf 一律不当助战（曾用 0.30 导致全手牌假阳）
 SUPPORT_CONF_MIN = 0.40
-# 两张指令卡立绘：完全链接聚类阈值（单链接会把蓝发角色串起来）
+# face/strip 完全链接聚类阈值
 SAME_SERVANT_SIM = 0.52
 # 结构 TM 最低要求（抑制纯色相近误并）
 SAME_SERVANT_TM_MIN = 0.28
-# 退化解：过场/假手牌时卡间立绘几乎相同
+# 簇 → 槽：低于此 CCOEFF 视为 unknown（禁止弱匹配塞槽）
+FACE_ASSIGN_MIN = 0.45
+# 退化解：过场/假手牌时卡间 face 几乎相同
 DEGENERATE_PAIRWISE_MEAN = 0.85
-# 写入 card_art_samples 的最低立绘 conf
+# 写入 face/strip 样本的最低 conf
 CARD_ART_SAMPLE_MIN_CONF = 0.40
+CARD_FACE_SAMPLE_MIN_CONF = 0.40
+
+# 前排常用三人：指令卡 FACE/strip（实机裁切），不是 Atlas 菜单头。
+# card_face_* / card_strip_* 当作本场样本（FACE_ASSIGN_MIN）。
+# 其余（助战列表头等）仍走 prior_faces，须 ≥0.70。
+# 这不是唯一来源：任意 collection 还会扫 dedicated + all/ 的 card_face*。
+_OPTIONAL_FACE_PRIORS: dict[int, tuple[str, ...]] = {
+    418: (
+        "assets/templates/servants/ciel_418_moonCancer/card_face_04_c0.png",
+        "assets/templates/servants/ciel_418_moonCancer/card_strip_04_c0.png",
+        "assets/templates/servants/ciel_418_moonCancer/card_face_t10_c1.png",
+        "assets/templates/servants/ciel_418_moonCancer/card_strip_t10_c1.png",
+        "assets/templates/servants/ciel_418_moonCancer/card_face_loop_c2.png",
+        "assets/templates/servants/ciel_418_moonCancer/card_strip_loop_c2.png",
+    ),
+    284: (
+        "assets/templates/servants/castoria_284_caster/card_face_loop_c0.png",
+        "assets/templates/servants/castoria_284_caster/card_strip_loop_c0.png",
+        "assets/templates/servants/castoria_284_caster/card_face_loop_c4.png",
+        "assets/templates/servants/castoria_284_caster/card_strip_loop_c4.png",
+    ),
+    355: (
+        "assets/templates/servants/ibuki_douji_berserker/card_face_t10_c0.png",
+        "assets/templates/servants/ibuki_douji_berserker/card_strip_t10_c0.png",
+        "assets/templates/servants/ibuki_douji_berserker/card_face_04_c1.png",
+        "assets/templates/servants/ibuki_douji_berserker/card_strip_04_c1.png",
+        "assets/templates/servants/ibuki_douji_berserker/card_face_loop_c3.png",
+        "assets/templates/servants/ibuki_douji_berserker/card_strip_loop_c3.png",
+        "assets/templates/servants/ibuki_douji_berserker/face_fga_style_strip.png",
+    ),
+}
+
+# live + fgopy 合计，先 live 后 fgopy；不要一次塞几十片
+_FACE_SAMPLE_CAP = 8
+_STRIP_SAMPLE_CAP = 8
+
+# 实机 dedicated 目录（目录名不一定含 collectionNo）
+_DEDICATED_SERVANT_DIRS: dict[int, tuple[str, ...]] = {
+    418: ("ciel_418_moonCancer",),
+    284: ("castoria_284_caster",),
+    355: ("ibuki_douji_berserker",),
+}
+
+_lookup_cache: dict[str, str] | None = None
+
+
+def _servant_lookup() -> dict[str, str]:
+    global _lookup_cache
+    if _lookup_cache is not None:
+        return _lookup_cache
+    path = get_project_root() / "assets" / "templates" / "servants" / "all" / "lookup.json"
+    data: dict[str, str] = {}
+    if path.is_file():
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                data = {str(k): str(v) for k, v in raw.items()}
+        except Exception:
+            data = {}
+    _lookup_cache = data
+    return data
+
+
+def _dir_matches_collection(name: str, collection: int) -> bool:
+    """``002_saber`` / ``ciel_418_moonCancer``；不会把 2 误匹配到 284。"""
+    return re.search(rf"(?:^|_)0*{int(collection)}(?:_|$)", name) is not None
+
+
+def _dedicated_template_dirs(root: Path, collection: int) -> list[Path]:
+    servants = root / "assets" / "templates" / "servants"
+    out: list[Path] = []
+    seen: set[Path] = set()
+
+    def _add(d: Path) -> None:
+        try:
+            key = d.resolve()
+        except OSError:
+            key = d
+        if key in seen or not d.is_dir():
+            return
+        seen.add(key)
+        out.append(d)
+
+    for rel in _OPTIONAL_FACE_PRIORS.get(int(collection), ()):
+        _add((root / rel).parent)
+    for name in _DEDICATED_SERVANT_DIRS.get(int(collection), ()):
+        _add(servants / name)
+    if servants.is_dir():
+        for d in servants.iterdir():
+            if not d.is_dir() or d.name == "all":
+                continue
+            if _dir_matches_collection(d.name, collection):
+                _add(d)
+    return out
+
+
+def _all_template_dirs(root: Path, collection: int) -> list[Path]:
+    all_root = root / "assets" / "templates" / "servants" / "all"
+    out: list[Path] = []
+    seen: set[Path] = set()
+
+    def _add(d: Path) -> None:
+        try:
+            key = d.resolve()
+        except OSError:
+            key = d
+        if key in seen or not d.is_dir():
+            return
+        seen.add(key)
+        out.append(d)
+
+    name = _servant_lookup().get(str(int(collection)))
+    if name:
+        _add(all_root / name)
+    if not out:
+        for d in sorted(all_root.glob(f"{int(collection):03d}_*")):
+            _add(d)
+    return out
+
+
+def _read_template_bgr(path: Path) -> np.ndarray | None:
+    if not path.is_file():
+        return None
+    im = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    if im is None or not im.size:
+        return None
+    return im
 
 
 @dataclass
@@ -63,10 +205,15 @@ class FrontlineRef:
     name: str = ""
     class_name: str = ""
     is_support: bool = False
-    # 技能阶段站场立绘（大图）
+    # 技能阶段站场立绘（大图）— 仅弱先验，主路径不用
     portrait_bgr: np.ndarray | None = None
-    # 本场从指令卡缓存的立绘样本
+    # 旧字段：大立绘样本（兼容）；主路径改用 face/strip
     card_art_samples: list[np.ndarray] = field(default_factory=list)
+    # 本场从指令卡缓存的 FACE / strip
+    face_samples: list[np.ndarray] = field(default_factory=list)
+    strip_samples: list[np.ndarray] = field(default_factory=list)
+    # 可选离线先验（如伊吹 fga-style strip），不得当唯一依据
+    prior_faces: list[np.ndarray] = field(default_factory=list)
 
 
 @dataclass
@@ -150,6 +297,80 @@ def _hist_score(a: np.ndarray, b: np.ndarray) -> float:
     cv2.normalize(h1, h1)
     cv2.normalize(h2, h2)
     return float(cv2.compareHist(h1, h2, cv2.HISTCMP_CORREL))
+
+
+def _ncc_sim(a: np.ndarray | None, b: np.ndarray | None) -> float:
+    """同尺度附近的 TM_CCOEFF_NORMED（0~1，失败为 -1）。"""
+    if a is None or b is None or a.size == 0 or b.size == 0:
+        return -1.0
+    ga, gb = _to_gray(a), _to_gray(b)
+    if ga.size == 0 or gb.size == 0:
+        return -1.0
+    # 让较小的当模板
+    if ga.shape[0] * ga.shape[1] < gb.shape[0] * gb.shape[1]:
+        tmpl, scene = ga, gb
+    else:
+        tmpl, scene = gb, ga
+    th, tw = tmpl.shape[:2]
+    sh, sw = scene.shape[:2]
+    if th < 4 or tw < 4:
+        return -1.0
+    if th > sh or tw > sw:
+        sc = min(sh / max(1, th), sw / max(1, tw))
+        if sc <= 0:
+            return -1.0
+        nw, nh = max(4, int(tw * sc)), max(4, int(th * sc))
+        tmpl = cv2.resize(tmpl, (nw, nh), interpolation=cv2.INTER_AREA)
+        th, tw = tmpl.shape[:2]
+        if th > sh or tw > sw:
+            return -1.0
+    # 同尺寸时垫一圈，避免 matchTemplate 退化为单点且对 1px 错位过敏
+    if th == sh and tw == sw:
+        scene = cv2.copyMakeBorder(scene, 2, 2, 2, 2, cv2.BORDER_REPLICATE)
+    try:
+        res = cv2.matchTemplate(scene, tmpl, cv2.TM_CCOEFF_NORMED)
+        val = float(res.max())
+    except cv2.error:
+        return -1.0
+    if val != val:  # NaN
+        return -1.0
+    return val
+
+
+def face_strip_similarity(
+    face_a: np.ndarray | None,
+    face_b: np.ndarray | None,
+    strip_a: np.ndarray | None = None,
+    strip_b: np.ndarray | None = None,
+) -> float:
+    """指令卡 face + strip 综合相似度（越高越像同一从者）。"""
+    fs = _ncc_sim(face_a, face_b)
+    ss = _ncc_sim(strip_a, strip_b)
+    if fs < 0 and ss < 0:
+        return -1.0
+    if ss < 0:
+        return max(0.0, fs)
+    if fs < 0:
+        return max(0.0, ss)
+    return 0.55 * max(0.0, fs) + 0.45 * max(0.0, ss)
+
+
+def pairwise_face_strip_matrix(
+    faces: Sequence[np.ndarray | None],
+    strips: Sequence[np.ndarray | None] | None = None,
+) -> np.ndarray:
+    """n×n face/strip 相似度矩阵。"""
+    n = len(faces)
+    strips = list(strips) if strips is not None else [None] * n
+    while len(strips) < n:
+        strips.append(None)
+    sim = np.zeros((n, n), dtype=np.float32)
+    for i in range(n):
+        sim[i, i] = 1.0
+        for j in range(i + 1, n):
+            s = face_strip_similarity(faces[i], faces[j], strips[i], strips[j])
+            sim[i, j] = sim[j, i] = float(max(0.0, s))
+    return sim
 
 
 def art_similarity(a: np.ndarray, b: np.ndarray) -> float:
@@ -334,19 +555,93 @@ class CommandCardVision:
                 name = str(getattr(m, "name", "") or "")
                 cls = str(getattr(m, "class_name", "") or "")
                 slot = int(getattr(m, "slot", i))
-            self.refs.append(
-                FrontlineRef(
-                    slot=slot,
-                    collection=int(coll_i) if coll_i is not None else None,
-                    name=name,
-                    class_name=cls,
-                    is_support=is_sup,
-                )
+            ref = FrontlineRef(
+                slot=slot,
+                collection=int(coll_i) if coll_i is not None else None,
+                name=name,
+                class_name=cls,
+                is_support=is_sup,
             )
+            self._load_optional_priors(ref)
+            self.refs.append(ref)
         logger.debug(
             "card_vision refs={}",
-            [(r.slot, r.collection, r.is_support) for r in self.refs],
+            [(r.slot, r.collection, r.is_support, len(r.prior_faces)) for r in self.refs],
         )
+
+    def _load_optional_priors(self, ref: FrontlineRef) -> None:
+        """加载 collection 模板：card_face/strip 进本场样本，其余进弱先验。
+
+        顺序：实机 live 裁切 → dedicated 目录 → all/ 的 FGO-py 切片。
+        禁止把 Atlas ``face_asc*`` / 堆叠 ``card_fgopy`` 放进 face_samples。
+        """
+        if ref.collection is None:
+            return
+        col = int(ref.collection)
+        root = get_project_root()
+        seen: set[Path] = set()
+        faces_left = _FACE_SAMPLE_CAP
+        strips_left = _STRIP_SAMPLE_CAP
+
+        def _consume(path: Path, *, allow_prior: bool) -> None:
+            nonlocal faces_left, strips_left
+            try:
+                key = path.resolve()
+            except OSError:
+                key = path
+            if key in seen:
+                return
+            name = path.name.lower()
+            # Atlas 菜单头 / 堆叠原图永远不当指令卡 FACE
+            if name.startswith("face_asc") or name.startswith("card_fgopy"):
+                return
+            if name.startswith("card_face"):
+                if faces_left <= 0:
+                    return
+                im = _read_template_bgr(path)
+                if im is None:
+                    return
+                seen.add(key)
+                ref.face_samples.append(im)
+                faces_left -= 1
+                return
+            if name.startswith("card_strip"):
+                if strips_left <= 0:
+                    return
+                im = _read_template_bgr(path)
+                if im is None:
+                    return
+                seen.add(key)
+                ref.strip_samples.append(im)
+                strips_left -= 1
+                return
+            if not allow_prior:
+                return
+            # face_fga_style_strip 等弱先验；Atlas/status 仍排除
+            if name.startswith(("face_ber", "status", "face_support", "face_costume")):
+                return
+            im = _read_template_bgr(path)
+            if im is None:
+                return
+            seen.add(key)
+            ref.prior_faces.append(im)
+
+        for rel in _OPTIONAL_FACE_PRIORS.get(col, ()):
+            _consume(root / rel, allow_prior=True)
+
+        for d in _dedicated_template_dirs(root, col):
+            for p in sorted(d.glob("card_face*.png")):
+                _consume(p, allow_prior=False)
+            for p in sorted(d.glob("card_strip*.png")):
+                _consume(p, allow_prior=False)
+            for p in sorted(d.glob("face_fga*.png")):
+                _consume(p, allow_prior=True)
+
+        for d in _all_template_dirs(root, col):
+            for p in sorted(d.glob("card_face*.png")):
+                _consume(p, allow_prior=False)
+            for p in sorted(d.glob("card_strip*.png")):
+                _consume(p, allow_prior=False)
 
     def capture_frontline_refs(self, image: np.ndarray, *, skill_phase: bool = True) -> int:
         """技能阶段抓取站场**立绘**（不是小头像），作后续指令卡立绘对照。"""
@@ -370,7 +665,7 @@ class CommandCardVision:
 
     # ------------------------------------------------------------------ crops
     def crop_card_art(self, image: np.ndarray, card_index: int) -> np.ndarray | None:
-        """裁指令卡**立绘区**：去掉底色带与顶栏，保留角色画。"""
+        """旧：裁指令卡大立绘区。主路径请用 :meth:`crop_card_face`。"""
         if card_index < 0 or card_index >= len(self.card_rois):
             return None
         x, y, w, h = self.card_rois[card_index]
@@ -383,9 +678,23 @@ class CommandCardVision:
         )
         return _crop(image, roi)
 
-    # 兼容旧名
     def crop_card_face(self, image: np.ndarray, card_index: int) -> np.ndarray | None:
-        return self.crop_card_art(image, card_index)
+        """裁指令卡 FACE（1920: ``(114+386*i, 646, 162, 100)``），不是大立绘。"""
+        if card_index < 0 or card_index >= 5:
+            return None
+        return _crop(image, DEFAULT_CARD_FACE_ROIS[card_index])
+
+    def crop_card_strip(self, image: np.ndarray, card_index: int) -> np.ndarray | None:
+        """裁指令卡眼部/发际 strip（1920: ``(170+386*i, 690, 46, 18)``）。"""
+        if card_index < 0 or card_index >= 5:
+            return None
+        return _crop(image, DEFAULT_CARD_STRIP_ROIS[card_index])
+
+    def crop_card_icon(self, image: np.ndarray, card_index: int) -> np.ndarray | None:
+        """裁 B/A/Q 徽标盒（1920: ``(120+386*i, 806, 76, 66)``）。"""
+        if card_index < 0 or card_index >= 5:
+            return None
+        return _crop(image, DEFAULT_CARD_ICON_ROIS[card_index])
 
     def detect_support(self, image: np.ndarray, card_index: int) -> tuple[bool, float]:
         """Detect the small 「+助战」 badge on a command card (high recall).
@@ -435,6 +744,39 @@ class CommandCardVision:
             return True, conf_f
         return False, conf_f
 
+    def iter_face_samples(self) -> list[tuple[int, np.ndarray]]:
+        """本场已缓存的 (slot, face) 样本。"""
+        out: list[tuple[int, np.ndarray]] = []
+        for r in self.refs:
+            for face in r.face_samples:
+                if face is not None and face.size:
+                    out.append((int(r.slot), face))
+        return out
+
+    def _best_ref_score(
+        self,
+        face: np.ndarray | None,
+        strip: np.ndarray | None,
+        ref: FrontlineRef,
+    ) -> float:
+        """该卡 face/strip 对某一前排槽样本的最佳分。站场立绘不用作主分。
+
+        离线先验不得单独过 FACE_ASSIGN_MIN（除非 ≥0.70），避免蓝发互串。
+        """
+        live = -1.0
+        for samp in ref.face_samples:
+            live = max(live, _ncc_sim(face, samp))
+        for samp in ref.strip_samples:
+            live = max(live, _ncc_sim(strip, samp))
+        if live >= FACE_ASSIGN_MIN:
+            return float(live)
+        prior = -1.0
+        for samp in ref.prior_faces:
+            prior = max(prior, _ncc_sim(face, samp), _ncc_sim(strip, samp))
+        if prior >= 0.70:
+            return float(prior)
+        return float(max(0.0, live))
+
     # ------------------------------------------------------------------ core
     def identify_hand(
         self,
@@ -443,38 +785,49 @@ class CommandCardVision:
         *,
         save_crops: bool = True,
     ) -> list[IdentifiedCard]:
-        """选卡阶段：立绘聚类 + 助战 → 前排槽。
+        """选卡阶段：face/strip 聚类 + 助战 → 前排槽。
 
+        低置信 ``servant_slot=None``（reason=``unknown_low_conf``）。
         退化解（过场假手牌）返回空列表，调用方应 skip 出卡 / 不采样。
         """
         results: list[IdentifiedCard] = []
         if image is None or image.size == 0:
             return results
 
-        n = min(5, len(self.card_rois))
-        arts: list[np.ndarray | None] = []
+        n = 5
+        faces: list[np.ndarray | None] = []
+        strips: list[np.ndarray | None] = []
         supports: list[tuple[bool, float]] = []
         color_names: list[str] = []
+        color_confs: list[float] = []
         for i in range(n):
-            art = self.crop_card_art(image, i)
-            arts.append(art)
+            face = self.crop_card_face(image, i)
+            strip = self.crop_card_strip(image, i)
+            faces.append(face)
+            strips.append(strip)
             supports.append(self.detect_support(image, i))
             col_name = "unknown"
+            cconf = 0.0
             if colors and i < len(colors):
                 item = colors[i]
                 if isinstance(item, tuple):
                     c0 = item[0]
                     col_name = c0.value if hasattr(c0, "value") else str(c0)
+                    cconf = float(item[1]) if len(item) > 1 else 0.0
                 else:
                     col_name = item.value if hasattr(item, "value") else str(item)
             color_names.append(str(col_name).lower())
-            if save_crops and self.capture_dir and art is not None:
+            color_confs.append(cconf)
+            if save_crops and self.capture_dir:
                 self.capture_dir.mkdir(parents=True, exist_ok=True)
-                cv2.imwrite(str(self.capture_dir / f"card{i}_art.png"), art)
+                if face is not None:
+                    cv2.imwrite(str(self.capture_dir / f"card{i}_face.png"), face)
+                if strip is not None:
+                    cv2.imwrite(str(self.capture_dir / f"card{i}_strip.png"), strip)
 
-        sim = pairwise_art_matrix(arts)
+        sim = pairwise_face_strip_matrix(faces, strips)
         logger.info(
-            "card-art pairwise: {}",
+            "card-face/strip pairwise: {}",
             [[round(float(sim[i, j]), 2) for j in range(n)] for i in range(n)],
         )
         if is_degenerate_pairwise(sim, colors=color_names):
@@ -483,200 +836,144 @@ class CommandCardVision:
             )
             return []
 
-        # --- 归属主路径 ---
-        # 原则：前排 3 槽一视同仁，指令卡立绘 × 站场立绘，谁像挂谁。
-        # 「+助战」角标只做增强（强制/抬权到 is_support 槽），不是唯一入口。
-        # 旧逻辑把 support 槽排除在立绘匹配外 → 伊吹卡被强行塞给 Ciel/Castoria。
+        support_cards = [i for i in range(n) if supports[i][0]]
+        force_same = [support_cards] if len(support_cards) >= 2 else None
+        labels = _cluster_by_complete_link(
+            sim, thr=SAME_SERVANT_SIM, force_same=force_same
+        )
 
         support_slots = [r.slot for r in self.refs if r.is_support]
-        own_slots = [r.slot for r in self.refs if not r.is_support]
-        all_slots = sorted({r.slot for r in self.refs}) or [0, 1, 2]
-        if not own_slots:
-            own_slots = list(all_slots)
-        if not support_slots:
-            # 未标注 is_support：用角标卡的立绘去认「哪一槽是助战」
-            sup_arts = [arts[i] for i in range(n) if supports[i][0] and arts[i] is not None]
-            if sup_arts and self.refs:
-                best_slot, best_sc = self.refs[0].slot, -1.0
-                for r in self.refs:
-                    if r.portrait_bgr is None:
-                        continue
-                    sc = max(art_similarity(sa, r.portrait_bgr) for sa in sup_arts)
-                    if sc > best_sc:
-                        best_sc, best_slot = sc, r.slot
-                support_slots = [best_slot]
-                for r in self.refs:
-                    r.is_support = r.slot == best_slot
-                own_slots = [r.slot for r in self.refs if not r.is_support] or own_slots
-
         support_slot = support_slots[0] if support_slots else None
-        # 三槽全开（含助战）；无 refs 时退回 0/1/2
-        assign_slots = list(all_slots)
+        assign_slots = sorted({r.slot for r in self.refs})
         if support_slot is not None and support_slot not in assign_slots:
             assign_slots.append(int(support_slot))
-        if not assign_slots:
-            assign_slots = [0, 1, 2]
 
-        assigned: dict[int, tuple[int, float, str, int]] = {}
-        # card_i -> (slot, conf, reason, cluster_id)
+        from collections import defaultdict
 
-        support_cards = [i for i in range(n) if supports[i][0]]
-        # 全部 5 张都参与立绘打分；角标卡在打分后强制/纠偏到 support 槽
-        score_mat: dict[int, dict[int, float]] = {i: {} for i in range(n)}
-        for gi in range(n):
+        clusters: dict[int, list[int]] = defaultdict(list)
+        for i, cid in enumerate(labels):
+            clusters[int(cid)].append(i)
+
+        assigned: dict[int, tuple[int | None, float, str, int]] = {}
+        slot_load: dict[int, int] = {s: 0 for s in assign_slots}
+        max_per_slot = 3
+
+        # 带角标的簇优先 → is_support 槽（不是弱立绘匹配）
+        ordered_cids = sorted(
+            clusters.keys(),
+            key=lambda c: (
+                0 if any(i in support_cards for i in clusters[c]) else 1,
+                -len(clusters[c]),
+                c,
+            ),
+        )
+        for cid in ordered_cids:
+            members = list(clusters[cid])
+            has_badge = any(i in support_cards for i in members)
+            if (
+                has_badge
+                and support_slot is not None
+                and slot_load.get(support_slot, 0) + len(members) <= max_per_slot
+            ):
+                conf = max(float(supports[i][1]) for i in members)
+                reason = f"support_badge→slot{support_slot}"
+                for i in members:
+                    assigned[i] = (int(support_slot), max(conf, 0.70), reason, cid)
+                slot_load[support_slot] = slot_load.get(support_slot, 0) + len(members)
+                continue
+
+            best_slot: int | None = None
+            best_sc = -1.0
             for slot in assign_slots:
                 ref = next((r for r in self.refs if r.slot == slot), None)
-                sc = 0.0
-                if arts[gi] is not None and ref is not None:
-                    if ref.portrait_bgr is not None:
-                        sc = max(sc, art_similarity(arts[gi], ref.portrait_bgr))
-                    for sample in ref.card_art_samples[:4]:
-                        sc = max(sc, art_similarity(arts[gi], sample))
-                # 角标命中：给 support 槽加分，保证助战卡进助战槽
-                if gi in support_cards and support_slot is not None and slot == support_slot:
-                    sc = max(sc, 0.55) + 0.35
-                score_mat[gi][slot] = float(sc)
+                if ref is None:
+                    continue
+                sc = -1.0
+                for i in members:
+                    sc = max(sc, self._best_ref_score(faces[i], strips[i], ref))
+                if sc > best_sc:
+                    best_sc, best_slot = sc, slot
 
-        max_per_slot = 3
-        slot_load: dict[int, int] = {s: 0 for s in assign_slots}
-
-        def _margin(gi: int) -> float:
-            vals = sorted(score_mat[gi].values(), reverse=True)
-            if not vals:
-                return 0.0
-            if len(vals) == 1:
-                return vals[0]
-            return vals[0] - vals[1]
-
-        # 角标卡先分配到 support（或立绘最优且像 support 的槽）
-        for gi in sorted(support_cards, key=_margin, reverse=True):
-            if support_slot is not None and slot_load.get(support_slot, 0) < max_per_slot:
-                chosen = int(support_slot)
+            if (
+                best_slot is not None
+                and best_sc >= FACE_ASSIGN_MIN
+                and slot_load.get(best_slot, 0) + len(members) <= max_per_slot
+            ):
+                reason = f"face_cluster→slot{best_slot}"
+                for i in members:
+                    assigned[i] = (int(best_slot), float(best_sc), reason, cid)
+                slot_load[best_slot] = slot_load.get(best_slot, 0) + len(members)
             else:
-                ranked = sorted(
-                    assign_slots,
-                    key=lambda s: (score_mat[gi].get(s, 0.0), -slot_load.get(s, 0)),
-                    reverse=True,
-                )
-                chosen = ranked[0]
-                for cand in ranked:
-                    if slot_load.get(cand, 0) < max_per_slot:
-                        chosen = cand
-                        break
-            conf = float(score_mat[gi].get(chosen, 0.0))
-            reason = (
-                f"card_art+support_badge→slot{chosen}"
-                if gi in support_cards
-                else f"card_art→slot{chosen}"
-            )
-            slot_load[chosen] = slot_load.get(chosen, 0) + 1
-            assigned[gi] = (int(chosen), conf, reason, 0)
-
-        # 其余卡：三槽平等按立绘得分贪心
-        rest = [i for i in range(n) if i not in assigned]
-        for gi in sorted(rest, key=_margin, reverse=True):
-            ranked = sorted(
-                assign_slots,
-                key=lambda s: (
-                    score_mat[gi].get(s, 0.0),
-                    -slot_load.get(s, 0),
-                ),
-                reverse=True,
-            )
-            chosen = ranked[0]
-            for cand in ranked:
-                if slot_load.get(cand, 0) < max_per_slot:
-                    chosen = cand
-                    break
-            conf = float(score_mat[gi].get(chosen, 0.0))
-            peers = [
-                j
-                for j, (sl, _, _, _) in assigned.items()
-                if sl == chosen and j != gi and arts[j] is not None
-            ]
-            if peers and arts[gi] is not None:
-                conf = max(conf, float(np.mean([sim[gi, j] for j in peers])))
-            reason = f"card_art→slot{chosen}"
-            # 弱匹配：仍在三槽里选「立绘分最高且未满」的，禁止默认塞 slot0/自机
-            if conf < 0.25 and assign_slots:
-                best_open = sorted(
-                    assign_slots,
-                    key=lambda s: (
-                        score_mat[gi].get(s, 0.0),
-                        -slot_load.get(s, 0),
-                    ),
-                    reverse=True,
-                )
-                for cand in best_open:
-                    if slot_load.get(cand, 0) < max_per_slot:
-                        chosen = cand
-                        conf = float(score_mat[gi].get(chosen, 0.0))
-                        reason = f"card_art_weak→slot{chosen}"
-                        break
-            if support_slot is not None and int(chosen) == int(support_slot):
-                reason = f"card_art→support_slot{chosen}"
-            slot_load[chosen] = slot_load.get(chosen, 0) + 1
-            assigned[gi] = (int(chosen), conf, reason, 10 + int(chosen))
+                reason = "unknown_low_conf"
+                for i in members:
+                    assigned[i] = (None, float(max(0.0, best_sc)), reason, cid)
 
         logger.info(
             "assign: {}",
-            {i: (assigned[i][0], round(assigned[i][1], 2), assigned[i][2]) for i in sorted(assigned)},
+            {
+                i: (assigned[i][0], round(assigned[i][1], 2), assigned[i][2])
+                for i in sorted(assigned)
+            },
         )
 
-        # --- 写回 ---
         for i in range(n):
-            col, cconf = color_names[i] if i < len(color_names) else "unknown", 0.0
-            if colors and i < len(colors):
-                item = colors[i]
-                if isinstance(item, tuple):
-                    c0, cconf = item[0], float(item[1])
-                    col = c0.value if hasattr(c0, "value") else str(c0)
-                else:
-                    col = item.value if hasattr(item, "value") else str(item)
+            col = color_names[i] if i < len(color_names) else "unknown"
+            cconf = color_confs[i] if i < len(color_confs) else 0.0
             is_sup, sconf = supports[i]
-            slot, art_conf, reason, clu = assigned.get(i, (0, 0.0, "fallback", -1))
-            # 分到 support 槽也标 is_support（角标漏检的立绘召回）
-            if support_slot is not None and int(slot) == int(support_slot):
+            slot, art_conf, reason, clu = assigned.get(
+                i, (None, 0.0, "unknown_low_conf", -1)
+            )
+            if slot is not None and support_slot is not None and int(slot) == int(support_slot):
+                is_sup = True
+            elif i in support_cards:
                 is_sup = True
             coll = None
-            for r in self.refs:
-                if r.slot == slot:
+            if slot is not None:
+                for r in self.refs:
+                    if r.slot != slot:
+                        continue
                     coll = r.collection
-                    # 仅高 conf 样本入库，避免污染归属
-                    if (
-                        arts[i] is not None
-                        and float(art_conf) >= CARD_ART_SAMPLE_MIN_CONF
-                        and not is_degenerate_pairwise(sim, colors=color_names)
-                    ):
-                        r.card_art_samples.append(arts[i])
-                        if len(r.card_art_samples) > 6:
-                            r.card_art_samples = r.card_art_samples[-6:]
+                    store = (
+                        float(art_conf) >= CARD_FACE_SAMPLE_MIN_CONF
+                        or reason.startswith("support_badge")
+                    )
+                    if store and faces[i] is not None:
+                        r.face_samples.append(faces[i])
+                        if len(r.face_samples) > 6:
+                            r.face_samples = r.face_samples[-6:]
+                    if store and strips[i] is not None:
+                        r.strip_samples.append(strips[i])
+                        if len(r.strip_samples) > 6:
+                            r.strip_samples = r.strip_samples[-6:]
                     break
             if is_sup and "+support" not in reason:
                 reason += "+support"
-            if art_conf >= SAME_SERVANT_SIM:
+            if slot is None:
+                if "unknown_low_conf" not in reason:
+                    reason = f"unknown_low_conf+{reason}"
+            elif art_conf >= FACE_ASSIGN_MIN:
                 reason += f"+sim{art_conf:.2f}"
             else:
-                reason += f"+weak{art_conf:.2f}"
+                reason += f"+low{art_conf:.2f}"
 
             results.append(
                 IdentifiedCard(
                     index=i,
                     color=str(col).lower(),
                     color_conf=cconf,
-                    servant_slot=int(slot),
+                    servant_slot=int(slot) if slot is not None else None,
                     collection=coll,
                     is_support=is_sup,
                     art_conf=float(art_conf),
                     support_conf=float(sconf),
                     cluster_id=int(clu),
                     reason=reason,
-                    art_crop=arts[i],
+                    art_crop=faces[i],
                 )
             )
 
         logger.info(
-            "identify_hand (指令卡立绘): {}",
+            "identify_hand (face/strip): {}",
             [
                 (r.index, r.color, r.servant_slot, r.is_support, f"{r.art_conf:.2f}", r.reason)
                 for r in results
@@ -695,8 +992,14 @@ __all__ = [
     "IdentifiedCard",
     "FrontlineRef",
     "art_similarity",
+    "face_strip_similarity",
     "is_degenerate_pairwise",
     "pairwise_art_matrix",
+    "pairwise_face_strip_matrix",
     "DEFAULT_CARD_ROIS",
+    "DEFAULT_CARD_FACE_ROIS",
+    "DEFAULT_CARD_STRIP_ROIS",
+    "DEFAULT_CARD_ICON_ROIS",
+    "FACE_ASSIGN_MIN",
     "load_atlas_faces",
 ]

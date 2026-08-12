@@ -236,7 +236,7 @@ class LiveBattlePolicy:
         )
         self._card_vision: Any | None = None
         self._enemy_vision: Any | None = None
-        self._last_identified_cards: list[Any] = []
+        self._last_identified_cards: list[Any] | None = None
         self._last_enemy_obs: Any | None = None
         # 技能阶段同步的 NP 就绪（进指令卡前保留，供 plan / 假阴性兜底）
         self._skill_phase_np_ready: list[bool] = [False, False, False]
@@ -662,8 +662,12 @@ class LiveBattlePolicy:
         max_w = self._wave_max_allowed()
         # hard reject out-of-range (e.g. OCR 7 on 3-wave story)
         if raw < 1 or raw > max_w:
+            if self._wave_confirmed is None:
+                # opening flicker: story default wave 1 so first-turn skills can run
+                logger.info("wave OCR reject out-of-range raw={} → default 1", raw)
+                return 1
             logger.info("wave OCR reject out-of-range raw={}", raw)
-            return self._wave_confirmed if self._wave_confirmed is not None else None
+            return self._wave_confirmed
 
         confirmed = self._wave_confirmed
         if confirmed is None and self.wave_index >= 0:
@@ -741,55 +745,58 @@ class LiveBattlePolicy:
         enemies = self.current_enemies()
         return enemies[0] if enemies else None
 
+    def apply_np_vision_context(self, nav: Any) -> None:
+        """把本场 face 样本 + 技能阶段 NP 同步到 NavigationActions。"""
+        setter = getattr(nav, "set_np_vision_context", None)
+        if not callable(setter):
+            return
+        samples: list[Any] = []
+        by_slot: dict[int, list[Any]] = {}
+        cv = self._card_vision
+        if cv is not None:
+            for r in getattr(cv, "refs", []) or []:
+                for face in getattr(r, "face_samples", []) or []:
+                    if face is None or getattr(face, "size", 0) == 0:
+                        continue
+                    samples.append(face)
+                    by_slot.setdefault(int(r.slot), []).append(face)
+        setter(
+            face_samples=samples,
+            face_by_slot=by_slot,
+            skill_gauges=self._skill_phase_np_gauges,
+            skill_ready=self._skill_phase_np_ready,
+        )
+
     # ------------------------------------------------------------------ NP
     def detect_np_ready(self, image: np.ndarray) -> list[bool]:
-        """检测上方 3 个宝具槽是否可点（满 NP 时立绘区域高饱和/高亮）。
-
-        以绝对阈值为准；相对差不作为否决条件（与 NavigationActions 对齐）。
-        """
-        if image is None or image.size == 0:
+        """指令阶段宝具就绪：立绘匹配 +（技能阶段 ≥100 或 bar）。无样本不高亮即 ready。"""
+        if image is None or getattr(image, "size", 0) == 0:
             return [False, False, False]
-        flags: list[bool] = []
-        hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-        ih, iw = image.shape[:2]
-        thr = self.np_ready_threshold
-        v_min = self.np_ready_v_min
-        stats: list[tuple[float, float, float]] = []
-        for i, roi in enumerate(self.np_rois[:3]):
-            x, y, w, h = scale_roi(roi, self.design_size, (iw, ih))
-            x1 = min(image.shape[1], x + w)
-            y1 = min(image.shape[0], y + h)
-            x0 = max(0, x)
-            y0 = max(0, y)
-            patch = hsv[y0:y1, x0:x1]
-            if patch.size == 0:
-                stats.append((0.0, 0.0, 0.0))
-                continue
-            # colorful + bright pixels (NP portrait ready vs empty dark slot)
-            mask = (patch[:, :, 1] > 85) & (patch[:, :, 2] > v_min)
-            ratio = float(mask.mean())
-            v_mean = float(patch[:, :, 2].mean())
-            s_mean = float(patch[:, :, 1].mean())
-            stats.append((ratio, v_mean, s_mean))
-        v_floor = min((v for _, v, _ in stats), default=0.0)
-        for i, (ratio, v_mean, s_mean) in enumerate(stats):
-            absolute_ok = ratio >= thr and v_mean >= v_min and s_mean >= 40.0
-            if absolute_ok:
-                strong = ratio >= thr + 0.08 or v_mean >= v_min + 25.0
-                ready = True if strong else (v_mean >= v_floor + 25.0)
-            else:
-                ready = False
-            flags.append(ready)
-            logger.debug(
-                "NP slot{} ready={} ratio={:.2f} V={:.0f}",
-                i,
-                ready,
-                ratio,
-                v_mean,
-            )
-        while len(flags) < 3:
-            flags.append(False)
-        return flags[:3]
+        try:
+            from core.navigation.actions import NavigationActions
+
+            class _D:
+                def __init__(self, im: np.ndarray, design: tuple[int, int]):
+                    self._im = im
+                    self._design = design
+
+                def screenshot(self) -> np.ndarray:
+                    return self._im
+
+                def get_design_size(self) -> tuple[int, int]:
+                    return self._design
+
+                def click_logic(self, *a: Any, **k: Any) -> None:
+                    return None
+
+            nav = NavigationActions(_D(image, self.design_size), settings=self.settings)
+            nav.np_clicks = list(self.np_clicks)
+            nav.np_rois = list(self.np_rois)
+            self.apply_np_vision_context(nav)
+            return list(nav.detect_np_slots_ready(image))
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("detect_np_ready dual-insurance fail: {}", exc)
+            return [False, False, False]
 
     def sync_np_from_skill_phase(
         self,
@@ -957,12 +964,20 @@ class LiveBattlePolicy:
         return (self.turn - last) < self._skill_cd_default
 
     def mark_skills_used(self, items: list[SkillPlanItem]) -> None:
+        used: list[SkillPlanItem] = []
         for it in items:
-            self._skill_last_used[(it.servant_slot, it.skill_index)] = self.turn
+            if hasattr(it, "servant_slot"):
+                slot, si = int(it.servant_slot), int(it.skill_index)
+                used.append(it)
+            elif isinstance(it, (list, tuple)) and len(it) >= 2:
+                slot, si = int(it[0]), int(it[1])
+            else:
+                continue
+            self._skill_last_used[(slot, si)] = self.turn
         sim = self._live_sim if self.use_sim_planner else None
-        if sim is not None:
+        if sim is not None and used:
             try:
-                sim.mark_skills_used(items)
+                sim.mark_skills_used(used)
             except Exception as exc:  # noqa: BLE001
                 logger.debug("sim mark_skills_used: {}", exc)
 
@@ -1062,9 +1077,20 @@ class LiveBattlePolicy:
                 score += 20.0 + min(need, abs(val)) * 0.5
                 if tgt in ("party", "ptall"):
                     score += 10.0
-            elif t in ("atk_mod", "atk", "attack", "upatk"):
-                has_atk = True
-                score += 15.0 + abs(val) * 40.0
+            elif t in ("atk_mod", "atk", "upatk") or (
+                t in ("attack", "attackafterfunction", "damagefunction")
+                and abs(val) <= 3.0
+            ):
+                av = abs(val)
+                if t in ("atk_mod", "atk", "upatk") and av > 300.0:
+                    score += 8.0
+                else:
+                    has_atk = True
+                    mod = av if av <= 3.0 else av / 100.0
+                    score += 15.0 + mod * 40.0
+            elif t in ("attack", "attackafterfunction", "damagefunction"):
+                # 大数值是伤害函数，不是 ATK buff（Ciel s2 ≈ 2000+）
+                score += 8.0
             elif "card" in t or t in (
                 "buster",
                 "arts",
@@ -1100,6 +1126,11 @@ class LiveBattlePolicy:
 
         if has_np_charge and not has_atk and not has_card and svt.np_gauge_est >= 100:
             score *= 0.15
+        if has_atk or has_card or has_np_charge:
+            col = getattr(svt, "collection", None)
+            cls = str(getattr(svt, "class_name", "") or "").lower()
+            if col == 355 or (bool(getattr(svt, "is_support", False)) and cls == "berserker"):
+                score *= 1.4
         return score, target
 
     def _best_ally_slot(self) -> int:
@@ -1255,16 +1286,10 @@ class LiveBattlePolicy:
                 try:
                     if np_ready is None and image is not None and allow_np:
                         np_ready = self.detect_np_ready(image)
-                    # skill-phase 已同步满 NP 时，vision 假阴性仍并入 ready 供日志/sync
+                    # 保险 1：技能阶段 ≥100 写入 sim gauge，供规划列 np_slots。
+                    # 真正点击必须再过指令阶段保险 2（face_match）；不要把
+                    # skill-phase 并进 vision np_ready 去 force 点宝具。
                     if allow_np and any(self._skill_phase_np_ready):
-                        merged = list(np_ready or [False, False, False])
-                        while len(merged) < 3:
-                            merged.append(False)
-                        for i, flag in enumerate(self._skill_phase_np_ready[:3]):
-                            if flag:
-                                merged[i] = True
-                        np_ready = merged
-                        # 再次确保 sim gauge 至少 100
                         if hasattr(sim, "sync_np_from_skill_phase"):
                             sim.sync_np_from_skill_phase(
                                 gauges=self._skill_phase_np_gauges,

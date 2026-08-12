@@ -6,7 +6,8 @@
    （双同从者、同技能图标也不会混）
 2. **再推技能**：``skill = default_skill_point + (anchor - ref_anchor)``
    偏移量来自 1920×1080 标定，不依赖识别「图标是啥」
-3. **可用性**：格内饱和度/亮度判断冷却发灰/空槽
+3. **可用性**：先裁金框再看芯区 V / 金框占比。CN 冷却不是整格变灰，
+   而是暗幕+时钟/剩余回合，均值 sat 仍高；空槽无金框。
 4. **图标匹配**：仅作邻域增强（可选），失败不影响主路径
 
 坐标系：设计分辨率 1920×1080（截图 normalize 后）。
@@ -45,6 +46,17 @@ DEFAULT_REF_ANCHORS: list[tuple[int, int]] = [
     (626, 997),  # slot1
     (1051, 959),  # slot2
 ]
+
+# 可用性：实机 00_start / t07 / skill_c_live 默认格点
+# READY core_val 174–206, core_bright140 0.66–0.86, gold 0.24–0.46
+# CD    core_val 87–103,  core_bright140 0.02,      gold 0.22–0.37
+# EMPTY core_val ~107,    gold 0.02（无金框）
+_SKILL_CORE_INSET = 8
+_SKILL_CORE_READY_VAL = 140.0
+_SKILL_CORE_READY_BRIGHT = 0.30  # 芯区 V>140 占比
+_SKILL_GOLD_EMPTY = 0.10
+_SKILL_GOLD_HSV = ((10, 75, 95), (42, 255, 255))
+_ANCHOR_SNAP_PX = 80
 
 
 @dataclass
@@ -112,6 +124,29 @@ def _load_icon_bgr(path: Path | str) -> np.ndarray | None:
     return im
 
 
+@dataclass
+class SkillCellFeatures:
+    """单技能格视觉特征（全格 + 去金框芯区）。"""
+
+    sat: float
+    val: float
+    bright: float
+    core_sat: float
+    core_val: float
+    core_bright: float  # 芯区 V>140 占比
+    gold: float
+    gold_core: float
+
+
+def _gold_ratio(patch: np.ndarray) -> float:
+    if patch is None or patch.size == 0:
+        return 0.0
+    hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
+    lo, hi = _SKILL_GOLD_HSV
+    gold = cv2.inRange(hsv, lo, hi)
+    return float(gold.mean()) / 255.0
+
+
 def skill_cell_stats(
     image: np.ndarray,
     x: int,
@@ -119,18 +154,49 @@ def skill_cell_stats(
     *,
     half: int = 28,
 ) -> tuple[float, float, float]:
+    feat = skill_cell_features(image, x, y, half=half)
+    return feat.sat, feat.val, feat.bright
+
+
+def skill_cell_features(
+    image: np.ndarray,
+    x: int,
+    y: int,
+    *,
+    half: int = 28,
+    inset: int = _SKILL_CORE_INSET,
+) -> SkillCellFeatures:
+    """全格 sat/val + 去边框芯区。冷却金框/剩余数字会抬高全格均值。"""
     img = _ensure_bgr(image)
     h, w = img.shape[:2]
-    x0, x1 = max(0, x - half), min(w, x + half)
-    y0, y1 = max(0, y - half), min(h, y + half)
+    x0, x1 = max(0, int(x) - half), min(w, int(x) + half)
+    y0, y1 = max(0, int(y) - half), min(h, int(y) + half)
     patch = img[y0:y1, x0:x1]
     if patch.size == 0:
-        return 0.0, 0.0, 0.0
+        return SkillCellFeatures(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
     sat = float(hsv[:, :, 1].mean())
     val = float(hsv[:, :, 2].mean())
     bright = float((hsv[:, :, 2] > 100).mean())
-    return sat, val, bright
+    ph, pw = patch.shape[:2]
+    m = max(0, min(int(inset), ph // 3, pw // 3))
+    core = patch[m : ph - m, m : pw - m] if m > 0 else patch
+    if core.size == 0:
+        core = patch
+    chsv = cv2.cvtColor(core, cv2.COLOR_BGR2HSV)
+    core_sat = float(chsv[:, :, 1].mean())
+    core_val = float(chsv[:, :, 2].mean())
+    core_bright = float((chsv[:, :, 2] > 140).mean())
+    return SkillCellFeatures(
+        sat=sat,
+        val=val,
+        bright=bright,
+        core_sat=core_sat,
+        core_val=core_val,
+        core_bright=core_bright,
+        gold=_gold_ratio(patch),
+        gold_core=_gold_ratio(core),
+    )
 
 
 def is_skill_usable(
@@ -143,12 +209,24 @@ def is_skill_usable(
     min_bright: float = 0.25,
     half: int = 28,
 ) -> tuple[bool, str]:
-    sat, val, bright = skill_cell_stats(image, x, y, half=half)
+    """冷却/空槽 → False。CN 冷却图标仍有颜色，必须看去框芯区暗幕。"""
+    feat = skill_cell_features(image, x, y, half=half)
+    sat, val, bright = feat.sat, feat.val, feat.bright
+    tag = (
+        f"sat={sat:.0f} val={val:.0f} core_val={feat.core_val:.0f} "
+        f"core_bri={feat.core_bright:.2f} gold={feat.gold:.2f}"
+    )
     if val < min_val or bright < min_bright:
-        return False, f"empty_or_dark sat={sat:.0f} val={val:.0f}"
+        return False, f"empty_or_dark {tag}"
+    # 空槽：无金框，芯区是压暗立绘，不是技能图标
+    if feat.gold < _SKILL_GOLD_EMPTY and feat.core_val < _SKILL_CORE_READY_VAL:
+        return False, f"empty {tag}"
+    # 冷却：金框还在，芯区被暗幕压低（全格 sat 往往仍高）
+    if feat.core_val < _SKILL_CORE_READY_VAL or feat.core_bright < _SKILL_CORE_READY_BRIGHT:
+        return False, f"cooldown_dim {tag}"
     if sat < min_sat and val < 150:
-        return False, f"cooldown_gray sat={sat:.0f} val={val:.0f}"
-    return True, f"ok sat={sat:.0f} val={val:.0f}"
+        return False, f"cooldown_gray {tag}"
+    return True, f"ok {tag}"
 
 
 def refine_icon_center(
@@ -227,11 +305,23 @@ def detect_servant_anchors(
         else:
             groups[-1].append(p)
 
-    # 取面积最大的 3 组，再按 X 排序
+    # 取面积最大的 3 组，再按 X 排序。
+    # 组内优先靠近 REF_ANCHOR 的斑（HP 条左侧金饰面积可能大于职阶框，
+    # 选最大斑会把 slot0 锚点左移一整格，Ciel S2 采到邻格）。
     scored: list[tuple[int, int, int, float]] = []
     for g in groups:
         area = sum(p[2] for p in g)
         best = max(g, key=lambda z: z[2])
+        near: tuple[int, int, int] | None = None
+        near_d = 1e9
+        for p in g:
+            for rx, _ry in DEFAULT_REF_ANCHORS:
+                d = abs(int(p[0]) - int(rx))
+                if d < near_d:
+                    near_d = d
+                    near = p
+        if near is not None and near_d <= _ANCHOR_SNAP_PX:
+            best = near
         conf = min(1.0, area / 800.0)
         scored.append((area, best[0], best[1], conf))
     scored.sort(key=lambda t: -t[0])
@@ -478,6 +568,13 @@ class SkillBarLocator:
             usable, ur = is_skill_usable(
                 img, x, y, min_sat=self.min_sat, min_val=self.min_val
             )
+            # 精修可能漂到邻格亮图标；布局点仍是暗幕则维持不可用
+            if usable and (x, y) != (fx, fy):
+                u2, r2 = is_skill_usable(
+                    img, fx, fy, min_sat=self.min_sat, min_val=self.min_val
+                )
+                if (not u2) and r2.startswith("cooldown"):
+                    usable, ur = u2, r2 + "+layout"
             reason = f"{method};{ur}"
 
         anc = None

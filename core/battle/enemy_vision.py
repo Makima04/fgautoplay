@@ -64,6 +64,21 @@ def _red_mask(bgr: np.ndarray) -> np.ndarray:
     return m
 
 
+def _sanitize_remain(remain: int | None, alive_count: int) -> int | None:
+    """Story remain is 1–3. Discard OCR garbage and bar-count contradictions."""
+    if remain is None:
+        return None
+    try:
+        r = int(remain)
+    except (TypeError, ValueError):
+        return None
+    if r < 1 or r > 3:
+        return None
+    if int(alive_count) >= 1 and r != int(alive_count):
+        return None
+    return r
+
+
 def _read_remain_count(image: np.ndarray) -> int | None:
     """读右上「还剩N名」中的 N。"""
     x, y, w, h = REMAIN_ROI
@@ -189,8 +204,8 @@ class EnemyFieldVision:
         max_w = max((b[2] for b in boxes), default=220)
         max_w = max(max_w, 160)
 
-        remain = _read_remain_count(image)
-        obs.remain_ui = remain
+        remain_raw = _read_remain_count(image)
+        obs.remain_ui = remain_raw
 
         # quest max hp hints
         max_list: list[float | None] = []
@@ -252,12 +267,40 @@ class EnemyFieldVision:
             obs.enemies.append(info)
 
         obs.alive_count = sum(1 for e in obs.enemies if e.alive)
-        if remain is not None and remain != obs.alive_count:
+        # 窄条 ~0.40 且场上另有满条：多为 UI 残影，保守丢掉
+        if obs.alive_count >= 2:
+            full = [e for e in obs.enemies if e.alive and e.fill_ratio >= 0.95]
+            if full:
+                kept: list[EnemyVisionInfo] = []
+                for e in obs.enemies:
+                    if (
+                        e.alive
+                        and e.fill_ratio <= 0.45
+                        and e.bar_width > 0
+                        and e.bar_width < 0.55 * max_w
+                    ):
+                        obs.notes.append(
+                            f"drop_sticky_fill slot={e.slot} fill={e.fill_ratio:.2f}"
+                        )
+                        continue
+                    kept.append(e)
+                if kept:
+                    for i, e in enumerate(kept):
+                        e.slot = i
+                    obs.enemies = kept
+                    obs.alive_count = sum(1 for e in obs.enemies if e.alive)
+
+        remain = _sanitize_remain(remain_raw, obs.alive_count)
+        if remain_raw is not None and remain is None:
+            obs.notes.append(
+                f"remain_ui discarded raw={remain_raw} bars={obs.alive_count}"
+            )
+        elif remain is not None and remain_raw is not None and remain_raw != obs.alive_count:
             obs.notes.append(f"remain_ui={remain} vs bars={obs.alive_count}")
-            # 以红条为准，UI 作提示
-        # 红条全漏检但 UI 显示还有敌人：用 remain 占位，避免 sim 空场
-        if obs.alive_count == 0 and remain is not None and remain >= 1:
-            n_ph = min(int(remain), self.max_enemies)
+        obs.remain_ui = remain
+        # 红条全漏检但 UI 显示还有敌人：仅当 remain 为 1–3 时占位，避免 6–9 假人
+        if obs.alive_count == 0 and remain is not None and 1 <= remain <= 3:
+            n_ph = min(int(remain), 3)
             obs.notes.append(f"alive0_fallback_remain={n_ph}")
             obs.enemies = []
             for i in range(n_ph):
@@ -301,4 +344,9 @@ class EnemyFieldVision:
         return obs
 
 
-__all__ = ["EnemyFieldVision", "EnemyFieldObservation", "EnemyVisionInfo"]
+__all__ = [
+    "EnemyFieldVision",
+    "EnemyFieldObservation",
+    "EnemyVisionInfo",
+    "_sanitize_remain",
+]

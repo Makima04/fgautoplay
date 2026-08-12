@@ -223,6 +223,64 @@ def _battle_observation(state):
     return ScreenObservation(state=state, confidence=0.99)
 
 
+def test_wave_ocr_out_of_range_defaults_to_one() -> None:
+    """Opening OCR 7 with no confirmed wave → default 1; 1→3 still needs 3 votes."""
+    policy = LiveBattlePolicy(settings={})
+    policy.quest_waves = [[], [], []]
+    dummy = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    assert policy._wave_confirmed is None
+    with patch("core.support.digits.read_number", return_value=7):
+        assert policy.detect_wave_number(dummy) == 1
+    policy._wave_confirmed = 1
+    policy._wave_raw_hist.clear()
+    with patch("core.support.digits.read_number", return_value=3):
+        assert policy.detect_wave_number(dummy) == 1, "1→3 with 1 vote must stay 1"
+
+
+def test_act_battle_attack_button_prefers_skills() -> None:
+    """BATTLE_COMMAND + fake hand + attack button visible → skills, no cards."""
+    from core.vision.screen_classifier import ScreenState
+    from core.vision.types import MatchResult
+
+    nav = _FakeNav()
+    nav.colors = [(CardColor.ARTS, 0.9)] * 5
+
+    def _atk_btn(image, name, threshold=0.0):
+        if name == "ui.attack_button":
+            return MatchResult(
+                name=name,
+                confidence=0.80,
+                location=(1700, 880),
+                size=(120, 90),
+                found=True,
+            )
+        return None
+
+    nav.find_template = _atk_btn  # type: ignore[method-assign]
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    policy = Mock()
+    policy.detect_wave_number.return_value = 1
+    policy.on_wave_seen.return_value = False
+    policy.plan_skills.return_value = []
+    policy.frontline = []
+    flow._live_policy = policy
+    image = np.zeros((1080, 1920, 3), dtype=np.uint8)
+
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(
+            flow, "classify_screen", return_value=_battle_observation(ScreenState.BATTLE_COMMAND)
+        ),
+        patch.object(flow, "_looks_like_command_hand", return_value=True),
+        patch.object(flow, "_command_hand_is_degenerate", return_value=False),
+    ):
+        action = flow.act_battle(image)
+    assert action == "skills", action
+    assert not any(kind == "cards" for kind, _ in nav.clicks)
+    assert any(kind == "skills" for kind, _ in nav.clicks)
+    assert flow.last_action.startswith("battle_skills_")
+
+
 def test_battle_sequence_commits_turn_once() -> None:
     """Skill -> attack -> cards is multi-tick and advances exactly one turn."""
     from core.vision.screen_classifier import ScreenState
@@ -425,6 +483,80 @@ def test_skill_ui_detect_target_vs_confirm_vs_idle() -> None:
     assert detect_skill_confirm(i_img) is False
 
 
+def test_skill_cd_confirm_clicks_cancel_not_decide() -> None:
+    """灰决定确认框：点取消，不点决定，技能不记用过。"""
+    from core.navigation.skill_ui import (
+        detect_skill_confirm,
+        detect_skill_confirm_on_cooldown,
+    )
+
+    art = Path(__file__).resolve().parents[1] / "artifacts" / "live_test"
+    t04 = art / "battle_live_20260813_012604" / "shots" / "t04.png"
+    idle = art / "skill_c_live" / "00_start.png"
+    bright = art / "20260810_2343" / "s3_skill2_confirm_dialog.png"
+    if not t04.is_file():
+        print("skip skill_cd_confirm (missing t04)")
+        return
+    t_img = cv2.imread(str(t04))
+    assert detect_skill_confirm(t_img) is False
+    assert detect_skill_confirm_on_cooldown(t_img) is True
+    if bright.is_file():
+        b_img = cv2.imread(str(bright))
+        assert detect_skill_confirm(b_img) is True
+        assert detect_skill_confirm_on_cooldown(b_img) is False
+
+    idle_img = cv2.imread(str(idle)) if idle.is_file() else np.zeros((1080, 1920, 3), np.uint8)
+
+    class _Device:
+        def __init__(self) -> None:
+            self.clicks: list[tuple[float, float]] = []
+            self._n = 0
+
+        def click_logic(self, x, y, **kwargs):
+            self.clicks.append((float(x), float(y)))
+
+        def get_design_size(self):
+            return (1920, 1080)
+
+        def screenshot(self):
+            self._n += 1
+            return t_img if self._n <= 2 else idle_img
+
+    device = _Device()
+    nav = NavigationActions(
+        device,
+        settings={
+            "navigation": {
+                "skill_confirm": True,
+                "skill_vision_locate": True,
+                "skill_skip_unusable": True,
+                "skill_post_delay": 0,
+                "skill_confirm_delay": 0,
+                "skill_target_delay": 0,
+                "skill_click_delay": 0,
+                "skill_confirm_wait_sec": 0.05,
+                "skill_target_probe_sec": 0.02,
+                "skill_target_deadline_sec": 0.05,
+            }
+        },
+    )
+    with patch("core.navigation.actions.time.sleep"):
+        # 直接走确认框保险：灰决定必须点取消
+        st = nav._confirm_skill_and_select_target(None, expect_ally_target=False)
+    assert st == "cooldown", st
+    assert (640.0, 635.0) in device.clicks, device.clicks
+    assert (1275.0, 635.0) not in device.clicks, device.clicks
+
+    # flow 的 dialog_battle_wait 路径也应点取消
+    nav2 = _FakeNav()
+    flow = StoryFlowController(nav2, settings={"navigation": {"enabled": True}})
+    flow.phase = "battle"
+    with patch("core.navigation.flow.time.sleep"):
+        action = flow.act_dismiss_dialog(t_img)
+    assert action == "dialog_skill_cd_cancel", action
+    assert ("xy", (640, 635)) in nav2.clicks, nav2.clicks
+
+
 def test_skill_target_index_castoria_s2_is_ally() -> None:
     from core.battle.skill_target_index import skill_ui_target
 
@@ -597,7 +729,7 @@ def test_skill_target_with_ui_clicks_plan_slot() -> None:
 
 
 def test_np_detect_all_slots_bright_not_all_false() -> None:
-    """三槽都亮时绝对阈值达标应判 ready，不得因相对差全否。"""
+    """无 face 样本时大块彩色 ROI 不得 ready；注入假 face + bar 后才 ready。"""
 
     class _D:
         def click_logic(self, *a, **k):
@@ -609,9 +741,7 @@ def test_np_detect_all_slots_bright_not_all_false() -> None:
         def get_design_size(self):
             return (1920, 1080)
 
-    # 构造指令卡手牌区偏亮 + 三宝具槽高饱和高亮
     im = np.zeros((1080, 1920, 3), dtype=np.uint8)
-    # 指令卡 ROI 填色（B/A/Q 可辨）
     card_rois = [
         (150, 620, 240, 300),
         (500, 620, 240, 300),
@@ -619,36 +749,43 @@ def test_np_detect_all_slots_bright_not_all_false() -> None:
         (1200, 620, 240, 300),
         (1550, 620, 240, 300),
     ]
-    # BGR: buster~red, arts~blue, quick~green
     colors_bgr = [(40, 40, 200), (200, 80, 40), (40, 180, 40), (40, 40, 200), (200, 80, 40)]
     for roi, col in zip(card_rois, colors_bgr):
         x, y, w, h = roi
         im[y : y + h, x : x + w] = col
 
-    np_rois = [(580, 160, 200, 220), (860, 160, 200, 220), (1140, 160, 200, 220)]
-    for roi in np_rois:
+    np_face_rois = [(470 + 346 * i, 258, 302, 129) for i in range(3)]
+    face_bgr = (40, 90, 200)
+    for roi in np_face_rois:
         x, y, w, h = roi
-        # high S + high V colorful (HSV will see bright)
-        im[y : y + h, x : x + w] = (60, 90, 220)  # BGR purple-ish bright
+        im[y : y + h, x : x + w] = face_bgr
 
-    nav = NavigationActions(
-        _D(),
-        settings={
-            "navigation": {
-                "np_ready_color_ratio": 0.30,
-                "np_ready_v_min": 90,
-            },
-            "card_rois": card_rois,
-        },
-    )
-    # 强制 np_rois
-    nav.np_rois = list(np_rois)
+    nav = NavigationActions(_D(), settings={"card_rois": card_rois})
     nav.card_rois = list(card_rois)
     ready = nav.detect_np_slots_ready(im)
-    print("synthetic all-bright NP ready:", ready)
-    assert any(ready), f"expected at least one ready when all bright, got {ready}"
-    # 理想：三槽均 ready（绝对达标且相近）
-    assert sum(1 for r in ready if r) >= 2, ready
+    visions = nav.detect_np_slot_vision(im)
+    print("synthetic bright without face samples:", ready, [v.bar_ready for v in visions])
+    assert not any(ready), f"no face samples → not ready, got {ready}"
+
+    fake_face = np.full((80, 120, 3), face_bgr, dtype=np.uint8)
+    for i in range(3):
+        x, y, w, h = 216 + 478 * i, 1018, 18, 8
+        im[y : y + h, x : x + w] = (20, 180, 220)
+    nav.set_np_vision_context(
+        face_samples=[fake_face],
+        skill_ready=[True, True, True],
+        skill_gauges=[100.0, 100.0, 100.0],
+    )
+    ready2 = nav.detect_np_slots_ready(im)
+    visions2 = nav.detect_np_slot_vision(im)
+    print(
+        "synthetic after fake face:",
+        ready2,
+        [(v.face_match, round(v.face_conf, 2), v.bar_ready, v.click_xy) for v in visions2],
+    )
+    assert any(v.face_match for v in visions2), visions2
+    assert any(ready2), f"injected face + skill-ready should be ready, got {ready2}"
+    assert all(isinstance(v.click_xy, tuple) and len(v.click_xy) == 2 for v in visions2)
 
 
 def test_sync_np_skill_phase_enables_plan_np() -> None:
@@ -720,6 +857,8 @@ def main() -> int:
     test_support_known_failure_is_not_relaxed()
     test_mixed_frontline_unknown_cards_stay_neutral()
     test_wave_indicator_synchronizes_policy()
+    test_wave_ocr_out_of_range_defaults_to_one()
+    test_act_battle_attack_button_prefers_skills()
     test_unknown_battle_recovers_cards_and_story()
     test_unknown_battle_recovery_is_bounded()
     test_battle_sequence_commits_turn_once()
@@ -727,6 +866,7 @@ def main() -> int:
     test_top_fsm_keeps_detailed_battle_frames_in_battle()
     test_skill_points_match_live_layout_and_skip_self_target()
     test_skill_ui_detect_target_vs_confirm_vs_idle()
+    test_skill_cd_confirm_clicks_cancel_not_decide()
     test_skill_target_index_castoria_s2_is_ally()
     test_skill_ui_fallback_clicks_portrait_when_panel_open()
     test_skill_target_no_ui_never_clicks_portrait()

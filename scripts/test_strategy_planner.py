@@ -483,7 +483,7 @@ def test_planner_212_beats_221_overkill_on_two_enemies():
 
 
 def test_planner_202_score_beats_222_on_placeholder_hp():
-    """多怪 + 占位高 HP（难斩杀）：202/换从者得分仍应 ≥ 222（不靠 kill_bonus）。"""
+    """多怪 + 占位高 HP（难斩杀）：202/212 得分仍应 > 222（不靠 kill_bonus）。"""
     from core.battle.sim.party import PartyState
 
     party = PartyState(slots=[_dummy_svt(0), _dummy_svt(1), _dummy_svt(2), None, None, None])
@@ -500,9 +500,75 @@ def test_planner_202_score_beats_222_on_placeholder_hp():
     p202 = planner._evaluate_sequence(
         [hand[0], hand[3], hand[1]], [0, 3, 1], party, enemies, crit, focus=focus
     )
-    assert p202.score >= p222.score - 1e-6, (
-        f"placeholder multi: 202={p202.score} should ≥ 222={p222.score}; "
+    p212 = planner._evaluate_sequence(
+        [hand[0], hand[4], hand[1]], [0, 4, 1], party, enemies, crit, focus=focus
+    )
+    assert p202.score > p222.score, (
+        f"placeholder multi: 202={p202.score} should > 222={p222.score}; "
         f"n202={p202.notes} n222={p222.notes}"
+    )
+    assert p212.score > p222.score, (
+        f"placeholder multi: 212={p212.score} should > 222={p222.score}; "
+        f"n212={p212.notes} n222={p222.notes}"
+    )
+
+
+def test_score_skill_damage_function_not_atk_buff():
+    """Ciel-like type=attack value=2267 must not explode; Ibuki buffs outrank it."""
+    from core.battle.live_policy import FrontlineServant, LiveBattlePolicy
+    from core.battle.sim.party import PartyState, ServantActor
+
+    planner = GreedyPlanner()
+    ciel = ServantActor(
+        actor_id="418",
+        name="Ciel",
+        slot=0,
+        class_name="avenger",
+        atk=10_000.0,
+        hp=10_000.0,
+        max_hp=10_000.0,
+        raw={"collectionNo": 418},
+    )
+    ibuki = ServantActor(
+        actor_id="355",
+        name="Ibuki",
+        slot=1,
+        class_name="berserker",
+        atk=12_000.0,
+        hp=10_000.0,
+        max_hp=10_000.0,
+        raw={"collectionNo": 355},
+    )
+    party = PartyState(slots=[ciel, ibuki, None, None, None, None])
+    ciel_s, _ = planner._score_skill_use(
+        ciel, [{"type": "attack", "value": 2267, "target": "enemy"}], party
+    )
+    ibuki_atk, _ = planner._score_skill_use(
+        ibuki, [{"type": "atk", "value": 0.2, "target": "party"}], party
+    )
+    ibuki_buster, _ = planner._score_skill_use(
+        ibuki, [{"type": "card_buster", "value": 0.3, "target": "ally"}], party
+    )
+    assert ciel_s < 1000, f"Ciel damage-fn score exploded: {ciel_s}"
+    assert max(ibuki_atk, ibuki_buster) > ciel_s, (
+        f"Ibuki buff {ibuki_atk}/{ibuki_buster} should beat Ciel {ciel_s}"
+    )
+
+    policy = LiveBattlePolicy(settings={})
+    fl_ciel = FrontlineServant(slot=0, collection=418, class_name="avenger")
+    fl_ibuki = FrontlineServant(slot=1, collection=355, class_name="berserker")
+    lp_ciel, _ = policy._score_skill(
+        fl_ciel, [{"type": "attack", "value": 2267, "target": "enemy"}]
+    )
+    lp_ibuki, _ = policy._score_skill(
+        fl_ibuki, [{"type": "atk", "value": 0.2, "target": "party"}]
+    )
+    lp_buster, _ = policy._score_skill(
+        fl_ibuki, [{"type": "card_buster", "value": 0.3, "target": "ally"}]
+    )
+    assert lp_ciel < 1000, f"live Ciel damage-fn score exploded: {lp_ciel}"
+    assert max(lp_ibuki, lp_buster) > lp_ciel, (
+        f"live Ibuki {lp_ibuki}/{lp_buster} should beat Ciel {lp_ciel}"
     )
 
 

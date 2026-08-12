@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import itertools
 from dataclasses import dataclass, field
-from typing import Sequence
+from typing import Any, Sequence
 
 from core.battle.formulas import CombatConstants, DamageInput, calc_damage
 from core.battle.sim.deck import CommandCard
@@ -19,6 +19,33 @@ from core.battle.sim.targeting import (
     resolve_aoe_targets,
     resolve_st_target,
 )
+
+
+def _svt_collection(svt: Any) -> int | None:
+    c = getattr(svt, "collection", None)
+    if c is not None:
+        try:
+            return int(c)
+        except (TypeError, ValueError):
+            pass
+    raw = getattr(svt, "raw", None)
+    if isinstance(raw, dict):
+        for k in ("collectionNo", "collection_no", "collection"):
+            if raw.get(k) is not None:
+                try:
+                    return int(raw[k])
+                except (TypeError, ValueError):
+                    continue
+    return None
+
+
+def _axis_skill_mult(svt: Any) -> float:
+    """Ibuki / 助战 Berserker 的有用 buff·NP·色卡略抬权。"""
+    col = _svt_collection(svt)
+    cls = str(getattr(svt, "class_name", "") or "").lower()
+    if col == 355 or (bool(getattr(svt, "is_support", False)) and cls == "berserker"):
+        return 1.4
+    return 1.0
 
 
 @dataclass
@@ -203,9 +230,20 @@ class GreedyPlanner:
                 score += 25.0 + min(need, val) * 0.6
                 if tgt == "party":
                     score += 10.0
-            elif t in ("atk", "atk_mod", "attack"):
-                has_atk = True
-                score += 18.0 + val * 45.0
+            elif t in ("atk_mod", "upatk", "atk") or (
+                t in ("attack", "attackafterfunction", "damagefunction")
+                and abs(val) <= 3.0
+            ):
+                av = abs(val)
+                if t in ("atk_mod", "upatk", "atk") and av > 300.0:
+                    score += 8.0
+                else:
+                    has_atk = True
+                    mod = av if av <= 3.0 else av / 100.0
+                    score += 18.0 + mod * 45.0
+            elif t in ("attack", "attackafterfunction", "damagefunction"):
+                # 大数值是伤害函数，不是 ATK buff
+                score += 8.0
             elif "card" in t or t in ("buster", "arts", "quick"):
                 has_card = True
                 score += 14.0 + val * 35.0
@@ -228,6 +266,8 @@ class GreedyPlanner:
 
         if has_np_charge and not has_atk and not has_card and svt.np_gauge >= 100:
             score *= 0.2
+        if has_atk or has_card or has_np_charge:
+            score *= _axis_skill_mult(svt)
         return score, target
 
     def choose_focus(
@@ -434,7 +474,8 @@ class GreedyPlanner:
                     total_dmg += dmg
                     score += dmg
                     if dmg >= e.hp > 0:
-                        score += self.kill_bonus
+                        if not getattr(e, "hp_is_placeholder", False):
+                            score += self.kill_bonus
                         notes.append(f"aoe_kill@{pos}:{e.actor_id}")
                     e.hp = max(0.0, e.hp - dmg)
                 # 群攻：多目标覆盖大分（占位高 HP 时 kill 难触发，靠 splash 抬分）
@@ -488,7 +529,8 @@ class GreedyPlanner:
             if target.hp > 0 and dmg >= target.hp:
                 total_dmg += dmg
                 score += dmg
-                score += self.kill_bonus
+                if not getattr(target, "hp_is_placeholder", False):
+                    score += self.kill_bonus
                 notes.append(f"kill@{pos}:{target.actor_id}")
                 target.hp = 0.0
                 # 同从者后续卡仍锁此尸体 overkill；换从者时 ensure_focus 选下一存活
@@ -528,7 +570,8 @@ class GreedyPlanner:
                     total_dmg += extra_dmg
                     notes.append(f"extra_tgt:{extra_tgt.actor_id}")
                     if extra_tgt.hp > 0 and extra_dmg >= extra_tgt.hp:
-                        score += self.kill_bonus
+                        if not getattr(extra_tgt, "hp_is_placeholder", False):
+                            score += self.kill_bonus
                         notes.append(f"kill@extra:{extra_tgt.actor_id}")
                         extra_tgt.hp = 0.0
                     elif extra_tgt.hp > 0:
@@ -573,10 +616,15 @@ class GreedyPlanner:
                 # 纯同从者三连在多怪时轻度扣分（仍保留 ST 锁语义）
                 score -= self.multi_switch_bonus * 0.35
                 notes.append("mono_multi_pen")
-            # 占位高 HP：无斩杀时用「潜在覆盖」——换从者序列仍优
-            if hp_placeholder and kills == 0 and n_unique_servants >= 2:
-                score += self.multi_switch_bonus * 0.5
-                notes.append("placeholder_switch")
+            # 占位 HP：斩杀不可信，按覆盖从者数给分，保证 202/212 > 222
+            if hp_placeholder:
+                score += 25_000.0 * max(0, n_unique_servants - 1)
+                if n_unique_servants == 1:
+                    score -= 25_000.0
+                notes.append(f"placeholder_cover:{n_unique_servants}")
+                if n_unique_servants >= 2:
+                    score += self.multi_switch_bonus * 0.5
+                    notes.append("placeholder_switch")
 
         actions = [
             CardAction(card=c, is_np=c.is_np, hand_index=hand_indices[i])

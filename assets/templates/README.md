@@ -15,7 +15,7 @@
 | `ui/quest_*.png` | 任务详情卡 |
 | `states/home.png` | 主页状态 |
 | `states/story_map.png` | 地图状态 |
-| `cards/` | B/A/Q 卡色（待补） |
+| `cards/` | B/A/Q 徽标（CN「力击 / 技击 / 迅击」，自 1920 指令卡截图裁） |
 | `servants/` | 从者头像（可选） |
 
 缺失模板时框架不崩溃。参考全屏图见 `../screenshots/README.md`。

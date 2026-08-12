@@ -414,9 +414,8 @@ def main() -> int:
         if not asc_fails:
             print("所有从者 face_asc0–3 已齐全；灵衣失败已忽略。")
             fail = 0
-    # 写 README
-    (out_root / "README.md").write_text(
-        f"""# 从者 Face 图标库
+    # 写 README（保留指令卡 FACE 段，避免冲掉 fetch_all_command_card_faces 的说明）
+    atlas_block = f"""# 从者 Face 图标库
 
 来源: [Atlas Academy](https://atlasacademy.io) `static.atlasacademy.io/{{region}}/Faces/`
 
@@ -432,9 +431,14 @@ def main() -> int:
 python scripts/fetch_all_servant_icons.py --workers 16
 python scripts/fetch_all_servant_icons.py --costumes --variants
 ```
-""",
-        encoding="utf-8",
-    )
+"""
+    readme_path = out_root / "README.md"
+    old = readme_path.read_text(encoding="utf-8") if readme_path.is_file() else ""
+    marker = "## 指令卡 FACE"
+    tail = ""
+    if marker in old:
+        tail = "\n\n" + marker + old.split(marker, 1)[1]
+    readme_path.write_text(atlas_block + tail, encoding="utf-8")
     return 0 if fail == 0 else 1
 
 

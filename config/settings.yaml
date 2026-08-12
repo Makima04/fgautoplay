@@ -132,6 +132,7 @@ navigation:
   # 技能使用确认（游戏内「技能使用时确认」开启时必开）
   skill_confirm: true
   skill_confirm_point: [1275, 635]   # 「决定」按钮中心
+  skill_cancel_point: [640, 635]    # 冷却确认框「取消」（t04 实测）
   skill_confirm_delay: 0.45
   # 「请选择对象」弹窗内前排立绘中心（非底部头像区）
   skill_target_points:

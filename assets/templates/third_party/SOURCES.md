@@ -2,8 +2,11 @@
 
 ## FGO-py (https://github.com/hgjazhgj/FGO-py)
 - `fgo_py/class/*` — class emblem icons (from Mooncell, processed by FGO-py)
-- Servant card/portrait under servants/*/card_fgopy* (from 茹西教王的理想鄉 via FGO-py)
-- Note: FGO-py states these image assets are **not** released under the same AGPL license as the code.
+- Servant **command-card FACE stacks**: `https://raw.githubusercontent.com/hgjazhgj/FGO-py/master/FGO-py/fgoImage/servant/{collectionNo}/card.png`
+  - Stored as `servants/all/{dir}/card_fgopy.png`, sliced every 47px into `card_face_fgopy_{i}.png` (+ optional `card_strip_fgopy_{i}.png`).
+  - These are 720p command-card faces (vertical stack), **not** Atlas 128×128 menu heads and **not** standing portraits.
+  - Fetched by `scripts/fetch_all_command_card_faces.py`.
+- Note: FGO-py states these **image assets are not AGPL** (茹西教王的理想鄉 / Mooncell). Their Python code is AGPL — do **not** copy `.py` into `core/`.
 
 ## Fate/Grand Automata (https://github.com/Fate-Grand-Automata/FGA)
 - `fga/cn/*` — CN locale support UI markers (support_not_found, etc.)

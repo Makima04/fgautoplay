@@ -1,0 +1,2417 @@
+{
+  "count": 465,
+  "ok": 425,
+  "missing": [
+    435,
+    437,
+    438,
+    439,
+    440,
+    441,
+    442,
+    444,
+    445,
+    446,
+    447,
+    448,
+    449,
+    450,
+    451,
+    452,
+    453,
+    454,
+    455,
+    456,
+    457,
+    458,
+    459,
+    461,
+    462,
+    463,
+    464,
+    465,
+    466,
+    467,
+    468,
+    469,
+    470,
+    471,
+    472,
+    473,
+    474,
+    475,
+    476,
+    477
+  ],
+  "failed": [],
+  "generated_at": "2026-08-13T01:20:57",
+  "slice_px": 47,
+  "source": "https://raw.githubusercontent.com/hgjazhgj/FGO-py/master/FGO-py/fgoImage/servant/{collectionNo}/card.png",
+  "servants": {
+    "1": {
+      "dir": "001_shielder",
+      "slices": 8,
+      "status": "ok"
+    },
+    "2": {
+      "dir": "002_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "3": {
+      "dir": "003_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "4": {
+      "dir": "004_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "5": {
+      "dir": "005_saber",
+      "slices": 6,
+      "status": "ok"
+    },
+    "6": {
+      "dir": "006_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "7": {
+      "dir": "007_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "8": {
+      "dir": "008_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "9": {
+      "dir": "009_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "10": {
+      "dir": "010_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "11": {
+      "dir": "011_archer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "12": {
+      "dir": "012_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "13": {
+      "dir": "013_archer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "14": {
+      "dir": "014_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "15": {
+      "dir": "015_archer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "16": {
+      "dir": "016_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "17": {
+      "dir": "017_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "18": {
+      "dir": "018_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "19": {
+      "dir": "019_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "20": {
+      "dir": "020_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "21": {
+      "dir": "021_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "22": {
+      "dir": "022_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "23": {
+      "dir": "023_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "24": {
+      "dir": "024_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "25": {
+      "dir": "025_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "26": {
+      "dir": "026_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "27": {
+      "dir": "027_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "28": {
+      "dir": "028_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "29": {
+      "dir": "029_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "30": {
+      "dir": "030_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "31": {
+      "dir": "031_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "32": {
+      "dir": "032_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "33": {
+      "dir": "033_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "34": {
+      "dir": "034_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "35": {
+      "dir": "035_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "36": {
+      "dir": "036_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "37": {
+      "dir": "037_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "38": {
+      "dir": "038_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "39": {
+      "dir": "039_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "40": {
+      "dir": "040_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "41": {
+      "dir": "041_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "42": {
+      "dir": "042_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "43": {
+      "dir": "043_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "44": {
+      "dir": "044_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "45": {
+      "dir": "045_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "46": {
+      "dir": "046_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "47": {
+      "dir": "047_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "48": {
+      "dir": "048_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "49": {
+      "dir": "049_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "50": {
+      "dir": "050_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "51": {
+      "dir": "051_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "52": {
+      "dir": "052_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "53": {
+      "dir": "053_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "54": {
+      "dir": "054_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "55": {
+      "dir": "055_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "56": {
+      "dir": "056_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "57": {
+      "dir": "057_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "58": {
+      "dir": "058_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "59": {
+      "dir": "059_ruler",
+      "slices": 4,
+      "status": "ok"
+    },
+    "60": {
+      "dir": "060_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "61": {
+      "dir": "061_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "62": {
+      "dir": "062_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "63": {
+      "dir": "063_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "64": {
+      "dir": "064_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "65": {
+      "dir": "065_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "66": {
+      "dir": "066_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "67": {
+      "dir": "067_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "68": {
+      "dir": "068_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "69": {
+      "dir": "069_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "70": {
+      "dir": "070_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "71": {
+      "dir": "071_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "72": {
+      "dir": "072_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "73": {
+      "dir": "073_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "74": {
+      "dir": "074_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "75": {
+      "dir": "075_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "76": {
+      "dir": "076_saber",
+      "slices": 5,
+      "status": "ok"
+    },
+    "77": {
+      "dir": "077_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "78": {
+      "dir": "078_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "79": {
+      "dir": "079_caster",
+      "slices": 4,
+      "status": "ok"
+    },
+    "80": {
+      "dir": "080_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "81": {
+      "dir": "081_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "82": {
+      "dir": "082_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "84": {
+      "dir": "084_archer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "85": {
+      "dir": "085_lancer",
+      "slices": 6,
+      "status": "ok"
+    },
+    "86": {
+      "dir": "086_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "87": {
+      "dir": "087_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "88": {
+      "dir": "088_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "89": {
+      "dir": "089_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "90": {
+      "dir": "090_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "91": {
+      "dir": "091_saber",
+      "slices": 6,
+      "status": "ok"
+    },
+    "92": {
+      "dir": "092_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "93": {
+      "dir": "093_ruler",
+      "slices": 4,
+      "status": "ok"
+    },
+    "94": {
+      "dir": "094_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "95": {
+      "dir": "095_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "96": {
+      "dir": "096_avenger",
+      "slices": 4,
+      "status": "ok"
+    },
+    "97": {
+      "dir": "097_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "98": {
+      "dir": "098_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "99": {
+      "dir": "099_rider",
+      "slices": 5,
+      "status": "ok"
+    },
+    "100": {
+      "dir": "100_caster",
+      "slices": 4,
+      "status": "ok"
+    },
+    "101": {
+      "dir": "101_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "102": {
+      "dir": "102_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "103": {
+      "dir": "103_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "104": {
+      "dir": "104_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "105": {
+      "dir": "105_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "106": {
+      "dir": "106_avenger",
+      "slices": 4,
+      "status": "ok"
+    },
+    "107": {
+      "dir": "107_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "108": {
+      "dir": "108_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "109": {
+      "dir": "109_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "110": {
+      "dir": "110_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "111": {
+      "dir": "111_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "112": {
+      "dir": "112_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "113": {
+      "dir": "113_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "114": {
+      "dir": "114_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "115": {
+      "dir": "115_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "116": {
+      "dir": "116_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "117": {
+      "dir": "117_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "118": {
+      "dir": "118_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "119": {
+      "dir": "119_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "120": {
+      "dir": "120_caster",
+      "slices": 4,
+      "status": "ok"
+    },
+    "121": {
+      "dir": "121_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "122": {
+      "dir": "122_archer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "123": {
+      "dir": "123_saber",
+      "slices": 5,
+      "status": "ok"
+    },
+    "124": {
+      "dir": "124_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "125": {
+      "dir": "125_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "126": {
+      "dir": "126_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "127": {
+      "dir": "127_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "128": {
+      "dir": "128_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "129": {
+      "dir": "129_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "130": {
+      "dir": "130_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "131": {
+      "dir": "131_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "132": {
+      "dir": "132_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "133": {
+      "dir": "133_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "134": {
+      "dir": "134_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "135": {
+      "dir": "135_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "136": {
+      "dir": "136_caster",
+      "slices": 4,
+      "status": "ok"
+    },
+    "137": {
+      "dir": "137_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "138": {
+      "dir": "138_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "139": {
+      "dir": "139_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "140": {
+      "dir": "140_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "141": {
+      "dir": "141_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "142": {
+      "dir": "142_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "143": {
+      "dir": "143_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "144": {
+      "dir": "144_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "145": {
+      "dir": "145_caster",
+      "slices": 4,
+      "status": "ok"
+    },
+    "146": {
+      "dir": "146_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "147": {
+      "dir": "147_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "148": {
+      "dir": "148_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "150": {
+      "dir": "150_caster",
+      "slices": 5,
+      "status": "ok"
+    },
+    "153": {
+      "dir": "153_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "154": {
+      "dir": "154_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "155": {
+      "dir": "155_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "156": {
+      "dir": "156_archer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "157": {
+      "dir": "157_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "158": {
+      "dir": "158_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "159": {
+      "dir": "159_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "160": {
+      "dir": "160_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "161": {
+      "dir": "161_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "162": {
+      "dir": "162_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "163": {
+      "dir": "163_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "164": {
+      "dir": "164_alterego",
+      "slices": 4,
+      "status": "ok"
+    },
+    "165": {
+      "dir": "165_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "166": {
+      "dir": "166_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "167": {
+      "dir": "167_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "169": {
+      "dir": "169_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "170": {
+      "dir": "170_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "171": {
+      "dir": "171_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "172": {
+      "dir": "172_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "173": {
+      "dir": "173_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "174": {
+      "dir": "174_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "175": {
+      "dir": "175_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "176": {
+      "dir": "176_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "177": {
+      "dir": "177_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "178": {
+      "dir": "178_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "179": {
+      "dir": "179_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "180": {
+      "dir": "180_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "181": {
+      "dir": "181_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "182": {
+      "dir": "182_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "183": {
+      "dir": "183_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "184": {
+      "dir": "184_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "185": {
+      "dir": "185_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "186": {
+      "dir": "186_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "187": {
+      "dir": "187_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "188": {
+      "dir": "188_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "189": {
+      "dir": "189_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "190": {
+      "dir": "190_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "191": {
+      "dir": "191_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "192": {
+      "dir": "192_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "193": {
+      "dir": "193_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "194": {
+      "dir": "194_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "195": {
+      "dir": "195_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "196": {
+      "dir": "196_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "197": {
+      "dir": "197_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "198": {
+      "dir": "198_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "199": {
+      "dir": "199_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "200": {
+      "dir": "200_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "201": {
+      "dir": "201_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "202": {
+      "dir": "202_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "203": {
+      "dir": "203_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "204": {
+      "dir": "204_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "205": {
+      "dir": "205_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "206": {
+      "dir": "206_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "207": {
+      "dir": "207_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "208": {
+      "dir": "208_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "209": {
+      "dir": "209_alterego",
+      "slices": 4,
+      "status": "ok"
+    },
+    "210": {
+      "dir": "210_assassin",
+      "slices": 5,
+      "status": "ok"
+    },
+    "211": {
+      "dir": "211_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "212": {
+      "dir": "212_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "213": {
+      "dir": "213_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "214": {
+      "dir": "214_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "215": {
+      "dir": "215_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "216": {
+      "dir": "216_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "217": {
+      "dir": "217_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "218": {
+      "dir": "218_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "219": {
+      "dir": "219_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "220": {
+      "dir": "220_mooncancer",
+      "slices": 5,
+      "status": "ok"
+    },
+    "221": {
+      "dir": "221_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "222": {
+      "dir": "222_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "223": {
+      "dir": "223_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "224": {
+      "dir": "224_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "225": {
+      "dir": "225_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "226": {
+      "dir": "226_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "227": {
+      "dir": "227_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "228": {
+      "dir": "228_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "229": {
+      "dir": "229_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "230": {
+      "dir": "230_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "231": {
+      "dir": "231_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "232": {
+      "dir": "232_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "233": {
+      "dir": "233_ruler",
+      "slices": 5,
+      "status": "ok"
+    },
+    "234": {
+      "dir": "234_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "235": {
+      "dir": "235_assassin",
+      "slices": 5,
+      "status": "ok"
+    },
+    "236": {
+      "dir": "236_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "237": {
+      "dir": "237_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "238": {
+      "dir": "238_alterego",
+      "slices": 5,
+      "status": "ok"
+    },
+    "239": {
+      "dir": "239_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "241": {
+      "dir": "241_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "242": {
+      "dir": "242_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "243": {
+      "dir": "243_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "244": {
+      "dir": "244_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "245": {
+      "dir": "245_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "246": {
+      "dir": "246_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "247": {
+      "dir": "247_berserker",
+      "slices": 5,
+      "status": "ok"
+    },
+    "248": {
+      "dir": "248_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "249": {
+      "dir": "249_caster",
+      "slices": 4,
+      "status": "ok"
+    },
+    "250": {
+      "dir": "250_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "251": {
+      "dir": "251_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "252": {
+      "dir": "252_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "253": {
+      "dir": "253_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "254": {
+      "dir": "254_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "255": {
+      "dir": "255_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "256": {
+      "dir": "256_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "257": {
+      "dir": "257_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "258": {
+      "dir": "258_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "259": {
+      "dir": "259_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "260": {
+      "dir": "260_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "261": {
+      "dir": "261_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "262": {
+      "dir": "262_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "263": {
+      "dir": "263_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "264": {
+      "dir": "264_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "265": {
+      "dir": "265_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "266": {
+      "dir": "266_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "267": {
+      "dir": "267_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "268": {
+      "dir": "268_avenger",
+      "slices": 4,
+      "status": "ok"
+    },
+    "269": {
+      "dir": "269_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "270": {
+      "dir": "270_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "271": {
+      "dir": "271_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "272": {
+      "dir": "272_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "273": {
+      "dir": "273_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "274": {
+      "dir": "274_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "275": {
+      "dir": "275_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "276": {
+      "dir": "276_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "277": {
+      "dir": "277_rider",
+      "slices": 5,
+      "status": "ok"
+    },
+    "278": {
+      "dir": "278_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "279": {
+      "dir": "279_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "280": {
+      "dir": "280_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "281": {
+      "dir": "281_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "282": {
+      "dir": "282_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "283": {
+      "dir": "283_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "284": {
+      "dir": "284_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "285": {
+      "dir": "285_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "286": {
+      "dir": "286_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "287": {
+      "dir": "287_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "288": {
+      "dir": "288_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "289": {
+      "dir": "289_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "290": {
+      "dir": "290_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "291": {
+      "dir": "291_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "292": {
+      "dir": "292_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "293": {
+      "dir": "293_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "294": {
+      "dir": "294_archer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "295": {
+      "dir": "295_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "296": {
+      "dir": "296_rider",
+      "slices": 4,
+      "status": "ok"
+    },
+    "297": {
+      "dir": "297_alterego",
+      "slices": 4,
+      "status": "ok"
+    },
+    "298": {
+      "dir": "298_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "299": {
+      "dir": "299_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "300": {
+      "dir": "300_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "301": {
+      "dir": "301_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "302": {
+      "dir": "302_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "303": {
+      "dir": "303_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "304": {
+      "dir": "304_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "305": {
+      "dir": "305_ruler",
+      "slices": 4,
+      "status": "ok"
+    },
+    "306": {
+      "dir": "306_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "307": {
+      "dir": "307_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "308": {
+      "dir": "308_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "309": {
+      "dir": "309_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "310": {
+      "dir": "310_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "311": {
+      "dir": "311_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "312": {
+      "dir": "312_lancer",
+      "slices": 6,
+      "status": "ok"
+    },
+    "313": {
+      "dir": "313_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "314": {
+      "dir": "314_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "315": {
+      "dir": "315_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "316": {
+      "dir": "316_pretender",
+      "slices": 5,
+      "status": "ok"
+    },
+    "317": {
+      "dir": "317_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "318": {
+      "dir": "318_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "319": {
+      "dir": "319_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "320": {
+      "dir": "320_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "321": {
+      "dir": "321_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "322": {
+      "dir": "322_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "323": {
+      "dir": "323_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "324": {
+      "dir": "324_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "325": {
+      "dir": "325_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "326": {
+      "dir": "326_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "327": {
+      "dir": "327_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "328": {
+      "dir": "328_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "329": {
+      "dir": "329_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "330": {
+      "dir": "330_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "331": {
+      "dir": "331_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "332": {
+      "dir": "332_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "334": {
+      "dir": "334_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "335": {
+      "dir": "335_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "336": {
+      "dir": "336_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "337": {
+      "dir": "337_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "338": {
+      "dir": "338_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "339": {
+      "dir": "339_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "340": {
+      "dir": "340_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "341": {
+      "dir": "341_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "342": {
+      "dir": "342_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "343": {
+      "dir": "343_saber",
+      "slices": 4,
+      "status": "ok"
+    },
+    "344": {
+      "dir": "344_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "345": {
+      "dir": "345_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "346": {
+      "dir": "346_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "347": {
+      "dir": "347_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "348": {
+      "dir": "348_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "349": {
+      "dir": "349_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "350": {
+      "dir": "350_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "351": {
+      "dir": "351_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "352": {
+      "dir": "352_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "353": {
+      "dir": "353_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "354": {
+      "dir": "354_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "355": {
+      "dir": "355_berserker",
+      "slices": 4,
+      "status": "ok"
+    },
+    "356": {
+      "dir": "356_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "357": {
+      "dir": "357_ruler",
+      "slices": 4,
+      "status": "ok"
+    },
+    "358": {
+      "dir": "358_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "359": {
+      "dir": "359_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "360": {
+      "dir": "360_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "361": {
+      "dir": "361_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "362": {
+      "dir": "362_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "363": {
+      "dir": "363_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "364": {
+      "dir": "364_ruler",
+      "slices": 4,
+      "status": "ok"
+    },
+    "365": {
+      "dir": "365_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "366": {
+      "dir": "366_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "367": {
+      "dir": "367_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "368": {
+      "dir": "368_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "369": {
+      "dir": "369_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "370": {
+      "dir": "370_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "371": {
+      "dir": "371_assassin",
+      "slices": 4,
+      "status": "ok"
+    },
+    "372": {
+      "dir": "372_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "373": {
+      "dir": "373_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "374": {
+      "dir": "374_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "375": {
+      "dir": "375_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "376": {
+      "dir": "376_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "377": {
+      "dir": "377_beast",
+      "slices": 3,
+      "status": "ok"
+    },
+    "378": {
+      "dir": "378_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "379": {
+      "dir": "379_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "380": {
+      "dir": "380_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "381": {
+      "dir": "381_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "382": {
+      "dir": "382_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "383": {
+      "dir": "383_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "384": {
+      "dir": "384_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "385": {
+      "dir": "385_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "386": {
+      "dir": "386_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "387": {
+      "dir": "387_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "388": {
+      "dir": "388_avenger",
+      "slices": 4,
+      "status": "ok"
+    },
+    "389": {
+      "dir": "389_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "390": {
+      "dir": "390_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "391": {
+      "dir": "391_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "392": {
+      "dir": "392_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "393": {
+      "dir": "393_foreigner",
+      "slices": 4,
+      "status": "ok"
+    },
+    "394": {
+      "dir": "394_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "395": {
+      "dir": "395_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "396": {
+      "dir": "396_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "397": {
+      "dir": "397_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "398": {
+      "dir": "398_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "399": {
+      "dir": "399_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "400": {
+      "dir": "400_ruler",
+      "slices": 3,
+      "status": "ok"
+    },
+    "401": {
+      "dir": "401_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "402": {
+      "dir": "402_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "403": {
+      "dir": "403_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "404": {
+      "dir": "404_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "405": {
+      "dir": "405_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "406": {
+      "dir": "406_rider",
+      "slices": 3,
+      "status": "ok"
+    },
+    "407": {
+      "dir": "407_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "408": {
+      "dir": "408_assassin",
+      "slices": 3,
+      "status": "ok"
+    },
+    "409": {
+      "dir": "409_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "410": {
+      "dir": "410_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "413": {
+      "dir": "413_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "414": {
+      "dir": "414_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "415": {
+      "dir": "415_caster",
+      "slices": 3,
+      "status": "ok"
+    },
+    "416": {
+      "dir": "416_alterego",
+      "slices": 3,
+      "status": "ok"
+    },
+    "417": {
+      "dir": "417_beasteresh",
+      "slices": 3,
+      "status": "ok"
+    },
+    "418": {
+      "dir": "418_mooncancer",
+      "slices": 5,
+      "status": "ok"
+    },
+    "419": {
+      "dir": "419_lancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "420": {
+      "dir": "420_avenger",
+      "slices": 3,
+      "status": "ok"
+    },
+    "421": {
+      "dir": "421_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "422": {
+      "dir": "422_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "423": {
+      "dir": "423_foreigner",
+      "slices": 3,
+      "status": "ok"
+    },
+    "424": {
+      "dir": "424_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "425": {
+      "dir": "425_mooncancer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "426": {
+      "dir": "426_alterego",
+      "slices": 4,
+      "status": "ok"
+    },
+    "427": {
+      "dir": "427_archer",
+      "slices": 3,
+      "status": "ok"
+    },
+    "428": {
+      "dir": "428_lancer",
+      "slices": 4,
+      "status": "ok"
+    },
+    "429": {
+      "dir": "429_berserker",
+      "slices": 3,
+      "status": "ok"
+    },
+    "430": {
+      "dir": "430_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "431": {
+      "dir": "431_pretender",
+      "slices": 3,
+      "status": "ok"
+    },
+    "432": {
+      "dir": "432_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "433": {
+      "dir": "433_lancer",
+      "slices": 2,
+      "status": "ok"
+    },
+    "434": {
+      "dir": "434_saber",
+      "slices": 3,
+      "status": "ok"
+    },
+    "435": {
+      "dir": "435_caster",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "437": {
+      "dir": "437_pretender",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "438": {
+      "dir": "438_ruler",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "439": {
+      "dir": "439_lancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "440": {
+      "dir": "440_berserker",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "441": {
+      "dir": "441_pretender",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "442": {
+      "dir": "442_lancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "444": {
+      "dir": "444_unbeastolgamarie",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "445": {
+      "dir": "445_saber",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "446": {
+      "dir": "446_rider",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "447": {
+      "dir": "447_berserker",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "448": {
+      "dir": "448_mooncancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "449": {
+      "dir": "449_lancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "450": {
+      "dir": "450_archer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "451": {
+      "dir": "451_alterego",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "452": {
+      "dir": "452_rider",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "453": {
+      "dir": "453_assassin",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "454": {
+      "dir": "454_avenger",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "455": {
+      "dir": "455_lancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "456": {
+      "dir": "456_saber",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "457": {
+      "dir": "457_lancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "458": {
+      "dir": "458_avenger",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "459": {
+      "dir": "459_pretender",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "461": {
+      "dir": "461_saber",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "462": {
+      "dir": "462_caster",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "463": {
+      "dir": "463_assassin",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "464": {
+      "dir": "464_alterego",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "465": {
+      "dir": "465_lancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "466": {
+      "dir": "466_saber",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "467": {
+      "dir": "467_caster",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "468": {
+      "dir": "468_rider",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "469": {
+      "dir": "469_avenger",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "470": {
+      "dir": "470_archer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "471": {
+      "dir": "471_alterego",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "472": {
+      "dir": "472_saber",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "473": {
+      "dir": "473_lancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "474": {
+      "dir": "474_assassin",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "475": {
+      "dir": "475_berserker",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "476": {
+      "dir": "476_mooncancer",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    },
+    "477": {
+      "dir": "477_caster",
+      "slices": 0,
+      "status": "missing",
+      "detail": "404"
+    }
+  }
+}

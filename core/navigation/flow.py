@@ -38,6 +38,40 @@ class BattlePhase(str, Enum):
     RESULT = "result"
 
 
+def infer_e5_quest_id(section: int) -> int | None:
+    """E5 主线第 N 节 → quest_id ``1000500 + N``（1–22）。"""
+    try:
+        n = int(section)
+    except (TypeError, ValueError):
+        return None
+    if 1 <= n <= 22:
+        return 1000500 + n
+    return None
+
+
+def lookup_quest_id_by_name(name: str) -> int | None:
+    """Optional: ``data/quests/index.json`` English name → quest_id."""
+    key = str(name or "").strip().lower()
+    if not key:
+        return None
+    try:
+        import json
+
+        from core.utils.config import get_project_root
+
+        idx = get_project_root() / "data" / "quests" / "index.json"
+        if not idx.is_file():
+            return None
+        data = json.loads(idx.read_text(encoding="utf-8"))
+        for q in data.get("quests") or []:
+            qn = str(q.get("name") or "").strip().lower()
+            if qn and qn == key:
+                return int(q["quest_id"])
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
 class StoryFlowController:
     """有状态的主线推进逻辑（挂在 StateContext.extra['story']）。"""
 
@@ -103,6 +137,19 @@ class StoryFlowController:
         self.max_battle_dialog_attempts = int(
             nav_cfg.get("max_battle_dialog_attempts", 8)
         )
+        # E5 第 N 节（地图 OCR / settings），用于导出 team YAML 的 quest_id
+        self._story_section: int | None = None
+        self._story_quest_name: str | None = None
+        battle_cfg = self.settings.get("battle") or {}
+        sec = nav_cfg.get("story_section") or battle_cfg.get("story_section")
+        if sec is not None:
+            try:
+                self._story_section = int(sec)
+            except (TypeError, ValueError):
+                self._story_section = None
+        qn = nav_cfg.get("quest_name") or battle_cfg.get("quest_name")
+        if qn:
+            self._story_quest_name = str(qn)
 
     def _begin_battle(self) -> None:
         """Start a new battle session and reset battle-local progress."""
@@ -217,6 +264,22 @@ class StoryFlowController:
             time.sleep(0.8)
             self.phase = "battle"
             return "dialog_black_wait"
+
+        # 冷却技能确认框：点取消，不要干等也不要点灰「决定」
+        if in_battle:
+            try:
+                from core.navigation.skill_ui import detect_skill_confirm_on_cooldown
+
+                if detect_skill_confirm_on_cooldown(image):
+                    cancel = getattr(self.nav, "_skill_cancel_point", None)
+                    cx, cy = cancel() if callable(cancel) else (640, 635)
+                    self.nav.click_xy(cx, cy, random_offset=2)
+                    self.mark("dialog_skill_cd_cancel")
+                    time.sleep(0.45)
+                    self.phase = "battle"
+                    return "dialog_skill_cd_cancel"
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("skill cd confirm dismiss skip: {}", exc)
 
         # 1) 战斗内「状态数值/宝具详细」面板：右上白 X 约 (1740,120)
         #    仅在有面板证据时点击，避免过场/弱 dialog 误点
@@ -721,6 +784,14 @@ class StoryFlowController:
         if ok:
             self.map_drag_attempts = 0
             self.mark("map_click_next")
+            sec = self._try_read_story_section(image)
+            if sec is not None:
+                self._story_section = sec
+                logger.info(
+                    "story section from map: 第{}节 → quest {}",
+                    sec,
+                    infer_e5_quest_id(sec),
+                )
             time.sleep(1.2)
             return "map_next_clicked"
 
@@ -812,6 +883,89 @@ class StoryFlowController:
         # 设计分辨率左上角「返回」
         self.nav.click_xy(90, 48, random_offset=2)
         return True
+
+    def _resolve_export_quest(self) -> tuple[int | None, int]:
+        """quest_id for exported team YAML: settings → 第N节 → name lookup."""
+        nav = self.settings.get("navigation") or {}
+        battle = self.settings.get("battle") or {}
+        qid: int | None = None
+        for src in (nav.get("quest_id"), battle.get("quest_id")):
+            if src is None:
+                continue
+            if isinstance(src, str) and "_p" in src:
+                try:
+                    qid = int(src.split("_p")[0])
+                    break
+                except ValueError:
+                    continue
+            try:
+                qid = int(src)
+                break
+            except (TypeError, ValueError):
+                continue
+        if qid is None and self._story_section is not None:
+            qid = infer_e5_quest_id(self._story_section)
+        if qid is None:
+            name = self._story_quest_name or nav.get("quest_name") or battle.get("quest_name")
+            if name:
+                qid = lookup_quest_id_by_name(str(name))
+        phase = 1
+        ph = nav.get("phase") or battle.get("phase") or nav.get("quest_phase")
+        if ph is not None:
+            try:
+                phase = int(ph)
+            except (TypeError, ValueError):
+                phase = 1
+        return qid, phase
+
+    def _try_read_story_section(self, image: np.ndarray) -> int | None:
+        """Cheap digit read of 第N节 near the next-quest / section template."""
+        if image is None or getattr(image, "size", 0) == 0:
+            return None
+        try:
+            from core.support.digits import read_number
+        except Exception:  # noqa: BLE001
+            return None
+
+        ih, iw = image.shape[:2]
+
+        def _read_roi(x: int, y: int, w: int, h: int) -> int | None:
+            x0 = max(0, x)
+            y0 = max(0, y)
+            patch = image[y0 : min(ih, y0 + h), x0 : min(iw, x0 + w)]
+            if patch.size == 0:
+                return None
+            v = read_number(
+                patch,
+                min_digits=1,
+                max_digits=2,
+                threshold=0.30,
+                min_value=1,
+                max_value=22,
+            )
+            if v is None:
+                return None
+            n = int(v)
+            return n if 1 <= n <= 22 else None
+
+        try:
+            hit = self.nav.find_template(image, "ui.quest_section", threshold=0.62)
+            if hit is not None and hit.found:
+                x, y = hit.location
+                w, h = hit.size
+                sec = _read_roi(x, y, w + 90, max(h, 36) + 8)
+                if sec is not None:
+                    return sec
+            hit2 = self.nav.find_template(image, "ui.next_quest_label", threshold=0.62)
+            if hit2 is not None and hit2.found:
+                x, y = hit2.location
+                w, h = hit2.size
+                sec = _read_roi(x, y + h, max(w, 160), 48)
+                if sec is not None:
+                    return sec
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("story section OCR skip: {}", exc)
+        return None
 
     def _try_read_party_on_confirm(self, image: np.ndarray) -> bool:
         """队伍确认页：读身份 + 卡面 ATK/HP/等级，写出 team YAML（不长按详情）。
@@ -913,7 +1067,8 @@ class StoryFlowController:
             from core.party.formation_reader import FormationReadResult
 
             result = FormationReadResult(success=True, slots=slots, frames_used=1)
-            data = result.to_team_yaml_dict()
+            qid, phase = self._resolve_export_quest()
+            data = result.to_team_yaml_dict(quest_id=qid, phase=phase)
             out = get_project_root() / self.party_team_out
             out.parent.mkdir(parents=True, exist_ok=True)
             import yaml
@@ -1122,7 +1277,7 @@ class StoryFlowController:
         next_turn = self.battle_turns + 1
         policy.on_battle_turn(next_turn)
 
-        # ---- BATTLE_COMMAND：真手牌才出卡；退化/未确认则 wait 或转技能 ----
+        # ---- BATTLE_COMMAND：真手牌才出卡；攻击钮仍在则当技能阶段 ----
         if obs.state == ScreenState.BATTLE_COMMAND:
             if self.battle_phase == BattlePhase.COMMAND_COMMITTED:
                 self.mark("battle_cards_committed_wait")
@@ -1130,59 +1285,55 @@ class StoryFlowController:
                 return "cards_committed_wait"
 
             self.battle_phase = BattlePhase.COMMAND
-            colors = self.nav.classify_card_colors_hsv(image)
-            known = sum(
-                1 for c, conf in colors if c.value != "unknown" and conf > 0.4
+            # 先看攻击钮：技能阶段常被分成 command，且假手牌 hand_ok=True
+            atk = self.nav.find_template(
+                image, "ui.attack_button", threshold=0.62
             )
-            hand_ok = self._looks_like_command_hand(image)
-            degenerate = self._command_hand_is_degenerate(image, colors)
-
-            if hand_ok and not degenerate and known >= 2:
-                n = self.nav.play_command_cards(
-                    image,
-                    count=3,
-                    prefer_np=self.prefer_np_cards,
-                    policy=policy,
+            if atk is not None and atk.found:
+                self.mark("battle_command_prefer_skill")
+            else:
+                colors = self.nav.classify_card_colors_hsv(image)
+                known = sum(
+                    1 for c, conf in colors if c.value != "unknown" and conf > 0.4
                 )
-                self.mark(f"battle_cards_{n}")
-                if n == 3:
-                    self._commit_battle_turn(policy)
-                time.sleep(1.5)
-                return "cards" if n == 3 else "cards_partial"
+                hand_ok = self._looks_like_command_hand(image)
+                degenerate = self._command_hand_is_degenerate(image, colors)
 
-            if hand_ok and not degenerate and known >= 1:
-                n = self.nav.play_command_cards(
-                    image,
-                    count=3,
-                    prefer_np=self.prefer_np_cards,
-                    policy=policy,
-                )
-                if n > 0:
-                    self.mark(f"battle_cards_weakhsv_{n}")
+                if hand_ok and not degenerate and known >= 2:
+                    n = self.nav.play_command_cards(
+                        image,
+                        count=3,
+                        prefer_np=self.prefer_np_cards,
+                        policy=policy,
+                    )
+                    self.mark(f"battle_cards_{n}")
                     if n == 3:
                         self._commit_battle_turn(policy)
                     time.sleep(1.5)
                     return "cards" if n == 3 else "cards_partial"
 
-            # 假手牌 / 过场：短等；进本初期攻击钮在则当技能阶段
-            self.mark(
-                "battle_cards_degenerate_wait"
-                if degenerate
-                else "battle_cards_no_hand_wait"
-            )
-            time.sleep(0.45)
-            atk = self.nav.find_template(
-                image, "ui.attack_button", threshold=0.62
-            )
-            prefer_skill = (
-                atk is not None
-                and atk.found
-                and (self._battle_entry_ticks <= 4 or not hand_ok)
-            )
-            if not prefer_skill:
+                if hand_ok and not degenerate and known >= 1:
+                    n = self.nav.play_command_cards(
+                        image,
+                        count=3,
+                        prefer_np=self.prefer_np_cards,
+                        policy=policy,
+                    )
+                    if n > 0:
+                        self.mark(f"battle_cards_weakhsv_{n}")
+                        if n == 3:
+                            self._commit_battle_turn(policy)
+                        time.sleep(1.5)
+                        return "cards" if n == 3 else "cards_partial"
+
+                # 假手牌 / 过场：短等（攻击钮未出现才走到这里）
+                self.mark(
+                    "battle_cards_degenerate_wait"
+                    if degenerate
+                    else "battle_cards_no_hand_wait"
+                )
+                time.sleep(0.45)
                 return "cards_wait"
-            # fall through as skill phase
-            self.mark("battle_command_prefer_skill")
 
         # ---- BATTLE_SKILL（或 command 降级）：技能再攻击 ----
         if self.battle_phase in (
@@ -1232,8 +1383,10 @@ class StoryFlowController:
             self.mark(f"battle_skills_{n_sk}")
             if n_sk > 0:
                 self.skills_used_this_wave = True
-                if plan:
-                    policy.mark_skills_used(plan)
+                used = getattr(self.nav, "last_used_skill_items", None)
+                mark_src = used if used else plan
+                if mark_src:
+                    policy.mark_skills_used(mark_src)
                 time.sleep(1.1)
                 image = self.nav.screenshot()
                 # 技能后 NP 可能变化，再同步一次
