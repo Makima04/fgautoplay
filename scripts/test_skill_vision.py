@@ -225,6 +225,21 @@ def test_cooldown_confirm_detect() -> None:
         assert detect_skill_confirm_on_cooldown(idle) is False
 
 
+def test_result_frame_geometry_not_fail_open() -> None:
+    """结算/加载帧 geometry_refined conf=0 不得 usable=True。"""
+    im = _load_png("artifacts/live_test/battle_live_20260813_080749/shots/t08.png")
+    if im is None:
+        print("skip t08 geometry fail-open: missing fixture")
+        return
+    loc = SkillBarLocator(use_icon_match=False, refine_geometry=True)
+    loc.refresh_layout(im)
+    for slot in range(3):
+        for si in range(3):
+            hit = loc.locate(im, slot, si, check_usable=True, refresh=False)
+            if "geometry" in (hit.method or "") and hit.conf < 0.3:
+                assert hit.usable is False, (slot, si, hit.method, hit.reason)
+
+
 def test_skip_unusable_drops_cd_from_plan() -> None:
     """locate_plan / skip_unusable 吃到 usable=False 会丢掉 CD 技。"""
     im = _load_png("artifacts/live_test/battle_live_20260813_012604/00_start.png")
@@ -264,6 +279,7 @@ def main() -> int:
     test_t07_ready_skills_not_false_cd()
     test_skill_c_live_opening_usable()
     test_cooldown_confirm_detect()
+    test_result_frame_geometry_not_fail_open()
     test_skip_unusable_drops_cd_from_plan()
     print("ALL skill_vision tests passed")
     return 0

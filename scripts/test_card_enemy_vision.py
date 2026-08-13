@@ -173,6 +173,44 @@ def test_identify_live_frames_no_regression() -> None:
     print("OK live-frame identify (t10 / 04 / loop)")
 
 
+def test_four_castoria_cluster_not_unknown() -> None:
+    """第一手 4 张 Castoria：卡0=助战伊吹 slot2，卡1–4 同一非助战槽，不得整簇 unknown。"""
+    path = _ROOT / "artifacts/live_test/battle_live_20260813_080040/00_start.png"
+    if not path.is_file():
+        path = _ROOT / "artifacts/live_test/battle_live_20260813_075221/shots/t01.png"
+    if not path.is_file():
+        print("skip four-castoria cluster (missing fixture)")
+        return
+    im = cv2.imread(str(path))
+    assert im is not None, path
+    nav = NavigationActions(_Fake(), settings={})
+    vision = CommandCardVision()
+    vision.set_frontline_meta(
+        [
+            {"collection": 418, "is_support": False},
+            {"collection": 284, "is_support": False},
+            {"collection": 355, "is_support": True},
+        ]
+    )
+    colors = nav.classify_card_colors_hsv(im)
+    ids = vision.identify_hand(im, colors=colors, save_crops=False)
+    assert len(ids) == 5, ids
+    print(
+        "four-castoria",
+        [(c.index, c.servant_slot, c.is_support, round(c.art_conf, 2), c.reason) for c in ids],
+    )
+    assert ids[0].servant_slot == 2, ids[0]
+    assert ids[0].is_support is True, ids[0]
+    rest = ids[1:]
+    assert all(c.servant_slot is not None for c in rest), rest
+    assert all("unknown_low_conf" not in (c.reason or "") for c in rest), rest
+    slots = {c.servant_slot for c in rest}
+    assert len(slots) == 1, slots
+    assert 1 in slots, slots
+    assert all(c.is_support is False for c in rest), rest
+    print("OK four-castoria cluster")
+
+
 class _Fake:
     def click_logic(self, *a, **k):
         pass
@@ -183,6 +221,7 @@ def main() -> int:
     test_split_card_stack()
     test_frontline_face_priors_load()
     test_identify_live_frames_no_regression()
+    test_four_castoria_cluster_not_unknown()
     img_path = _ROOT / "artifacts/live_test/card_sim_test/04_pre_cards.png"
     skill_path = _ROOT / "artifacts/live_test/card_sim_test/01_start.png"
     assert img_path.is_file(), f"missing fixture {img_path}"

@@ -856,7 +856,8 @@ class CommandCardVision:
 
         assigned: dict[int, tuple[int | None, float, str, int]] = {}
         slot_load: dict[int, int] = {s: 0 for s in assign_slots}
-        max_per_slot = 3
+        # 手牌 5 抽 4 张同从者合法；旧上限 3 会把高置信整簇标 unknown
+        max_per_slot = 5
 
         # 带角标的簇优先 → is_support 槽（不是弱立绘匹配）
         ordered_cids = sorted(
@@ -894,10 +895,16 @@ class CommandCardVision:
                 if sc > best_sc:
                     best_sc, best_slot = sc, slot
 
+            # art_conf≥0.90 禁止整簇 unknown；余数仍标同一槽
+            cap_ok = (
+                best_slot is not None
+                and slot_load.get(best_slot, 0) + len(members) <= max_per_slot
+            )
+            high_conf = best_sc >= 0.90
             if (
                 best_slot is not None
                 and best_sc >= FACE_ASSIGN_MIN
-                and slot_load.get(best_slot, 0) + len(members) <= max_per_slot
+                and (cap_ok or high_conf)
             ):
                 reason = f"face_cluster→slot{best_slot}"
                 for i in members:

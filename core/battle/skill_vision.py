@@ -575,6 +575,16 @@ class SkillBarLocator:
                 )
                 if (not u2) and r2.startswith("cooldown"):
                     usable, ur = u2, r2 + "+layout"
+            # geometry 漂点且无图标确认：禁止 fail-open 点亮区
+            # 锚点路径（anchor_offset[+refined]）不受影响
+            if (
+                usable
+                and float(conf) < 0.3
+                and "geometry" in (method or "")
+                and "icon_match" not in (method or "")
+            ):
+                usable = False
+                ur = f"geom_lowconf;{ur}"
             reason = f"{method};{ur}"
 
         anc = None

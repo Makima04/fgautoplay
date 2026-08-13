@@ -36,6 +36,13 @@ class _FakeNav:
     def __init__(self) -> None:
         self.clicks: list[tuple[str, object]] = []
         self.colors = [(CardColor.UNKNOWN, 0.0)] * 5
+        self.card_clicks = [
+            (270, 800),
+            (620, 800),
+            (970, 800),
+            (1320, 800),
+            (1670, 800),
+        ]
 
     def classify_card_colors_hsv(self, image):
         return self.colors
@@ -326,6 +333,198 @@ def test_battle_sequence_commits_turn_once() -> None:
         assert flow.act_battle(hand) == "cards_committed_wait"
         assert flow.battle_turns == 1
         assert [kind for kind, _ in nav.clicks] == ["skills", "attack", "cards"]
+
+
+def test_extra_attack_breaks_committed_wait() -> None:
+    """全指令画面不能空等 committed_wait，要点中场立绘。"""
+    extra = ROOT / "artifacts/live_test/battle_live_20260813_080040/shots/t08.png"
+    extra_open = ROOT / "artifacts/live_test/battle_live_20260813_080749/00_start.png"
+    extra_link = ROOT / "artifacts/live_test/battle_live_20260813_080749/shots/t04.png"
+    extra_t05 = ROOT / "artifacts/live_test/battle_live_20260813_080749/shots/t05.png"
+    fresh = ROOT / "artifacts/live_test/battle_live_20260813_080040/00_start.png"
+    skill = ROOT / "artifacts/live_test/battle_live_20260813_075221/00_start.png"
+    nav = _FakeNav()
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    policy = Mock()
+    policy.detect_wave_number.return_value = 2
+    policy.on_wave_seen.return_value = False
+    policy.plan_skills.return_value = []
+    policy.frontline = []
+    flow._live_policy = policy
+    flow.phase = "battle"
+    flow.battle_phase = BattlePhase.COMMAND_COMMITTED
+    flow._committed_at = 0.0
+
+    if extra.is_file():
+        im = cv2.imread(str(extra))
+        assert flow._looks_like_extra_attack(im) is True
+        with (
+            patch("core.navigation.flow.time.sleep"),
+            patch.object(
+                flow,
+                "classify_screen",
+                return_value=_battle_observation(ScreenState.BATTLE_COMMAND),
+            ),
+        ):
+            assert flow.act_battle(im) == "extra_attack"
+        assert flow.battle_phase == BattlePhase.ANIMATION
+        assert any(kind == "xy" and xy == (1080, 400) for kind, xy in nav.clicks), nav.clicks
+    else:
+        print("skip extra-attack fixture")
+
+    for path, want in (
+        (extra_open, True),
+        (extra_link, True),
+        (extra_t05, True),
+        (fresh, False),
+        (skill, False),
+    ):
+        if not path.is_file():
+            print(f"skip extra-attack {path.name}")
+            continue
+        got = flow._looks_like_extra_attack(cv2.imread(str(path)))
+        assert got is want, (path.name, got, want)
+    pre = ROOT / "artifacts/live_test/card_sim_test/04_pre_cards.png"
+    if pre.is_file():
+        assert flow._looks_like_extra_attack(cv2.imread(str(pre))) is False
+    t24 = ROOT / "artifacts/live_test/battle_live_20260813_084845/shots/t24.png"
+    if t24.is_file():
+        assert flow._looks_like_extra_attack(cv2.imread(str(t24))) is True
+    else:
+        print("skip extra-attack t24 fixture")
+
+
+def test_t24_extra_dialog_does_not_wait() -> None:
+    """力击 Extra classified as dialog must Extra-tap, not dialog_battle_wait."""
+    t24 = ROOT / "artifacts/live_test/battle_live_20260813_084845/shots/t24.png"
+    if not t24.is_file():
+        print("skip t24 extra-dialog")
+        return
+    im = cv2.imread(str(t24))
+    nav = _FakeNav()
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    flow.phase = "battle"
+    assert flow._looks_like_extra_attack(im) is True
+    with patch("core.navigation.flow.time.sleep"):
+        action = flow.act_dismiss_dialog(im)
+    assert action == "extra_attack", action
+    assert action != "dialog_battle_wait"
+    assert any(kind == "xy" and xy == (1080, 400) for kind, xy in nav.clicks), nav.clicks
+    assert not any(
+        kind == "xy" and xy[0] >= 1700 and xy[1] <= 160 for kind, xy in nav.clicks
+    ), nav.clicks
+    assert not any(
+        kind == "xy" and xy[0] >= 1750 and xy[1] >= 980 for kind, xy in nav.clicks
+    ), nav.clicks
+
+    nav.clicks.clear()
+    policy = Mock()
+    policy.detect_wave_number.return_value = 2
+    policy.on_wave_seen.return_value = False
+    policy.plan_skills.return_value = []
+    policy.frontline = []
+    flow._live_policy = policy
+    flow.phase = "battle"
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(
+            flow,
+            "classify_screen",
+            return_value=_battle_observation(ScreenState.DIALOG),
+        ),
+    ):
+        # Do not mock Extra false — detector must still fire.
+        action = flow.act_battle(im)
+    assert action == "extra_attack", action
+    assert any(kind == "xy" and xy == (1080, 400) for kind, xy in nav.clicks), nav.clicks
+
+
+def test_dialog_wait_timeout_leaves_extra_overlay() -> None:
+    """After ~10s of in-battle weak-dialog wait, Extra/command overlay Extra-taps."""
+    t01 = ROOT / "artifacts/live_test/battle_live_20260813_075221/shots/t01.png"
+    if not t01.is_file():
+        print("skip dialog wait timeout (missing t01)")
+        return
+    im = cv2.imread(str(t01))
+    nav = _FakeNav()
+    flow = StoryFlowController(
+        nav,
+        settings={"navigation": {"enabled": True, "dialog_battle_wait_timeout": 10}},
+    )
+    flow.phase = "battle"
+    assert flow._looks_like_extra_attack(im) is False
+    assert flow._looks_like_status_panel(im) is False
+    assert flow._looks_like_command_hand(im) is True
+
+    t0 = 1_000_000.0
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch("core.navigation.flow.time.time", return_value=t0),
+    ):
+        action = flow.act_dismiss_dialog(im)
+    assert action == "dialog_battle_wait", action
+    assert flow._dialog_wait_since == t0
+
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch("core.navigation.flow.time.time", return_value=t0 + 11.0),
+    ):
+        action = flow.act_dismiss_dialog(im)
+    assert action == "extra_attack", action
+    assert any(kind == "xy" and xy == (1080, 400) for kind, xy in nav.clicks), nav.clicks
+    assert flow._dialog_wait_since == 0.0
+
+
+def test_committed_timeout_retries_cards() -> None:
+    """超时重试只对新鲜手牌、非 Extra 成立；已出 3 张只 wait。"""
+    nav = _FakeNav()
+    nav.colors = [(CardColor.ARTS, 0.9)] * 5
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    policy = Mock()
+    policy.detect_wave_number.return_value = 1
+    policy.on_wave_seen.return_value = False
+    policy.plan_skills.return_value = []
+    policy.frontline = []
+    flow._live_policy = policy
+    flow.phase = "battle"
+    flow.battle_phase = BattlePhase.COMMAND_COMMITTED
+    flow._committed_at = 0.0
+    flow._committed_timeout = 4.0
+    flow._committed_played = 3
+    hand = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(
+            flow,
+            "classify_screen",
+            return_value=_battle_observation(ScreenState.BATTLE_COMMAND),
+        ),
+        patch.object(flow, "_looks_like_command_hand", return_value=True),
+        patch.object(flow, "_command_hand_is_degenerate", return_value=False),
+        patch.object(flow, "_looks_like_extra_attack", return_value=False),
+    ):
+        action = flow.act_battle(hand)
+    assert action == "cards_committed_wait", action
+    assert not any(kind == "cards" for kind, _ in nav.clicks), nav.clicks
+
+    nav.clicks.clear()
+    flow.battle_phase = BattlePhase.COMMAND_COMMITTED
+    flow._committed_at = 0.0
+    flow._committed_played = 0
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(
+            flow,
+            "classify_screen",
+            return_value=_battle_observation(ScreenState.BATTLE_COMMAND),
+        ),
+        patch.object(flow, "_looks_like_command_hand", return_value=True),
+        patch.object(flow, "_command_hand_is_degenerate", return_value=False),
+        patch.object(flow, "_looks_like_extra_attack", return_value=False),
+    ):
+        action = flow.act_battle(hand)
+    assert action == "cards", action
+    assert any(kind == "cards" for kind, _ in nav.clicks), nav.clicks
 
 
 def test_battle_dialog_recovery_is_bounded() -> None:
@@ -833,6 +1032,73 @@ def test_sync_np_skill_phase_enables_plan_np() -> None:
         assert snap[2] >= 100.0
 
 
+def test_skill_phase_np_075221_castoria_not_27() -> None:
+    """075221 技能栏：Castoria 不得是 27，伊吹 ≥90 且 ready。"""
+    path = ROOT / "artifacts/live_test/battle_live_20260813_075221/00_start.png"
+    if not path.is_file():
+        print("skip skill_phase NP 075221 (missing fixture)")
+        return
+
+    class _D:
+        def click_logic(self, *a, **k):
+            pass
+
+        def screenshot(self):
+            return None
+
+        def get_design_size(self):
+            return (1920, 1080)
+
+    im = cv2.imread(str(path))
+    assert im is not None
+    nav = NavigationActions(_D(), settings={})
+    gauges, ready = nav.detect_skill_phase_np(im)
+    print("075221 NP", [round(g) for g in gauges], ready)
+    assert not (20.0 <= gauges[1] <= 29.0), gauges
+    assert gauges[1] >= 55.0, gauges
+    assert gauges[2] >= 90.0, gauges
+    assert ready[2] is True, (gauges, ready)
+
+    t02 = ROOT / "artifacts/live_test/battle_live_20260813_080040/shots/t02.png"
+    if t02.is_file():
+        g2, r2 = nav.detect_skill_phase_np(cv2.imread(str(t02)))
+        print("t02 NP", [round(g) for g in g2], r2)
+        assert not (1.0 <= g2[1] <= 9.0), g2
+        assert not (1.0 <= g2[2] <= 9.0), g2
+
+
+def test_act_battle_no_skills_when_no_enemies() -> None:
+    """alive=0 且无攻击钮：禁止点技能。"""
+    nav = _FakeNav()
+    flow = StoryFlowController(nav, settings={"navigation": {"enabled": True}})
+    policy = Mock()
+    policy.detect_wave_number.return_value = 3
+    policy.on_wave_seen.return_value = False
+    policy.plan_skills.return_value = []
+    policy.frontline = []
+
+    class _Obs:
+        alive_count = 0
+        notes: list[str] = []
+
+    policy.observe_enemies.return_value = _Obs()
+    policy._last_enemy_obs = _Obs()
+    flow._live_policy = policy
+    flow.phase = "battle"
+    image = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    with (
+        patch("core.navigation.flow.time.sleep"),
+        patch.object(
+            flow,
+            "classify_screen",
+            return_value=_battle_observation(ScreenState.BATTLE_SKILL),
+        ),
+    ):
+        action = flow.act_battle(image)
+    assert action == "battle_over_wait", action
+    assert not any(kind == "skills" for kind, _ in nav.clicks), nav.clicks
+
+
 def test_policy_fills_target_from_skill_index() -> None:
     """Castoria S2 在索引中为 ally，auto/all 计划应带 target_slot。"""
     policy = LiveBattlePolicy(settings={"navigation": {"skill_mode": "all"}})
@@ -862,6 +1128,10 @@ def main() -> int:
     test_unknown_battle_recovers_cards_and_story()
     test_unknown_battle_recovery_is_bounded()
     test_battle_sequence_commits_turn_once()
+    test_extra_attack_breaks_committed_wait()
+    test_t24_extra_dialog_does_not_wait()
+    test_dialog_wait_timeout_leaves_extra_overlay()
+    test_committed_timeout_retries_cards()
     test_battle_dialog_recovery_is_bounded()
     test_top_fsm_keeps_detailed_battle_frames_in_battle()
     test_skill_points_match_live_layout_and_skip_self_target()
@@ -873,6 +1143,8 @@ def main() -> int:
     test_skill_target_with_ui_clicks_plan_slot()
     test_np_detect_all_slots_bright_not_all_false()
     test_sync_np_skill_phase_enables_plan_np()
+    test_skill_phase_np_075221_castoria_not_27()
+    test_act_battle_no_skills_when_no_enemies()
     test_policy_fills_target_from_skill_index()
     print("ALL navigation regression tests passed")
     return 0

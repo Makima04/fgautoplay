@@ -116,6 +116,15 @@ class StoryFlowController:
         self.max_support_verify_fails = int(nav_cfg.get("max_support_verify_fails", 3))
         self.skills_used_this_wave = False
         self.battle_phase = BattlePhase.WAITING
+        self._committed_at: float = 0.0
+        self._committed_timeout = float(nav_cfg.get("command_committed_timeout", 12.0))
+        self._committed_played = 0
+        self._extra_attack_taps = 0
+        self._leftover_card_used = False
+        self._dialog_wait_since = 0.0
+        self._dialog_wait_timeout = float(
+            nav_cfg.get("dialog_battle_wait_timeout", 10.0)
+        )
         self._support_selector = None  # lazy SupportSelector
         self._classifier = classifier
         # 编队确认：默认读身份+卡面数值（不长按详情，避免拖慢主线）
@@ -160,6 +169,11 @@ class StoryFlowController:
         self.skills_used_this_wave = False
         self._battle_entry_ticks = 0
         self._suppress_status_x_until = 0.0
+        self._committed_at = 0.0
+        self._committed_played = 0
+        self._extra_attack_taps = 0
+        self._leftover_card_used = False
+        self._reset_dialog_wait()
         try:
             self.get_live_policy().reset_battle()
         except Exception as exc:  # noqa: BLE001
@@ -169,6 +183,11 @@ class StoryFlowController:
         """Advance the logical turn only after three cards were submitted."""
         self.battle_turns += 1
         self.battle_phase = BattlePhase.COMMAND_COMMITTED
+        self._committed_at = time.time()
+        self._committed_played = 3
+        self._extra_attack_taps = 0
+        self._leftover_card_used = False
+        self._reset_dialog_wait()
         self.skills_used_this_wave = False
         policy.on_battle_turn(self.battle_turns)
         self._note_battle_action()
@@ -274,12 +293,19 @@ class StoryFlowController:
                     cancel = getattr(self.nav, "_skill_cancel_point", None)
                     cx, cy = cancel() if callable(cancel) else (640, 635)
                     self.nav.click_xy(cx, cy, random_offset=2)
+                    self._reset_dialog_wait()
                     self.mark("dialog_skill_cd_cancel")
                     time.sleep(0.45)
                     self.phase = "battle"
                     return "dialog_skill_cd_cancel"
             except Exception as exc:  # noqa: BLE001
                 logger.debug("skill cd confirm dismiss skip: {}", exc)
+
+        # Extra / 全指令 overlay is still the command UI. Never wait, never
+        # tap 返回 ~(1800,1028) or status-X (1740,120).
+        if in_battle and self._looks_like_extra_attack(image):
+            self.phase = "battle"
+            return self._act_extra_attack(image)
 
         # 1) 战斗内「状态数值/宝具详细」面板：右上白 X 约 (1740,120)
         #    仅在有面板证据时点击，避免过场/弱 dialog 误点
@@ -301,6 +327,7 @@ class StoryFlowController:
             x, y = status_x_pts[n % len(status_x_pts)]
             self.nav.click_xy(x, y, random_offset=2)
             self.popup_dismiss_attempts += 1
+            self._reset_dialog_wait()
             self.mark(f"dialog_status_x_{x}_{y}")
             time.sleep(0.5)
             if in_battle:
@@ -313,8 +340,36 @@ class StoryFlowController:
             return "battle_dialog_recovery_failed"
 
         if in_battle and (not panel_ok or suppress_x):
-            # 战斗中弱 dialog / 出卡后 FX 暗层 → 等待
-            self.mark("dialog_battle_wait" if not suppress_x else "dialog_status_x_suppress")
+            # 战斗中弱 dialog / 出卡后 FX 暗层 → 等待（有超时，禁止干等 Extra）
+            now = time.time()
+            if self._dialog_wait_since <= 0.0:
+                self._dialog_wait_since = now
+            waited = now - float(self._dialog_wait_since)
+            extra = self._looks_like_extra_attack(image)
+            command_overlay = extra or self._looks_like_command_hand(image)
+            if waited >= self._dialog_wait_timeout:
+                if extra or command_overlay:
+                    logger.warning(
+                        "dialog_battle_wait 超时 {:.1f}s Extra/指令叠层 → extra tap",
+                        waited,
+                    )
+                    self._reset_dialog_wait()
+                    self.phase = "battle"
+                    return self._act_extra_attack(image)
+                already = int(getattr(self, "_committed_played", 0) or 0)
+                if already >= 3 or self.battle_phase == BattlePhase.COMMAND_COMMITTED:
+                    logger.warning(
+                        "dialog_battle_wait 超时 {:.1f}s → committed hold",
+                        waited,
+                    )
+                    self._reset_dialog_wait()
+                    self.mark("battle_cards_committed_hold")
+                    time.sleep(0.5)
+                    self.phase = "battle"
+                    return "cards_committed_wait"
+            self.mark(
+                "dialog_battle_wait" if not suppress_x else "dialog_status_x_suppress"
+            )
             time.sleep(0.7)
             self.phase = "battle"
             return "dialog_battle_wait"
@@ -552,6 +607,211 @@ class StoryFlowController:
         hsv = cv2.cvtColor(hand, cv2.COLOR_BGR2HSV)
         sat = float(hsv[:, :, 1].mean())
         return sat >= 35.0
+
+    def _reset_dialog_wait(self) -> None:
+        self._dialog_wait_since = 0.0
+
+    def _looks_like_extra_attack(self, image: np.ndarray) -> bool:
+        """全指令 Extra Attack：中场大立绘 +「全指令」白/金字，或「宝具连携」。
+
+        Also matches the darker 力击 Extra (t24): glyph still present, mid
+        darker than classic NP-portrait Extra, 返回 cyan still at bottom-right.
+        Skill bar / fresh command hands stay False.
+        """
+        if image is None or getattr(image, "size", 0) == 0:
+            return False
+        img = self._ensure_design_frame(image)
+        import cv2
+
+        mid = img[240:520, 480:1450]
+        if mid.size == 0:
+            return False
+        hsv = cv2.cvtColor(mid, cv2.COLOR_BGR2HSV)
+        mid_white = float(
+            cv2.inRange(hsv, (0, 0, 200), (180, 50, 255)).mean()
+        ) / 255.0
+        mid_std = float(mid.std())
+        mid_dark = float((mid.mean(axis=2) < 90).mean())
+        glyph = img[320:460, 280:780]
+        glyph_white = 0.0
+        if glyph.size:
+            ghsv = cv2.cvtColor(glyph, cv2.COLOR_BGR2HSV)
+            glyph_white = float(
+                cv2.inRange(ghsv, (0, 0, 200), (180, 70, 255)).mean()
+            ) / 255.0
+        # 「获得宝具连携加成」金标题（偏上中）
+        banner = img[60:200, 420:1520]
+        banner_gold = 0.0
+        if banner.size:
+            bhsv = cv2.cvtColor(banner, cv2.COLOR_BGR2HSV)
+            banner_gold = float(
+                cv2.inRange(bhsv, (8, 50, 140), (40, 255, 255)).mean()
+            ) / 255.0
+        # 返回 cyan at bottom-right (command chrome; never click this)
+        back = img[980:1070, 1680:1900]
+        back_cyan = 0.0
+        if back.size:
+            khsv = cv2.cvtColor(back, cv2.COLOR_BGR2HSV)
+            back_cyan = float(
+                cv2.inRange(khsv, (85, 60, 80), (120, 255, 255)).mean()
+            ) / 255.0
+        # 白/金字都算；技能栏/普通手牌 glyph 白字很低
+        text_ok = glyph_white >= 0.03 or mid_white >= 0.09
+        # 宝具连携：金标题 +「全指令」白字 + 中场立绘（不用 mid_gold，技能栏金 UI 会误触）
+        link_ok = (
+            banner_gold >= 0.06
+            and mid_std >= 58.0
+            and glyph_white >= 0.025
+        )
+        classic = mid_white >= 0.09 and mid_std >= 68.0 and glyph_white >= 0.03
+        # 力击 Extra: darker mid than 全指令+NP portraits; glyph + 返回 still there
+        force_ok = (
+            glyph_white >= 0.04
+            and mid_std >= 52.0
+            and mid_dark >= 0.55
+            and mid_white >= 0.03
+            and back_cyan >= 0.20
+        )
+        return classic or (text_ok and mid_std >= 55.0) or link_ok or force_ok
+
+    def _battle_over_no_attack(self, image: np.ndarray, policy: Any) -> bool:
+        """enemy_vision 无红条且攻击钮不在 → 结算/加载，禁止点技能。"""
+        atk = None
+        try:
+            atk = self.nav.find_template(image, "ui.attack_button", threshold=0.62)
+        except Exception:  # noqa: BLE001
+            atk = None
+        atk_on = atk is not None and bool(getattr(atk, "found", False))
+        if atk_on:
+            return False
+        obs_e = getattr(policy, "_last_enemy_obs", None)
+        try:
+            if obs_e is None and hasattr(policy, "observe_enemies"):
+                obs_e = policy.observe_enemies(image)
+        except Exception:  # noqa: BLE001
+            obs_e = getattr(policy, "_last_enemy_obs", None)
+        if obs_e is None:
+            return False
+        try:
+            alive = int(getattr(obs_e, "alive_count"))
+        except (TypeError, ValueError):
+            return False
+        notes = list(getattr(obs_e, "notes", []) or [])
+        placeholder = any("alive0_fallback" in str(n) for n in notes)
+        return alive == 0 or placeholder
+
+    def _card_region_means(self, image: np.ndarray) -> list[float] | None:
+        """Mean brightness of the five face-card ROIs, or None if unusable."""
+        img = self._ensure_design_frame(image)
+        rois = (
+            (120, 620, 280, 320),
+            (440, 620, 280, 320),
+            (760, 620, 280, 320),
+            (1080, 620, 280, 320),
+            (1400, 620, 280, 320),
+        )
+        means: list[float] = []
+        for x, y, w, h in rois:
+            card = img[y : y + h, x : x + w]
+            if card.size == 0:
+                return None
+            means.append(float(card.mean()))
+        return means
+
+    def _count_action_stamps(self, image: np.ndarray) -> int | None:
+        """Count dimmed (selected) face cards on an Extra overlay.
+
+        Selected cards with 行动 stamps are darker than unused ones. Returns
+        None when the split is unclear — caller must not leftover-click then.
+        """
+        means = self._card_region_means(image)
+        if not means:
+            return None
+        med = float(np.median(np.asarray(means, dtype=np.float64)))
+        selected = [i for i, m in enumerate(means) if m < med - 12.0]
+        if not selected or len(selected) >= 5:
+            return None
+        unsel = [m for i, m in enumerate(means) if i not in selected]
+        if not unsel:
+            return None
+        if min(unsel) - max(means[i] for i in selected) < 8.0:
+            return None
+        return len(selected)
+
+    def _leftover_card_xy(self, image: np.ndarray) -> tuple[int, int] | None:
+        """One unselected face-card click after a planned 3-tap with <3 stamps.
+
+        Never used on skill-phase (Attack button back) or a fresh uncommitted
+        hand. Stamp count is conservative; None → skip leftover.
+        """
+        if self._leftover_card_used:
+            return None
+        if int(getattr(self, "_committed_played", 0) or 0) < 3:
+            return None
+        try:
+            atk = self.nav.find_template(image, "ui.attack_button", threshold=0.62)
+        except Exception:  # noqa: BLE001
+            atk = None
+        if atk is not None and bool(getattr(atk, "found", False)):
+            return None
+        stamps = self._count_action_stamps(image)
+        if stamps is None or stamps >= 3 or stamps < 1:
+            return None
+        means = self._card_region_means(image)
+        if not means:
+            return None
+        med = float(np.median(np.asarray(means, dtype=np.float64)))
+        unsel = [i for i, m in enumerate(means) if m >= med - 12.0]
+        if not unsel:
+            return None
+        idx = max(unsel, key=lambda i: means[i])
+        clicks = list(getattr(self.nav, "card_clicks", None) or [])
+        if idx < len(clicks):
+            x, y = clicks[idx]
+            return int(x), int(y)
+        # design-res fallback, same y as DEFAULT_CARD_CLICKS
+        xs = (270, 620, 970, 1320, 1670)
+        return xs[idx], 800
+
+    def _act_extra_attack(self, image: np.ndarray) -> str:
+        """全指令停住时点中场立绘；已出卡且缺行动则补一张未选指令卡。"""
+        self._reset_dialog_wait()
+        already = int(getattr(self, "_committed_played", 0) or 0)
+        # Turn-done: once 3 actions are believed in, stay committed (do not
+        # re-plan Extra as a new hand). Extra overlay is still command UI.
+        if already >= 3:
+            self.battle_phase = BattlePhase.COMMAND_COMMITTED
+        else:
+            self.battle_phase = BattlePhase.ANIMATION
+
+        leftover = self._leftover_card_xy(image)
+        if leftover is not None:
+            x, y = leftover
+            # never 返回 ~(1800,1028) or status-X
+            if y >= 980 or x >= 1750:
+                leftover = None
+            else:
+                self._leftover_card_used = True
+                self._extra_attack_taps += 1
+                self.nav.click_xy(x, y, random_offset=0)
+                self.mark("battle_extra_leftover_card")
+                time.sleep(0.55)
+                return "extra_attack"
+
+        self._extra_attack_taps += 1
+        if self._extra_attack_taps <= 3:
+            self.nav.click_xy(1080, 400, random_offset=0)
+            self.mark(f"battle_extra_attack_{self._extra_attack_taps}")
+        else:
+            clicks = getattr(self.nav, "card_clicks", None) or []
+            if len(clicks) > 2:
+                x, y = clicks[2]
+                self.nav.click_xy(x, y, random_offset=0)
+            else:
+                self.nav.click_xy(970, 800, random_offset=0)
+            self.mark("battle_extra_attack_fallback_card")
+        time.sleep(0.55)
+        return "extra_attack"
 
     def _command_hand_is_degenerate(
         self,
@@ -1251,6 +1511,14 @@ class StoryFlowController:
             if obs.state == ScreenState.STORY_MAP:
                 return self.act_map(image)
             if obs.state in (ScreenState.PARTY_DIALOG, ScreenState.DIALOG):
+                # Extra overlay must fire even if classifier says dialog.
+                if self._looks_like_extra_attack(image):
+                    if self.phase != "battle":
+                        self._begin_battle()
+                    else:
+                        self.phase = "battle"
+                    self.battle_unknown_attempts = 0
+                    return self._act_extra_attack(image)
                 return self.act_dismiss_dialog(
                     image, party=obs.state == ScreenState.PARTY_DIALOG
                 )
@@ -1279,10 +1547,36 @@ class StoryFlowController:
 
         # ---- BATTLE_COMMAND：真手牌才出卡；攻击钮仍在则当技能阶段 ----
         if obs.state == ScreenState.BATTLE_COMMAND:
+            extra_now = self._looks_like_extra_attack(image)
+            if extra_now:
+                return self._act_extra_attack(image)
+
             if self.battle_phase == BattlePhase.COMMAND_COMMITTED:
-                self.mark("battle_cards_committed_wait")
-                time.sleep(0.5)
-                return "cards_committed_wait"
+                elapsed = time.time() - float(self._committed_at or 0.0)
+                if elapsed < self._committed_timeout:
+                    self.mark("battle_cards_committed_wait")
+                    time.sleep(0.5)
+                    return "cards_committed_wait"
+                # 超时：Extra / 已出 3 张禁止再点宝具或指令卡
+                already = int(getattr(self, "_committed_played", 0) or 0)
+                if extra_now or already >= 3:
+                    logger.warning(
+                        "committed_wait 超时 {:.1f}s，已出{}张/extra={} → 等待",
+                        elapsed,
+                        already,
+                        extra_now,
+                    )
+                    self.mark("battle_cards_committed_hold")
+                    time.sleep(0.5)
+                    return "cards_committed_wait"
+                logger.warning(
+                    "committed_wait 超时 {:.1f}s，新鲜手牌重试出卡", elapsed
+                )
+                self.battle_phase = BattlePhase.COMMAND
+                self.mark("battle_cards_committed_timeout")
+
+            if self.battle_phase == BattlePhase.ANIMATION:
+                self.battle_phase = BattlePhase.COMMAND
 
             self.battle_phase = BattlePhase.COMMAND
             # 先看攻击钮：技能阶段常被分成 command，且假手牌 hand_ok=True
@@ -1343,6 +1637,12 @@ class StoryFlowController:
             BattlePhase.COMMAND,
         ):
             self.battle_phase = BattlePhase.SKILL
+
+        # 结算/加载被误判成技能栏：无存活敌人且无攻击钮 → 禁止点技能
+        if self._battle_over_no_attack(image, policy):
+            self.mark("battle_over_wait")
+            time.sleep(0.45)
+            return "battle_over_wait"
 
         if self.use_battle_skills and not self.skills_used_this_wave:
             try:
@@ -1485,9 +1785,11 @@ class StoryFlowController:
             # 战斗中暗层多为状态面板/技能演出，按关闭 X 处理，不点编队取消
             action = self.act_dismiss_dialog(image, party=False)
         elif st in (ScreenState.BATTLE_COMMAND, ScreenState.BATTLE_SKILL):
-            # 成功进入战斗后清弹窗计数
+            # 成功进入战斗后清弹窗计数 / 弱 dialog 等待计时
             self.popup_dismiss_attempts = 0
             self.battle_unknown_attempts = 0
+            if st == ScreenState.BATTLE_SKILL:
+                self._reset_dialog_wait()
             action = self.act_battle(image)
         elif st == ScreenState.RESULT:
             self.popup_dismiss_attempts = 0

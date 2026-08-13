@@ -74,9 +74,9 @@ DEFAULT_NP_ROIS = [
     (860, 160, 200, 220),
     (1140, 160, 200, 220),
 ]
-# 宝具卡立绘盒（FGO-py seal ×1.5）与底栏 NP 条 sliver
+# 宝具卡立绘盒（FGO-py seal ×1.5）与底栏 NP 条 sliver（满条右端，缺 np_indicator 用 HSV）
 DEFAULT_NP_FACE_ROIS = [(470 + 346 * i, 258, 302, 129) for i in range(3)]
-DEFAULT_NP_BAR_SLIVERS = [(216 + 478 * i, 1018, 18, 8) for i in range(3)]
+DEFAULT_NP_BAR_SLIVERS = [(400 + 478 * i, 1019, 22, 8) for i in range(3)]
 # B/A/Q 徽标盒
 DEFAULT_CARD_ICON_ROIS = [(120 + 386 * i, 806, 76, 66) for i in range(5)]
 DEFAULT_CARD_FACE_ROIS = [(114 + 386 * i, 646, 162, 100) for i in range(5)]
@@ -89,8 +89,8 @@ _CARD_COLOR_TMPL_REL: dict[CardColor, str] = {
 ICON_SQDIFF_MAX = 0.15
 ICON_SQDIFF_MARGIN = 0.08
 NP_FACE_CCOEFF_MIN = 0.45
-NP_BAR_V_MIN = 80.0
-NP_BAR_GOLD_MIN = 0.35
+NP_BAR_V_MIN = 50.0
+NP_BAR_GOLD_MIN = 0.22
 
 
 @dataclass
@@ -849,7 +849,7 @@ class NavigationActions:
         if hsv is None:
             return float(patch.mean()) >= NP_BAR_V_MIN
         v_mean = float(hsv[:, :, 2].mean())
-        gold = cv2.inRange(hsv, (12, 80, 120), (40, 255, 255))
+        gold = cv2.inRange(hsv, (8, 30, 70), (50, 255, 255))
         gold_ratio = float(gold.mean()) / 255.0
         return v_mean >= NP_BAR_V_MIN and gold_ratio >= NP_BAR_GOLD_MIN
 
@@ -1036,11 +1036,11 @@ class NavigationActions:
         (807, 985, 110, 32),
         (1250, 988, 100, 30),
     ]
-    # 技能阶段宝具条（金色填充）ROI — OCR 失败时的 fill 兜底
+    # 技能阶段宝具条（金色填充）ROI — 避开职阶金框，贴真实金条
     DEFAULT_SKILL_NP_BAR_ROIS: list[tuple[int, int, int, int]] = [
-        (224, 1016, 200, 10),
-        (650, 1016, 200, 10),
-        (1120, 1016, 200, 10),
+        (280, 1019, 150, 6),
+        (730, 1019, 150, 6),
+        (1190, 1019, 150, 6),
     ]
 
     @staticmethod
@@ -1064,6 +1064,49 @@ class NavigationActions:
             return float(n // 10)
         if n > 300 and n // 10 <= 300:
             return float(n // 10)
+        return None
+
+    @staticmethod
+    def _pick_np_gauge_from_candidates(
+        candidates: Sequence[float],
+        fill: float,
+    ) -> float | None:
+        """OCR 候选与金条 fill 交叉校验。
+
+        - fill≈0.65–0.90 拒绝 20–29（7↔2）
+        - fill≈1.0 拒绝 1–9（吃到「剩余 N」）
+        - 在合理候选里取最接近 fill*100 的
+        """
+        fill = float(fill)
+        target = fill * 100.0
+        original: list[float] = []
+        swapped: list[float] = []
+        for raw in candidates:
+            try:
+                c = float(raw)
+            except (TypeError, ValueError):
+                continue
+            if c < 0 or c > 300:
+                continue
+            if fill >= 0.88 and 0.0 <= c <= 9.0:
+                continue
+            if fill >= 0.85 and 1.0 <= c <= 15.0:
+                continue
+            if 20.0 <= c <= 29.0 and fill >= 0.55:
+                swapped.append(c + 50.0)
+                continue
+            if fill >= 0.40 and abs(c - target) > 55.0 and not (
+                c >= 100.0 and fill >= 0.85
+            ):
+                continue
+            original.append(c)
+        pool = original or swapped
+        if pool:
+            return min(pool, key=lambda v: (abs(v - target), -v))
+        if fill >= 0.90:
+            return 100.0
+        if fill >= 0.55:
+            return float(min(300.0, max(0.0, round(target))))
         return None
 
     def detect_skill_phase_np_gauges(
@@ -1113,7 +1156,7 @@ class NavigationActions:
         gauges: list[float] = [0.0, 0.0, 0.0]
         ready: list[bool] = [False, False, False]
         hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
-        gold = cv2.inRange(hsv, (12, 90, 130), (40, 255, 255))
+        gold = cv2.inRange(hsv, (8, 35, 80), (48, 255, 255))
 
         ocr_fn = None
         try:
@@ -1158,15 +1201,6 @@ class NavigationActions:
                         parsed = self._parse_np_percent_text(txt)
                         if parsed is not None:
                             candidates.append(parsed)
-                if candidates:
-                    # 优先 ≥100 的读数（满 NP 场景）；否则取众数/最大合理值
-                    full = [c for c in candidates if c >= 100.0]
-                    if full:
-                        # 取出现最多的；并列取较大
-                        best = max(set(full), key=lambda v: (full.count(v), v))
-                        gauge = best
-                    else:
-                        gauge = max(candidates)
 
             fill = 0.0
             if i < len(bar_rois):
@@ -1178,16 +1212,19 @@ class NavigationActions:
                 if band.size:
                     fill = float((band.max(axis=0) > 0).mean()) if band.ndim == 2 else 0.0
 
-            if gauge is None and fill >= fill_thr:
+            gauge = self._pick_np_gauge_from_candidates(candidates, fill)
+            # 94–99 且金条过半 → 视为满 NP
+            if gauge is not None and 94.0 <= gauge <= 99.0 and fill >= 0.55:
+                gauge = 100.0
+            if gauge is None and fill >= max(fill_thr, 0.90):
                 gauge = 100.0
             if gauge is None:
                 gauge = 0.0
-            # fill 高但 OCR 偏低/失败：抬到至少 100
-            if fill >= fill_thr and gauge < 100.0:
-                gauge = max(gauge, 100.0)
 
             gauges[i] = float(min(300.0, max(0.0, gauge)))
-            ready[i] = gauges[i] >= 100.0 - 1e-6
+            ready[i] = gauges[i] >= 100.0 - 1e-6 or (
+                94.0 <= gauges[i] <= 99.0 and fill >= 0.55
+            )
 
         logger.info(
             "skill_phase NP gauges={} ready=[{}] fill_thr={:.2f}",

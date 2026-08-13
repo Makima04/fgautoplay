@@ -318,7 +318,9 @@ class ScreenClassifier:
         dark = _safe_mean_bgr_dark_ratio(panel, 90.0)
         bag.add("dialog_dark", dark)
 
-        # Dual-button band near bottom of modal
+        # Dual-button band near bottom of modal.
+        # This ROI is the Extra / 行动 card band on command screens — NOT 返回
+        # (返回 sits at bottom-right ~[980:1070, 1680:1900]).
         btn_band = image[620:780, 500:1420]
         cyan_r = 0.0
         gray_btn = 0.0
@@ -420,6 +422,11 @@ class ScreenClassifier:
         bag.add("attack_circle", _attack_circle_score(image))
         known = float(_count_known_card_colors(image))
         bag.add("card_colors", known)
+        # 返回 chrome at bottom-right (command overlay). Separate from dialog_btn_cyan.
+        bag.add(
+            "command_back_cyan",
+            _hsv_ratio(image, 980, 1070, 1680, 1900, (85, 60, 80), (120, 255, 255)),
+        )
 
     def _probe_result(self, image: np.ndarray, bag: _FeatureBag) -> None:
         best = 0.0
@@ -432,6 +439,19 @@ class ScreenClassifier:
             bag.add(key, s)
             best = max(best, s)
         bag.add("result_best", best)
+        # 无 states.result 模板时：通关任务横幅（绿标题 +「完成」白字）
+        bag.add(
+            "mission_title_green",
+            _hsv_ratio(image, 10, 70, 560, 1100, (35, 50, 80), (90, 255, 255)),
+        )
+        bag.add(
+            "mission_title_white",
+            _hsv_ratio(image, 10, 70, 560, 1100, (0, 0, 190), (180, 45, 255)),
+        )
+        bag.add(
+            "mission_complete_white",
+            _hsv_ratio(image, 40, 130, 1180, 1480, (0, 0, 190), (180, 45, 255)),
+        )
 
     def _probe_home(self, image: np.ndarray, bag: _FeatureBag) -> None:
         best = 0.0
@@ -455,6 +475,11 @@ class ScreenClassifier:
         mean = float(np.mean(gray))
         bag.add("global_std", std)
         bag.add("global_mean", mean)
+        # 右下「加载中」白字 + 狐狸剪影（结算过渡）
+        bag.add(
+            "loading_fox_white",
+            _hsv_ratio(image, 920, 1080, 1720, 1920, (0, 0, 190), (180, 45, 255)),
+        )
 
     # ------------------------------------------------------------------
     # Decision
@@ -492,6 +517,17 @@ class ScreenClassifier:
         home_best = s.get("home_best", 0.0)
         g_std = s.get("global_std", 99.0)
         g_mean = s.get("global_mean", 128.0)
+        atk_circle = s.get("attack_circle", 0.0)
+        title_green = s.get("mission_title_green", 0.0)
+        title_white = s.get("mission_title_white", 0.0)
+        complete_white = s.get("mission_complete_white", 0.0)
+        fox_white = s.get("loading_fox_white", 0.0)
+        # 通关任务完成横幅 / 右下加载狐：无 result 模板时的结算/过渡
+        mission_ok = (title_green >= 0.40 and title_white >= 0.16) or (
+            complete_white >= 0.28
+        )
+        result_like = bool(mission_ok and atk_circle < 0.18 and atk < self.TH_ATTACK)
+        loading_feat = bool(fox_white >= 0.15 and atk_circle < 0.16 and atk < 0.55)
 
         # --- strong anchors (hard exclusions) ---
         # True chapter map: e5 title / story_map template high
@@ -542,7 +578,14 @@ class ScreenClassifier:
         # or a strong close-X, not "any cyan band".
         dialog_conf = 0.0
         party_dialog_conf = 0.0
+        # Extra / 全指令 is still the command UI. A visible hand must not be
+        # promoted via mid-panel dark + card-band cyan. 返回 (command_back_cyan)
+        # is chrome evidence only — do not use it alone (real dialogs can hit that ROI).
+        command_hand_visible = cards >= 3.0
         dualish = dialog_btn_cyan > 0.04 and dialog_btn_gray > 0.06
+        if command_hand_visible:
+            # dialog_btn_cyan ROI is Extra/行动, not modal dual-buttons
+            dualish = False
         dialog_blocked = map_strong or map_ok or home_strong or support_conf >= 0.80
         if not dialog_blocked:
             # Dual-button modal: high dark + both cyan-ish and gray-ish bands
@@ -615,19 +658,22 @@ class ScreenClassifier:
             or map_strong
             or home_strong
             or home_ok
-            or dialog_conf >= 0.55
+            or (dialog_conf >= 0.55 and not command_hand_visible)
+            or result_like
+            or loading_feat
         )
         if not battle_blocked:
             # 技能阶段：右下大「攻击」圆（attack_circle / 模板）。
             # 技能图标 HSV 会假冒 cards≥3，故有攻击圆时禁止判 COMMAND。
-            atk_circle = s.get("attack_circle", 0.0)
             attack_zone = (
                 max(f_cyan, f_blue) >= 0.10
                 and home_best < 0.70
                 and map_best < 0.65
                 and support_ref < 0.55
             )
-            # 大攻击圆：技能阶段 ~0.4+，指令卡阶段通常 <0.18（仅返回/小青块）
+            # 大攻击圆：技能阶段 ~0.42 + 模板 ≥0.86。指令卡阶段模板 ~0.28。
+            # 右侧技击卡会把 circle 抬到 0.23–0.25，旧门槛 <0.20 会把真手牌打成 unknown。
+            # skill_like 先判（模板或 circle≥0.28）；cards≥3 不再用 circle 一票否决。
             skill_like = atk >= self.TH_ATTACK or atk_circle >= 0.28
             if skill_like:
                 battle_skill_conf = max(
@@ -637,8 +683,8 @@ class ScreenClassifier:
                 if battle_skill_conf < 0.70:
                     battle_skill_conf = 0.82
                 battle_cmd_conf = 0.0
-            elif cards >= 3 and home_best < 0.70 and map_best < 0.65 and atk_circle < 0.20:
-                # 无大攻击钮 + 底部卡色 → 指令卡已展开
+            elif cards >= 3 and home_best < 0.70 and map_best < 0.65:
+                # 无大攻击钮 + 底部卡色 → 指令卡已展开（含右侧重 Arts）
                 battle_cmd_conf = min(0.92, 0.55 + cards * 0.07)
                 battle_skill_conf = 0.0
             elif (
@@ -656,8 +702,10 @@ class ScreenClassifier:
 
         # Result
         result_conf = 0.0
-        if result_best >= self.TH_RESULT and not battle_blocked:
+        if result_best >= self.TH_RESULT and not (formation_ok or map_ok or home_strong):
             result_conf = result_best
+        if result_like:
+            result_conf = max(result_conf, 0.86)
         cand(ScreenState.RESULT, result_conf)
 
         # Home
@@ -696,6 +744,10 @@ class ScreenClassifier:
         loading_conf = 0.0
         if g_std < 12.0 and (g_mean < 40 or g_mean > 220):
             loading_conf = 0.7
+        if loading_feat and not result_like:
+            loading_conf = max(loading_conf, 0.80)
+        elif loading_feat and result_like:
+            loading_conf = max(loading_conf, 0.55)
         cand(ScreenState.LOADING, loading_conf)
 
         # Priority (exclusive). Map before dialog when both weak-signal;
@@ -707,12 +759,13 @@ class ScreenClassifier:
             (ScreenState.STORY_MAP, map_conf, 0.72),
             (ScreenState.STORY, story_conf, 0.55),
             (ScreenState.DIALOG, dialog_conf, 0.55),
+            # 结算/加载优先于战斗（通关横幅会被草地 HSV 假冒成 command）
+            (ScreenState.RESULT, result_conf, 0.72),
+            (ScreenState.LOADING, loading_conf, 0.70),
             # 技能阶段优先于指令卡（避免误点开状态面板）
             (ScreenState.BATTLE_SKILL, battle_skill_conf, 0.70),
             (ScreenState.BATTLE_COMMAND, battle_cmd_conf, 0.60),
-            (ScreenState.RESULT, result_conf, 0.70),
             (ScreenState.HOME, home_conf, 0.70),
-            (ScreenState.LOADING, loading_conf, 0.65),
         ]
 
         candidates_sorted = sorted(candidates, key=lambda x: -x[1])
