@@ -17,6 +17,10 @@ logger = logging.getLogger("fgo.detect")
 
 ScreenshotFn = Callable[[], np.ndarray]
 
+# Close-only affordances. Never 是 / 确认: an UNKNOWN frame can be any popup,
+# and tapping 「是」 on an unseen dialog can spend quartz or leave the quest.
+CLOSE_PROBES: tuple[str, ...] = ("confirm_close", "confirm_exit")
+
 
 class Detect:
     """One frame of probes. Missing templates (e.g. network) score as miss."""
@@ -216,6 +220,27 @@ class Detect:
             or self._center("confirm_exit")
             or self._center("confirm_close")
         )
+
+    def find_close(self, threshold: float | None = None) -> tuple[int, int] | None:
+        """Center of the best close-type button, or None.
+
+        ``threshold=None`` keeps each probe's own threshold. A looser
+        ``threshold`` (used by SceneLoop on UNKNOWN) lets a button whose
+        label differs still match: the crop is the whole button, so the
+        text dominates SQDIFF. Lowest score wins, so a loose limit can
+        never shadow a better match.
+        """
+        best: tuple[float, tuple[int, int]] | None = None
+        for name in CLOSE_PROBES:
+            hit = self.hit(name)
+            if hit.center is None:
+                continue
+            limit = hit.threshold if threshold is None else threshold
+            if hit.score >= limit:
+                continue
+            if best is None or hit.score < best[0]:
+                best = (hit.score, hit.center)
+        return None if best is None else best[1]
 
     def find_attack(self) -> tuple[int, int] | None:
         return self._center("attack")

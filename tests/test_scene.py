@@ -12,8 +12,14 @@ from fgo.const import LOGIC_HEIGHT, LOGIC_WIDTH
 from fgo.detect import Detect, Screen, load_templates
 from fgo.detect.template import Template
 from fgo.device.keymap import key_pos
-from fgo.scene import INTENDED, STORY_NUDGE, SceneLoop, intended, stop_reason
-from fgo.scene.actions import DIALOG_STUCK_AFTER, STORY_SWITCH_AFTER, SafeActor
+from fgo.scene import INTENDED, STORY_NUDGE, SceneLoop, WalkActor, intended, stop_reason
+from fgo.scene.actions import (
+    DIALOG_STUCK_AFTER,
+    STORY_SWITCH_AFTER,
+    UNKNOWN_CLOSE_AFTER,
+    UNKNOWN_CLOSE_COOLDOWN,
+    SafeActor,
+)
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "artifacts" / "raw"
 
@@ -185,6 +191,67 @@ class SceneLoopTests(unittest.TestCase):
         self.assertIsNone(tick.tap)
         self.assertEqual(taps, [])
 
+    def _close_button(self) -> np.ndarray:
+        return _paint(_canvas(), self.bank["confirm_close"], 300, 640)
+
+    def test_unknown_waits_before_closing(self) -> None:
+        taps: list[tuple[int, int]] = []
+        actor = SafeActor(taps.append)
+        detect = Detect(self._close_button())
+        for streak in range(1, UNKNOWN_CLOSE_AFTER):
+            self.assertEqual(actor.apply(Screen.UNKNOWN, detect, streak).name, "wait")
+        self.assertEqual(taps, [])
+
+    def test_unknown_taps_close_button(self) -> None:
+        taps: list[tuple[int, int]] = []
+        detect = Detect(self._close_button())
+        act = SafeActor(taps.append).apply(Screen.UNKNOWN, detect, UNKNOWN_CLOSE_AFTER)
+        self.assertEqual(act.name, "unknown_close")
+        self.assertEqual(taps, [act.pos])
+        self.assertEqual(act.pos, (300 + 222 // 2, 640 + 54 // 2))
+
+    def test_unknown_close_respects_cooldown(self) -> None:
+        taps: list[tuple[int, int]] = []
+        actor = SafeActor(taps.append)
+        detect = Detect(self._close_button())
+        actor.apply(Screen.UNKNOWN, detect, UNKNOWN_CLOSE_AFTER)
+        self.assertEqual(len(taps), 1)
+        self.assertEqual(
+            actor.apply(Screen.UNKNOWN, detect, UNKNOWN_CLOSE_AFTER + 1).name, "wait"
+        )
+        self.assertEqual(len(taps), 1)
+        actor.apply(
+            Screen.UNKNOWN, detect, UNKNOWN_CLOSE_AFTER + UNKNOWN_CLOSE_COOLDOWN
+        )
+        self.assertEqual(len(taps), 2)
+
+    def test_unknown_never_taps_confirm_yes(self) -> None:
+        """A 「是」 button must never be tapped on an unseen popup."""
+        taps: list[tuple[int, int]] = []
+        image = _paint(_canvas(), self.bank["confirm_yes"], 791, 535)
+        act = SafeActor(taps.append).apply(
+            Screen.UNKNOWN, Detect(image), UNKNOWN_CLOSE_AFTER
+        )
+        self.assertEqual(act.name, "unknown_close_miss")
+        self.assertIsNone(act.pos)
+        self.assertEqual(taps, [])
+
+    def test_unknown_close_miss_without_template(self) -> None:
+        taps: list[tuple[int, int]] = []
+        act = SafeActor(taps.append).apply(
+            Screen.UNKNOWN, Detect(_canvas()), UNKNOWN_CLOSE_AFTER
+        )
+        self.assertEqual(act.name, "unknown_close_miss")
+        self.assertEqual(taps, [])
+
+    def test_walk_actor_routes_unknown_to_close(self) -> None:
+        taps: list[tuple[int, int]] = []
+        act = WalkActor(taps.append).apply(
+            Screen.UNKNOWN, Detect(self._close_button()), UNKNOWN_CLOSE_AFTER
+        )
+        self.assertEqual(act.name, "unknown_close")
+        self.assertEqual(taps, [act.pos])
+
     def test_dialog_stuck_increments_once(self) -> None:
         loop = SceneLoop(FakeGrab([self._dialog()]), interval=0, tap=lambda _p: None)
         for _ in range(DIALOG_STUCK_AFTER - 1):
@@ -214,6 +281,29 @@ class ReplayRawTests(unittest.TestCase):
         last = SceneLoop(grab, interval=0, honor_stop=False).run(ticks=len(frames))
         self.assertEqual(last.n, len(frames))
         self.assertIn(last.screen, Screen)
+
+    def test_unknown_dialog_frame_closes(self) -> None:
+        """06b_dialog has no probe match; a close-type button must be tapped."""
+        path = RAW_DIR / "06b_dialog.png"
+        if not path.is_file():
+            self.skipTest("06b_dialog.png not present")
+        Detect.clear_cache()
+        image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+        assert image is not None
+        taps: list[tuple[int, int]] = []
+        last = SceneLoop(
+            FakeGrab([image]),
+            interval=0,
+            tap=taps.append,
+        ).run(ticks=UNKNOWN_CLOSE_AFTER)
+        self.assertEqual(last.screen, Screen.UNKNOWN)
+        self.assertEqual(last.act, "unknown_close")
+        self.assertEqual(len(taps), 1)
+        # Bottom-left dialog button found by a relaxed confirm_close match.
+        self.assertEqual(taps, [last.tap])
+        self.assertGreater(taps[0][0], 200)
+        self.assertLess(taps[0][0], 460)
+        self.assertGreater(taps[0][1], 600)
 
 
 if __name__ == "__main__":

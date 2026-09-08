@@ -70,7 +70,7 @@ class WalkActor(SafeActor):
             self._read_party(detect)
         elif self.party_ids:
             detect.set_party(self.party_ids)
-        if screen in SAFE_SCREENS:
+        if screen in SAFE_SCREENS or screen is Screen.UNKNOWN:
             return super().apply(screen, detect, streak)
         if self.tap is None:
             return Act(intended(screen), None)

@@ -1,4 +1,4 @@
-"""Safe SceneLoop actions: confirm, skip, wait. Nothing else taps."""
+"""Safe SceneLoop actions: confirm, skip, close, wait. Nothing else taps."""
 
 from __future__ import annotations
 
@@ -21,6 +21,14 @@ MOVIE_CENTER: Point = (640, 360)
 STORY_SWITCH_AFTER = 8
 DIALOG_STUCK_AFTER = 3
 
+# UNKNOWN is otherwise a dead end: the loop only waits until unknown_limit.
+# Wait out transitions first, then try one close-type button per cooldown.
+UNKNOWN_CLOSE_AFTER = 4
+UNKNOWN_CLOSE_COOLDOWN = 4
+# Looser than the probe threshold: a same-shaped button with a different
+# label scores ~0.06-0.07 against the crop (artifacts/raw/06b_dialog.png).
+UNKNOWN_CLOSE_THRESHOLD = 0.10
+
 
 @dataclass(frozen=True)
 class Act:
@@ -30,13 +38,20 @@ class Act:
 
 
 class SafeActor:
-    """Tap only DIALOG / STORY / MOVIE. All other screens return the intend name."""
+    """Tap DIALOG / STORY / MOVIE, plus a close-only escape on UNKNOWN.
+
+    Everything else returns the intend name and taps nothing.
+    """
 
     def __init__(self, tap: TapFn | None = None) -> None:
         self.tap = tap
 
     def apply(self, screen: Screen, detect: Detect, streak: int) -> Act:
-        if self.tap is None or screen not in SAFE_SCREENS:
+        if self.tap is None:
+            return Act(intended(screen), None)
+        if screen is Screen.UNKNOWN:
+            return self._unknown(detect, streak)
+        if screen not in SAFE_SCREENS:
             return Act(intended(screen), None)
         if screen is Screen.DIALOG:
             return self._dialog(detect)
@@ -70,3 +85,18 @@ class SafeActor:
         if streak >= STORY_SWITCH_AFTER:
             return self._press("movie_center", MOVIE_CENTER)
         return Act("wait", None)
+
+    def _unknown(self, detect: Detect, streak: int) -> Act:
+        """Wait out transitions, then try one close-type button per cooldown.
+
+        Never taps 是 / 确认 (any popup could be behind UNKNOWN) and never
+        taps a blind coordinate: a close template must actually match.
+        """
+        if streak < UNKNOWN_CLOSE_AFTER:
+            return Act("wait", None)
+        if (streak - UNKNOWN_CLOSE_AFTER) % UNKNOWN_CLOSE_COOLDOWN:
+            return Act("wait", None)
+        pos = detect.find_close(UNKNOWN_CLOSE_THRESHOLD)
+        if pos is None:
+            return Act("unknown_close_miss", None)
+        return self._press("unknown_close", pos)
