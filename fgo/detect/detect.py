@@ -1,0 +1,275 @@
+"""Detect: isXxx / findXxx on a 1280×720 BGR frame."""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+
+import numpy as np
+
+from fgo.const import LOGIC_SIZE
+from fgo.detect import battle as battle_vision
+from fgo.detect.probes import PROBES, PROBES_BY_NAME
+from fgo.detect.screens import SCREEN_PRIORITY, Screen
+from fgo.detect.template import Hit, Template, load_templates, match
+
+logger = logging.getLogger("fgo.detect")
+
+ScreenshotFn = Callable[[], np.ndarray]
+
+
+class Detect:
+    """One frame of probes. Missing templates (e.g. network) score as miss."""
+
+    screenshot: ScreenshotFn | None = None
+    _banks: dict[str, dict[str, Template]] = {}
+
+    def __init__(
+        self,
+        image: np.ndarray | None = None,
+        region: str = "CN",
+        screenshot: ScreenshotFn | None = None,
+    ) -> None:
+        grab = screenshot if screenshot is not None else type(self).screenshot
+        if image is None:
+            if grab is None:
+                raise ValueError("Detect needs an image or Detect.screenshot")
+            image = grab()
+        self.im = image
+        self.region = region.upper()
+        self._bank = self._load_bank(self.region)
+        self.party_ids: list[int] = []
+
+    @classmethod
+    def _load_bank(cls, region: str) -> dict[str, Template]:
+        cached = cls._banks.get(region)
+        if cached is not None:
+            return cached
+        bank = load_templates(region)
+        cls._banks[region] = bank
+        logger.info("templates region=%s count=%s", region, len(bank))
+        return bank
+
+    @classmethod
+    def clear_cache(cls) -> None:
+        cls._banks.clear()
+        from fgo.detect.portraits import clear_cache as clear_portraits
+
+        clear_portraits()
+
+    def inject(self, image: np.ndarray) -> Detect:
+        self.im = image
+        return self
+
+    def hit(self, name: str) -> Hit:
+        probe = PROBES_BY_NAME[name]
+        tmpl = self._bank.get(probe.template)
+        if tmpl is None:
+            return Hit(probe.name, 1.0, probe.threshold, None, None, missing=True)
+        found = match(self.im, tmpl, probe.rect, probe.threshold)
+        return Hit(probe.name, found.score, found.threshold, found.top_left, found.center)
+
+    def hits(self) -> dict[str, Hit]:
+        return {p.name: self.hit(p.name) for p in PROBES}
+
+    def _ok(self, name: str) -> bool:
+        return self.hit(name).found
+
+    def _center(self, name: str) -> tuple[int, int] | None:
+        hit = self.hit(name)
+        return hit.center if hit.found else None
+
+    def is_network(self) -> bool:
+        return self._ok("network")
+
+    def is_ap_empty(self) -> bool:
+        return self._ok("apple")
+
+    def is_dialog(self) -> bool:
+        return self._ok("confirm_yes")
+
+    def is_story(self) -> bool:
+        return self._ok("skip")
+
+    def is_movie(self) -> bool:
+        return False
+
+    def is_battle_skill(self) -> bool:
+        return self._ok("attack")
+
+    def is_battle_command(self) -> bool:
+        if self.is_battle_skill():
+            return False
+        return self._ok("arts") or self._ok("quick") or self._ok("buster")
+
+    def is_battle_anim(self) -> bool:
+        return False
+
+    def is_defeat(self) -> bool:
+        return self._ok("defeated")
+
+    def is_turn_begin(self) -> bool:
+        return self.is_battle_skill()
+
+    def get_stage(self) -> int:
+        return battle_vision.get_stage(self.im)
+
+    def get_stage_total(self) -> int:
+        return battle_vision.get_stage_total(self.im)
+
+    def set_party(self, ids: list[int] | tuple[int, ...] | None) -> Detect:
+        """Remember the formation queue so field / card search stay inside it."""
+        from fgo.detect.formation import occupied_ids
+
+        self.party_ids = occupied_ids(ids)
+        return self
+
+    def identify_party(self) -> list[int]:
+        from fgo.detect.formation import identify_party, occupied_ids
+
+        ids = identify_party(self.im, self.region)
+        occupied = occupied_ids(ids)
+        if occupied:
+            self.party_ids = occupied
+        return ids
+
+    def get_field_servant(self, pos: int) -> int:
+        return battle_vision.get_field_servant(
+            self.im, self._bank, pos, hint=self.party_ids or None
+        )
+
+    def is_servant_dead(self, pos: int) -> bool:
+        return battle_vision.is_servant_dead(self.im, self._bank, pos)
+
+    def is_skill_ready(self, servant: int, skill: int) -> bool:
+        return battle_vision.is_skill_ready(self.im, self._bank, servant, skill)
+
+    def get_field_servant_np(self, pos: int) -> int:
+        return battle_vision.get_field_servant_np(self.im, pos)
+
+    def get_field_servant_hp(self, pos: int) -> int:
+        return battle_vision.get_field_servant_hp(self.im, pos)
+
+    def get_enemy_hp(self, pos: int) -> int:
+        return battle_vision.get_enemy_hp(self.im, pos)
+
+    def get_enemy_np(self, pos: int) -> tuple[int, int]:
+        return battle_vision.get_enemy_np(self.im, self._bank, pos)
+
+    def is_hougu_ready(self) -> list[bool]:
+        return battle_vision.is_hougu_ready(self.im, self._bank)
+
+    def get_card_color(self) -> list[int]:
+        return battle_vision.get_card_color(self.im, self._bank)
+
+    def card_color_names(self) -> list[str]:
+        return battle_vision.card_color_names(self.get_card_color())
+
+    def is_card_sealed(self) -> list[bool]:
+        return battle_vision.is_card_sealed(self.im, self._bank)
+
+    def get_card_resist(self) -> list[int]:
+        return battle_vision.get_card_resist(self.im, self._bank)
+
+    def get_card_critical_rate(self) -> list[int]:
+        return battle_vision.get_card_critical_rate(self.im, self._bank)
+
+    def get_card_servant(self, hint: list[int]) -> list[int]:
+        from fgo.detect.formation import occupied_ids
+
+        merged = occupied_ids(list(hint or []) + list(self.party_ids))
+        return battle_vision.get_card_servant(self.im, self._bank, merged)
+
+    def is_servant_friend(self, pos: int) -> bool:
+        return battle_vision.is_servant_friend(self.im, self._bank, pos)
+
+    def is_result(self) -> bool:
+        return self._ok("result") or self._ok("result_drop")
+
+    def is_friend_request(self) -> bool:
+        return False
+
+    def is_support(self) -> bool:
+        return self._ok("support")
+
+    def is_formation(self) -> bool:
+        return self._ok("formation")
+
+    def is_quest_detail(self) -> bool:
+        return self._ok("quest")
+
+    def is_story_map(self) -> bool:
+        return self._ok("map")
+
+    def is_home(self) -> bool:
+        return self._ok("home")
+
+    def is_chapter_list(self) -> bool:
+        return self._ok("chapter_next")
+
+    def find_skip(self) -> tuple[int, int] | None:
+        return self._center("skip")
+
+    def find_confirm(self) -> tuple[int, int] | None:
+        return (
+            self._center("confirm_yes")
+            or self._center("confirm_exit")
+            or self._center("confirm_close")
+        )
+
+    def find_attack(self) -> tuple[int, int] | None:
+        return self._center("attack")
+
+    def find_start(self) -> tuple[int, int] | None:
+        return self._center("formation")
+
+    def find_chapter_next(self) -> tuple[int, int] | None:
+        return self._center("chapter_next")
+
+    def find_next_node(self) -> tuple[int, int] | None:
+        return self._center("next_node")
+
+    def find_quest(self) -> tuple[int, int] | None:
+        return self._center("quest")
+
+    def inspect(self) -> tuple[Screen, dict[str, Hit]]:
+        """One pass of every probe + the winning Screen. No side effects."""
+        hits = self.hits()
+        by_screen: dict[Screen, list[Hit]] = {}
+        for probe in PROBES:
+            if probe.screen is None:
+                continue
+            by_screen.setdefault(probe.screen, []).append(hits[probe.name])
+        for screen in SCREEN_PRIORITY:
+            if any(hit.found for hit in by_screen.get(screen, ())):
+                return screen, hits
+        return Screen.UNKNOWN, hits
+
+    def classify(self) -> Screen:
+        return self.inspect()[0]
+
+    def report(self) -> dict[str, object]:
+        screen, hits = self.inspect()
+        return {
+            "screen": screen.value,
+            "logic": LOGIC_SIZE,
+            "region": self.region,
+            "hits": {
+                name: {
+                    "found": hit.found,
+                    "score": round(hit.score, 4),
+                    "threshold": hit.threshold,
+                    "center": hit.center,
+                    "missing": hit.missing,
+                }
+                for name, hit in hits.items()
+            },
+        }
+
+
+def setup(device: object, region: str | None = None) -> None:
+    """Bind ``Detect.screenshot`` like FGO-py. ``region`` defaults to device.region."""
+    Detect.screenshot = device.screenshot  # type: ignore[attr-defined]
+    if region is None:
+        region = getattr(device, "region", "CN")
+    Detect._load_bank(str(region).upper())
