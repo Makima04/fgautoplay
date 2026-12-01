@@ -23,11 +23,12 @@ DIALOG_STUCK_AFTER = 3
 
 # UNKNOWN is otherwise a dead end: the loop only waits until unknown_limit.
 # Wait out transitions first, then try one close-type button per cooldown.
-UNKNOWN_CLOSE_AFTER = 4
+UNKNOWN_CLOSE_AFTER = 6
 UNKNOWN_CLOSE_COOLDOWN = 4
 # Looser than the probe threshold: a same-shaped button with a different
-# label scores ~0.06-0.07 against the crop (artifacts/raw/06b_dialog.png).
-UNKNOWN_CLOSE_THRESHOLD = 0.10
+# label scores ~0.06-0.07 against the crop (artifacts/raw/06b_dialog.png),
+# while non-dialog fade-in / HOME frames score >= 0.086.
+UNKNOWN_CLOSE_THRESHOLD = 0.08
 
 
 @dataclass(frozen=True)

@@ -1,0 +1,103 @@
+{
+  "war_id": 400,
+  "name": "奏章 序",
+  "long_name": "奏章 序",
+  "category": "main_story",
+  "quest_count": 2,
+  "quests": [
+    {
+      "quest_id": 4000000,
+      "name": "Ordeal Call 序",
+      "spot_name": "奏章序幕",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000199,
+      "name": "Ordeal Call　０",
+      "spot_name": "奏章序幕",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

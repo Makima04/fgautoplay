@@ -44,3 +44,16 @@ SCREEN_PRIORITY: tuple[Screen, ...] = (
     Screen.STORY_MAP,
     Screen.HOME,
 )
+
+# Screens the priority table names but that no probe can currently produce.
+# They stay in the enum and in the order above so the design table and the code
+# stay in lockstep; `tests/test_template_audit.py` fails if one of them ever
+# becomes reachable without this set being updated.
+UNIMPLEMENTED: frozenset[Screen] = frozenset(
+    {
+        Screen.NETWORK,  # no network.png template
+        Screen.MOVIE,  # no black-screen + skip probe
+        Screen.BATTLE_ANIM,  # no inter-scene black frame probe
+        Screen.FRIEND_REQUEST,  # no request-window probe
+    }
+)

@@ -1,0 +1,1180 @@
+{
+  "war_id": 306,
+  "name": "Lostbelt No.5",
+  "long_name": "Lostbelt No.5 星间都市山脉 奥林波斯",
+  "category": "main_story",
+  "quest_count": 28,
+  "quests": [
+    {
+      "quest_id": 3000601,
+      "name": "星间都市山脉奥林波斯",
+      "spot_name": "滑翔点",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000602,
+      "name": "奥林波斯的款待（前篇）",
+      "spot_name": "滑翔点",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 243483,
+          "enemy_hp": [
+            243483,
+            199577,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 3000603,
+      "name": "奥林波斯的款待（后篇）",
+      "spot_name": "星间都市西部",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 845170,
+          "enemy_hp": [
+            845170,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000604,
+      "name": "汝乃躬耕星辰之丰饶（Ⅰ）",
+      "spot_name": "破神同盟基地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000605,
+      "name": "汝乃躬耕星辰之丰饶（Ⅱ）",
+      "spot_name": "破神同盟基地",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 313605,
+          "enemy_hp": [
+            313605,
+            231795,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2
+        ],
+        "5": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 3000606,
+      "name": "汝乃躬耕星辰之丰饶（Ⅲ）",
+      "spot_name": "破神同盟基地",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 803584,
+          "enemy_hp": [
+            803584,
+            750012,
+            696439
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3
+        ],
+        "4": [
+          2,
+          3
+        ],
+        "5": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000607,
+      "name": "汝乃躬耕星辰之丰饶（Ⅳ）",
+      "spot_name": "星间都市南部",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 321433,
+          "enemy_hp": [
+            321433,
+            270540,
+            230360
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000608,
+      "name": "断章",
+      "spot_name": "空中庭园",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000609,
+      "name": "汝乃紊乱星辰之情欲（Ⅰ）",
+      "spot_name": "星间都市南部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000610,
+      "name": "汝乃紊乱星辰之情欲（Ⅱ）",
+      "spot_name": "破神同盟基地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000611,
+      "name": "汝乃紊乱星辰之情欲（Ⅲ）",
+      "spot_name": "破神同盟基地",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 218211,
+          "enemy_hp": [
+            218211,
+            108592,
+            104997
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000612,
+      "name": "搜寻／遭遇／赏玩",
+      "spot_name": "星间都市东部",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 236155,
+          "enemy_hp": [
+            236155,
+            214686,
+            193218
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000613,
+      "name": "汝乃紊乱星辰之情欲（Ⅳ）",
+      "spot_name": "星间都市东部",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 190890,
+          "enemy_hp": [
+            190890,
+            163620,
+            134975
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000614,
+      "name": "汝乃紊乱星辰之情欲（Ⅴ）",
+      "spot_name": "星间都市东部",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 0,
+          "max_hp": 0,
+          "enemy_hp": [
+            0,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 3000615,
+      "name": "众皆平等的灵魂们啊（Ⅰ）",
+      "spot_name": "星间都市东部",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 10,
+          "max_hp": 221112,
+          "enemy_hp": [
+            221112,
+            189525,
+            48916
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          10
+        ]
+      }
+    },
+    {
+      "quest_id": 3000616,
+      "name": "众皆平等的灵魂们啊（Ⅱ）",
+      "spot_name": "破神同盟基地",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 238576,
+          "enemy_hp": [
+            238576,
+            103588,
+            100908
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3000617,
+      "name": "众皆平等的灵魂们啊（Ⅲ）",
+      "spot_name": "大工房",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000618,
+      "name": "众皆平等的灵魂们啊（Ⅳ）",
+      "spot_name": "大工房",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 429590,
+          "enemy_hp": [
+            429590,
+            341145,
+            277970
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000619,
+      "name": "吾乃撕裂星辰之雷霆（Ⅰ）",
+      "spot_name": "大工房",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 75322,
+          "enemy_hp": [
+            75322,
+            60143,
+            58152
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 148111,
+          "enemy_hp": [
+            148111,
+            63762,
+            62152
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          0
+        ],
+        "4": [
+          3,
+          3
+        ],
+        "5": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000620,
+      "name": "吾乃撕裂星辰之雷霆（Ⅱ）",
+      "spot_name": "祭坛街",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 47966,
+          "enemy_hp": [
+            47966,
+            33441,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 61012,
+          "enemy_hp": [
+            61012,
+            40363,
+            39291
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 5,
+          "max_hp": 113261,
+          "enemy_hp": [
+            113261,
+            78303,
+            51751
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 3000621,
+      "name": "吾乃撕裂星辰之雷霆（Ⅲ）",
+      "spot_name": "空中庭园",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 355164,
+          "enemy_hp": [
+            355164,
+            216895,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          6
+        ],
+        "3": [
+          2,
+          3
+        ],
+        "4": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000622,
+      "name": "吾乃撕裂星辰之雷霆（Ⅳ）",
+      "spot_name": "大祭坛",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 5,
+          "max_hp": 652094,
+          "enemy_hp": [
+            652094,
+            597753,
+            543412
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "3": [
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 3000623,
+      "name": "虚空",
+      "spot_name": "大祭坛",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000624,
+      "name": "击坠神明之日",
+      "spot_name": "大祭坛",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 338100,
+          "enemy_hp": [
+            338100,
+            271950,
+            205800
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          6
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000625,
+      "name": "降临",
+      "spot_name": "离宫",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000626,
+      "name": "那并非与生俱来之物",
+      "spot_name": "离宫",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000627,
+      "name": "有朝一日，于彼方",
+      "spot_name": "离宫",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 293296,
+          "enemy_hp": [
+            293296,
+            235912,
+            178528
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000628,
+      "name": "未竟的旅途",
+      "spot_name": "都市山脉·上空",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

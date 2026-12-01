@@ -11,8 +11,9 @@ import numpy as np
 
 from fgo.detect import Detect, Hit, Screen
 from fgo.detect.probes import PROBES
+from fgo.device.exceptions import DeviceError
 from fgo.scene.actions import DIALOG_STUCK_AFTER, SafeActor, TapFn
-from fgo.scene.battle import BattleActor
+from fgo.scene.battle import MAX_BATTLE_TURNS, BattleActor
 from fgo.scene.policy import intended, stop_reason
 from fgo.scene.walk import SwipeFn
 
@@ -20,9 +21,11 @@ logger = logging.getLogger("fgo.scene")
 
 TICK_INTERVAL = 0.45
 UNKNOWN_LIMIT = 20
+DEVICE_ERROR_LIMIT = 3
 
 ScreenshotFn = Callable[[], np.ndarray]
 DumpFn = Callable[[np.ndarray, str], None]
+RecoverFn = Callable[[], object]
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,9 @@ class SceneLoop:
         tap: TapFn | None = None,
         swipe: SwipeFn | None = None,
         actor: SafeActor | None = None,
+        max_turns: int | None = MAX_BATTLE_TURNS,
+        recover: RecoverFn | None = None,
+        device_error_limit: int = DEVICE_ERROR_LIMIT,
     ) -> None:
         self.screenshot = screenshot
         self.region = region.upper()
@@ -60,10 +66,12 @@ class SceneLoop:
         self.unknown_limit = unknown_limit
         self.dump = dump
         self.honor_stop = honor_stop
+        self.recover = recover
+        self.device_error_limit = max(1, int(device_error_limit))
         if actor is not None:
             self.actor = actor
         elif tap is not None or swipe is not None:
-            self.actor = BattleActor(tap, swipe)
+            self.actor = BattleActor(tap, swipe, max_turns=max_turns)
         else:
             self.actor = SafeActor(None)
         self.n = 0
@@ -71,12 +79,17 @@ class SceneLoop:
         self.streak = 0
         self.unknown_streak = 0
         self.stuck = 0
+        self.device_errors = 0
         self._detect: Detect | None = None
         self._last_image: np.ndarray | None = None
 
     def tick(self) -> Tick:
         t0 = time.monotonic()
-        image = self.screenshot()
+        try:
+            image = self.screenshot()
+        except DeviceError as exc:
+            return self._handle_device_error(exc, t0)
+        self.device_errors = 0
         self._last_image = image
         detect = self._bind(image)
         screen, hits = detect.inspect()
@@ -99,7 +112,10 @@ class SceneLoop:
         act_name = intended(screen)
         tap_pos = None
         if reason is None:
-            act = self.actor.apply(screen, detect, self.streak)
+            try:
+                act = self.actor.apply(screen, detect, self.streak)
+            except DeviceError as exc:
+                return self._handle_device_error(exc, t0, already_counted=True)
             act_name = act.name
             tap_pos = act.pos
             if self.honor_stop and act.stop:
@@ -132,6 +148,47 @@ class SceneLoop:
         if reason and self.dump is not None and self._last_image is not None:
             self.dump(self._last_image, reason)
         return result
+
+    def _handle_device_error(
+        self,
+        exc: DeviceError,
+        t0: float,
+        *,
+        already_counted: bool = False,
+    ) -> Tick:
+        if not already_counted:
+            self.n += 1
+        self.device_errors += 1
+        logger.warning(
+            "device error (%s/%s): %s",
+            self.device_errors,
+            self.device_error_limit,
+            exc,
+        )
+        reason: str | None = None
+        act_name = "device_recover"
+        if self.device_errors >= self.device_error_limit:
+            act_name = "device_error"
+            if self.honor_stop:
+                reason = "device_error"
+        elif self.recover is not None:
+            try:
+                self.recover()
+            except Exception as rec_exc:  # noqa: BLE001
+                logger.warning("device recover failed: %s", rec_exc)
+        elapsed_ms = (time.monotonic() - t0) * 1000
+        return Tick(
+            n=self.n,
+            screen=Screen.UNKNOWN,
+            streak=self.streak,
+            intend="wait",
+            act=act_name,
+            tap=None,
+            score=None,
+            elapsed_ms=elapsed_ms,
+            stop=reason,
+            stuck=self.stuck,
+        )
 
     def run(self, ticks: int | None = None, seconds: float | None = None) -> Tick:
         """Loop until stop / tick cap / time cap. Returns the last Tick."""
@@ -166,7 +223,7 @@ class SceneLoop:
 def _winner(screen: Screen, hits: dict[str, Hit]) -> Hit | None:
     for probe in PROBES:
         if probe.screen is screen:
-            hit = hits[probe.name]
-            if hit.found:
+            hit = hits.get(probe.name)
+            if hit is not None and hit.found:
                 return hit
     return None

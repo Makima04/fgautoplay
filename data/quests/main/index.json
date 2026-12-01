@@ -1,0 +1,211 @@
+{
+  "category": "main_story",
+  "chapter_count": 29,
+  "total_quests": 567,
+  "total_battle_phases": 1751,
+  "chapters": [
+    {
+      "war_id": 100,
+      "name": "特异点F",
+      "long_name": "特异点F 燃烧污染都市 冬木",
+      "quest_count": 12,
+      "file": "0100_特异点F.json"
+    },
+    {
+      "war_id": 101,
+      "name": "第一特异点",
+      "long_name": "第一特异点 邪龙百年战争 奥尔良",
+      "quest_count": 15,
+      "file": "0101_第一特异点.json"
+    },
+    {
+      "war_id": 102,
+      "name": "第二特异点",
+      "long_name": "第二特异点 永续疯狂帝国 七丘之城",
+      "quest_count": 15,
+      "file": "0102_第二特异点.json"
+    },
+    {
+      "war_id": 103,
+      "name": "第三特异点",
+      "long_name": "第三特异点 封锁终局四海 俄刻阿诺斯",
+      "quest_count": 14,
+      "file": "0103_第三特异点.json"
+    },
+    {
+      "war_id": 104,
+      "name": "第四特异点",
+      "long_name": "第四特异点 死界魔雾都市 伦敦",
+      "quest_count": 13,
+      "file": "0104_第四特异点.json"
+    },
+    {
+      "war_id": 105,
+      "name": "第五特异点",
+      "long_name": "第五特异点 北美神话大战 合众为一",
+      "quest_count": 22,
+      "file": "0105_第五特异点.json"
+    },
+    {
+      "war_id": 106,
+      "name": "第六特异点",
+      "long_name": "第六特异点 神圣圆桌领域 卡美洛",
+      "quest_count": 32,
+      "file": "0106_第六特异点.json"
+    },
+    {
+      "war_id": 107,
+      "name": "第七特异点",
+      "long_name": "第七特异点 绝对魔兽战线 巴比伦尼亚",
+      "quest_count": 22,
+      "file": "0107_第七特异点.json"
+    },
+    {
+      "war_id": 201,
+      "name": "亚种特异点Ⅰ",
+      "long_name": "亚种特异点Ⅰ 恶性隔绝魔境 新宿",
+      "quest_count": 18,
+      "file": "0201_亚种特异点Ⅰ.json"
+    },
+    {
+      "war_id": 202,
+      "name": "亚种特异点Ⅱ",
+      "long_name": "亚种特异点Ⅱ 传承地底世界 雅戈泰",
+      "quest_count": 17,
+      "file": "0202_亚种特异点Ⅱ.json"
+    },
+    {
+      "war_id": 203,
+      "name": "亚种平行世界",
+      "long_name": "亚种平行世界 尸山血河舞台 下总国",
+      "quest_count": 18,
+      "file": "0203_亚种平行世界.json"
+    },
+    {
+      "war_id": 204,
+      "name": "亚种特异点Ⅳ",
+      "long_name": "亚种特异点Ⅳ 禁忌降临庭园 塞勒姆",
+      "quest_count": 11,
+      "file": "0204_亚种特异点Ⅳ.json"
+    },
+    {
+      "war_id": 300,
+      "name": "序／2018年 12月26日",
+      "long_name": "序／2018年 12月26日",
+      "quest_count": 8,
+      "file": "0300_序／2018年_12月26日.json"
+    },
+    {
+      "war_id": 301,
+      "name": "Lostbelt No.1",
+      "long_name": "Lostbelt No.1 永久冻土帝国 阿纳斯塔西娅",
+      "quest_count": 26,
+      "file": "0301_Lostbelt_No.1.json"
+    },
+    {
+      "war_id": 302,
+      "name": "Lostbelt No.2",
+      "long_name": "Lostbelt No.2 无间冰焰世纪 诸神黄昏",
+      "quest_count": 19,
+      "file": "0302_Lostbelt_No.2.json"
+    },
+    {
+      "war_id": 303,
+      "name": "Lostbelt No.3",
+      "long_name": "Lostbelt No.3 人智统合真国 SIN",
+      "quest_count": 21,
+      "file": "0303_Lostbelt_No.3.json"
+    },
+    {
+      "war_id": 304,
+      "name": "Lostbelt No.4",
+      "long_name": "Lostbelt No.4 创世灭亡轮回 由伽·刹多罗",
+      "quest_count": 21,
+      "file": "0304_Lostbelt_No.4.json"
+    },
+    {
+      "war_id": 305,
+      "name": "Lostbelt No.5",
+      "long_name": "Lostbelt No.5 神代巨神海洋 亚特兰蒂斯",
+      "quest_count": 33,
+      "file": "0305_Lostbelt_No.5.json"
+    },
+    {
+      "war_id": 306,
+      "name": "Lostbelt No.5",
+      "long_name": "Lostbelt No.5 星间都市山脉 奥林波斯",
+      "quest_count": 28,
+      "file": "0306_Lostbelt_No.5.json"
+    },
+    {
+      "war_id": 307,
+      "name": "-",
+      "long_name": "地狱界曼荼罗 平安京",
+      "quest_count": 17,
+      "file": "0307_-.json"
+    },
+    {
+      "war_id": 308,
+      "name": "Lostbelt No.6",
+      "long_name": "Lostbelt No.6 妖精圆桌领域 阿瓦隆·勒·菲",
+      "quest_count": 44,
+      "file": "0308_Lostbelt_No.6.json"
+    },
+    {
+      "war_id": 309,
+      "name": "非灵长生存圈",
+      "long_name": "非灵长生存圈 通古斯卡·圣域",
+      "quest_count": 2,
+      "file": "0309_非灵长生存圈.json"
+    },
+    {
+      "war_id": 310,
+      "name": "-",
+      "long_name": "死想显现界域 Traum",
+      "quest_count": 26,
+      "file": "0310_-.json"
+    },
+    {
+      "war_id": 400,
+      "name": "奏章 序",
+      "long_name": "奏章 序",
+      "quest_count": 2,
+      "file": "0400_奏章_序.json"
+    },
+    {
+      "war_id": 401,
+      "name": "-",
+      "long_name": "Ordeal Call",
+      "quest_count": 2,
+      "file": "0401_-.json"
+    },
+    {
+      "war_id": 402,
+      "name": "奏章Ⅰ",
+      "long_name": "奏章Ⅰ 虚数罗针内界 平面之月",
+      "quest_count": 18,
+      "file": "0402_奏章Ⅰ.json"
+    },
+    {
+      "war_id": 403,
+      "name": "奏章Ⅱ",
+      "long_name": "奏章Ⅱ 不可逆废弃孔 伊底",
+      "quest_count": 26,
+      "file": "0403_奏章Ⅱ.json"
+    },
+    {
+      "war_id": 404,
+      "name": "奏章Ⅲ",
+      "long_name": "奏章Ⅲ 新灵长后继战 原型肇始",
+      "quest_count": 26,
+      "file": "0404_奏章Ⅲ.json"
+    },
+    {
+      "war_id": 405,
+      "name": "奏章Ⅳ",
+      "long_name": "奏章Ⅳ 人类裁决法庭 三位一体·梅塔特洛尼俄斯",
+      "quest_count": 39,
+      "file": "0405_奏章Ⅳ.json"
+    }
+  ]
+}

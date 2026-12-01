@@ -1,0 +1,794 @@
+{
+  "war_id": 103,
+  "name": "第三特异点",
+  "long_name": "第三特异点 封锁终局四海 俄刻阿诺斯",
+  "category": "main_story",
+  "quest_count": 14,
+  "quests": [
+    {
+      "quest_id": 1000301,
+      "name": "迦勒底海盗",
+      "spot_name": "海盗船",
+      "quest_type": "main",
+      "recommend_lv": 25,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 2744,
+          "enemy_hp": [
+            2744,
+            2744,
+            2744
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 3232,
+          "enemy_hp": [
+            3232,
+            3232,
+            3232
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 7200,
+          "enemy_hp": [
+            7200,
+            3060,
+            3060
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000302,
+      "name": "开拓行星的海盗女王",
+      "spot_name": "海盗岛",
+      "quest_type": "main",
+      "recommend_lv": 25,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 114066,
+          "enemy_hp": [
+            114066,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000303,
+      "name": "幽灵船与新岛",
+      "spot_name": "王者的居岛",
+      "quest_type": "main",
+      "recommend_lv": 28,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 4242,
+          "enemy_hp": [
+            4242,
+            4242,
+            4242
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 126920,
+          "enemy_hp": [
+            126920,
+            19998,
+            19998
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          2
+        ],
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000304,
+      "name": "雷光与女神",
+      "spot_name": "地图上标记的岛",
+      "quest_type": "main",
+      "recommend_lv": 28,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 146992,
+          "enemy_hp": [
+            146992,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0,
+          0,
+          0
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          2,
+          3,
+          3
+        ],
+        "4": [
+          2,
+          3,
+          1
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000305,
+      "name": "黑胡子惨状",
+      "spot_name": "潮眼之海",
+      "quest_type": "main",
+      "recommend_lv": 30,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 13524,
+          "enemy_hp": [
+            13524,
+            3528,
+            3528
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 152251,
+          "enemy_hp": [
+            152251,
+            12936,
+            12936
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          2,
+          2,
+          3
+        ],
+        "4": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000306,
+      "name": "三星的猎手",
+      "spot_name": "翼龙之岛",
+      "quest_type": "main",
+      "recommend_lv": 30,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 11126,
+          "enemy_hp": [
+            11126,
+            11126,
+            11126
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 126748,
+          "enemy_hp": [
+            126748,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          2,
+          3,
+          2
+        ],
+        "4": [
+          2,
+          3
+        ],
+        "5": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000307,
+      "name": "向安妮女王的复仇",
+      "spot_name": "潮眼之海",
+      "quest_type": "main",
+      "recommend_lv": 30,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 22410,
+          "enemy_hp": [
+            22410,
+            4312,
+            4312
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 14580,
+          "enemy_hp": [
+            14580,
+            9696,
+            9696
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          3
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000308,
+      "name": "激战",
+      "spot_name": "潮眼之海",
+      "quest_type": "main",
+      "recommend_lv": 32,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3636,
+          "enemy_hp": [
+            3636,
+            3636,
+            3636
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 168380,
+          "enemy_hp": [
+            168380,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000309,
+      "name": "追踪帅哥",
+      "spot_name": "暴风雨海域",
+      "quest_type": "main",
+      "recommend_lv": 32,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3838,
+          "enemy_hp": [
+            3838,
+            3838,
+            3838
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 173378,
+          "enemy_hp": [
+            173378,
+            9696,
+            9696
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          2
+        ],
+        "2": [
+          3,
+          2,
+          2
+        ],
+        "3": [
+          3,
+          3,
+          2
+        ],
+        "4": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000310,
+      "name": "世界最古老的海盗船",
+      "spot_name": "暴风雨海域",
+      "quest_type": "main",
+      "recommend_lv": 35,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 7944,
+          "enemy_hp": [
+            7944,
+            7944,
+            7944
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 9049,
+          "enemy_hp": [
+            9049,
+            9049,
+            9049
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 124382,
+          "enemy_hp": [
+            124382,
+            23603,
+            23603
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          1
+        ],
+        "2": [
+          3,
+          2,
+          2
+        ],
+        "3": [
+          2,
+          3,
+          3
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ],
+        "5": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000311,
+      "name": "遗失的圣柜",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 35,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 20576,
+          "enemy_hp": [
+            20576,
+            8447,
+            8447
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 51983,
+          "enemy_hp": [
+            51983,
+            10721,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          2
+        ],
+        "3": [
+          3,
+          2
+        ],
+        "4": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000312,
+      "name": "打倒赫拉克勒斯",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 35,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12700,
+          "enemy_hp": [
+            12700,
+            12700,
+            12700
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 34992,
+          "enemy_hp": [
+            34992,
+            34992,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 54432,
+          "enemy_hp": [
+            54432,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000313,
+      "name": "全额胜负",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 38,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 6666,
+          "enemy_hp": [
+            6666,
+            6666,
+            6468
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 239088,
+          "enemy_hp": [
+            239088,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000314,
+      "name": "星之开拓者",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 40,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 232900,
+          "enemy_hp": [
+            232900,
+            120864,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          2,
+          2
+        ],
+        "3": [
+          2
+        ]
+      }
+    }
+  ]
+}

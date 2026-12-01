@@ -1,0 +1,730 @@
+{
+  "war_id": 307,
+  "name": "-",
+  "long_name": "地狱界曼荼罗 平安京",
+  "category": "main_story",
+  "quest_count": 17,
+  "quests": [
+    {
+      "quest_id": 3000700,
+      "name": "序幕",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000701,
+      "name": "第一幕 宽弘五年，平安京",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 102523,
+          "enemy_hp": [
+            102523,
+            58936,
+            54111
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 217135,
+          "enemy_hp": [
+            217135,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3
+        ],
+        "4": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3000702,
+      "name": "第二幕 平安武者",
+      "spot_name": "七条二坊",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 101,
+          "max_hp": 298512,
+          "enemy_hp": [
+            298512,
+            245028,
+            64886
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4
+        ],
+        "3": [
+          101
+        ]
+      }
+    },
+    {
+      "quest_id": 3000703,
+      "name": "第三幕 天览圣杯战争",
+      "spot_name": "六条大路",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 78342,
+          "enemy_hp": [
+            78342,
+            73214,
+            55856
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 224728,
+          "enemy_hp": [
+            224728,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3
+        ],
+        "4": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3000704,
+      "name": "第四幕 钢日记（前篇）",
+      "spot_name": "贵族宅邸",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 10,
+          "max_hp": 303815,
+          "enemy_hp": [
+            303815,
+            38407,
+            37462
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          0,
+          0
+        ],
+        "5": [
+          10
+        ]
+      }
+    },
+    {
+      "quest_id": 3000705,
+      "name": "第五幕 钢日记（后篇）",
+      "spot_name": "贵族宅邸",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 315375,
+          "enemy_hp": [
+            315375,
+            232442,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          102
+        ]
+      }
+    },
+    {
+      "quest_id": 3000706,
+      "name": "第六幕 友与子（前篇）",
+      "spot_name": "贵族宅邸",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 379068,
+          "enemy_hp": [
+            379068,
+            261647,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2
+        ],
+        "3": [
+          2,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000707,
+      "name": "第七幕 友与子（后篇）",
+      "spot_name": "赖光的宅邸",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 22256,
+          "enemy_hp": [
+            22256,
+            9618,
+            9204
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 25533,
+          "enemy_hp": [
+            25533,
+            23843,
+            19617
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 269912,
+          "enemy_hp": [
+            269912,
+            186485,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 3000708,
+      "name": "第八幕 源氏会议",
+      "spot_name": "赖光的宅邸",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 248760,
+          "enemy_hp": [
+            248760,
+            136818,
+            127186
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 3000709,
+      "name": "第九幕 岁杀豹尾（前篇）",
+      "spot_name": "赖光的宅邸",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 26567,
+          "enemy_hp": [
+            26567,
+            25227,
+            19129
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 57056,
+          "enemy_hp": [
+            57056,
+            53762,
+            27237
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 259493,
+          "enemy_hp": [
+            259493,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3000710,
+      "name": "第十幕 岁杀豹尾（后篇）",
+      "spot_name": "朱雀大路",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 254562,
+          "enemy_hp": [
+            254562,
+            207936,
+            202437
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          14
+        ],
+        "2": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000711,
+      "name": "第十一幕 源氏杀手（前篇）",
+      "spot_name": "朱雀大路",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 290415,
+          "enemy_hp": [
+            290415,
+            269169,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          14
+        ],
+        "3": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000712,
+      "name": "第十二幕 源氏杀手（后篇）",
+      "spot_name": "五条大桥",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 454387,
+          "enemy_hp": [
+            454387,
+            327159,
+            250821
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6
+        ],
+        "2": [
+          7
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000713,
+      "name": "第十三幕 灾害之龙／神",
+      "spot_name": "大江山",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 539920,
+          "enemy_hp": [
+            539920,
+            404940,
+            296956
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000714,
+      "name": "第十四幕 罗刹王·骷髅乌帽子芦屋道满",
+      "spot_name": "朱雀大路",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 162102,
+          "enemy_hp": [
+            162102,
+            124261,
+            115207
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 3000715,
+      "name": "第十五幕 ——坂田金时，在此",
+      "spot_name": "朱雀门",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 603359,
+          "enemy_hp": [
+            603359,
+            351393,
+            301679
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000716,
+      "name": "终幕 功名昨日古战场，一枕梦黄粱",
+      "spot_name": "赖光的宅邸",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

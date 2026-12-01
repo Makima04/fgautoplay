@@ -1,0 +1,729 @@
+{
+  "war_id": 201,
+  "name": "亚种特异点Ⅰ",
+  "long_name": "亚种特异点Ⅰ 恶性隔绝魔境 新宿",
+  "category": "main_story",
+  "quest_count": 18,
+  "quests": [
+    {
+      "quest_id": 2000101,
+      "name": "着陆特异点",
+      "spot_name": "代代木二丁目",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 17730,
+          "enemy_hp": [
+            17730,
+            17730,
+            17730
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 61083,
+          "enemy_hp": [
+            61083,
+            36686,
+            36686
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000102,
+      "name": "世纪末陷阱",
+      "spot_name": "后巷",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 17186,
+          "enemy_hp": [
+            17186,
+            17186,
+            17186
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 34005,
+          "enemy_hp": [
+            34005,
+            34005,
+            34005
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 128553,
+          "enemy_hp": [
+            128553,
+            108249,
+            108249
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000103,
+      "name": "国道蹂躏怪物",
+      "spot_name": "国道20号",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 0,
+          "max_hp": 0,
+          "enemy_hp": [
+            0,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 2000104,
+      "name": "新宿迷宫",
+      "spot_name": "居所",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 9,
+          "max_hp": 83679,
+          "enemy_hp": [
+            83679,
+            83679,
+            83679
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          9
+        ]
+      }
+    },
+    {
+      "quest_id": 2000105,
+      "name": "黑圣女焰火轮",
+      "spot_name": "新宿四丁目",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 11260,
+          "enemy_hp": [
+            11260,
+            10835,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 27897,
+          "enemy_hp": [
+            27897,
+            26975,
+            26975
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 101598,
+          "enemy_hp": [
+            101598,
+            53138,
+            53138
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000106,
+      "name": "对狼包围网",
+      "spot_name": "新宿四丁目",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 405498,
+          "enemy_hp": [
+            405498,
+            213420,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2
+        ],
+        "2": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000107,
+      "name": "解体花腔歌手",
+      "spot_name": "居所",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 154263,
+          "enemy_hp": [
+            154263,
+            108249,
+            108249
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000108,
+      "name": "女帝克里斯蒂娜",
+      "spot_name": "歌舞伎町",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 196328,
+          "enemy_hp": [
+            196328,
+            179766,
+            153610
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          9
+        ],
+        "2": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 2000109,
+      "name": "变化自如流浪者",
+      "spot_name": "居所",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 505536,
+          "enemy_hp": [
+            505536,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000110,
+      "name": "监狱大逃脱",
+      "spot_name": "枪身塔",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 85337,
+          "enemy_hp": [
+            85337,
+            36655,
+            36655
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 333370,
+          "enemy_hp": [
+            333370,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          1
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000111,
+      "name": "名侦探潜入",
+      "spot_name": "居所",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 10790,
+          "enemy_hp": [
+            10790,
+            10790,
+            10790
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 31256,
+          "enemy_hp": [
+            31256,
+            13390,
+            13390
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 81547,
+          "enemy_hp": [
+            81547,
+            64949,
+            64949
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000112,
+      "name": "华丽舞蹈",
+      "spot_name": "舞会会场",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 26976,
+          "enemy_hp": [
+            26976,
+            17273,
+            17273
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 447753,
+          "enemy_hp": [
+            447753,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          6,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000113,
+      "name": "狼王回归",
+      "spot_name": "舞会会场",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 397960,
+          "enemy_hp": [
+            397960,
+            298470,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000114,
+      "name": "思乡情结",
+      "spot_name": "国道20号",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 396072,
+          "enemy_hp": [
+            396072,
+            220040,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000115,
+      "name": "新宿飞翔",
+      "spot_name": "居所",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 202,
+          "max_hp": 514748,
+          "enemy_hp": [
+            514748,
+            514748,
+            41839
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          202
+        ]
+      }
+    },
+    {
+      "quest_id": 2000116,
+      "name": "枪身塔之战",
+      "spot_name": "塔下层",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 26976,
+          "enemy_hp": [
+            26976,
+            10363,
+            10363
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 37423,
+          "enemy_hp": [
+            37423,
+            37423,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 375953,
+          "enemy_hp": [
+            375953,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1,
+          1,
+          1
+        ],
+        "4": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000117,
+      "name": "残忍真相",
+      "spot_name": "塔顶楼",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 547400,
+          "enemy_hp": [
+            547400,
+            177905,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 2000118,
+      "name": "名侦探的名推理",
+      "spot_name": "塔顶楼",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 5,
+          "max_hp": 218960,
+          "enemy_hp": [
+            218960,
+            177905,
+            173988
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ]
+      }
+    }
+  ]
+}

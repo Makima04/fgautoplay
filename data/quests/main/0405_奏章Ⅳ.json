@@ -1,0 +1,1571 @@
+{
+  "war_id": 405,
+  "name": "奏章Ⅳ",
+  "long_name": "奏章Ⅳ 人类裁决法庭 三位一体·梅塔特洛尼俄斯",
+  "category": "main_story",
+  "quest_count": 39,
+  "quests": [
+    {
+      "quest_id": 4000500,
+      "name": "迎接审判之刻",
+      "spot_name": "",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000501,
+      "name": "人类裁决法庭",
+      "spot_name": "大法庭",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 366300,
+          "enemy_hp": [
+            366300,
+            329670,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          7
+        ],
+        "2": [
+          10
+        ],
+        "3": [
+          4
+        ],
+        "4": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 4000502,
+      "name": "欢迎来到『格拉纳托』",
+      "spot_name": "色欲区",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 72064,
+          "enemy_hp": [
+            72064,
+            70786,
+            36858
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 4000503,
+      "name": "221B侦探事务所",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 385565,
+          "enemy_hp": [
+            385565,
+            60706,
+            56721
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000504,
+      "name": "罪人们的委托（前篇）",
+      "spot_name": "暴食区",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000505,
+      "name": "罪人们的委托（后篇）",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 72270,
+          "enemy_hp": [
+            72270,
+            42955,
+            41872
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 105300,
+          "enemy_hp": [
+            105300,
+            90684,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 130434,
+          "enemy_hp": [
+            130434,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000506,
+      "name": "超越之大天使",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000507,
+      "name": "止步途中，委身梦境",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 284858,
+          "enemy_hp": [
+            284858,
+            242129,
+            202534
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          18
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000508,
+      "name": "致一个月后的你们",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 605880,
+          "enemy_hp": [
+            605880,
+            495720,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 4000509,
+      "name": "于是踏上漫长的赎罪之旅",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 5,
+          "max_hp": 213643,
+          "enemy_hp": [
+            213643,
+            213643,
+            156832
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 4000510,
+      "name": "爱诱发欲望",
+      "spot_name": "炼狱的边境",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 430649,
+          "enemy_hp": [
+            430649,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          2,
+          3
+        ],
+        "4": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000511,
+      "name": "饥饿诱发罪孽",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 557095,
+          "enemy_hp": [
+            557095,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0,
+          0,
+          0
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000512,
+      "name": "贪婪招致破灭",
+      "spot_name": "贪婪圈的荒地",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 451220,
+          "enemy_hp": [
+            451220,
+            360976,
+            12892
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 4000513,
+      "name": "地狱施财",
+      "spot_name": "贪婪圈的要塞",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 534108,
+          "enemy_hp": [
+            534108,
+            354227,
+            249066
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000514,
+      "name": "美哺育爱",
+      "spot_name": "阿刻戎河",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 225844,
+          "enemy_hp": [
+            225844,
+            202834,
+            192624
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000515,
+      "name": "女教皇知晓天真无邪之罪",
+      "spot_name": "暴食圈的荒地",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 56301,
+          "enemy_hp": [
+            56301,
+            22850,
+            22431
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 120053,
+          "enemy_hp": [
+            120053,
+            75232,
+            73688
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 386891,
+          "enemy_hp": [
+            386891,
+            184041,
+            147959
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4,
+          2
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000516,
+      "name": "温和培养牵绊",
+      "spot_name": "贪婪圈的荒地",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 28241,
+          "enemy_hp": [
+            28241,
+            27484,
+            16550
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 42231,
+          "enemy_hp": [
+            42231,
+            40849,
+            16906
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 6,
+          "max_hp": 189699,
+          "enemy_hp": [
+            189699,
+            42231,
+            28241
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          3,
+          3,
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 4000517,
+      "name": "天之使者宣告死亡",
+      "spot_name": "无人的荒地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 14,
+          "max_hp": 544753,
+          "enemy_hp": [
+            544753,
+            406088,
+            203044
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          6
+        ],
+        "4": [
+          14
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000518,
+      "name": "出发，前往地狱之底",
+      "spot_name": "罪人的战场",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 324011,
+          "enemy_hp": [
+            324011,
+            225037,
+            206496
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          6
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000519,
+      "name": "世界尽头",
+      "spot_name": "永恒的冰狱",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 1514700,
+          "enemy_hp": [
+            1514700,
+            1005210,
+            702270
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          4
+        ],
+        "3": [
+          4
+        ],
+        "4": [
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 4000520,
+      "name": "欢迎来到地狱，玛修·基列莱特",
+      "spot_name": "『白』之世界",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 476384,
+          "enemy_hp": [
+            476384,
+            416836,
+            308739
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3,
+          7
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000521,
+      "name": "闪耀的工匠们",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 403486,
+          "enemy_hp": [
+            403486,
+            393297,
+            350375
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          9
+        ],
+        "2": [
+          6
+        ],
+        "3": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 4000522,
+      "name": "你该作何选择？",
+      "spot_name": "『白』之世界",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 910350,
+          "enemy_hp": [
+            910350,
+            708772,
+            403155
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          4
+        ],
+        "3": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 4000523,
+      "name": "你为何要手执盾牌",
+      "spot_name": "『白』之世界",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 9,
+          "max_hp": 1514700,
+          "enemy_hp": [
+            1514700,
+            1259955,
+            853740
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4,
+          3
+        ],
+        "2": [
+          4,
+          4
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          5
+        ],
+        "6": [
+          9
+        ]
+      }
+    },
+    {
+      "quest_id": 4000524,
+      "name": "愿其终有一日成为能守护一切的力量",
+      "spot_name": "『白』之世界",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 1514700,
+          "enemy_hp": [
+            1514700,
+            1005210,
+            702270
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 4000525,
+      "name": "呈上有能力拯救世界的证明",
+      "spot_name": "大法庭",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000526,
+      "name": "白狼啊，就此别过",
+      "spot_name": "大法庭",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000527,
+      "name": "风暴之女",
+      "spot_name": "大法庭",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 1514700,
+          "enemy_hp": [
+            1514700,
+            1005210,
+            702270
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4
+        ],
+        "2": [
+          5
+        ],
+        "4": [
+          2
+        ],
+        "5": [
+          3
+        ],
+        "6": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000528,
+      "name": "诀别之时",
+      "spot_name": "天堂",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 17,
+          "max_hp": 1616140,
+          "enemy_hp": [
+            1616140,
+            1021570,
+            408180
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          17
+        ]
+      }
+    },
+    {
+      "quest_id": 4000529,
+      "name": "尾声",
+      "spot_name": "",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000551,
+      "name": "阿育王的委托",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 10,
+          "max_hp": 46414,
+          "enemy_hp": [
+            46414,
+            45688,
+            27628
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          10
+        ]
+      }
+    },
+    {
+      "quest_id": 4000552,
+      "name": "天草四郎的委托",
+      "spot_name": "格拉纳托",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 247283,
+          "enemy_hp": [
+            247283,
+            214276,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 4000571,
+      "name": "欢迎来到『格拉纳托』",
+      "spot_name": "色欲区",
+      "quest_type": "main",
+      "recommend_lv": 71,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 72064,
+          "enemy_hp": [
+            72064,
+            70786,
+            36858
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 4000572,
+      "name": "美哺育爱",
+      "spot_name": "阿刻戎河",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 53456,
+          "enemy_hp": [
+            53456,
+            52337,
+            51319
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 138420,
+          "enemy_hp": [
+            138420,
+            120450,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 4000573,
+      "name": "天之使者宣告死亡",
+      "spot_name": "无人的荒地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 14,
+          "max_hp": 544753,
+          "enemy_hp": [
+            544753,
+            406088,
+            203044
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "4": [
+          14
+        ]
+      }
+    },
+    {
+      "quest_id": 4000574,
+      "name": "天之使者宣告死亡",
+      "spot_name": "无人的荒地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 14,
+          "max_hp": 396184,
+          "enemy_hp": [
+            396184,
+            272376,
+            203044
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "4": [
+          14
+        ]
+      }
+    },
+    {
+      "quest_id": 4000575,
+      "name": "你为何要手执盾牌",
+      "spot_name": "『白』之世界",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 9,
+          "max_hp": 1514700,
+          "enemy_hp": [
+            1514700,
+            1259955,
+            853740
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "6": [
+          9
+        ]
+      }
+    },
+    {
+      "quest_id": 4000576,
+      "name": "欢迎来到地狱，玛修·基列莱特",
+      "spot_name": "『白』之世界",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000577,
+      "name": "欢迎来到地狱，玛修·基列莱特",
+      "spot_name": "『白』之世界",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

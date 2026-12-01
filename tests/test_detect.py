@@ -199,6 +199,51 @@ class RawProbeTests(unittest.TestCase):
     def test_priority_apple_over_map_chrome(self) -> None:
         self.assertEqual(self._detect("12_apple").classify(), Screen.AP_EMPTY)
 
+    def test_short_circuit_matches_full_inspect_on_all_raw_frames(self) -> None:
+        for path in sorted(RAW_DIR.glob("*.png")):
+            image = cv2.imread(str(path), cv2.IMREAD_COLOR)
+            assert image is not None
+            detect = Detect(image)
+            fast_screen, fast_hits = detect.inspect()
+            full_screen, full_hits = detect.inspect(full=True)
+            with self.subTest(frame=path.name):
+                self.assertEqual(fast_screen, full_screen)
+                self.assertNotIn("chapter_next", fast_hits)
+                self.assertNotIn("next_node", fast_hits)
+                self.assertIn("chapter_next", full_hits)
+                self.assertIn("next_node", full_hits)
+
+
+class InspectShortCircuitTests(unittest.TestCase):
+    def setUp(self) -> None:
+        Detect.clear_cache()
+        self.bank = load_templates("CN")
+
+    def test_inspect_stops_on_first_priority_hit(self) -> None:
+        image = _canvas()
+        _paint(image, self.bank["apple"], 568, 38)
+        detect = Detect(image)
+        probed: list[str] = []
+        orig_hit = detect.hit
+
+        def spy_hit(name: str):
+            probed.append(name)
+            return orig_hit(name)
+
+        detect.hit = spy_hit  # type: ignore[method-assign]
+        screen, hits = detect.inspect()
+        self.assertEqual(screen, Screen.AP_EMPTY)
+        self.assertEqual(probed, ["network", "apple"])
+        self.assertEqual(set(hits), {"network", "apple"})
+
+    def test_report_still_evaluates_all_probes(self) -> None:
+        image = _canvas()
+        _paint(image, self.bank["apple"], 568, 38)
+        report = Detect(image).report()
+        self.assertEqual(report["screen"], "AP_EMPTY")
+        self.assertIn("home", report["hits"])  # type: ignore[operator]
+        self.assertIn("next_node", report["hits"])  # type: ignore[operator]
+
 
 if __name__ == "__main__":
     unittest.main()

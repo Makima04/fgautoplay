@@ -1,0 +1,871 @@
+{
+  "war_id": 203,
+  "name": "亚种平行世界",
+  "long_name": "亚种平行世界 尸山血河舞台 下总国",
+  "category": "main_story",
+  "quest_count": 18,
+  "quests": [
+    {
+      "quest_id": 2000300,
+      "name": "前置标题",
+      "spot_name": "农田",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 2000301,
+      "name": "第一歌 净罪炼狱（序）",
+      "spot_name": "农田",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 20469,
+          "enemy_hp": [
+            20469,
+            17119,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 54413,
+          "enemy_hp": [
+            54413,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          1
+        ],
+        "2": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000302,
+      "name": "第一歌 净罪炼狱（破）",
+      "spot_name": "路中途",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 12948,
+          "enemy_hp": [
+            12948,
+            9554,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 28644,
+          "enemy_hp": [
+            28644,
+            27237,
+            27237
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 275758,
+          "enemy_hp": [
+            275758,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000303,
+      "name": "第一歌 净罪炼狱（急）",
+      "spot_name": "路中途",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 11725,
+          "enemy_hp": [
+            11725,
+            10895,
+            10895
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 76178,
+          "enemy_hp": [
+            76178,
+            24524,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 449943,
+          "enemy_hp": [
+            449943,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          1
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "4": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 2000304,
+      "name": "第二歌 无尽火狱（序）",
+      "spot_name": "草庵",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 23953,
+          "enemy_hp": [
+            23953,
+            18839,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 161452,
+          "enemy_hp": [
+            161452,
+            43615,
+            43615
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000305,
+      "name": "第二歌 无尽火狱（破）",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12970,
+          "enemy_hp": [
+            12970,
+            12461,
+            12461
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 27395,
+          "enemy_hp": [
+            27395,
+            26910,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 494111,
+          "enemy_hp": [
+            494111,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "3": [
+          2,
+          2,
+          3
+        ],
+        "4": [
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000306,
+      "name": "第二歌 无尽火狱（急）",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 382304,
+          "enemy_hp": [
+            382304,
+            334516,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          3
+        ],
+        "4": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000307,
+      "name": "第三歌 乐园天国（序）",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 108768,
+          "enemy_hp": [
+            108768,
+            10872,
+            10872
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000308,
+      "name": "第三歌 乐园天国（破）",
+      "spot_name": "土气城",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 643400,
+          "enemy_hp": [
+            643400,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000309,
+      "name": "第三歌 乐园天国（急）",
+      "spot_name": "土气城",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 11734,
+          "enemy_hp": [
+            11734,
+            11250,
+            11250
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 22698,
+          "enemy_hp": [
+            22698,
+            21807,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 446926,
+          "enemy_hp": [
+            446926,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          2,
+          1
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000310,
+      "name": "第四歌 黑绳众合地狱（序）",
+      "spot_name": "街道",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 486000,
+          "enemy_hp": [
+            486000,
+            486000,
+            432000
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3,
+          1
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 2000311,
+      "name": "第四歌 黑绳众合地狱（破）",
+      "spot_name": "山路",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 22698,
+          "enemy_hp": [
+            22698,
+            20959,
+            20959
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 442797,
+          "enemy_hp": [
+            442797,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000312,
+      "name": "第四歌 黑绳众合地狱（急）",
+      "spot_name": "山路",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 379741,
+          "enemy_hp": [
+            379741,
+            316132,
+            223152
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 2000313,
+      "name": "最终歌 尸山血河舞台·厌离秽土（序）",
+      "spot_name": "草庵",
+      "quest_type": "main",
+      "recommend_lv": 81,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 12,
+          "max_hp": 125294,
+          "enemy_hp": [
+            125294,
+            80146,
+            59854
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          12
+        ]
+      }
+    },
+    {
+      "quest_id": 2000314,
+      "name": "最终歌 尸山血河舞台·厌离秽土（破）",
+      "spot_name": "城下城市",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12970,
+          "enemy_hp": [
+            12970,
+            12262,
+            12262
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 640200,
+          "enemy_hp": [
+            640200,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          1
+        ],
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          1
+        ],
+        "5": [
+          0,
+          0,
+          0
+        ],
+        "6": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 2000315,
+      "name": "最终歌 尸山血河舞台·厌离秽土（急）",
+      "spot_name": "厌离秽土城",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 406329,
+          "enemy_hp": [
+            406329,
+            307825,
+            197008
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000316,
+      "name": "——天元之花，后会有期",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 2000317,
+      "name": "ba5df22",
+      "spot_name": "田园",
+      "quest_type": "main",
+      "recommend_lv": 99,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 44550,
+          "enemy_hp": [
+            44550,
+            44550,
+            44550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 62369,
+          "enemy_hp": [
+            62369,
+            44550,
+            44550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 217800,
+          "enemy_hp": [
+            217800,
+            66825,
+            66825
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

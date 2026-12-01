@@ -1,0 +1,1022 @@
+{
+  "war_id": 310,
+  "name": "-",
+  "long_name": "死想显现界域 Traum",
+  "category": "main_story",
+  "quest_count": 26,
+  "quests": [
+    {
+      "quest_id": 3001200,
+      "name": "序",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3001201,
+      "name": "朋友只独棺材铺",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3001202,
+      "name": "年轻的皇帝",
+      "spot_name": "边界城镇",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 323722,
+          "enemy_hp": [
+            323722,
+            207849,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3001203,
+      "name": "名为泛人类史之罪",
+      "spot_name": "边界城镇",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3001204,
+      "name": "快逃，快逃，拼死逃跑吧",
+      "spot_name": "破晓平原",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 90586,
+          "enemy_hp": [
+            90586,
+            57614,
+            52633
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3001205,
+      "name": "倒计时",
+      "spot_name": "复权界域据点",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 92626,
+          "enemy_hp": [
+            92626,
+            58746,
+            49893
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3001206,
+      "name": "想要你的头颅吗？",
+      "spot_name": "复仇界域据点",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 124746,
+          "enemy_hp": [
+            124746,
+            78039,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3001207,
+      "name": "才不想要你的头颅呢",
+      "spot_name": "复权界域据点",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 179286,
+          "enemy_hp": [
+            179286,
+            148691,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ],
+        "5": [
+          3
+        ],
+        "6": [
+          9
+        ],
+        "7": [
+          3
+        ],
+        "8": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3001208,
+      "name": "暗夜闲话",
+      "spot_name": "王道界域据点",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3001209,
+      "name": "吾等乃卡尔游击队！",
+      "spot_name": "王道界域据点",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 266304,
+          "enemy_hp": [
+            266304,
+            172659,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 3001210,
+      "name": "堂·吉诃德·德·拉·曼却的出行",
+      "spot_name": "复权界域据点",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 403371,
+          "enemy_hp": [
+            403371,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3001211,
+      "name": "弗拉德三世的凯旋",
+      "spot_name": "边界城镇",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 50,
+          "max_hp": 87178,
+          "enemy_hp": [
+            87178,
+            85258,
+            85258
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          50
+        ]
+      }
+    },
+    {
+      "quest_id": 3001212,
+      "name": "暗杀计划",
+      "spot_name": "王道界域据点",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 450396,
+          "enemy_hp": [
+            450396,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          2,
+          1,
+          1
+        ],
+        "4": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3001213,
+      "name": "执行暗杀／事成之宴",
+      "spot_name": "阿查果克堡垒",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 17,
+          "max_hp": 304192,
+          "enemy_hp": [
+            304192,
+            256662,
+            34824
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          17
+        ]
+      }
+    },
+    {
+      "quest_id": 3001214,
+      "name": "全面战争·复权界域（前篇）",
+      "spot_name": "复仇界域据点",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 5,
+          "max_hp": 121226,
+          "enemy_hp": [
+            121226,
+            110763,
+            86555
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "4": [
+          5
+        ],
+        "5": [
+          3,
+          3,
+          3
+        ],
+        "6": [
+          11
+        ],
+        "7": [
+          30
+        ]
+      }
+    },
+    {
+      "quest_id": 3001215,
+      "name": "全面战争·复权界域（后篇）",
+      "spot_name": "锡尔米乌姆",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 8,
+          "max_hp": 51341,
+          "enemy_hp": [
+            51341,
+            50147,
+            31106
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 1008260,
+          "enemy_hp": [
+            1008260,
+            412470,
+            201652
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          8,
+          3
+        ],
+        "2": [
+          50
+        ]
+      }
+    },
+    {
+      "quest_id": 3001216,
+      "name": "国王为英勇的骑士而来",
+      "spot_name": "锡尔米乌姆",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 189245,
+          "enemy_hp": [
+            189245,
+            166845,
+            113024
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3001217,
+      "name": "皇帝展笑颜",
+      "spot_name": "锡尔米乌姆",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 301143,
+          "enemy_hp": [
+            301143,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "4": [
+          0
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3001218,
+      "name": "女教皇奋起",
+      "spot_name": "王道界域据点",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 7,
+          "max_hp": 283050,
+          "enemy_hp": [
+            283050,
+            201187,
+            55950
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          7
+        ]
+      }
+    },
+    {
+      "quest_id": 3001219,
+      "name": "骑士们或声名显赫，或湮没无音",
+      "spot_name": "王道界域据点",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 99,
+          "max_hp": 107075,
+          "enemy_hp": [
+            107075,
+            73973,
+            68108
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          99
+        ],
+        "2": [
+          99
+        ],
+        "3": [
+          99
+        ],
+        "4": [
+          99
+        ]
+      }
+    },
+    {
+      "quest_id": 3001220,
+      "name": "然复仇终不可及",
+      "spot_name": "复仇界域据点",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 1021966,
+          "enemy_hp": [
+            1021966,
+            972356,
+            873136
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6
+        ],
+        "2": [
+          99
+        ],
+        "3": [
+          99
+        ],
+        "4": [
+          3
+        ],
+        "5": [
+          3
+        ],
+        "6": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3001221,
+      "name": "某位名侦探之死",
+      "spot_name": "莱辛巴赫",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 305183,
+          "enemy_hp": [
+            305183,
+            208418,
+            200974
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3001222,
+      "name": "随后，你们得见报应",
+      "spot_name": "莱辛巴赫",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3001297,
+      "name": "吾等乃卡尔游击队！",
+      "spot_name": "王道界域据点",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 318070,
+          "enemy_hp": [
+            318070,
+            76007,
+            70621
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "4": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3001298,
+      "name": "暗杀计划",
+      "spot_name": "王道界域据点",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 204463,
+          "enemy_hp": [
+            204463,
+            53820,
+            52794
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "4": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 3001299,
+      "name": "然复仇终不可及",
+      "spot_name": "复仇界域据点",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 0,
+          "max_hp": 0,
+          "enemy_hp": [
+            0,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          0
+        ]
+      }
+    }
+  ]
+}

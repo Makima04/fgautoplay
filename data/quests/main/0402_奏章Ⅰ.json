@@ -1,0 +1,796 @@
+{
+  "war_id": 402,
+  "name": "奏章Ⅰ",
+  "long_name": "奏章Ⅰ 虚数罗针内界 平面之月",
+  "category": "main_story",
+  "quest_count": 18,
+  "quests": [
+    {
+      "quest_id": 4000200,
+      "name": "序幕",
+      "spot_name": "",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000201,
+      "name": "罗针内界/meet AI.",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 61712,
+          "enemy_hp": [
+            61712,
+            60027,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 85365,
+          "enemy_hp": [
+            85365,
+            83116,
+            79026
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 211477,
+          "enemy_hp": [
+            211477,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000202,
+      "name": "线与恩宠/Rani(ment)",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 463750,
+          "enemy_hp": [
+            463750,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000203,
+      "name": "圣杯战争/your starlit",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 145678,
+          "enemy_hp": [
+            145678,
+            120055,
+            114250
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000204,
+      "name": "愿望中枢神经/reasons",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 1035972,
+          "enemy_hp": [
+            1035972,
+            912642,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2
+        ],
+        "6": [
+          3,
+          3,
+          3
+        ],
+        "7": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 4000205,
+      "name": "密室禁忌/do not enter.",
+      "spot_name": "生产部农地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 1699771,
+          "enemy_hp": [
+            1699771,
+            1456947,
+            1214122
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          20
+        ],
+        "3": [
+          17
+        ],
+        "4": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000206,
+      "name": "贪婪礼赞/for eating",
+      "spot_name": "生产部农地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 1699771,
+          "enemy_hp": [
+            1699771,
+            1456947,
+            1214122
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          6,
+          6
+        ],
+        "4": [
+          3
+        ],
+        "5": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000207,
+      "name": "钝痛总是无形/re-construction",
+      "spot_name": "维持部本部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 56242,
+          "enemy_hp": [
+            56242,
+            45937,
+            44948
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 114626,
+          "enemy_hp": [
+            114626,
+            65068,
+            56372
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          8
+        ]
+      }
+    },
+    {
+      "quest_id": 4000208,
+      "name": "恶性重启/fireworks(not starmine)",
+      "spot_name": "生产部农地",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 64587,
+          "enemy_hp": [
+            64587,
+            61700,
+            60258
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 631343,
+          "enemy_hp": [
+            631343,
+            582778,
+            485649
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          8
+        ],
+        "3": [
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000209,
+      "name": "名为旋转之罪/『future』",
+      "spot_name": "外围部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000210,
+      "name": "花瓣薄命/red lotus flower",
+      "spot_name": "维持部商业街",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 895725,
+          "enemy_hp": [
+            895725,
+            603785,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000211,
+      "name": "摇篮遗言/whoever",
+      "spot_name": "外围部",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 43995,
+          "enemy_hp": [
+            43995,
+            43140,
+            42285
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 121576,
+          "enemy_hp": [
+            121576,
+            70810,
+            68054
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 4000212,
+      "name": "樱之梦/I hate love.",
+      "spot_name": "错误点",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 284960,
+          "enemy_hp": [
+            284960,
+            242216,
+            227968
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000213,
+      "name": "瞳眸所视之处/centrifuge",
+      "spot_name": "外围部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000214,
+      "name": "歼灭女神/how to avoid destruction",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 701190,
+          "enemy_hp": [
+            701190,
+            615195,
+            515970
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 4000215,
+      "name": "渴望爱的存在/Even if the world breaks",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 926100,
+          "enemy_hp": [
+            926100,
+            793800,
+            727650
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4
+        ],
+        "6": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 4000216,
+      "name": "纯粹的扭曲/Alter Ego",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 298456,
+          "enemy_hp": [
+            298456,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 4000217,
+      "name": "尾声",
+      "spot_name": "",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

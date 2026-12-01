@@ -312,5 +312,89 @@ class TickTests(unittest.TestCase):
         self.assertEqual(self.taps, [])
 
 
+class OcrSupportPickTests(unittest.TestCase):
+    def test_parsers_and_fuzzy_name(self) -> None:
+        from fgo.support.digits import (
+            parse_np_level_text,
+            parse_skill_slot_text,
+            servant_name_matches,
+        )
+
+        self.assertEqual(parse_np_level_text("承继宿愿希望之剑等级5"), 5)
+        self.assertEqual(parse_np_level_text("鲜血魔女等级3^"), 3)
+        self.assertIsNone(parse_np_level_text("无等级文本"))
+        self.assertEqual(parse_skill_slot_text("101"), 10)
+        self.assertEqual(parse_skill_slot_text("5元"), 5)
+        self.assertEqual(parse_skill_slot_text("6.4"), 6)
+        self.assertEqual(parse_skill_slot_text("3"), 3)
+        self.assertIsNone(parse_skill_slot_text(""))
+        self.assertEqual(parse_level_text("0线55"), 55)
+        self.assertTrue(servant_name_matches("阿尔托莉雅。卡斯特", "阿尔托莉雅·卡斯特"))
+        self.assertFalse(servant_name_matches("罗宾汉", "伊吹童子"))
+
+    def test_min_np_level_stats_filter(self) -> None:
+        picker = SupportPicker(SupportConfig(min_np_level=4, require_stats=True))
+        self.assertTrue(picker._stats_ok(100, [10, 10, 10], np_level=5)[0])
+        self.assertFalse(picker._stats_ok(100, [10, 10, 10], np_level=3)[0])
+        self.assertFalse(picker._stats_ok(100, [10, 10, 10], np_level=None)[0])
+
+    def test_ocr_picks_servant_with_np_level_and_skills_on_live_frame(self) -> None:
+        from fgo.support.digits import _get_pponnxcr
+
+        if _get_pponnxcr() is None:
+            self.skipTest("pponnxcr not installed")
+        live = Path(__file__).resolve().parents[1] / "artifacts" / "live_test_04.png"
+        if not live.is_file():
+            self.skipTest("live_test_04.png not present")
+        image = cv2.imread(str(live), cv2.IMREAD_COLOR)
+        assert image is not None
+        # Row 1 is NP3 Lv120 10/10/10; Row 2 is NP5 Lv110 10/10/10.
+        cfg = SupportConfig(
+            servant_id="none",
+            servant_name="阿尔托莉雅·卡斯特",
+            min_level=100,
+            min_np_level=5,
+            skill_min=(10, 10, 10),
+            require_stats=True,
+        )
+        picker = SupportPicker(cfg, class_clicked=True)
+        hit, level, skills, reason = picker.find_best_candidate(image)
+        self.assertIsNotNone(hit, reason)
+        assert hit is not None
+        self.assertEqual(reason, "ok")
+        self.assertEqual(level, 110)
+        self.assertEqual(hit.np_level, 5)
+        self.assertEqual(skills, [10, 10, 10])
+        self.assertTrue(hit.template.startswith("ocr|"))
+        # Row 2 center is around y=494 (skipped Row 1 at y=294 because NP3 < 5).
+        self.assertGreater(picker.click_for(hit, LOGIC_HEIGHT)[1], 420)
+
+    def test_ocr_picks_guest_servant_on_raw_support_frame(self) -> None:
+        from fgo.support.digits import _get_pponnxcr
+
+        if _get_pponnxcr() is None:
+            self.skipTest("pponnxcr not installed")
+        raw = Path(__file__).resolve().parents[1] / "artifacts" / "raw" / "08_support.png"
+        if not raw.is_file():
+            self.skipTest("08_support.png not present")
+        image = cv2.imread(str(raw), cv2.IMREAD_COLOR)
+        assert image is not None
+        cfg = SupportConfig(
+            servant_id="none",
+            servant_name="伊丽莎白·巴托里",
+            min_level=50,
+            min_np_level=3,
+            skill_min=(6, 5, 3),
+            require_stats=True,
+        )
+        picker = SupportPicker(cfg, class_clicked=True)
+        hit, level, skills, reason = picker.find_best_candidate(image)
+        self.assertIsNotNone(hit, reason)
+        assert hit is not None
+        self.assertEqual(level, 55)
+        self.assertEqual(hit.np_level, 3)
+        self.assertEqual(skills, [6, 5, 3])
+
+
 if __name__ == "__main__":
     unittest.main()

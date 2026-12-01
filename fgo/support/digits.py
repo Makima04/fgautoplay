@@ -233,9 +233,11 @@ def parse_level_text(text: str) -> int | None:
         value = _leading_one_level(pair.group(1), value)
         if 1 <= value <= 120:
             return value
-    match = re.search(r"(?:Lv\.?\s*)?(\d{1,3})\s*级?", t, re.I)
+    # Strip stray leading 0 before CJK label (e.g. "0线55" from border icon).
+    cleaned = re.sub(r"^0+(?=[\u4e00-\u9fff])", "", t)
+    match = re.search(r"(?:Lv\.?\s*)?(\d{1,3})\s*级?", cleaned, re.I)
     if not match:
-        digits = re.sub(r"\D", "", t)
+        digits = re.sub(r"\D", "", cleaned)
         if not digits:
             return None
         value = _leading_one_level(digits, int(digits))
@@ -596,3 +598,212 @@ def read_skills_from_row(row_bgr: np.ndarray) -> list[int] | None:
         if right_only is not None:
             return right_only
     return _skills_template_triple(row_bgr)
+
+
+# ------------------------------------------------------------------
+# Row-anchored OCR (1280×720 support list): name, NP level, level, skills
+# ------------------------------------------------------------------
+
+_NAME_STRIP_RE = re.compile(r"[\s·・。.\-—_`'\"“”‘’()（）\[\]【】]+")
+_NP_LEVEL_RE = re.compile(r"(?:等级|特级|等绐|Lv\.?)\s*([1-5])", re.I)
+_SKILL_SLOT_XS: tuple[tuple[int, int], ...] = ((828, 858), (874, 904), (920, 950))
+_SUPPORT_OCR_ROI = (220, 180, 1040, 720)
+
+
+def normalize_servant_name(text: str) -> str:
+    return _NAME_STRIP_RE.sub("", str(text or "")).lower()
+
+
+def servant_name_matches(ocr_text: str, target: str, *, min_ratio: float = 0.78) -> bool:
+    """Fuzzy servant-name match tolerant to punctuation and 1-char OCR typos."""
+    from difflib import SequenceMatcher
+
+    got = normalize_servant_name(ocr_text)
+    want = normalize_servant_name(target)
+    if not got or not want:
+        return False
+    if got == want:
+        return True
+    if len(want) >= 2 and (
+        want in got or (got in want and len(got) >= max(2, len(want) - 1))
+    ):
+        return True
+    return SequenceMatcher(None, got, want).ratio() >= min_ratio
+
+
+def parse_np_level_text(text: str) -> int | None:
+    """Extract NP level 1–5 from the NP line (e.g. ``承继宿愿希望之剑等级5``)."""
+    t = _normalize_level_ocr(text)
+    if not t:
+        return None
+    m = _NP_LEVEL_RE.search(t)
+    if m:
+        return int(m.group(1))
+    return None
+
+
+def parse_skill_slot_text(text: str) -> int | None:
+    """Extract leading skill level 1–10 from a single skill icon crop.
+
+    The digit is left-aligned; trailing noise comes from the status arrow on
+    the right of the icon (e.g. ``101`` → 10, ``5元`` → 5, ``6.4`` → 6).
+    """
+    t = (
+        str(text or "")
+        .strip()
+        .replace("O", "0")
+        .replace("o", "0")
+        .replace("ｏ", "0")
+        .replace("〇", "0")
+    )
+    t = re.sub(r"^[^0-9]+", "", t)
+    if not t:
+        return None
+    m = re.match(r"^(10|[1-9])", t)
+    if not m:
+        return None
+    return int(m.group(1))
+
+
+def read_support_rows_ocr(image: np.ndarray) -> list[dict[str, Any]] | None:
+    """Single-pass OCR over the support list text area.
+
+    Returns ``None`` if ``pponnxcr`` is unavailable; otherwise a list of rows
+    (may be empty on synthetic canvases without ``从者`` labels), each with
+    ``anchor_y``, ``servant_name``, ``name_score``, ``np_text``, ``np_level``,
+    ``click``.
+    """
+    ocr = _get_pponnxcr()
+    if ocr is None or image is None or image.size == 0:
+        return None
+    ih, iw = image.shape[:2]
+    x0, y0, x1, y1 = _SUPPORT_OCR_ROI
+    x1, y1 = min(iw, x1), min(ih, y1)
+    if x1 <= x0 or y1 <= y0:
+        return []
+    roi = image[y0:y1, x0:x1]
+    try:
+        raw_items = ocr.detect_and_ocr(roi) or []
+    except Exception:  # noqa: BLE001
+        logger.debug("support detect_and_ocr failed", exc_info=True)
+        return []
+    items: list[dict[str, Any]] = []
+    for it in raw_items:
+        text = str(getattr(it, "text", None) or "").strip()
+        if not text:
+            continue
+        box = _ocr_item_box(it)
+        if box is None:
+            continue
+        bx0, by0, bx1, by1 = box
+        items.append(
+            {
+                "text": text,
+                "score": float(getattr(it, "score", 0.0) or 0.0),
+                "x0": bx0 + x0,
+                "y0": by0 + y0,
+                "x1": bx1 + x0,
+                "y1": by1 + y0,
+                "cx": 0.5 * (bx0 + bx1) + x0,
+                "cy": 0.5 * (by0 + by1) + y0,
+            }
+        )
+    anchors = [
+        it
+        for it in items
+        if it["x0"] < 330 and "从者" in it["text"] and "客将" not in it["text"]
+    ]
+    anchors.sort(key=lambda it: it["cy"])
+    rows: list[dict[str, Any]] = []
+    for anc in anchors:
+        ay = int(round(anc["cy"]))
+        name_items = [
+            it
+            for it in items
+            if 320 <= it["x0"] < 780 and abs(it["cy"] - ay) <= 22
+        ]
+        name_items.sort(key=lambda it: it["x0"])
+        servant_name = "".join(it["text"] for it in name_items).strip()
+        name_score = (
+            sum(it["score"] for it in name_items) / len(name_items)
+            if name_items
+            else 0.0
+        )
+        np_items = [
+            it
+            for it in items
+            if 320 <= it["x0"] < 780 and (ay + 15) <= it["cy"] <= (ay + 58)
+        ]
+        np_items.sort(key=lambda it: it["x0"])
+        np_text = "".join(it["text"] for it in np_items).strip()
+        np_level = parse_np_level_text(np_text)
+        click_y = max(220, min(ih - 60, ay))
+        rows.append(
+            {
+                "anchor_y": ay,
+                "servant_name": servant_name,
+                "name_score": float(name_score),
+                "np_text": np_text,
+                "np_level": np_level,
+                "click": (480, click_y),
+            }
+        )
+    return rows
+
+
+def read_row_level_by_anchor(image: np.ndarray, anchor_y: int) -> int | None:
+    """Read servant level (1–120) from the portrait top badge for a row anchor."""
+    if image is None or image.size == 0:
+        return None
+    ih, iw = image.shape[:2]
+    ly0 = max(0, anchor_y - 96)
+    ly1 = max(ly0, min(ih, anchor_y - 56))
+    lx0, lx1 = 75, min(iw, 215)
+    if ly1 - ly0 < 12 or lx1 - lx0 < 20:
+        return None
+    badge = image[ly0:ly1, lx0:lx1]
+    ocr = _get_pponnxcr()
+    if ocr is not None:
+        try:
+            up = cv2.resize(badge, None, fx=2.0, fy=2.0, interpolation=cv2.INTER_CUBIC)
+            raw = ocr.ocr_single_line(up)
+            text = raw[0] if isinstance(raw, (tuple, list)) else raw
+            lv = parse_level_text(str(text or ""))
+            if lv is not None:
+                return lv
+        except Exception:  # noqa: BLE001
+            pass
+    ry0 = max(0, anchor_y - 100)
+    ry1 = min(ih, anchor_y + 70)
+    return read_level_from_row(image[ry0:ry1, 20 : min(iw, 240)])
+
+
+def read_row_skills_by_anchor(image: np.ndarray, anchor_y: int) -> list[int] | None:
+    """Read 3 skill levels (1–10, 0 if locked/empty) below 「持有技能」."""
+    if image is None or image.size == 0:
+        return None
+    ih, iw = image.shape[:2]
+    sy0 = anchor_y + 43
+    sy1 = anchor_y + 69
+    if sy0 < 0 or sy1 > ih:
+        return None
+    ocr = _get_pponnxcr()
+    if ocr is None:
+        return None
+    skills: list[int] = []
+    for sx0, sx1 in _SKILL_SLOT_XS:
+        if sx1 > iw:
+            skills.append(0)
+            continue
+        patch = image[sy0:sy1, sx0:sx1]
+        try:
+            up = cv2.resize(patch, None, fx=2.5, fy=2.5, interpolation=cv2.INTER_CUBIC)
+            raw = ocr.ocr_single_line(up)
+            text = raw[0] if isinstance(raw, (tuple, list)) else raw
+            val = parse_skill_slot_text(str(text or ""))
+            skills.append(int(val) if val is not None else 0)
+        except Exception:  # noqa: BLE001
+            skills.append(0)
+    if all(v == 0 for v in skills):
+        return None
+    return skills

@@ -1,0 +1,1518 @@
+{
+  "war_id": 305,
+  "name": "Lostbelt No.5",
+  "long_name": "Lostbelt No.5 神代巨神海洋 亚特兰蒂斯",
+  "category": "main_story",
+  "quest_count": 33,
+  "quests": [
+    {
+      "quest_id": 3000500,
+      "name": "intro.5-1",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000501,
+      "name": "intro.5-2",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000502,
+      "name": "intro.5-3",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000503,
+      "name": "intro.5-4",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000504,
+      "name": "序幕",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000505,
+      "name": "危机重重",
+      "spot_name": "起航点",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 1103016,
+          "enemy_hp": [
+            1103016,
+            919180,
+            680193
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          50
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000506,
+      "name": "无可救药却如奇迹般的",
+      "spot_name": "赫斯提亚岛",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 52320,
+          "enemy_hp": [
+            52320,
+            42295,
+            40825
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 108315,
+          "enemy_hp": [
+            108315,
+            57479,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000507,
+      "name": "诸神未临黄昏",
+      "spot_name": "赫斯提亚岛",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 53713,
+          "enemy_hp": [
+            53713,
+            43632,
+            42295
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 123809,
+          "enemy_hp": [
+            123809,
+            57512,
+            56247
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000508,
+      "name": "权能的极小集合体",
+      "spot_name": "赫斯提亚岛",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 45142,
+          "enemy_hp": [
+            45142,
+            36229,
+            35497
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 48460,
+          "enemy_hp": [
+            48460,
+            46801,
+            36963
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 154607,
+          "enemy_hp": [
+            154607,
+            51944,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000509,
+      "name": "崭新的启航",
+      "spot_name": "赫斯提亚岛",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 303000,
+          "enemy_hp": [
+            303000,
+            261240,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000510,
+      "name": "遍地散布的群星啊",
+      "spot_name": "赫拉克勒斯岛",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 7,
+          "max_hp": 97132,
+          "enemy_hp": [
+            97132,
+            66137,
+            63760
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          7
+        ]
+      }
+    },
+    {
+      "quest_id": 3000511,
+      "name": "为灭绝而欢呼吧，原住生命体",
+      "spot_name": "赫拉克勒斯岛",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 59213,
+          "enemy_hp": [
+            59213,
+            57155,
+            49404
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 76445,
+          "enemy_hp": [
+            76445,
+            74174,
+            68538
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000512,
+      "name": "阿耳戈英雄，出征",
+      "spot_name": "赫拉克勒斯岛",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 44549,
+          "enemy_hp": [
+            44549,
+            33670,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 63003,
+          "enemy_hp": [
+            63003,
+            48672,
+            47646
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 161250,
+          "enemy_hp": [
+            161250,
+            69002,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000513,
+      "name": "点燃篝火，静述往昔",
+      "spot_name": "赫卡忒岛",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 251318,
+          "enemy_hp": [
+            251318,
+            114338,
+            111132
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000514,
+      "name": "锻造神赫淮斯托斯",
+      "spot_name": "赫卡忒岛",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 48830,
+          "enemy_hp": [
+            48830,
+            34411,
+            33670
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 145339,
+          "enemy_hp": [
+            145339,
+            57512,
+            56247
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 3000515,
+      "name": "如流星般璀璨",
+      "spot_name": "戴摩斯岛",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 1368840,
+          "enemy_hp": [
+            1368840,
+            1143384,
+            805200
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000516,
+      "name": "阿斯特赖亚岛三局决胜",
+      "spot_name": "星尘海域",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 686763,
+          "enemy_hp": [
+            686763,
+            577753,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000517,
+      "name": "回想·异星之使徒",
+      "spot_name": "阿斯特赖亚岛",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 87942,
+          "enemy_hp": [
+            87942,
+            52183,
+            51105
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 121928,
+          "enemy_hp": [
+            121928,
+            90342,
+            54338
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          0
+        ],
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000518,
+      "name": "苦乐皆为人生的良药",
+      "spot_name": "太阳海域",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 48460,
+          "enemy_hp": [
+            48460,
+            42901,
+            35294
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 134932,
+          "enemy_hp": [
+            134932,
+            62537,
+            56273
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000519,
+      "name": "离去的怪物，荒废的大迷宫",
+      "spot_name": "珀耳塞伊斯岛",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 33413,
+          "enemy_hp": [
+            33413,
+            30680,
+            29298
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 55262,
+          "enemy_hp": [
+            55262,
+            53603,
+            47055
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 153447,
+          "enemy_hp": [
+            153447,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3000520,
+      "name": "离去的怪物，荒废的大迷宫",
+      "spot_name": "珀耳塞伊斯岛",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 33464,
+          "enemy_hp": [
+            33464,
+            30379,
+            29011
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 54828,
+          "enemy_hp": [
+            54828,
+            53679,
+            46594
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 153112,
+          "enemy_hp": [
+            153112,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3000521,
+      "name": "三头犬",
+      "spot_name": "珀耳塞伊斯岛",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 352964,
+          "enemy_hp": [
+            352964,
+            311439,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          2,
+          3,
+          3
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          2
+        ],
+        "5": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000522,
+      "name": "于赤红如血的暮霞之下",
+      "spot_name": "珀耳塞伊斯岛",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 252832,
+          "enemy_hp": [
+            252832,
+            221228,
+            205426
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000523,
+      "name": "贤者兼战士的陷阱",
+      "spot_name": "流星海域",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 35735,
+          "enemy_hp": [
+            35735,
+            33865,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 62463,
+          "enemy_hp": [
+            62463,
+            52228,
+            51270
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 152410,
+          "enemy_hp": [
+            152410,
+            104355,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          2
+        ],
+        "2": [
+          13
+        ]
+      }
+    },
+    {
+      "quest_id": 3000524,
+      "name": "跨越风暴海洋之物",
+      "spot_name": "新月海域",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000525,
+      "name": "癫狂的热情与苦恼的妄念",
+      "spot_name": "新月海域",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000526,
+      "name": "挑战·突破绝海",
+      "spot_name": "暗黑海域",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 5,
+          "max_hp": 132564,
+          "enemy_hp": [
+            132564,
+            98172,
+            90313
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 3000527,
+      "name": "驾驭风暴的人们",
+      "spot_name": "暗黑海域",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 379325,
+          "enemy_hp": [
+            379325,
+            94245,
+            88183
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          12
+        ],
+        "2": [
+          3
+        ],
+        "4": [
+          51
+        ],
+        "5": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000528,
+      "name": "怪物之巫女、钢铁之军师、暗杀之天使",
+      "spot_name": "暗黑海域",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 56660,
+          "enemy_hp": [
+            56660,
+            49508,
+            48471
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 293422,
+          "enemy_hp": [
+            293422,
+            70524,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000529,
+      "name": "此乃贯穿女神之猎人（上）",
+      "spot_name": "暗黑海域",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000530,
+      "name": "此乃贯穿女神之猎人（下）",
+      "spot_name": "涅墨西斯岛",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 12,
+          "max_hp": 257960,
+          "enemy_hp": [
+            257960,
+            193470,
+            62613
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          12
+        ]
+      }
+    },
+    {
+      "quest_id": 3000531,
+      "name": "最终决战·虚无的海神",
+      "spot_name": "虚无之洞",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 5,
+          "max_hp": 265058,
+          "enemy_hp": [
+            265058,
+            150549,
+            150360
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          6
+        ],
+        "3": [
+          4
+        ],
+        "4": [
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 3000540,
+      "name": "贤者兼战士的陷阱",
+      "spot_name": "流星海域",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 35735,
+          "enemy_hp": [
+            35735,
+            33865,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 62463,
+          "enemy_hp": [
+            62463,
+            52228,
+            51270
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 152410,
+          "enemy_hp": [
+            152410,
+            104355,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          2
+        ],
+        "2": [
+          13
+        ]
+      }
+    }
+  ]
+}

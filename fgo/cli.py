@@ -16,7 +16,7 @@ from fgo.const import LOGIC_SIZE
 from fgo.detect import Detect
 from fgo.device import Device, KEY_HELP, connect, key_pos, list_serials, resolve_key
 from fgo.device.viewport import load_logic_image
-from fgo.scene import TICK_INTERVAL, UNKNOWN_LIMIT, SceneLoop
+from fgo.scene import MAX_BATTLE_TURNS, TICK_INTERVAL, UNKNOWN_LIMIT, SceneLoop
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
 
     detect = sub.add_parser("detect", parents=[serial], help="classify a 1280×720 frame")
     detect.add_argument("path", nargs="?", help="PNG; omit to screenshot the device")
-    detect.add_argument("--region", default="CN", help="template pack (default CN)")
+    detect.add_argument("--region", default=None, help="template pack (default: device region, else CN)")
 
     scene = sub.add_parser(
         "scene",
@@ -66,7 +66,13 @@ def main(argv: list[str] | None = None) -> int:
     scene.add_argument("--ticks", type=int, help="stop after N ticks")
     scene.add_argument("--seconds", type=float, help="stop after this many seconds")
     scene.add_argument("--unknown-limit", type=int, default=UNKNOWN_LIMIT)
-    scene.add_argument("--region", default="CN")
+    scene.add_argument(
+        "--max-turns",
+        type=int,
+        default=MAX_BATTLE_TURNS,
+        help="stop battle when turn exceeds N (0 disables)",
+    )
+    scene.add_argument("--region", default=None, help="template pack (default: device region, else CN)")
     scene.add_argument("--dry", action="store_true", help="classify only, never tap or swipe")
 
     args = parser.parse_args(argv)
@@ -142,13 +148,13 @@ def _detect_cmd(args: argparse.Namespace) -> int:
         except FileNotFoundError:
             print(f"error: cannot read {args.path}", file=sys.stderr)
             return 1
-        detect = Detect(image, region=args.region)
+        detect = Detect(image, region=args.region or "CN")
         print(json.dumps(detect.report(), indent=2))
         return 0
 
     device = connect(args.serial)
     try:
-        detect = Detect(device.screenshot(), region=device.region)
+        detect = Detect(device.screenshot(), region=args.region or device.region)
         print(json.dumps(detect.report(), indent=2))
         return 0
     finally:
@@ -166,12 +172,14 @@ def _scene_cmd(args: argparse.Namespace) -> int:
         )
         loop = SceneLoop(
             device.screenshot,
-            region=device.region,
+            region=args.region or device.region,
             interval=args.interval,
             unknown_limit=args.unknown_limit,
+            max_turns=args.max_turns,
             dump=_dump_unknown,
             tap=tap,
             swipe=swipe,
+            recover=device.reconnect,
         )
         last = loop.run(ticks=args.ticks, seconds=args.seconds)
         print(f"stop screen={last.screen.value} ticks={last.n} reason={last.stop}")
@@ -211,7 +219,7 @@ def _scene_replay(args: argparse.Namespace) -> int:
     ticks = args.ticks if args.ticks is not None else len(frames)
     loop = SceneLoop(
         grab,
-        region=args.region,
+        region=args.region or "CN",
         interval=interval,
         unknown_limit=args.unknown_limit,
         honor_stop=False,

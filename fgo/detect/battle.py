@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
+from typing import Any
 
 import cv2
 import numpy as np
@@ -31,10 +32,17 @@ HOUGU_BAR_MEAN = 55.0
 CRITICAL_THRESHOLD = 0.06
 CHARGE_THRESHOLD = 0.1
 
-# 0 Arts 蓝, 1 Quick 绿, 2 Buster 红. Miss → 2 (Buster).
+# Every getter that cannot read a value returns UNKNOWN, never a plausible
+# number: 0 HP means "dead" and 2 means "Buster" downstream, so a silent
+# sentinel of 0/2 fabricates a decision. UNKNOWN is the only "I don't know".
+UNKNOWN: int = -1
+
+# 0 Arts 蓝, 1 Quick 绿, 2 Buster 红. Miss → UNKNOWN (-1), never Buster.
 CARD_COLORS = ("arts", "quick", "buster")
 CARD_COLOR_NAMES = CARD_COLORS
 CARD_COLOR_INDEX = {"arts": 0, "quick": 1, "buster": 2}
+# card_color_name() for any index outside CARD_COLOR_NAMES, including -1.
+UNKNOWN_CARD_COLOR_NAME = "unknown"
 CARD_SEALS = ("cardsealedarts", "cardsealedquick", "cardsealedbuster")
 HOUGU_SEALS = ("hougusealed", "charasealed")
 # FGO-py order: CRITICAL1..9 then CRITICAL0 → values 1..10
@@ -42,6 +50,31 @@ CRITICAL_NAMES = tuple(f"critical{i}" for i in (1, 2, 3, 4, 5, 6, 7, 8, 9, 0))
 
 _FW_DIGITS = str.maketrans("０１２３４５６７８９ＯｏOo", "01234567890001")
 _NON_DIGIT = re.compile(r"\D+")
+
+# Optional colour-statistics module (fgo/detect/cardstrip.py). Resolved lazily:
+# it does not exist in every checkout, it must never be required (tests mock it),
+# and a module-level import would cycle if cardstrip ever imports this module.
+# ``cardstrip`` holds _UNPROBED until the first lookup, then the module or None.
+_UNPROBED = object()
+cardstrip: Any = _UNPROBED
+
+
+def _cardstrip_module() -> Any | None:
+    """Return the cardstrip module when importable, else None (cached).
+
+    Tests patch ``battle.cardstrip`` directly: any value other than _UNPROBED is
+    used as-is, so ``None`` forces the template fallback and a fake module
+    exercises the colour-statistics path without cardstrip being installed.
+    """
+    global cardstrip
+    if cardstrip is _UNPROBED:
+        try:
+            from fgo.detect import cardstrip as module
+        except ImportError:
+            logger.debug("fgo.detect.cardstrip unavailable; template colour fallback only")
+            module = None
+        cardstrip = module
+    return cardstrip
 
 
 def match_named(
@@ -138,12 +171,18 @@ def _parse_digits(text: str) -> int | None:
 def ocr_int(
     image: np.ndarray,
     rect: Rect,
-    default: int = 0,
+    default: int | None = 0,
     min_value: int = 0,
     max_value: int = 9_999_999,
     max_digits: int = 7,
-) -> int:
-    """Integer from a tiny ROI. OCR / digit-template failure → ``default``."""
+) -> int | None:
+    """Integer from a tiny ROI. OCR / digit-template failure → ``default``.
+
+    ``default`` is the caller's own "cannot read" value: pass ``UNKNOWN`` when
+    0 is meaningful (enemy HP), or ``None`` to get ``None`` back and force the
+    caller to handle the failure explicitly. Callers that pass a number keep
+    the old behaviour exactly.
+    """
     try:
         patch = crop(image, rect)
         if patch.size == 0:
@@ -196,9 +235,11 @@ def friend_mark_rect(pos: int) -> Rect:
 
 
 def card_color_name(idx: int) -> str:
+    """Name for a colour index. Anything outside 0/1/2 (including UNKNOWN) is
+    ``"unknown"``: never round an unreadable card up to Buster."""
     if 0 <= idx < len(CARD_COLOR_NAMES):
         return CARD_COLOR_NAMES[idx]
-    return "buster"
+    return UNKNOWN_CARD_COLOR_NAME
 
 
 def card_color_names(colors: list[int] | None = None) -> list[str]:
@@ -217,10 +258,13 @@ def still_rect(servant: int, skill: int) -> Rect:
 
 
 def get_stage(image: np.ndarray) -> int:
+    # default=1 is deliberate: a missing stage number is never used as a death
+    # signal, and Turn divides/indexes by it, so 1 is the safe floor.
     return ocr_int(image, (884, 14, 902, 37), default=1, min_value=1, max_value=9, max_digits=1)
 
 
 def get_stage_total(image: np.ndarray) -> int:
+    # Same fail-safe as get_stage: 1, never UNKNOWN.
     return ocr_int(image, (912, 13, 932, 38), default=1, min_value=1, max_value=9, max_digits=1)
 
 
@@ -238,15 +282,22 @@ def is_servant_dead(_image: np.ndarray, _bank: dict[str, Template], _pos: int) -
 
 
 def is_skill_ready(image: np.ndarray, bank: dict[str, Template], servant: int, skill: int) -> bool:
+    """True when the skill button has no 「still」 (unusable) overlay.
+
+    Fail-safe: a missing ``still`` template means the overlay cannot be checked,
+    so the skill is reported ready and Turn may try to cast it. Tapping an
+    unusable skill is a no-op in game; skipping a usable one loses the turn.
+    """
     hit = match_named(image, bank, "still", still_rect(servant, skill), STILL_THRESHOLD)
     return True if hit.missing else not hit.found
 
 
 def get_field_servant_np(image: np.ndarray, pos: int) -> int:
+    """Servant NP gauge 0–300, or UNKNOWN. A real 0 stays 0."""
     return ocr_int(
         image,
         (220 + 317 * pos, 655, 271 + 317 * pos, 680),
-        default=0,
+        default=UNKNOWN,
         min_value=0,
         max_value=300,
         max_digits=3,
@@ -254,10 +305,11 @@ def get_field_servant_np(image: np.ndarray, pos: int) -> int:
 
 
 def get_field_servant_hp(image: np.ndarray, pos: int) -> int:
+    """Servant HP, or UNKNOWN. A real 0 stays 0 (servant defeated)."""
     return ocr_int(
         image,
         (200 + 317 * pos, 620, 293 + 317 * pos, 644),
-        default=0,
+        default=UNKNOWN,
         min_value=0,
         max_value=9_999_999,
         max_digits=7,
@@ -265,12 +317,18 @@ def get_field_servant_hp(image: np.ndarray, pos: int) -> int:
 
 
 def get_enemy_hp(image: np.ndarray, pos: int) -> int:
+    """Enemy HP, or UNKNOWN when the read fails. A real 0 stays 0 (dead).
+
+    ``pos`` outside 0–2 addresses a slot that does not exist on screen: that is
+    not a read failure, so it keeps the structural 0 that Turn's 6-slot enemy
+    array uses for "no enemy here".
+    """
     if pos < 0 or pos > 2:
         return 0
     return ocr_int(
         image,
         (100 + 250 * pos, 40, 222 + 250 * pos, 65),
-        default=0,
+        default=UNKNOWN,
         min_value=0,
         max_value=9_999_999,
         max_digits=7,
@@ -305,11 +363,42 @@ def is_hougu_ready(image: np.ndarray, bank: dict[str, Template]) -> list[bool]:
     return ready
 
 
+def _template_card_color(image: np.ndarray, bank: dict[str, Template], i: int) -> int:
+    """Legacy per-slot template match. UNKNOWN when nothing scores under threshold."""
+    idx = select_named(image, bank, CARD_COLORS, card_color_rect(i), SELECT_THRESHOLD)
+    return UNKNOWN if idx is None else idx
+
+
 def get_card_color(image: np.ndarray, bank: dict[str, Template]) -> list[int]:
+    """Colour index per card slot (0 arts / 1 quick / 2 buster), UNKNOWN per slot.
+
+    The ``arts``/``quick``/``buster`` templates never score under threshold on a
+    real frame (best 0.32–0.84 on 10_attack.png), so this used to report every
+    card as Buster — fabricated input for the colour-chain / first-card / NP
+    bonuses. The colour-statistics module ``fgo.detect.cardstrip`` is preferred
+    when importable; the template path is only a fallback for slots cardstrip
+    cannot judge, and a slot nobody can judge stays UNKNOWN.
+    """
+    strip = _cardstrip_module()
+    if strip is not None:
+        try:
+            if not strip.has_card_strip(image):
+                return [UNKNOWN] * 5
+        except Exception:  # noqa: BLE001
+            logger.debug("cardstrip.has_card_strip failed", exc_info=True)
+            return [UNKNOWN] * 5
     colors: list[int] = []
     for i in range(5):
-        idx = select_named(image, bank, CARD_COLORS, card_color_rect(i), SELECT_THRESHOLD)
-        colors.append(2 if idx is None else idx)
+        value = UNKNOWN
+        if strip is not None:
+            try:
+                value = int(strip.card_color(image, i))
+            except Exception:  # noqa: BLE001
+                logger.debug("cardstrip.card_color failed slot=%s", i, exc_info=True)
+                value = UNKNOWN
+        if value == UNKNOWN:
+            value = _template_card_color(image, bank, i)
+        colors.append(value)
     return colors
 
 

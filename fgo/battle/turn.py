@@ -12,11 +12,19 @@ from fgo.data import SERVANT_DATA
 
 logger = logging.getLogger("fgo.battle")
 
+# Mirrors fgo.detect.battle.UNKNOWN. Declared locally so this kernel stays
+# cv2-free: every vision getter may return -1 for "could not read".
+UNKNOWN = -1
+
 # (id,) + servantData fallback. [5]=(npType, npColor); [6][j]=(skillType, targetMode).
 _FALLBACK = (0, 0, 0, 0, (0, 0), ((0, 0), (0, 0), (0, 0)))
 DEFAULT_SERVANT = (0,) + _FALLBACK
 
-# FGO-py evaluate() colorChain table, including the int key `1` (Quick never hits it).
+# FGO-py evaluate() colorChain table, keyed by the *set* of distinct card colours:
+# (0,) all Arts → 0, (2,) all Buster → 2, (0,1,2) all three → 3. The int key `1`
+# is FGO-py's own quirk (a tuple key can never equal it), so an all-Quick set
+# (1,) falls through to UNKNOWN: Quick never gets a chain bonus. Kept for parity.
+# A set containing UNKNOWN (-1) is never looked up at all: see _color_chain().
 _COLOR_CHAIN = {(0,): 0, 1: 1, (2,): 2, (0, 1, 2): 3}
 
 # getCardResist raw 0/1/2 → multiplier.
@@ -26,7 +34,13 @@ _POS_ATK = (1.0, 1.2, 1.4)
 
 
 class BattleVision(Protocol):
-    """What Turn reads. Real Detect will grow these methods."""
+    """What Turn reads. Real Detect will grow these methods.
+
+    Sentinel contract: every numeric getter may return ``UNKNOWN`` (-1) for
+    "could not read this frame". ``get_card_color`` returns one entry per card
+    slot and may contain UNKNOWN per slot. UNKNOWN never means 0 HP (dead), a
+    real 0 stays 0, and UNKNOWN never means a card colour.
+    """
 
     def get_stage(self) -> int: ...
     def get_stage_total(self) -> int: ...
@@ -56,6 +70,43 @@ def _pad(seq: list, length: int, fill):
     return out
 
 
+def _known(value: int | None) -> int:
+    """Vision value as int. ``None`` (ocr_int(default=None)) becomes UNKNOWN."""
+    return UNKNOWN if value is None else int(value)
+
+
+def _living(enemy: list[int]) -> list[int]:
+    """Known HP of living enemies. UNKNOWN (-1) is dropped, never read as 0."""
+    return [hp for hp in enemy if hp > 0]
+
+
+def _last_living(enemy: list[int], default: int) -> int:
+    """Highest index with known HP > 0, else ``default`` (never an UNKNOWN slot)."""
+    for i in range(len(enemy) - 1, -1, -1):
+        if enemy[i] > 0:
+            return i
+    return default
+
+
+def _np_needs_charge(np_value: int) -> bool:
+    """True only for a *known* gauge below 100. UNKNOWN fabricates no need."""
+    return 0 <= np_value < 100
+
+
+def _color_chain(color: list[int], card: list[int]) -> int:
+    """FGO-py colorChain id for one card set, or UNKNOWN when undecidable.
+
+    ``_COLOR_CHAIN`` is keyed by the set of distinct colours. Any UNKNOWN colour
+    in the set makes the chain undecidable, so it returns UNKNOWN (-1) instead
+    of substituting Buster: the colour-chain, first-card and Arts/Quick NP
+    bonuses are all skipped for that set.
+    """
+    picked = [color[i] for i in card]
+    if any(c == UNKNOWN for c in picked):
+        return UNKNOWN
+    return _COLOR_CHAIN.get(tuple(set(picked)), UNKNOWN)
+
+
 def _resist_mul(raw: int) -> float:
     if 0 <= raw < len(_RESIST):
         return _RESIST[raw]
@@ -63,9 +114,10 @@ def _resist_mul(raw: int) -> float:
 
 
 def _color_atk(raw: int) -> float:
+    """Card-colour attack multiplier. UNKNOWN → 1.0 (neutral, no bonus)."""
     if 0 <= raw < len(_COLOR_ATK):
         return _COLOR_ATK[raw]
-    return _COLOR_ATK[0]
+    return 1.0
 
 
 def _enemy_np_full(bar: tuple[int, int]) -> bool:
@@ -99,7 +151,7 @@ class Turn:
                 if vision.is_servant_dead(i):
                     self.servant[i] = servant_record(vision.get_field_servant(i))
                     self.countdown[0][i] = [0, 0, 0]
-        self.enemy = [int(vision.get_enemy_hp(i)) for i in range(6)]
+        self.enemy = [_known(vision.get_enemy_hp(i)) for i in range(6)]
         self._tick_countdown()
         self._countdown_pending = False
         logger.info(
@@ -145,11 +197,12 @@ class Turn:
 
     def select_cards(self, vision: BattleVision) -> str:
         """KEYMAP digits, always 5 chars (3 play + 2 leftovers). NP keys 6-8, cards 1-5."""
-        color = _pad(list(vision.get_card_color()), 5, 0)
+        # Pad with UNKNOWN, not Arts: a missing slot must not invent a colour.
+        color = _pad([_known(c) for c in vision.get_card_color()], 5, UNKNOWN)
         color.extend(int(row[5][1]) for row in self.servant)
         sealed = _pad(list(vision.is_card_sealed()), 5, False)
         ready = _pad(list(vision.is_hougu_ready()), 3, False)
-        needs_np = [vision.get_field_servant_np(i) < 100 for i in range(3)]
+        needs_np = [_np_needs_charge(_known(vision.get_field_servant_np(i))) for i in range(3)]
         resist = [_resist_mul(v) for v in _pad(list(vision.get_card_resist()), 8, 0)]
         critical = [v / 10 for v in _pad(list(vision.get_card_critical_rate()), 5, 0)]
         group = self._card_groups(vision)
@@ -165,62 +218,104 @@ class Turn:
         ]
         hougu_targeted, hougu_area, hougu_support = by_type
         last_stage = self.stage == self.stage_total
+        # Unknown HP is neither living evidence nor a number to sum: it drops out
+        # of both, so it can never earn an area NP it has no data for.
+        living = _living(enemy)
         # Area only on last stage, or 2+ living enemies with total HP > 12000.
-        if not (last_stage or (sum(hp > 0 for hp in enemy) > 1 and sum(enemy) > 12000)):
+        if not (last_stage or (len(living) > 1 and sum(living) > 12000)):
             hougu_area = []
         # Targeted only on last stage, or max HP > 23000 + 8000 * area NPs.
         if not (last_stage or max(enemy) > 23000 + 8000 * len(hougu_area)):
             hougu_targeted = []
         hougu = [i + 5 for i in hougu_support + hougu_area + hougu_targeted]
 
+        # UNKNOWN HP is never "dead": only a known 0 re-targets.
         if self.stage_turn == 1 or hougu_targeted or enemy[self.target] == 0:
             self.target = int(np.argmax(enemy))
-        enemy = [max(0, hp - 18000 * len(hougu_area)) for hp in enemy]
-        if any(enemy) and enemy[self.target] == 0:
-            self.target = next(i for i in range(5, -1, -1) if enemy[i])
+        enemy = [max(0, hp - 18000 * len(hougu_area)) if hp > 0 else hp for hp in enemy]
+        if enemy[self.target] == 0:
+            self.target = _last_living(enemy, default=self.target)
         for _ in hougu_targeted:
-            enemy[self.target] = max(0, enemy[self.target] - 48000)
-            if any(enemy) and enemy[self.target] == 0:
-                self.target = next(i for i in range(5, -1, -1) if enemy[i])
+            if enemy[self.target] > 0:
+                enemy[self.target] = max(0, enemy[self.target] - 48000)
+            if enemy[self.target] == 0:
+                self.target = _last_living(enemy, default=self.target)
 
         def evaluate(card: list[int]) -> float:
-            chain_error = any(sealed[i] for i in card if i < 5)
-            if chain_error:
-                color_chain = -1
-            else:
-                color_chain = _COLOR_CHAIN.get(tuple(set(color[i] for i in card)), -1)
-            first_bonus = 7 if color_chain == 3 else (1 << color[0])
-            score = 0.0
-            for i, j in enumerate(card):
-                if j >= 5:
-                    continue
-                base = (
-                    0.3 * bool(first_bonus & 4)
-                    + 0.1 * bool(first_bonus & 1)
-                    + _POS_ATK[i] * _color_atk(color[j])
-                )
-                crit = 1 + min(1.0, critical[j] + 0.2 * bool(first_bonus & 2))
-                score += (base * crit + float(color_chain == 2)) * resist[j] * (not sealed[j])
-            cmd_groups = [group[i] for i in card if i < 5]
-            score += (
-                4
-                * (len([hp for hp in enemy if hp]) > 1)
-                * (enemy[self.target] < 20000)
-                * sum(bool(d) for d in np.diff(cmd_groups))
+            return self._score_card(
+                card,
+                color=color,
+                sealed=sealed,
+                resist=resist,
+                critical=critical,
+                group=group,
+                needs_np=needs_np,
+                enemy=enemy,
+                target=self.target,
             )
-            same_brave = (not chain_error) and len({group[i] for i in card}) == 1
-            brave = 1.8 if color_chain == -1 else 3
-            score += brave * same_brave * resist[card[0]]
-            arts_np = {group[i] for i in card if i < 5 and needs_np[group[i]]}
-            score += 2.3 * (color_chain == 0) * len(arts_np)
-            score += 3 * (color_chain == 1)
-            return score
 
         n_cmd = max(0, 3 - len(hougu))
         chosen = list(max(permutations(range(5), n_cmd), key=lambda x: evaluate(hougu + list(x))))
         leftover = [i for i in range(5) if i not in set(chosen)]
         order = hougu + chosen + leftover
         return "".join("12345678"[i] for i in order[:5])
+
+    def _score_card(
+        self,
+        card: list[int],
+        *,
+        color: list[int],
+        sealed: list[bool],
+        resist: list[float],
+        critical: list[float],
+        group: list[int],
+        needs_np: list[bool],
+        enemy: list[int],
+        target: int,
+    ) -> float:
+        """FGO-py evaluate() for one card set. Pure; UNKNOWN adds no bonus.
+
+        UNKNOWN colour → ``color_chain`` UNKNOWN → no chain bonus, no first-card
+        bonus, no Arts-NP/Quick bonus, lower brave bonus. UNKNOWN HP → no
+        living-enemy count and no low-HP term.
+        """
+        chain_error = any(sealed[i] for i in card if i < 5)
+        if chain_error:
+            color_chain = UNKNOWN
+        else:
+            color_chain = _color_chain(color, card)
+        if color_chain == 3:
+            first_bonus = 7
+        elif color[0] == UNKNOWN:
+            # Unknown first colour: no first-card bonus may be fabricated.
+            first_bonus = 0
+        else:
+            first_bonus = 1 << color[0]
+        score = 0.0
+        for i, j in enumerate(card):
+            if j >= 5:
+                continue
+            base = (
+                0.3 * bool(first_bonus & 4)
+                + 0.1 * bool(first_bonus & 1)
+                + _POS_ATK[i] * _color_atk(color[j])
+            )
+            crit = 1 + min(1.0, critical[j] + 0.2 * bool(first_bonus & 2))
+            score += (base * crit + float(color_chain == 2)) * resist[j] * (not sealed[j])
+        cmd_groups = [group[i] for i in card if i < 5]
+        score += (
+            4
+            * (len(_living(enemy)) > 1)
+            * (0 < enemy[target] < 20000)
+            * sum(bool(d) for d in np.diff(cmd_groups))
+        )
+        same_brave = (not chain_error) and len({group[i] for i in card}) == 1
+        brave = 1.8 if color_chain == UNKNOWN else 3
+        score += brave * same_brave * resist[card[0]]
+        arts_np = {group[i] for i in card if i < 5 and needs_np[group[i]]}
+        score += 2.3 * (color_chain == 0) * len(arts_np)
+        score += 3 * (color_chain == 1)
+        return score
 
     def _tick_countdown(self) -> None:
         self.countdown[0] = [[max(0, v - 1) for v in row] for row in self.countdown[0]]
@@ -256,29 +351,40 @@ class Turn:
             # Emergency evade: enemy NP full or self HP < 3300.
             if any(_enemy_np_full(vision.get_enemy_np(i)) for i in range(6)):
                 return pos + 1
-            if vision.get_field_servant_hp(pos) < 3300:
+            # UNKNOWN HP is not low HP: never fabricate the emergency condition.
+            if 0 <= _known(vision.get_field_servant_hp(pos)) < 3300:
                 return pos + 1
             return None
         return None
 
     def _charge_target(self, vision: BattleVision, pos: int, mode: int) -> int | None:
-        nps = [vision.get_field_servant_np(i) if self.servant[i][0] else 100 for i in range(3)]
+        nps = [
+            _known(vision.get_field_servant_np(i)) if self.servant[i][0] else 100 for i in range(3)
+        ]
         if mode == 0:
-            return 0 if any(n < 100 for n in nps) else None
+            # UNKNOWN gauge is not evidence of a missing 100.
+            return 0 if any(_np_needs_charge(n) for n in nps) else None
         if mode == 1:
-            target = int(np.argmin(nps))
-            return target + 1 if nps[target] < 100 else None
+            # argmin over known gauges only: an UNKNOWN slot must not win.
+            candidates = [(n, i) for i, n in enumerate(nps) if n >= 0]
+            if not candidates:
+                return None
+            lowest, target = min(candidates)
+            return target + 1 if _np_needs_charge(lowest) else None
         if mode == 2:
             nps[pos] = 100
-            return 0 if any(n < 100 for n in nps) else None
+            return 0 if any(_np_needs_charge(n) for n in nps) else None
         if mode in (3, 4):
             return 0 if self.stage_turn > 1 else None
         if mode == 5:
-            return pos + 1 if nps[pos] < 100 else None
+            return pos + 1 if _np_needs_charge(nps[pos]) else None
         return 0
 
     def _np_damage_target(self, vision: BattleVision, pos: int, mode: int) -> int | None:
-        nps = [vision.get_field_servant_np(i) if self.servant[i][0] else 0 for i in range(3)]
+        # UNKNOWN (-1) fails every `>= 100` test, so it can never claim NP is ready.
+        nps = [
+            _known(vision.get_field_servant_np(i)) if self.servant[i][0] else 0 for i in range(3)
+        ]
         if mode in (0, 3, 4):
             return 0 if any(n >= 100 for n in nps) else None
         if mode == 1:
@@ -292,8 +398,13 @@ class Turn:
         return 0
 
     def _heal_target(self, vision: BattleVision, pos: int, mode: int) -> int | None:
-        # Heal if HP < 6600 (FGO-py threshold).
-        hps = [vision.get_field_servant_hp(i) if self.servant[i][0] else 999999 for i in range(3)]
+        # Heal if HP < 6600 (FGO-py threshold). UNKNOWN HP is not low HP: it maps
+        # to the "healthy" sentinel so it never fabricates a heal target.
+        hps = [
+            _known(vision.get_field_servant_hp(i)) if self.servant[i][0] else 999999
+            for i in range(3)
+        ]
+        hps = [999999 if h < 0 else h for h in hps]
         if mode == 0:
             return 0 if any(h < 6600 for h in hps) else None
         if mode == 1:

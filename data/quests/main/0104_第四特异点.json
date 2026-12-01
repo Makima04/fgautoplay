@@ -1,0 +1,673 @@
+{
+  "war_id": 104,
+  "name": "第四特异点",
+  "long_name": "第四特异点 死界魔雾都市 伦敦",
+  "category": "main_story",
+  "quest_count": 13,
+  "quests": [
+    {
+      "quest_id": 1000401,
+      "name": "伦敦，魔雾都市",
+      "spot_name": "旧街",
+      "quest_type": "main",
+      "recommend_lv": 42,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 6729,
+          "enemy_hp": [
+            6729,
+            6729,
+            6729
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000402,
+      "name": "伦蒂尼恩的骑士",
+      "spot_name": "白色教堂",
+      "quest_type": "main",
+      "recommend_lv": 42,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 159637,
+          "enemy_hp": [
+            159637,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          3,
+          3,
+          2
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000403,
+      "name": "魔雾的嘲笑",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 42,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 6032,
+          "enemy_hp": [
+            6032,
+            6032,
+            6032
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 175443,
+          "enemy_hp": [
+            175443,
+            10090,
+            10090
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000404,
+      "name": "一册书，一支笔",
+      "spot_name": "苏活区",
+      "quest_type": "main",
+      "recommend_lv": 44,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 201960,
+          "enemy_hp": [
+            201960,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000405,
+      "name": "混沌机械兵",
+      "spot_name": "威斯敏斯特",
+      "quest_type": "main",
+      "recommend_lv": 44,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 6499,
+          "enemy_hp": [
+            6499,
+            6499,
+            6499
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 98862,
+          "enemy_hp": [
+            98862,
+            10130,
+            10130
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 120855,
+          "enemy_hp": [
+            120855,
+            12719,
+            12719
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000406,
+      "name": "伦敦之夜",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 44,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 9354,
+          "enemy_hp": [
+            9354,
+            6221,
+            6221
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 185990,
+          "enemy_hp": [
+            185990,
+            62823,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000407,
+      "name": "另一个谜题",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 46,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 34822,
+          "enemy_hp": [
+            34822,
+            7286,
+            7286
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          2,
+          3,
+          1
+        ],
+        "3": [
+          3,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000408,
+      "name": "消亡的魔术协会",
+      "spot_name": "摄政公园",
+      "quest_type": "main",
+      "recommend_lv": 46,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 57440,
+          "enemy_hp": [
+            57440,
+            15731,
+            15731
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          6,
+          3
+        ],
+        "5": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 1000409,
+      "name": "契机",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 46,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 18352,
+          "enemy_hp": [
+            18352,
+            11502,
+            11502
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 25234,
+          "enemy_hp": [
+            25234,
+            18352,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000410,
+      "name": "绚烂蒸汽的终焉",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 46,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 106940,
+          "enemy_hp": [
+            106940,
+            0,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 207550,
+          "enemy_hp": [
+            207550,
+            35411,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          1
+        ],
+        "2": [
+          1,
+          3,
+          3
+        ],
+        "3": [
+          1,
+          3,
+          3
+        ],
+        "4": [
+          3,
+          2
+        ],
+        "5": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000411,
+      "name": "安格尔伯达",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 48,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 202128,
+          "enemy_hp": [
+            202128,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          0,
+          0,
+          0
+        ],
+        "3": [
+          3,
+          2,
+          3
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000412,
+      "name": "雷电神话",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 48,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 226891,
+          "enemy_hp": [
+            226891,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          3
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000413,
+      "name": "魔雾的彼岸",
+      "spot_name": "伦敦城",
+      "quest_type": "main",
+      "recommend_lv": 50,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 257216,
+          "enemy_hp": [
+            257216,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          1
+        ]
+      }
+    }
+  ]
+}

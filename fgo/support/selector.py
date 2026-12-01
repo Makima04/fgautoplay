@@ -15,7 +15,15 @@ import numpy as np
 from fgo.detect.detect import Detect
 from fgo.detect.template import assets_dir, find, load_template
 from fgo.support.config import SupportConfig, load_support_config
-from fgo.support.digits import read_level_from_row, read_skills_from_row
+from fgo.support.digits import (
+    _get_pponnxcr,
+    read_level_from_row,
+    read_row_level_by_anchor,
+    read_row_skills_by_anchor,
+    read_skills_from_row,
+    read_support_rows_ocr,
+    servant_name_matches,
+)
 
 logger = logging.getLogger("fgo.support")
 
@@ -75,6 +83,7 @@ class SupportPickResult:
     confidence: float = 0.0
     level: int | None = None
     skills: list[int] | None = None
+    np_level: int | None = None
     click: Point | None = None
     reason: str = ""
     scrolls: int = 0
@@ -89,6 +98,7 @@ class FaceHit:
     template: str
     row_y0: int
     row_y1: int
+    np_level: int | None = None
 
 
 class SupportPicker:
@@ -749,13 +759,37 @@ class SupportPicker:
             kept.append(hit)
         return kept
 
-    def _stats_ok(self, level: int | None, skills: list[int] | None) -> tuple[bool, str]:
+    def _target_names(self) -> tuple[str, ...]:
+        if self.cfg.servant_names:
+            return self.cfg.servant_names
+        name = str(self.cfg.servant_name or "").strip()
+        return (name,) if name else ()
+
+    def _use_ocr(self) -> bool:
+        return (
+            self.cfg.match_mode == "ocr"
+            and bool(self._target_names())
+            and _get_pponnxcr() is not None
+        )
+
+    def _stats_ok(
+        self,
+        level: int | None,
+        skills: list[int] | None,
+        np_level: int | None = None,
+    ) -> tuple[bool, str]:
         if self.cfg.min_level > 0:
             if level is None:
                 if self.cfg.require_stats:
                     return False, "level_unread"
             elif level < self.cfg.min_level:
                 return False, f"level_{level}<{self.cfg.min_level}"
+        if self.cfg.min_np_level > 0:
+            if np_level is None:
+                if self.cfg.require_stats:
+                    return False, "np_unread"
+            elif np_level < self.cfg.min_np_level:
+                return False, f"np_{np_level}<{self.cfg.min_np_level}"
         if self.cfg.skill_min:
             if skills is None:
                 if self.cfg.require_stats:
@@ -767,9 +801,77 @@ class SupportPicker:
                         return False, f"skill{i + 1}_{got}<{need}"
         return True, "ok"
 
+    def _find_best_candidate_ocr(
+        self, image: np.ndarray
+    ) -> tuple[bool, FaceHit | None, int | None, list[int] | None, str]:
+        """Try OCR row matching. First bool is True when OCR saw support rows."""
+        rows = read_support_rows_ocr(image)
+        if not rows:
+            return False, None, None, None, "no_ocr_rows"
+        targets = self._target_names()
+        best: FaceHit | None = None
+        best_rank = len(targets) + 1
+        best_level: int | None = None
+        best_skills: list[int] | None = None
+        best_reason = "no_name_match"
+        ih = int(image.shape[0])
+        for row in rows:
+            got_name = str(row.get("servant_name") or "")
+            matched_idx: int | None = None
+            for idx, want in enumerate(targets):
+                if servant_name_matches(got_name, want):
+                    matched_idx = idx
+                    break
+            if matched_idx is None:
+                continue
+            ay = int(row["anchor_y"])
+            np_level = row.get("np_level")
+            level = read_row_level_by_anchor(image, ay)
+            skills = read_row_skills_by_anchor(image, ay)
+            ok, reason = self._stats_ok(level, skills, np_level)
+            logger.info(
+                "ocr candidate %r conf=%.3f lv=%s np=%s sk=%s -> %s",
+                got_name,
+                float(row.get("name_score") or 0.0),
+                level,
+                np_level,
+                skills,
+                reason,
+            )
+            if not ok:
+                if best_reason == "no_name_match":
+                    best_reason = reason
+                continue
+            cx, cy = row["click"]
+            conf = float(row.get("name_score") or 0.9)
+            hit = FaceHit(
+                conf=conf,
+                location=(max(0, cx - 40), max(0, cy - 20)),
+                size=(80, 40),
+                template=f"ocr|{got_name}|{conf:.2f}",
+                row_y0=max(self.cfg.list_roi[1], ay - 96),
+                row_y1=min(ih, ay + 75),
+                np_level=np_level,
+            )
+            if best is None or matched_idx < best_rank or (
+                matched_idx == best_rank and hit.conf > best.conf
+            ):
+                best = hit
+                best_rank = matched_idx
+                best_level = level
+                best_skills = skills
+                best_reason = reason
+        if best is None:
+            return True, None, None, None, best_reason
+        return True, best, best_level, best_skills, best_reason
+
     def find_best_candidate(
         self, image: np.ndarray
     ) -> tuple[FaceHit | None, int | None, list[int] | None, str]:
+        if self._use_ocr():
+            saw_rows, hit, level, skills, reason = self._find_best_candidate_ocr(image)
+            if saw_rows:
+                return hit, level, skills, reason
         hits = self._match_faces_in_image(image)
         if not hits:
             return None, None, None, "no_face"
@@ -852,7 +954,7 @@ class SupportPicker:
         image = detect.im
         if not self.cfg.enabled:
             return self._fallback_or_lost(tap, "disabled")
-        if not self._face_templates:
+        if not self._face_templates and not self._use_ocr():
             return self._fallback_or_lost(tap, "no_template")
         if self._phase == "need_class":
             return self._step_class(image, tap)
@@ -888,21 +990,25 @@ class SupportPicker:
                 confidence=hit.conf,
                 level=level,
                 skills=skills,
+                np_level=hit.np_level,
                 click=pos,
                 reason=reason,
                 scrolls=self._scrolls,
                 refreshes=self._refreshes,
             )
             logger.info(
-                "pick %s conf=%.3f lv=%s sk=%s @%s",
+                "pick %s conf=%.3f lv=%s np=%s sk=%s @%s",
                 self.cfg.servant_name,
                 hit.conf,
                 level,
+                hit.np_level,
                 skills,
                 pos,
             )
             self._phase = "picked"
             return _act("pick_friend", pos)
+        if not self._face_templates and swipe is None and reason == "no_face":
+            return self._fallback_or_lost(tap, "no_template")
         sig = self._list_signature(image)
         if self._prev_sig is not None and abs(sig - self._prev_sig) < 1.5:
             self._stagnant += 1

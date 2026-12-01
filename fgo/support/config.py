@@ -29,6 +29,12 @@ class SupportConfig:
     class_filter: str = "berserker"
     servant_id: str = "ibuki_douji_berserker"
     servant_name: str = "伊吹童子"
+    # Optional ordered list of acceptable servant names for OCR matching.
+    # When empty, falls back to ``(servant_name,)``.
+    servant_names: tuple[str, ...] = ()
+    # ``ocr`` = OCR servant name first (falls back to face TM if OCR unavailable);
+    # ``face`` = face template matching only.
+    match_mode: str = "ocr"
     face_threshold: float = 0.72
     # Faces: template match. ``sift`` / ``orb`` stay as debug switches.
     face_match_method: str = "tm"
@@ -36,6 +42,7 @@ class SupportConfig:
     class_threshold: float = 0.45
     face_scales: tuple[float, ...] = (0.85, 1.0, 1.15)
     min_level: int = 80
+    min_np_level: int = 0
     skill_min: tuple[int, ...] | None = (6, 6, 6)
     require_stats: bool = False
     # ``first`` = tap the top row after giving up (story). ``stop`` = support_lost.
@@ -63,6 +70,15 @@ def _coerce(name: str, value: object) -> object:
         "first_click",
     }:
         return tuple(value)  # type: ignore[arg-type]
+    if name == "servant_names":
+        if value is None:
+            return ()
+        if isinstance(value, str):
+            return (value,) if value.strip() else ()
+        return tuple(str(x).strip() for x in value if str(x).strip())  # type: ignore[union-attr]
+    if name == "match_mode":
+        text = str(value).strip().lower()
+        return text if text in {"ocr", "face"} else "ocr"
     if name == "fallback":
         text = str(value).strip().lower()
         return text if text in {"first", "stop"} else "first"
@@ -70,7 +86,13 @@ def _coerce(name: str, value: object) -> object:
         if value is None or value == [] or value == ():
             return None
         return tuple(int(x) for x in value)  # type: ignore[arg-type]
-    if name in {"min_level", "max_scrolls_per_refresh", "max_list_refresh", "scroll_duration_ms"}:
+    if name in {
+        "min_level",
+        "min_np_level",
+        "max_scrolls_per_refresh",
+        "max_list_refresh",
+        "scroll_duration_ms",
+    }:
         return int(value)  # type: ignore[arg-type]
     if name in {"face_threshold", "class_threshold", "scroll_settle_sec"}:
         return float(value)  # type: ignore[arg-type]
@@ -80,9 +102,13 @@ def _coerce(name: str, value: object) -> object:
 
 
 def load_support_config(path: Path | None = None, region: str = "CN") -> SupportConfig:
-    """Load optional JSON; missing file keeps dataclass defaults."""
+    """Load optional JSON; prefers ``config/support.json`` over asset defaults."""
     cfg = SupportConfig()
-    src = path if path is not None else assets_dir(region) / "support.json"
+    if path is not None:
+        src = path
+    else:
+        user_cfg = Path("config/support.json")
+        src = user_cfg if user_cfg.is_file() else assets_dir(region) / "support.json"
     if not src.is_file():
         return cfg
     raw = json.loads(src.read_text(encoding="utf-8"))

@@ -1,0 +1,855 @@
+{
+  "war_id": 302,
+  "name": "Lostbelt No.2",
+  "long_name": "Lostbelt No.2 无间冰焰世纪 诸神黄昏",
+  "category": "main_story",
+  "quest_count": 19,
+  "quests": [
+    {
+      "quest_id": 3000200,
+      "name": "intro.2-1",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000201,
+      "name": "intro.2-2",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000202,
+      "name": "魔剑强袭（前篇）",
+      "spot_name": "登陆点",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 433463,
+          "enemy_hp": [
+            433463,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          1
+        ],
+        "3": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000203,
+      "name": "魔剑强袭（后篇）",
+      "spot_name": "登陆点",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 978250,
+          "enemy_hp": [
+            978250,
+            614900,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000204,
+      "name": "万物的灵长（前篇）",
+      "spot_name": "登陆点",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 104062,
+          "enemy_hp": [
+            104062,
+            24347,
+            15574
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 212559,
+          "enemy_hp": [
+            212559,
+            29137,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3,
+          2
+        ],
+        "4": [
+          2,
+          3,
+          1
+        ],
+        "6": [
+          1,
+          2
+        ],
+        "7": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 3000205,
+      "name": "万物的灵长（后篇）",
+      "spot_name": "第23村落",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 447943,
+          "enemy_hp": [
+            447943,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          1
+        ],
+        "4": [
+          0
+        ],
+        "5": [
+          7
+        ]
+      }
+    },
+    {
+      "quest_id": 3000206,
+      "name": "雪与冰之城（前篇）",
+      "spot_name": "第23村落",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 110114,
+          "enemy_hp": [
+            110114,
+            22095,
+            15574
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 193719,
+          "enemy_hp": [
+            193719,
+            39720,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2
+        ],
+        "2": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000207,
+      "name": "雪与冰之城（后篇）",
+      "spot_name": "雪与冰之城",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 405275,
+          "enemy_hp": [
+            405275,
+            307450,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          2,
+          2
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000208,
+      "name": "另一位女神（前篇）",
+      "spot_name": "雪与冰之城",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 17334,
+          "enemy_hp": [
+            17334,
+            16872,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 34668,
+          "enemy_hp": [
+            34668,
+            30377,
+            12150
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 236838,
+          "enemy_hp": [
+            236838,
+            31104,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          2,
+          3,
+          2
+        ],
+        "4": [
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 3000209,
+      "name": "另一位女神（后篇）",
+      "spot_name": "雪与冰之城",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 35,
+          "max_hp": 79355,
+          "enemy_hp": [
+            79355,
+            78007,
+            76658
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          35
+        ]
+      }
+    },
+    {
+      "quest_id": 3000210,
+      "name": "宛若春阳照耀般（前篇）",
+      "spot_name": "雪与冰之城",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 122999,
+          "enemy_hp": [
+            122999,
+            100514,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 386733,
+          "enemy_hp": [
+            386733,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          1,
+          3,
+          2
+        ],
+        "3": [
+          1,
+          2
+        ],
+        "4": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 3000211,
+      "name": "宛若春阳照耀般（中篇）",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 36521,
+          "enemy_hp": [
+            36521,
+            24350,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 204984,
+          "enemy_hp": [
+            204984,
+            119073,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000212,
+      "name": "宛若春阳照耀般（后篇）",
+      "spot_name": "第23村落",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 7,
+          "max_hp": 186108,
+          "enemy_hp": [
+            186108,
+            170599,
+            131826
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          2
+        ],
+        "2": [
+          2,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          3
+        ],
+        "4": [
+          6
+        ],
+        "5": [
+          7
+        ]
+      }
+    },
+    {
+      "quest_id": 3000213,
+      "name": "宛若春阳照耀般的您",
+      "spot_name": "英雄的地窖",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 307450,
+          "enemy_hp": [
+            307450,
+            265525,
+            237575
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          0,
+          0,
+          0
+        ],
+        "3": [
+          0,
+          0,
+          0
+        ],
+        "4": [
+          4
+        ],
+        "5": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000214,
+      "name": "让黄昏再度降临此处（前篇）",
+      "spot_name": "雪与冰之城",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 641466,
+          "enemy_hp": [
+            641466,
+            623397,
+            514980
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000215,
+      "name": "让黄昏再度降临此处（中篇）",
+      "spot_name": "雪与冰之城",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 44288,
+          "enemy_hp": [
+            44288,
+            26690,
+            21402
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 221893,
+          "enemy_hp": [
+            221893,
+            118450,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          3,
+          2
+        ],
+        "4": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000216,
+      "name": "让黄昏再度降临此处（后篇）",
+      "spot_name": "融化的雪原",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 70747,
+          "enemy_hp": [
+            70747,
+            64226,
+            17704
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 134256,
+          "enemy_hp": [
+            134256,
+            101037,
+            24350
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000217,
+      "name": "视线的前方",
+      "spot_name": "第23村落",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 311698,
+          "enemy_hp": [
+            311698,
+            239420,
+            216833
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000218,
+      "name": "——启程吧，跨越黄昏",
+      "spot_name": "第23村落",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 323869,
+          "enemy_hp": [
+            323869,
+            231335,
+            185068
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          3
+        ]
+      }
+    }
+  ]
+}

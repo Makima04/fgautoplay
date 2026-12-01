@@ -1,0 +1,1065 @@
+{
+  "war_id": 107,
+  "name": "第七特异点",
+  "long_name": "第七特异点 绝对魔兽战线 巴比伦尼亚",
+  "category": "main_story",
+  "quest_count": 22,
+  "quests": [
+    {
+      "quest_id": 1000701,
+      "name": "身在神代",
+      "spot_name": "废都巴比伦",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 61955,
+          "enemy_hp": [
+            61955,
+            61955,
+            61955
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 288610,
+          "enemy_hp": [
+            288610,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          1
+        ],
+        "3": [
+          9
+        ],
+        "4": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000702,
+      "name": "人类最古老的要塞都市",
+      "spot_name": "北之高台",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 32711,
+          "enemy_hp": [
+            32711,
+            32711,
+            32711
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 670480,
+          "enemy_hp": [
+            670480,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000703,
+      "name": "吉尔伽美什的灾难",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 73,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 315450,
+          "enemy_hp": [
+            315450,
+            94429,
+            94429
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000704,
+      "name": "劳作的乌鲁克民众",
+      "spot_name": "大使馆",
+      "quest_type": "main",
+      "recommend_lv": 73,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 15327,
+          "enemy_hp": [
+            15327,
+            12442,
+            12442
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 64879,
+          "enemy_hp": [
+            64879,
+            45731,
+            45731
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 270240,
+          "enemy_hp": [
+            270240,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3,
+          3
+        ],
+        "3": [
+          2,
+          3
+        ],
+        "4": [
+          10
+        ],
+        "6": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000705,
+      "name": "密林的呼唤",
+      "spot_name": "大使馆",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 396825,
+          "enemy_hp": [
+            396825,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          2,
+          2,
+          1
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000706,
+      "name": "遭遇",
+      "spot_name": "大使馆",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 2011440,
+          "enemy_hp": [
+            2011440,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          1,
+          1
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000707,
+      "name": "天命泥板",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 441630,
+          "enemy_hp": [
+            441630,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          1,
+          1
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          9,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000708,
+      "name": "乌鲁克北壁",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 133183,
+          "enemy_hp": [
+            133183,
+            75599,
+            75599
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000709,
+      "name": "魔兽母神",
+      "spot_name": "北壁",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 6000000,
+          "enemy_hp": [
+            6000000,
+            106098,
+            74346
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          6
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000710,
+      "name": "早安，金星女神",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 363090,
+          "enemy_hp": [
+            363090,
+            106520,
+            106520
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          1,
+          1
+        ],
+        "2": [
+          1,
+          1,
+          1
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000711,
+      "name": "你好，太阳女神",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 526950,
+          "enemy_hp": [
+            526950,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          1
+        ],
+        "3": [
+          2,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000712,
+      "name": "太阳神殿",
+      "spot_name": "乌鲁克市内",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 460724,
+          "enemy_hp": [
+            460724,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          9,
+          2
+        ],
+        "3": [
+          9,
+          1
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000713,
+      "name": "天命预言",
+      "spot_name": "埃里都",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 29439,
+          "enemy_hp": [
+            29439,
+            29439,
+            29439
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 115251,
+          "enemy_hp": [
+            115251,
+            0,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 194208,
+          "enemy_hp": [
+            194208,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          2,
+          1
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          3,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000714,
+      "name": "再见，冥界女神",
+      "spot_name": "库撒",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 310479,
+          "enemy_hp": [
+            310479,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ],
+        "5": [
+          9,
+          1
+        ],
+        "6": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000715,
+      "name": "决战",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 612962,
+          "enemy_hp": [
+            612962,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          2,
+          1
+        ],
+        "3": [
+          11
+        ],
+        "4": [
+          2,
+          1,
+          2
+        ],
+        "5": [
+          1
+        ],
+        "6": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000716,
+      "name": "终焉",
+      "spot_name": "鲜血神殿",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 163730,
+          "enemy_hp": [
+            163730,
+            163730,
+            156824
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000717,
+      "name": "新人类的形态",
+      "spot_name": "乌鲁克市内",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 464402,
+          "enemy_hp": [
+            464402,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          7
+        ],
+        "4": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000718,
+      "name": "觉醒",
+      "spot_name": "观测所",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 338280,
+          "enemy_hp": [
+            338280,
+            181054,
+            181054
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          6
+        ],
+        "4": [
+          3,
+          2,
+          2
+        ],
+        "5": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000719,
+      "name": "起源之星，仰望天空",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 35550,
+          "enemy_hp": [
+            35550,
+            35550,
+            35550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 49770,
+          "enemy_hp": [
+            49770,
+            35550,
+            35550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 173800,
+          "enemy_hp": [
+            173800,
+            53325,
+            53325
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 1000720,
+      "name": "绝对魔兽战线美索不达米亚(Ⅰ)",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 576919,
+          "enemy_hp": [
+            576919,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          5,
+          1
+        ],
+        "3": [
+          1,
+          2,
+          1
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          2
+        ],
+        "6": [
+          1
+        ],
+        "7": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000721,
+      "name": "绝对魔兽战线美索不达米亚(Ⅱ)",
+      "spot_name": "天之丘",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 704822,
+          "enemy_hp": [
+            704822,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          1,
+          3
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          11
+        ],
+        "5": [
+          1
+        ],
+        "6": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000722,
+      "name": "返回迦勒底",
+      "spot_name": "乌鲁克市内",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 36000,
+          "enemy_hp": [
+            36000,
+            36000,
+            36000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 50400,
+          "enemy_hp": [
+            50400,
+            36000,
+            36000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 176000,
+          "enemy_hp": [
+            176000,
+            54000,
+            54000
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

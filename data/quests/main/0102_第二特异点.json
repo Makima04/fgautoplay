@@ -1,0 +1,806 @@
+{
+  "war_id": 102,
+  "name": "第二特异点",
+  "long_name": "第二特异点 永续疯狂帝国 七丘之城",
+  "category": "main_story",
+  "quest_count": 15,
+  "quests": [
+    {
+      "quest_id": 1000201,
+      "name": "风吹之丘",
+      "spot_name": "亚壁街道",
+      "quest_type": "main",
+      "recommend_lv": 16,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 1548,
+          "enemy_hp": [
+            1548,
+            1347,
+            1347
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 2682,
+          "enemy_hp": [
+            2682,
+            1333,
+            1333
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000202,
+      "name": "条条大路通罗马",
+      "spot_name": "亚壁街道",
+      "quest_type": "main",
+      "recommend_lv": 18,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 1548,
+          "enemy_hp": [
+            1548,
+            1548,
+            1533
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 51212,
+          "enemy_hp": [
+            51212,
+            2124,
+            2124
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6,
+          3
+        ],
+        "2": [
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000203,
+      "name": "永恒的都城",
+      "spot_name": "罗马",
+      "quest_type": "main",
+      "recommend_lv": 17,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 2041,
+          "enemy_hp": [
+            2041,
+            2041,
+            1856
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 3870,
+          "enemy_hp": [
+            3870,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          2,
+          3
+        ],
+        "4": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000204,
+      "name": "火焰之山",
+      "spot_name": "埃特纳火山",
+      "quest_type": "main",
+      "recommend_lv": 17,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 9177,
+          "enemy_hp": [
+            9177,
+            3427,
+            3427
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 11322,
+          "enemy_hp": [
+            11322,
+            1795,
+            1795
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 15664,
+          "enemy_hp": [
+            15664,
+            11322,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000205,
+      "name": "前往高卢",
+      "spot_name": "梅迪奥兰",
+      "quest_type": "main",
+      "recommend_lv": 18,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 2124,
+          "enemy_hp": [
+            2124,
+            2124,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 2316,
+          "enemy_hp": [
+            2316,
+            2124,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 3093,
+          "enemy_hp": [
+            3093,
+            2517,
+            2517
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000206,
+      "name": "野营地",
+      "spot_name": "马西利亚",
+      "quest_type": "main",
+      "recommend_lv": 18,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 42321,
+          "enemy_hp": [
+            42321,
+            33222,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000207,
+      "name": "夺回高卢！",
+      "spot_name": "高卢",
+      "quest_type": "main",
+      "recommend_lv": 20,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 60625,
+          "enemy_hp": [
+            60625,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          1
+        ],
+        "2": [
+          6,
+          2
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000208,
+      "name": "归路",
+      "spot_name": "马西利亚",
+      "quest_type": "main",
+      "recommend_lv": 19,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 7033,
+          "enemy_hp": [
+            7033,
+            7033,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 10249,
+          "enemy_hp": [
+            10249,
+            8105,
+            8105
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 16736,
+          "enemy_hp": [
+            16736,
+            12447,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          2
+        ],
+        "2": [
+          2,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000209,
+      "name": "古神之谜",
+      "spot_name": "有形之岛",
+      "quest_type": "main",
+      "recommend_lv": 21,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 68422,
+          "enemy_hp": [
+            68422,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          6,
+          3
+        ],
+        "4": [
+          3,
+          3,
+          1
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000210,
+      "name": "凯旋",
+      "spot_name": "罗马",
+      "quest_type": "main",
+      "recommend_lv": 21,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 9,
+          "max_hp": 2901,
+          "enemy_hp": [
+            2901,
+            2901,
+            2901
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 65422,
+          "enemy_hp": [
+            65422,
+            8920,
+            7210
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          3
+        ],
+        "3": [
+          9,
+          3
+        ],
+        "4": [
+          6,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000211,
+      "name": "向联合帝国首都进发",
+      "spot_name": "杂乱道路",
+      "quest_type": "main",
+      "recommend_lv": 22,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 4269,
+          "enemy_hp": [
+            4269,
+            3865,
+            3827
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4627,
+          "enemy_hp": [
+            4627,
+            4227,
+            4102
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 73771,
+          "enemy_hp": [
+            73771,
+            10242,
+            10111
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          2,
+          3
+        ],
+        "3": [
+          6,
+          3
+        ],
+        "4": [
+          2,
+          3,
+          3
+        ],
+        "5": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000212,
+      "name": "营救布狄卡",
+      "spot_name": "隐藏的堡垒",
+      "quest_type": "main",
+      "recommend_lv": 23,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 60754,
+          "enemy_hp": [
+            60754,
+            52122,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          1
+        ],
+        "2": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000213,
+      "name": "决战的狼烟",
+      "spot_name": "联军首都",
+      "quest_type": "main",
+      "recommend_lv": 23,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 14415,
+          "enemy_hp": [
+            14415,
+            3714,
+            3714
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 17783,
+          "enemy_hp": [
+            17783,
+            17783,
+            4673
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 32730,
+          "enemy_hp": [
+            32730,
+            4227,
+            4227
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000214,
+      "name": "皇帝",
+      "spot_name": "联军首都",
+      "quest_type": "main",
+      "recommend_lv": 24,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 66666,
+          "enemy_hp": [
+            66666,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000215,
+      "name": "神之鞭",
+      "spot_name": "马西利亚",
+      "quest_type": "main",
+      "recommend_lv": 25,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 11447,
+          "enemy_hp": [
+            11447,
+            11447,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 16099,
+          "enemy_hp": [
+            16099,
+            13908,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 26738,
+          "enemy_hp": [
+            26738,
+            13908,
+            13908
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          3
+        ],
+        "2": [
+          0,
+          0,
+          0
+        ],
+        "3": [
+          0
+        ]
+      }
+    }
+  ]
+}

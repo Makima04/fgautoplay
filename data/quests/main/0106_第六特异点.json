@@ -1,0 +1,1583 @@
+{
+  "war_id": 106,
+  "name": "第六特异点",
+  "long_name": "第六特异点 神圣圆桌领域 卡美洛",
+  "category": "main_story",
+  "quest_count": 32,
+  "quests": [
+    {
+      "quest_id": 1000601,
+      "name": "砂之洗礼（1/2）",
+      "spot_name": "沙尘暴的沙漠",
+      "quest_type": "main",
+      "recommend_lv": 62,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 25483,
+          "enemy_hp": [
+            25483,
+            25483,
+            25483
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 378360,
+          "enemy_hp": [
+            378360,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          1
+        ],
+        "2": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000602,
+      "name": "砂之洗礼（2/2）",
+      "spot_name": "断界的沙漠",
+      "quest_type": "main",
+      "recommend_lv": 62,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 344898,
+          "enemy_hp": [
+            344898,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0,
+          0,
+          0
+        ],
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000603,
+      "name": "太阳王的晚餐（1/2）",
+      "spot_name": "断界的沙漠",
+      "quest_type": "main",
+      "recommend_lv": 62,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 309377,
+          "enemy_hp": [
+            309377,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000604,
+      "name": "太阳王的晚餐（2/2）",
+      "spot_name": "大神殿",
+      "quest_type": "main",
+      "recommend_lv": 62,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 31200,
+          "enemy_hp": [
+            31200,
+            31200,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 256527,
+          "enemy_hp": [
+            256527,
+            59882,
+            59882
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000605,
+      "name": "东行（1/2）",
+      "spot_name": "黎明的沙丘",
+      "quest_type": "main",
+      "recommend_lv": 62,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 10505,
+          "enemy_hp": [
+            10505,
+            10505,
+            10505
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 24240,
+          "enemy_hp": [
+            24240,
+            24240,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 237323,
+          "enemy_hp": [
+            237323,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000606,
+      "name": "东行（2/2）",
+      "spot_name": "死之荒野",
+      "quest_type": "main",
+      "recommend_lv": 63,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 8860,
+          "enemy_hp": [
+            8860,
+            8860,
+            8860
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 13074,
+          "enemy_hp": [
+            13074,
+            10168,
+            10168
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 316685,
+          "enemy_hp": [
+            316685,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000607,
+      "name": "叹息之壁",
+      "spot_name": "圣都正门",
+      "quest_type": "main",
+      "recommend_lv": 63,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 427022,
+          "enemy_hp": [
+            427022,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          2,
+          3
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000608,
+      "name": "败走（1/2）",
+      "spot_name": "死之荒野",
+      "quest_type": "main",
+      "recommend_lv": 63,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 90792,
+          "enemy_hp": [
+            90792,
+            90792,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 103045,
+          "enemy_hp": [
+            103045,
+            99288,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000609,
+      "name": "败走（2/2）",
+      "spot_name": "山麓",
+      "quest_type": "main",
+      "recommend_lv": 63,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 25872,
+          "enemy_hp": [
+            25872,
+            11117,
+            11117
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 28482,
+          "enemy_hp": [
+            28482,
+            28482,
+            13906
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 200899,
+          "enemy_hp": [
+            200899,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000610,
+      "name": "东之村的冒险",
+      "spot_name": "东之村",
+      "quest_type": "main",
+      "recommend_lv": 64,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12413,
+          "enemy_hp": [
+            12413,
+            12413,
+            12413
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 21755,
+          "enemy_hp": [
+            21755,
+            16494,
+            16494
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 341088,
+          "enemy_hp": [
+            341088,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          2,
+          1
+        ],
+        "4": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000611,
+      "name": "游击骑士莫德雷德",
+      "spot_name": "西之村",
+      "quest_type": "main",
+      "recommend_lv": 64,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 162228,
+          "enemy_hp": [
+            162228,
+            0,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 272214,
+          "enemy_hp": [
+            272214,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          2,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          1
+        ],
+        "4": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000612,
+      "name": "星之三藏亲，自天竺归来（1/2）",
+      "spot_name": "近道",
+      "quest_type": "main",
+      "recommend_lv": 64,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 10460,
+          "enemy_hp": [
+            10460,
+            10460,
+            10460
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 106837,
+          "enemy_hp": [
+            106837,
+            53854,
+            53854
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000613,
+      "name": "星之三藏亲，自天竺归来（2/2）",
+      "spot_name": "要塞内",
+      "quest_type": "main",
+      "recommend_lv": 65,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 16514,
+          "enemy_hp": [
+            16514,
+            11596,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 24240,
+          "enemy_hp": [
+            24240,
+            24240,
+            24240
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 370686,
+          "enemy_hp": [
+            370686,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000614,
+      "name": "毒花，铁剑",
+      "spot_name": "圆桌要塞",
+      "quest_type": "main",
+      "recommend_lv": 65,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 152222,
+          "enemy_hp": [
+            152222,
+            0,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 178630,
+          "enemy_hp": [
+            178630,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          1,
+          1
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 1000615,
+      "name": "宴会，西之村（1/2）",
+      "spot_name": "圆桌要塞",
+      "quest_type": "main",
+      "recommend_lv": 65,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 100428,
+          "enemy_hp": [
+            100428,
+            9271,
+            9271
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 109220,
+          "enemy_hp": [
+            109220,
+            9592,
+            9592
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 129297,
+          "enemy_hp": [
+            129297,
+            10732,
+            10732
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000616,
+      "name": "宴会，西之村（2/2）",
+      "spot_name": "西之村",
+      "quest_type": "main",
+      "recommend_lv": 65,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 29604,
+          "enemy_hp": [
+            29604,
+            28195,
+            26785
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 197520,
+          "enemy_hp": [
+            197520,
+            180380,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000617,
+      "name": "告示死亡之丧钟（1/2）",
+      "spot_name": "东之村",
+      "quest_type": "main",
+      "recommend_lv": 66,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 18698,
+          "enemy_hp": [
+            18698,
+            10281,
+            10281
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 245593,
+          "enemy_hp": [
+            245593,
+            23679,
+            17031
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000618,
+      "name": "告示死亡之丧钟（2/2）",
+      "spot_name": "晚钟庙",
+      "quest_type": "main",
+      "recommend_lv": 66,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 318402,
+          "enemy_hp": [
+            318402,
+            75663,
+            75663
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000619,
+      "name": "炎之村",
+      "spot_name": "东之村",
+      "quest_type": "main",
+      "recommend_lv": 66,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 483973,
+          "enemy_hp": [
+            483973,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1,
+          1
+        ],
+        "3": [
+          3,
+          1
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          6
+        ]
+      }
+    },
+    {
+      "quest_id": 1000620,
+      "name": "前往阿特拉斯的沙漠（1/3）",
+      "spot_name": "死之荒野",
+      "quest_type": "main",
+      "recommend_lv": 67,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 13598,
+          "enemy_hp": [
+            13598,
+            13598,
+            13598
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 21755,
+          "enemy_hp": [
+            21755,
+            21755,
+            21755
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 230415,
+          "enemy_hp": [
+            230415,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000621,
+      "name": "前往阿特拉斯的沙漠（2/3）",
+      "spot_name": "沙尘暴的沙漠",
+      "quest_type": "main",
+      "recommend_lv": 67,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 22524,
+          "enemy_hp": [
+            22524,
+            10817,
+            10817
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 240942,
+          "enemy_hp": [
+            240942,
+            25642,
+            25642
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000622,
+      "name": "前往阿特拉斯的沙漠（3/3）",
+      "spot_name": "神秘沙漠",
+      "quest_type": "main",
+      "recommend_lv": 67,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 19035,
+          "enemy_hp": [
+            19035,
+            19035,
+            19035
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 25390,
+          "enemy_hp": [
+            25390,
+            25390,
+            25390
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 274081,
+          "enemy_hp": [
+            274081,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          1
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000623,
+      "name": "秘匿的研究",
+      "spot_name": "阿特拉斯院",
+      "quest_type": "main",
+      "recommend_lv": 67,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 23740,
+          "enemy_hp": [
+            23740,
+            0,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 47516,
+          "enemy_hp": [
+            47516,
+            47516,
+            47516
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 242711,
+          "enemy_hp": [
+            242711,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          3,
+          2,
+          3
+        ],
+        "3": [
+          8
+        ],
+        "4": [
+          1,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000624,
+      "name": "神王奥斯曼狄斯（1/3）",
+      "spot_name": "阿特拉斯院",
+      "quest_type": "main",
+      "recommend_lv": 68,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 378114,
+          "enemy_hp": [
+            378114,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000625,
+      "name": "神王奥斯曼狄斯（2/3）",
+      "spot_name": "隐秘之村",
+      "quest_type": "main",
+      "recommend_lv": 68,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 15538,
+          "enemy_hp": [
+            15538,
+            11197,
+            11197
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 43776,
+          "enemy_hp": [
+            43776,
+            35408,
+            35408
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 248660,
+          "enemy_hp": [
+            248660,
+            58904,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          9
+        ]
+      }
+    },
+    {
+      "quest_id": 1000626,
+      "name": "神王奥斯曼狄斯（3/3）",
+      "spot_name": "大神殿",
+      "quest_type": "main",
+      "recommend_lv": 68,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 581663,
+          "enemy_hp": [
+            581663,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000627,
+      "name": "决战前夜",
+      "spot_name": "东之村",
+      "quest_type": "main",
+      "recommend_lv": 68,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 191862,
+          "enemy_hp": [
+            191862,
+            154098,
+            142416
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000628,
+      "name": "复制品（1/5）",
+      "spot_name": "圣都正门",
+      "quest_type": "main",
+      "recommend_lv": 69,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 71192,
+          "enemy_hp": [
+            71192,
+            70395,
+            70395
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 82325,
+          "enemy_hp": [
+            82325,
+            72398,
+            72398
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000629,
+      "name": "复制品（2/5）",
+      "spot_name": "圣都市街",
+      "quest_type": "main",
+      "recommend_lv": 69,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 23704,
+          "enemy_hp": [
+            23704,
+            10264,
+            10264
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 32044,
+          "enemy_hp": [
+            32044,
+            32044,
+            13161
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 235786,
+          "enemy_hp": [
+            235786,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000630,
+      "name": "复制品（3/5）",
+      "spot_name": "圣都市街",
+      "quest_type": "main",
+      "recommend_lv": 69,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 496367,
+          "enemy_hp": [
+            496367,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000631,
+      "name": "复制品（4/5）",
+      "spot_name": "王城",
+      "quest_type": "main",
+      "recommend_lv": 70,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 592242,
+          "enemy_hp": [
+            592242,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000632,
+      "name": "复制品（5/5）",
+      "spot_name": "王城",
+      "quest_type": "main",
+      "recommend_lv": 70,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 671058,
+          "enemy_hp": [
+            671058,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      }
+    }
+  ]
+}

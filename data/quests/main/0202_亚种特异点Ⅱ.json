@@ -1,0 +1,810 @@
+{
+  "war_id": 202,
+  "name": "亚种特异点Ⅱ",
+  "long_name": "亚种特异点Ⅱ 传承地底世界 雅戈泰",
+  "category": "main_story",
+  "quest_count": 17,
+  "quests": [
+    {
+      "quest_id": 2000201,
+      "name": "来自地底世界的欢迎",
+      "spot_name": "地底平原",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 8,
+          "max_hp": 386320,
+          "enemy_hp": [
+            386320,
+            27162,
+            20660
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          8
+        ]
+      }
+    },
+    {
+      "quest_id": 2000202,
+      "name": "接触",
+      "spot_name": "野营地",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 0,
+          "max_hp": 0,
+          "enemy_hp": [
+            0,
+            0,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 0,
+          "max_hp": 0,
+          "enemy_hp": [
+            0,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 2000203,
+      "name": "在亚马逊人的城市",
+      "spot_name": "河边城市",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 17611,
+          "enemy_hp": [
+            17611,
+            16180,
+            16180
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 457875,
+          "enemy_hp": [
+            457875,
+            457875,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          3,
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000204,
+      "name": "反抗军",
+      "spot_name": "桃源乡",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 22601,
+          "enemy_hp": [
+            22601,
+            19035,
+            19035
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 42693,
+          "enemy_hp": [
+            42693,
+            22994,
+            22994
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 351421,
+          "enemy_hp": [
+            351421,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000205,
+      "name": "前往伊苏",
+      "spot_name": "前线基地",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 21414,
+          "enemy_hp": [
+            21414,
+            20833,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 97881,
+          "enemy_hp": [
+            97881,
+            65635,
+            65635
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000206,
+      "name": "海盗公女淫荡一笑",
+      "spot_name": "伊苏",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 13042,
+          "enemy_hp": [
+            13042,
+            10185,
+            10185
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 396163,
+          "enemy_hp": [
+            396163,
+            37791,
+            37791
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          3,
+          2,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          8
+        ]
+      }
+    },
+    {
+      "quest_id": 2000207,
+      "name": "向不夜城进发",
+      "spot_name": "北部断崖",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 297579,
+          "enemy_hp": [
+            297579,
+            184901,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000208,
+      "name": "光辉的要塞都市",
+      "spot_name": "不夜城",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 503650,
+          "enemy_hp": [
+            503650,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          3,
+          2
+        ],
+        "4": [
+          6
+        ],
+        "5": [
+          2,
+          2
+        ],
+        "6": [
+          3,
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 2000209,
+      "name": "临时撤退",
+      "spot_name": "桃源乡",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 12649,
+          "enemy_hp": [
+            12649,
+            12096,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 40157,
+          "enemy_hp": [
+            40157,
+            18196,
+            18196
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 397593,
+          "enemy_hp": [
+            397593,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000210,
+      "name": "进攻黄金国",
+      "spot_name": "山脚密林",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 14493,
+          "enemy_hp": [
+            14493,
+            10786,
+            10786
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 35220,
+          "enemy_hp": [
+            35220,
+            18746,
+            18746
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 514224,
+          "enemy_hp": [
+            514224,
+            514224,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          15
+        ]
+      }
+    },
+    {
+      "quest_id": 2000211,
+      "name": "前进之火",
+      "spot_name": "桃源乡",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 387696,
+          "enemy_hp": [
+            387696,
+            93050,
+            32360
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          2,
+          3
+        ],
+        "4": [
+          3
+        ],
+        "5": [
+          1
+        ],
+        "6": [
+          1
+        ],
+        "7": [
+          3,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 2000212,
+      "name": "无法描绘之美",
+      "spot_name": "龙宫城",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 17323,
+          "enemy_hp": [
+            17323,
+            13160,
+            13160
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 240570,
+          "enemy_hp": [
+            240570,
+            222652,
+            142155
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000213,
+      "name": "黄金国的死斗",
+      "spot_name": "黄金国",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 18610,
+          "enemy_hp": [
+            18610,
+            12584,
+            12584
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 305320,
+          "enemy_hp": [
+            305320,
+            235686,
+            192834
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 2000214,
+      "name": "奴隶王",
+      "spot_name": "黄金国",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 4,
+          "max_hp": 456800,
+          "enemy_hp": [
+            456800,
+            433960,
+            214660
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          4
+        ],
+        "2": [
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 2000215,
+      "name": "成就的故事",
+      "spot_name": "黄金国",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 2000216,
+      "name": "雅戈泰之女",
+      "spot_name": "黄金神殿",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 486163,
+          "enemy_hp": [
+            486163,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          11
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 2000217,
+      "name": "ba5df",
+      "spot_name": "地底平原",
+      "quest_type": "main",
+      "recommend_lv": 99,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 44550,
+          "enemy_hp": [
+            44550,
+            44550,
+            44550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 62369,
+          "enemy_hp": [
+            62369,
+            44550,
+            44550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 217800,
+          "enemy_hp": [
+            217800,
+            66825,
+            66825
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,953 @@
+{
+  "war_id": 303,
+  "name": "Lostbelt No.3",
+  "long_name": "Lostbelt No.3 人智统合真国 SIN",
+  "category": "main_story",
+  "quest_count": 21,
+  "quests": [
+    {
+      "quest_id": 3000300,
+      "name": "intro.3-1",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000301,
+      "name": "intro.3-2",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000302,
+      "name": "intro.3-3",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000303,
+      "name": "intro.3-4",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000304,
+      "name": "『冲向风暴』",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000305,
+      "name": "第三异闻带",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 11946,
+          "enemy_hp": [
+            11946,
+            10558,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 20087,
+          "enemy_hp": [
+            20087,
+            16037,
+            15719
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000306,
+      "name": "永世帝国",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 315625,
+          "enemy_hp": [
+            315625,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000307,
+      "name": "异形之影",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 119422,
+          "enemy_hp": [
+            119422,
+            77691,
+            75681
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000308,
+      "name": "异境的魔兽",
+      "spot_name": "邻村",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 318065,
+          "enemy_hp": [
+            318065,
+            270444,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          3
+        ],
+        "4": [
+          10
+        ],
+        "5": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000309,
+      "name": "白杆之女杰，国士无双",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 40500,
+          "enemy_hp": [
+            40500,
+            40500,
+            40500
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 56700,
+          "enemy_hp": [
+            56700,
+            40500,
+            40500
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 198000,
+          "enemy_hp": [
+            198000,
+            60750,
+            60750
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000310,
+      "name": "魔将降临",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 5,
+          "max_hp": 607257,
+          "enemy_hp": [
+            607257,
+            605880,
+            481950
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 3000311,
+      "name": "祖政",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 27980,
+          "enemy_hp": [
+            27980,
+            26551,
+            25941
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 4,
+          "max_hp": 227250,
+          "enemy_hp": [
+            227250,
+            183062,
+            50055
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "quest_id": 3000312,
+      "name": "泰平的大地",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000313,
+      "name": "反叛的晨星",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 47488,
+          "enemy_hp": [
+            47488,
+            46633,
+            45778
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 4,
+          "max_hp": 481950,
+          "enemy_hp": [
+            481950,
+            378675,
+            78062
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          3,
+          4
+        ],
+        "3": [
+          3,
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "quest_id": 3000314,
+      "name": "驱驰千里",
+      "spot_name": "景阳原",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 331134,
+          "enemy_hp": [
+            331134,
+            257820,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000315,
+      "name": "雏芥子之女",
+      "spot_name": "收容所",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12278,
+          "enemy_hp": [
+            12278,
+            10681,
+            10482
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 236087,
+          "enemy_hp": [
+            236087,
+            183062,
+            136350
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000316,
+      "name": "百代之过客",
+      "spot_name": "收容所",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 767305,
+          "enemy_hp": [
+            767305,
+            672438,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 3000317,
+      "name": "魔王的肖像",
+      "spot_name": "石泉峡",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 52776,
+          "enemy_hp": [
+            52776,
+            15813,
+            15499
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 60212,
+          "enemy_hp": [
+            60212,
+            58758,
+            58641
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 131147,
+          "enemy_hp": [
+            131147,
+            39360,
+            37436
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0
+        ],
+        "2": [
+          8
+        ],
+        "3": [
+          2,
+          3,
+          3
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000318,
+      "name": "咸阳攻防战",
+      "spot_name": "咸阳",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 36786,
+          "enemy_hp": [
+            36786,
+            23451,
+            23451
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 249025,
+          "enemy_hp": [
+            249025,
+            236218,
+            89701
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          3,
+          4
+        ],
+        "4": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000319,
+      "name": "人理之所在",
+      "spot_name": "咸阳",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 275550,
+          "enemy_hp": [
+            275550,
+            237975,
+            212925
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          16
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 3000320,
+      "name": "红之月下美人",
+      "spot_name": "咸阳",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 675418,
+          "enemy_hp": [
+            675418,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          3
+        ]
+      }
+    }
+  ]
+}

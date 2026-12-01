@@ -1,0 +1,1102 @@
+{
+  "war_id": 105,
+  "name": "第五特异点",
+  "long_name": "第五特异点 北美神话大战 合众为一",
+  "category": "main_story",
+  "quest_count": 22,
+  "quests": [
+    {
+      "quest_id": 1000501,
+      "name": "立足大地，眺望星空",
+      "spot_name": "布拉克山",
+      "quest_type": "main",
+      "recommend_lv": 52,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 6133,
+          "enemy_hp": [
+            6133,
+            6133,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 12400,
+          "enemy_hp": [
+            12400,
+            12400,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 50228,
+          "enemy_hp": [
+            50228,
+            16356,
+            16356
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          3
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000502,
+      "name": "克里米亚的天使",
+      "spot_name": "里弗顿",
+      "quest_type": "main",
+      "recommend_lv": 52,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 209950,
+          "enemy_hp": [
+            209950,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          3
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000503,
+      "name": "星之碎片",
+      "spot_name": "里弗顿",
+      "quest_type": "main",
+      "recommend_lv": 52,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 10264,
+          "enemy_hp": [
+            10264,
+            10264,
+            10264
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 56527,
+          "enemy_hp": [
+            56527,
+            19005,
+            19005
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000504,
+      "name": "总统之王",
+      "spot_name": "丹佛",
+      "quest_type": "main",
+      "recommend_lv": 52,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 9074,
+          "enemy_hp": [
+            9074,
+            9074,
+            9074
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 104012,
+          "enemy_hp": [
+            104012,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000505,
+      "name": "逃狱女金刚(Cool Hand Florence)",
+      "spot_name": "丹佛",
+      "quest_type": "main",
+      "recommend_lv": 52,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 166611,
+          "enemy_hp": [
+            166611,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000506,
+      "name": "罗摩上战场(Rama Got His Gun)",
+      "spot_name": "德明",
+      "quest_type": "main",
+      "recommend_lv": 54,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 7571,
+          "enemy_hp": [
+            7571,
+            7571,
+            7571
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 11730,
+          "enemy_hp": [
+            11730,
+            9895,
+            9895
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 41151,
+          "enemy_hp": [
+            41151,
+            17367,
+            11356
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000507,
+      "name": "龙威虎将(Young Guns)",
+      "spot_name": "拉伯克",
+      "quest_type": "main",
+      "recommend_lv": 54,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 9087,
+          "enemy_hp": [
+            9087,
+            9087,
+            9087
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 203422,
+          "enemy_hp": [
+            203422,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000508,
+      "name": "窈窕淑女(My Fair Lady)",
+      "spot_name": "达拉斯",
+      "quest_type": "main",
+      "recommend_lv": 54,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 10159,
+          "enemy_hp": [
+            10159,
+            9533,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 13264,
+          "enemy_hp": [
+            13264,
+            10215,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 38798,
+          "enemy_hp": [
+            38798,
+            18167,
+            11435
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "quest_id": 1000509,
+      "name": "一个明星的诞生(A Star Is Born)",
+      "spot_name": "亚历山德里亚",
+      "quest_type": "main",
+      "recommend_lv": 54,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 9,
+          "max_hp": 9887,
+          "enemy_hp": [
+            9887,
+            7589,
+            7589
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 202048,
+          "enemy_hp": [
+            202048,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          9,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000510,
+      "name": "离众国(Ambivalence States)",
+      "spot_name": "亚历山德里亚",
+      "quest_type": "main",
+      "recommend_lv": 54,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 6360,
+          "enemy_hp": [
+            6360,
+            6360,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 11977,
+          "enemy_hp": [
+            11977,
+            10999,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 211860,
+          "enemy_hp": [
+            211860,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          2,
+          2,
+          1
+        ],
+        "3": [
+          1,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000511,
+      "name": "绝地任务(The Rock)",
+      "spot_name": "阿尔卡特拉斯岛",
+      "quest_type": "main",
+      "recommend_lv": 56,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 303080,
+          "enemy_hp": [
+            303080,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          2
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000512,
+      "name": "战士的挽歌(Fallen)",
+      "spot_name": "阿尔卡特拉斯岛",
+      "quest_type": "main",
+      "recommend_lv": 56,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 7664,
+          "enemy_hp": [
+            7664,
+            7664,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 10982,
+          "enemy_hp": [
+            10982,
+            10982,
+            10982
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 129667,
+          "enemy_hp": [
+            129667,
+            114920,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          3
+        ],
+        "4": [
+          2,
+          3,
+          3
+        ],
+        "5": [
+          2,
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000513,
+      "name": "飞越彩虹(Over The Rainbow)",
+      "spot_name": "得梅因",
+      "quest_type": "main",
+      "recommend_lv": 56,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 212680,
+          "enemy_hp": [
+            212680,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ],
+        "5": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000514,
+      "name": "过关斩将(The Running Man)",
+      "spot_name": "卡尼",
+      "quest_type": "main",
+      "recommend_lv": 56,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 9399,
+          "enemy_hp": [
+            9399,
+            9399,
+            9399
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 213259,
+          "enemy_hp": [
+            213259,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000515,
+      "name": "高堡奇王(The King in the High Castle)",
+      "spot_name": "丹佛",
+      "quest_type": "main",
+      "recommend_lv": 56,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 215572,
+          "enemy_hp": [
+            215572,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000516,
+      "name": "埃尔隆德会议(The Council of Elrond)",
+      "spot_name": "丹佛",
+      "quest_type": "main",
+      "recommend_lv": 56,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 168460,
+          "enemy_hp": [
+            168460,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000517,
+      "name": "黑色战争(War)",
+      "spot_name": "蒙哥马利",
+      "quest_type": "main",
+      "recommend_lv": 58,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 9098,
+          "enemy_hp": [
+            9098,
+            9098,
+            0
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 16896,
+          "enemy_hp": [
+            16896,
+            13045,
+            13045
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 44317,
+          "enemy_hp": [
+            44317,
+            24771,
+            24771
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0,
+          0,
+          0
+        ],
+        "2": [
+          2,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "quest_id": 1000518,
+      "name": "战火屠城(The Killing Fields)",
+      "spot_name": "蒙哥马利",
+      "quest_type": "main",
+      "recommend_lv": 58,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 14794,
+          "enemy_hp": [
+            14794,
+            14794,
+            14794
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 140037,
+          "enemy_hp": [
+            140037,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000519,
+      "name": "北美神话大战  序",
+      "spot_name": "蒙哥马利",
+      "quest_type": "main",
+      "recommend_lv": 58,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 279144,
+          "enemy_hp": [
+            279144,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0
+        ],
+        "2": [
+          1
+        ]
+      }
+    },
+    {
+      "quest_id": 1000520,
+      "name": "北美神话大战  破",
+      "spot_name": "夏洛特",
+      "quest_type": "main",
+      "recommend_lv": 58,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 147150,
+          "enemy_hp": [
+            147150,
+            115115,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000521,
+      "name": "北美神话大战  急",
+      "spot_name": "华盛顿",
+      "quest_type": "main",
+      "recommend_lv": 58,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 303329,
+          "enemy_hp": [
+            303329,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          1,
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          2
+        ]
+      }
+    },
+    {
+      "quest_id": 1000522,
+      "name": "Shielder·Master·Soldier·Nurse",
+      "spot_name": "华盛顿",
+      "quest_type": "main",
+      "recommend_lv": 60,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 419592,
+          "enemy_hp": [
+            419592,
+            0,
+            0
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          1
+        ]
+      }
+    }
+  ]
+}

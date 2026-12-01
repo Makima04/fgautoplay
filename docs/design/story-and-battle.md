@@ -1,6 +1,6 @@
 # 主线自动 + FGO-py 战斗内核
 
-> 状态：方案稿，尚未实现。  
+> 状态：已实现（Device / Detect / SceneLoop + 主线走路 + FGO-py 战斗内核），模板可信度按真机帧持续收敛。  
 > 分支：`redesign`  
 > 对照：`main`（`1ada7bc`）旧实现；[hgjazhgj/FGO-py](https://github.com/hgjazhgj/FGO-py)；[Fate-Grand-Automata/FGA](https://github.com/Fate-Grand-Automata/FGA)
 
@@ -68,11 +68,11 @@ StoryRunner
 |---|---|---|---|---|
 | 0 | `NETWORK` | 断线模板 | 点重连 | Guardian 线程也可兜底 |
 | 1 | `AP_EMPTY` | 苹果窗 | 按配置吃苹果 / 停 | 没苹果 → 停 |
-| 2 | `DIALOG` | 关闭、确认、公告、从者上限 | 点关闭 / 确认 | 连点 3 次仍在 → `stuck++` |
+| 2 | `DIALOG` | 关闭、确认、公告、从者上限；实测只有 `confirm_yes` 可靠 | 点关闭 / 确认 | 连点 3 次仍在 → `stuck++` |
 | 3 | `STORY` | Skip 钮 / 对话框底栏 | 优先 Skip，否则点屏幕下半 | 8 tick 不变 → 换点位 |
 | 4 | `MOVIE` | 黑屏 + 跳过 | 点 Skip | 超时点中央 |
 | 5 | `BATTLE_SKILL` | ATTACK 钮 | `Turn.dispatchSkill` → 点 ATTACK | 识别失败则只平 A |
-| 6 | `BATTLE_COMMAND` | 5 张指令卡 | `Turn.selectCard` | 识别失败随机 3 张 |
+| 6 | `BATTLE_COMMAND` | 5 张指令卡（结构判定卡牌栅格；`arts`/`quick`/`buster` 模板从未在真机命中） | `Turn.selectCard` | 识别失败随机 3 张 |
 | 7 | `BATTLE_ANIM` | 面间黑屏 / 死亡演出 | 点安全区加速 | — |
 | 8 | `DEFEAT` | 战败 | 撤退；计一次失败 | 连败 N 次停（主线默认 1） |
 | 9 | `RESULT` | 掉落 / 羁绊 / 御主经验 | 连点通过 | — |
@@ -80,11 +80,19 @@ StoryRunner
 | 11 | `SUPPORT` | 助战列表 | 模板选助战；没有就第一个 | 锁助战则直接下一步 |
 | 12 | `FORMATION` | 「开始任务」 | **不改编队**，直接开始 | 锁人关也一样 |
 | 13 | `QUEST_DETAIL` | 关卡详情 | 点决定 | — |
-| 14 | `STORY_MAP` | 章节地图 + NEXT 标记 | 点发光 / NEW 节点 | 找不到就小幅拖图再找 |
+| 14 | `STORY_MAP` | 章节地图 + NEXT 标记（`next_node` 模板只覆盖单一光晕相位，改走 glow/形状定位） | 点发光 / NEW 节点 | 找不到就小幅拖图再找 |
 | 15 | `HOME` | 主界面 / 章节列表 | 点当前主线章节 | 不在视野内就滑列表 |
 | 16 | `UNKNOWN` | 都不像 | 先等 4 帧；之后每 4 帧试一次**关闭类**按钮（`confirm_close`/`confirm_exit`，阈值放宽到 0.10） | 找不到按钮就只等；连续 20 次 → 截图停机 |
 
 刷本以后挂同一张表，只改 `HOME` 的动作（点 Free 而不是主线横幅）。
+
+**实测边界**（`tools/audit_templates.py` 跑 `artifacts/raw/` 的 14 张真机帧）：
+
+- `fgo/detect/probes.py` 的 `UNVALIDATED` 列出**从未命中真机**的探针（`network` 无模板；`arts` / `quick` / `buster` / `defeated` 从未命中；`confirm_exit` / `confirm_close` 在自己的弹窗帧上失配）。
+- `fgo/detect/screens.py` 的 `UNIMPLEMENTED` 列出**没有探针能产生**的界面：`NETWORK` / `MOVIE` / `BATTLE_ANIM` / `FRIEND_REQUEST`。
+- `tests/test_template_audit.py` 把这两个声明与实测绑定：声明与测量不符、或某个界面仅靠未验证探针判定，测试即失败。
+
+也就是说，界面表里**能真正触发的**是：`AP_EMPTY` / `DIALOG` / `STORY` / `BATTLE_SKILL` / `BATTLE_COMMAND`（结构判定）/ `DEFEAT`（未验证）/ `RESULT` / `SUPPORT` / `FORMATION` / `QUEST_DETAIL` / `STORY_MAP` / `HOME` / `UNKNOWN`。
 
 ## 5. 主线导航
 
@@ -184,12 +192,12 @@ fgo_autoplay/
 | `device/` | FGO-py `fgoAndroid` + `KEYMAP` |
 | `detect/` | FGO-py `fgoDetect` |
 | `scene/` | FGA `AutoBattle.loop` |
-| `story/` | 旧 `StoryFlowController` |
+| `scene/walk.py` | 旧 `StoryFlowController` |
 | `battle/` | FGO-py `fgoKernel.Turn` |
 | `support/` | FGO-py `friendImg` |
 | `data/` | Mooncell / FGO-py metadata |
 
-对外入口一个：`python -m fgo story`。停在主界面或地图都能接着跑（半路接管）。
+对外入口一个：`python -m fgo scene`。停在主界面或地图都能接着跑（半路接管）。
 
 ## 8. 分期
 
@@ -277,7 +285,7 @@ P0–P2 的完成标准：从当前地图挂到下一节结算。
 实现前不必全部定死，但落地时要选：
 
 1. **P0 目标服**：默认国服 CN，模板目录先只放一套。
-2. **入口形态**：先 CLI（`python -m fgo story`），不做 GUI。
+2. **入口形态**：先 CLI（`python -m fgo scene`），不做 GUI。
 3. **助战**：无模板时点列表第一个；有模板再筛。
 4. **苹果**：P0 不吃，AP 空即停。
 

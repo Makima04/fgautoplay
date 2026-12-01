@@ -9,9 +9,19 @@ import numpy as np
 
 from fgo.const import LOGIC_SIZE
 from fgo.detect import battle as battle_vision
-from fgo.detect.probes import PROBES, PROBES_BY_NAME
+from fgo.detect.probes import PROBES, PROBES_BY_NAME, UNVALIDATED
 from fgo.detect.screens import SCREEN_PRIORITY, Screen
 from fgo.detect.template import Hit, Template, load_templates, match
+
+try:  # structural command-screen detector; absent until a real frame exists
+    from fgo.detect import cardstrip
+except ImportError:  # pragma: no cover - module is optional
+    cardstrip = None  # type: ignore[assignment]
+
+try:  # glow/shape next-node locator; falls back to the probe template
+    from fgo.detect import nodefinder
+except ImportError:  # pragma: no cover - module is optional
+    nodefinder = None  # type: ignore[assignment]
 
 logger = logging.getLogger("fgo.detect")
 
@@ -20,6 +30,11 @@ ScreenshotFn = Callable[[], np.ndarray]
 # Close-only affordances. Never 是 / 确认: an UNKNOWN frame can be any popup,
 # and tapping 「是」 on an unseen dialog can spend quartz or leave the quest.
 CLOSE_PROBES: tuple[str, ...] = ("confirm_close", "confirm_exit")
+
+_PROBES_BY_SCREEN: dict[Screen, tuple] = {}
+for _probe in PROBES:
+    if _probe.screen is not None:
+        _PROBES_BY_SCREEN[_probe.screen] = _PROBES_BY_SCREEN.get(_probe.screen, ()) + (_probe,)
 
 
 class Detect:
@@ -104,6 +119,8 @@ class Detect:
     def is_battle_command(self) -> bool:
         if self.is_battle_skill():
             return False
+        if cardstrip is not None and cardstrip.has_card_strip(self.im):
+            return True
         return self._ok("arts") or self._ok("quick") or self._ok("buster")
 
     def is_battle_anim(self) -> bool:
@@ -252,29 +269,50 @@ class Detect:
         return self._center("chapter_next")
 
     def find_next_node(self) -> tuple[int, int] | None:
+        """Tap point of the story-map next node, or None.
+
+        Prefers ``fgo.detect.nodefinder`` (glow/shape, robust to the highlight
+        animation phase) and falls back to the ``next_node`` template, which is
+        a single-phase crop that only matches 03_map.png by a 0.0099 margin.
+        """
+        if nodefinder is not None:
+            pos = nodefinder.find_next_node(self.im)
+            if pos is not None:
+                return pos
         return self._center("next_node")
 
     def find_quest(self) -> tuple[int, int] | None:
         return self._center("quest")
 
-    def inspect(self) -> tuple[Screen, dict[str, Hit]]:
-        """One pass of every probe + the winning Screen. No side effects."""
-        hits = self.hits()
-        by_screen: dict[Screen, list[Hit]] = {}
-        for probe in PROBES:
-            if probe.screen is None:
-                continue
-            by_screen.setdefault(probe.screen, []).append(hits[probe.name])
+    def inspect(self, *, full: bool = False) -> tuple[Screen, dict[str, Hit]]:
+        """Classify the frame by ``SCREEN_PRIORITY``. No side effects.
+
+        By default (``full=False``), evaluates probes lazily in priority order
+        and short-circuits on the first hit, skipping lower-priority probes and
+        locators. Pass ``full=True`` to evaluate every probe (used by
+        ``report()`` and template audits).
+        """
+        if full:
+            hits = self.hits()
+            for screen in SCREEN_PRIORITY:
+                if any(hits[p.name].found for p in _PROBES_BY_SCREEN.get(screen, ())):
+                    return screen, hits
+            return Screen.UNKNOWN, hits
+
+        hits: dict[str, Hit] = {}
         for screen in SCREEN_PRIORITY:
-            if any(hit.found for hit in by_screen.get(screen, ())):
-                return screen, hits
+            for probe in _PROBES_BY_SCREEN.get(screen, ()):
+                hit = self.hit(probe.name)
+                hits[probe.name] = hit
+                if hit.found:
+                    return screen, hits
         return Screen.UNKNOWN, hits
 
     def classify(self) -> Screen:
         return self.inspect()[0]
 
     def report(self) -> dict[str, object]:
-        screen, hits = self.inspect()
+        screen, hits = self.inspect(full=True)
         return {
             "screen": screen.value,
             "logic": LOGIC_SIZE,
@@ -286,6 +324,8 @@ class Detect:
                     "threshold": hit.threshold,
                     "center": hit.center,
                     "missing": hit.missing,
+                    "unvalidated": name in UNVALIDATED,
+                    "note": UNVALIDATED.get(name, ""),
                 }
                 for name, hit in hits.items()
             },
