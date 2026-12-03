@@ -2,15 +2,51 @@
 
 use crate::policy::{ServantRuntimeStats, UNKNOWN};
 use crate::servants_data::ServantSpec;
-use crate::skill_effects::{ExactServantProfile, find_exact_profile};
+use crate::skill_effects::{ExactServantProfile, PassiveEffect, find_exact_profile};
 
 use super::ActiveBuffs;
 
-pub(super) const RESIST_MUL: [f64; 3] = [1.0, 2.0, 0.5]; // neutral / weak (2.0x) / resist (0.5x)
 pub(super) const COLOR_ATK: [f64; 3] = [1.0, 0.8, 1.5]; // Arts / Quick / Buster base card multiplier
 const COLOR_NP: [f64; 3] = [3.0, 1.0, 0.0]; // Arts / Quick / Buster base NP weight
 const COLOR_STAR: [f64; 3] = [0.0, 2.0, 0.2]; // Arts / Quick / Buster base star weight
 const POS_MUL: [f64; 3] = [1.0, 1.2, 1.4];
+
+/// Infer exact FGO class advantage multiplier (`2.0x` / `1.5x` / `1.0x` / `0.5x`) from:
+/// - card-strip `resist_flag` (`0=neutral/unknown`, `1=WEAK`, `2=RESIST`)
+/// - known `enemy_class` (`1..=14`, when available from `BattleSimEnv` or `QuestIntel`)
+/// - `attacker_class` (distinguishing `1.5x` Berserker/AlterEgo/Pretender/Beast WEAK from `2.0x`).
+pub(super) fn infer_resist_mul(
+    attacker_class: u8,
+    resist_flag: i32,
+    enemy_class: Option<u8>,
+) -> f64 {
+    let known_aff = enemy_class
+        .filter(|&ec| ec > 0)
+        .map(|ec| crate::sim_env::class_affinity(attacker_class, ec));
+    match resist_flag {
+        2 => 0.5,
+        1 => {
+            if let Some(aff) = known_aff {
+                if aff > 1.01 {
+                    return aff;
+                }
+            }
+            match attacker_class {
+                7 | 10 | 13 | 14 => 1.5,
+                _ => 2.0,
+            }
+        }
+        _ => {
+            if let Some(aff) = known_aff {
+                aff
+            } else if attacker_class == 7 {
+                1.5
+            } else {
+                1.0
+            }
+        }
+    }
+}
 
 // Conservative FGO minimum random damage roll (0.900-1.099 range per Atlas Academy / Chaldea Laplace).
 pub(super) const MIN_ROLL: f64 = 0.90;
@@ -33,7 +69,7 @@ pub(crate) fn class_atk_bonus(class_id: u8) -> f64 {
     }
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct SimOutcome {
     pub(super) score: f64,
     pub(super) kills: u8,
@@ -153,14 +189,18 @@ pub(super) fn estimate_np_dmg_with_resist(
         .np_level
         .map_or(1.0, |lv| NP_LV_SCALE[lv.clamp(1, 5) as usize - 1]);
     let ce = runtime.ce_effect;
-    let atk_mul = 1.0 + (buffs.atk_up + ce.atk_up) as f64 / 100.0;
-    let np_dmg_mul = 1.0 + (buffs.np_dmg_up + ce.np_dmg_up) as f64 / 100.0;
     if let Some(p) = find_exact_profile(spec.id) {
+        let atk_mul = 1.0 + (buffs.atk_up + ce.atk_up + p.passive.atk_up) as f64 / 100.0;
+        let np_dmg_mul =
+            1.0 + (buffs.np_dmg_up + ce.np_dmg_up + p.passive.np_dmg_up) as f64 / 100.0;
         if let Some(atk) = effective_atk(runtime, Some(p)) {
             if atk > 0 && p.np_mul > 0 {
                 let col_idx = (p.np_color as usize).min(2);
                 let col_mod = COLOR_ATK[col_idx];
-                let card_mul = 1.0 + (buffs.card_up[col_idx] + ce.card_up[col_idx]) as f64 / 100.0;
+                let card_mul = 1.0
+                    + (buffs.card_up[col_idx] + ce.card_up[col_idx] + p.passive.card_up[col_idx])
+                        as f64
+                        / 100.0;
                 let class_mul = class_atk_bonus(p.class_id);
                 // Berserkers deal universal 1.5x class advantage unless resist explicitly overrides it.
                 let adv_mul = if (resist_mul - 1.0).abs() > 0.01 {
@@ -180,10 +220,16 @@ pub(super) fn estimate_np_dmg_with_resist(
                     * MIN_ROLL
                     * atk_mul
                     * card_mul
-                    * np_dmg_mul) as i32;
+                    * np_dmg_mul
+                    + p.passive.flat_dmg as f64) as i32;
             }
         }
+        let base = if is_area { AREA_NP_DMG } else { SINGLE_NP_DMG };
+        return ((base as f64) * np_scale * resist_mul * atk_mul * np_dmg_mul
+            + p.passive.flat_dmg as f64) as i32;
     }
+    let atk_mul = 1.0 + (buffs.atk_up + ce.atk_up) as f64 / 100.0;
+    let np_dmg_mul = 1.0 + (buffs.np_dmg_up + ce.np_dmg_up) as f64 / 100.0;
     let base = if is_area { AREA_NP_DMG } else { SINGLE_NP_DMG };
     ((base as f64) * np_scale * resist_mul * atk_mul * np_dmg_mul) as i32
 }
@@ -194,11 +240,14 @@ pub(super) fn simulate_hand(
     color: &[i32; 8],
     group: &[usize; 8],
     sealed: &[bool; 5],
-    resist: &[f64; 8],
+    resist_raw: &[i32; 8],
     critical: &[f64; 5],
     needs_np: &[bool; 3],
     card_base_dmg: &[f64; 3],
-    is_berserker: &[bool; 3],
+    class_ids: &[u8; 3],
+    enemy_classes: &[Option<u8>; 6],
+    passives: &[PassiveEffect; 3],
+    extra_aoe: &[bool; 3],
     np_types: &[u8; 3],
     np_dmgs: &[i32; 3],
     active_buffs: &[ActiveBuffs; 3],
@@ -212,10 +261,12 @@ pub(super) fn simulate_hand(
     support_np_survival: bool,
 ) -> SimOutcome {
     let chain = detect_chain(color, card, sealed);
-    let has_known_hp = sim_hp.iter().any(|&h| h > 0);
+    let total_living_hp: i64 = sim_hp.iter().filter(|&&h| h > 0).map(|&h| h as i64).sum();
+    let has_known_hp = total_living_hp > 0;
     if has_known_hp && (cur_target < 0 || sim_hp[cur_target as usize] <= 0) {
         cur_target = next_living(&sim_hp).unwrap_or(cur_target);
     }
+    let mut dyn_needs_np = *needs_np;
 
     // First-card bonuses (Mighty Chain grants ALL THREE simultaneously!).
     let (first_buster, first_arts, first_quick) = match chain {
@@ -244,10 +295,15 @@ pub(super) fn simulate_hand(
         // Noble Phantasm slot (5..=7): simulated in-order alongside command cards!
         if idx >= 5 {
             let s = idx - 5;
+            // Firing an NP drains that servant's gauge to 0%, so subsequent cards/Arts Chain
+            // in the same turn genuinely recharge their NP.
+            dyn_needs_np[s] = true;
             let np_t = np_types[s];
             // Support NP ATK up (+30%) is additive with existing atk_up, not multiplicative.
             let base_atk_mul = (1.0
-                + (active_buffs[s].atk_up + runtime_stats[s].ce_effect.atk_up) as f64 / 100.0)
+                + (active_buffs[s].atk_up + runtime_stats[s].ce_effect.atk_up + passives[s].atk_up)
+                    as f64
+                    / 100.0)
                 .max(0.5);
             let atk_ratio = (base_atk_mul + support_np_atk_bonus) / base_atk_mul;
             let dmg = (np_dmgs[s] as f64) * atk_ratio;
@@ -313,18 +369,6 @@ pub(super) fn simulate_hand(
                         1_500.0
                     };
                     np_utility -= cost;
-                    // Against multiple enemies, leading with a Buster ST NP (e.g. NP-B-B) gives
-                    // the +0.5 Buster first-card bonus AND retargets immediately upon kill instead
-                    // of wasting facecards chipping a target the NP alone can one-shot.
-                    // Only worth a lead when normal cards follow: with an all-NP hand there is
-                    // no wasted facecard damage to recover, and a useful support NP should lead.
-                    if living_count >= 2
-                        && pos == 0
-                        && color[idx] == 2
-                        && card[pos + 1..].iter().any(|&i| i < 5)
-                    {
-                        np_utility += 15_000.0;
-                    }
                 }
                 _ => {
                     // Support NP (np_type == 2, e.g. Castoria): zero direct damage, grants +30% ATK
@@ -408,8 +452,10 @@ pub(super) fn simulate_hand(
         let s_idx = srv.min(2);
         let b = active_buffs[s_idx];
         let ce = runtime_stats[s_idx].ce_effect;
-        let atk_mul = 1.0 + (b.atk_up + ce.atk_up) as f64 / 100.0 + support_np_atk_bonus;
-        let card_mul = 1.0 + (b.card_up[col_idx] + ce.card_up[col_idx]) as f64 / 100.0;
+        let ps = passives[s_idx];
+        let atk_mul = 1.0 + (b.atk_up + ce.atk_up + ps.atk_up) as f64 / 100.0 + support_np_atk_bonus;
+        let card_mul =
+            1.0 + (b.card_up[col_idx] + ce.card_up[col_idx] + ps.card_up[col_idx]) as f64 / 100.0;
         let first_dmg_add = if first_buster { 0.5 } else { 0.0 };
         let buster_chain_add = if chain == ChainType::Buster && col == 2 {
             0.2
@@ -418,20 +464,20 @@ pub(super) fn simulate_hand(
         };
         // True FGO crit expectation: (1-p)*1 + p*2*(1+crit_up) = 1 + p*(1 + 2*crit_up).
         let crit_rate = (critical[idx] + if first_quick { 0.2 } else { 0.0 }).min(1.0);
-        let crit_up_frac = (b.crit_up + ce.crit_up) as f64 / 100.0;
+        let crit_up_frac = (b.crit_up + ce.crit_up + ps.crit_up) as f64 / 100.0;
         let crit_mul = 1.0 + crit_rate * (1.0 + 2.0 * crit_up_frac);
-        let adv_mul = if (resist[idx] - 1.0).abs() > 0.01 {
-            resist[idx]
-        } else if is_berserker[s_idx] {
-            1.5
+        let target_enemy_class = if has_known_hp && cur_target >= 0 {
+            enemy_classes.get(cur_target as usize).copied().flatten()
         } else {
-            1.0
+            None
         };
+        let adv_mul = infer_resist_mul(class_ids[s_idx], resist_raw[idx], target_enemy_class);
         let card_dmg = card_base_dmg[s_idx]
             * (POS_MUL[pos.min(2)] * col_atk * card_mul + first_dmg_add + buster_chain_add)
             * atk_mul
             * crit_mul
-            * adv_mul;
+            * adv_mul
+            + (ps.flat_dmg as f64);
 
         let mut overkill = locked_this_card;
         if !locked_this_card {
@@ -453,10 +499,12 @@ pub(super) fn simulate_hand(
             }
         }
 
-        let np_gain = (col_np * POS_MUL[pos.min(2)] + if first_arts { 1.0 } else { 0.0 })
+        let np_gain_mul = (1.0 + ((b.np_gain_up + ps.np_gain_up) as f64) / 100.0).max(0.1);
+        let np_gain = (col_np * POS_MUL[pos.min(2)] * card_mul + if first_arts { 1.0 } else { 0.0 })
+            * np_gain_mul
             * crit_mul
             * if overkill { 1.35 } else { 1.0 };
-        if needs_np[srv] {
+        if dyn_needs_np[srv] {
             np_score += np_gain * 5.0;
         }
         star_score += (col_star * POS_MUL[pos.min(2)] + if first_quick { 0.8 } else { 0.0 })
@@ -475,29 +523,87 @@ pub(super) fn simulate_hand(
         && group[card[1]] == group[card[2]];
     if brave {
         let srv = group[card[0]];
+        // On a card-locked turn (all 5 command cards belong to one servant), prefer keeping that
+        // servant's own NP + facecard Brave Chain intact rather than splicing in another servant's
+        // NP purely for a Mighty Chain bonus when the single target is already one-shot.
+        let card_locked_self_np_brave = card.iter().any(|&i| i >= 5 && i - 5 == srv)
+            && group[..5].iter().all(|&g| g == srv);
+        if card_locked_self_np_brave {
+            np_utility += 12_000.0;
+        }
         let s_idx = srv.min(2);
-        let atk_mul =
-            1.0 + (active_buffs[s_idx].atk_up + runtime_stats[s_idx].ce_effect.atk_up) as f64 / 100.0;
+        let ps = passives[s_idx];
+        let atk_mul = 1.0
+            + (active_buffs[s_idx].atk_up + runtime_stats[s_idx].ce_effect.atk_up + ps.atk_up)
+                as f64
+                / 100.0
+            + support_np_atk_bonus;
+        let extra_buff_mul = 1.0 + (active_buffs[s_idx].extra_up + ps.extra_up) as f64 / 100.0;
         let extra_mul = match chain {
             ChainType::Arts | ChainType::Quick | ChainType::Buster => 3.5,
             _ => 2.0,
         };
-        let extra_dmg = card_base_dmg[s_idx] * extra_mul * atk_mul * resist[card[0]];
-        if has_known_hp && cur_target >= 0 && sim_hp[cur_target as usize] > 0 {
-            let rem = sim_hp[cur_target as usize] as f64;
-            raw_dmg += extra_dmg;
-            effective_dmg += extra_dmg.min(rem);
-            sim_hp[cur_target as usize] = (rem - extra_dmg).max(0.0) as i32;
-            if sim_hp[cur_target as usize] == 0 {
-                kills += 1;
+        let base_extra_dmg = card_base_dmg[s_idx] * extra_mul * extra_buff_mul * atk_mul;
+        if extra_aoe[s_idx] {
+            // Independent AoE Extra Attack (e.g. U-Olga Marie): hits all living enemies
+            // without corpse-locking (0.5x per target when >=2 alive, 1.0x when 1 alive).
+            if has_known_hp {
+                let alive = sim_hp.iter().filter(|&&h| h > 0).count();
+                if alive > 0 {
+                    let aoe_scale = if alive > 1 { 0.5 } else { 1.0 };
+                    for (pos_e, hp) in sim_hp.iter_mut().enumerate() {
+                        if *hp > 0 {
+                            let ec = enemy_classes.get(pos_e).copied().flatten();
+                            let adv_mul = infer_resist_mul(class_ids[s_idx], resist_raw[card[0]], ec);
+                            let per_target = base_extra_dmg * aoe_scale * adv_mul + (ps.flat_dmg as f64);
+                            let rem = *hp as f64;
+                            raw_dmg += per_target;
+                            effective_dmg += per_target.min(rem);
+                            *hp = (rem - per_target).max(0.0) as i32;
+                            if *hp == 0 {
+                                kills += 1;
+                            }
+                        }
+                    }
+                }
+            } else {
+                let adv_mul = infer_resist_mul(class_ids[s_idx], resist_raw[card[0]], None);
+                let per_target = base_extra_dmg
+                    * (if living_count > 1 { 0.5 } else { 1.0 })
+                    * adv_mul
+                    + (ps.flat_dmg as f64);
+                let total_extra = per_target * (living_count.max(1) as f64);
+                raw_dmg += total_extra;
+                effective_dmg += total_extra;
             }
-        } else if !has_known_hp {
-            raw_dmg += extra_dmg;
-            effective_dmg += extra_dmg;
         } else {
-            corpse_locked = true;
-            if needs_np[srv] {
-                np_score += 4.0;
+            // Normal ST Extra Attack: retargets only if Card 3 was an NP (`prev_was_np`).
+            if has_known_hp && prev_was_np && (cur_target < 0 || sim_hp[cur_target as usize] <= 0) {
+                if let Some(next_t) = next_living(&sim_hp) {
+                    cur_target = next_t;
+                }
+            }
+            if has_known_hp && cur_target >= 0 && sim_hp[cur_target as usize] > 0 {
+                let target_ec = enemy_classes.get(cur_target as usize).copied().flatten();
+                let adv_mul = infer_resist_mul(class_ids[s_idx], resist_raw[card[0]], target_ec);
+                let extra_dmg = base_extra_dmg * adv_mul + (ps.flat_dmg as f64);
+                let rem = sim_hp[cur_target as usize] as f64;
+                raw_dmg += extra_dmg;
+                effective_dmg += extra_dmg.min(rem);
+                sim_hp[cur_target as usize] = (rem - extra_dmg).max(0.0) as i32;
+                if sim_hp[cur_target as usize] == 0 {
+                    kills += 1;
+                }
+            } else if !has_known_hp {
+                let adv_mul = infer_resist_mul(class_ids[s_idx], resist_raw[card[0]], None);
+                let extra_dmg = base_extra_dmg * adv_mul + (ps.flat_dmg as f64);
+                raw_dmg += extra_dmg;
+                effective_dmg += extra_dmg;
+            } else {
+                corpse_locked = true;
+                if dyn_needs_np[srv] {
+                    np_score += 4.0;
+                }
             }
         }
     }
@@ -509,7 +615,7 @@ pub(super) fn simulate_hand(
             for &idx in card {
                 seen[group[idx]] = true;
             }
-            let needing = (0..3).filter(|&s| seen[s] && needs_np[s]).count();
+            let needing = (0..3).filter(|&s| seen[s] && dyn_needs_np[s]).count();
             np_score += 20.0 * (needing as f64);
         }
         ChainType::Quick => {
@@ -535,15 +641,37 @@ pub(super) fn simulate_hand(
         (ChainType::None, false) => "常规出卡".into(),
     };
 
-    // Unified objective: kills + wave-clear (-1 turn reward) + effective damage + NP/star + NP opportunity cost.
+    // Unified objective: kills + wave-clear (-1 turn reward) + effective damage + bounded kill safety
+    // + NP/star + NP opportunity cost.
     let wave_cleared = living_count > 0 && kills >= living_count;
     let np_count = card.iter().filter(|&&idx| idx >= 5).count() as u8;
     let wave_clear_bonus = if wave_cleared { 60_000.0 } else { 0.0 };
+    // Bounded kill-safety margin (capped at 40% of effective_dmg) so solid Buster/Brave clears
+    // beat razor-thin 1.05x Arts-first hands that can leave 114 HP on low damage rolls.
+    let safety_bonus = if wave_cleared {
+        (raw_dmg - effective_dmg).max(0.0).min(effective_dmg * 0.40) * 0.60
+    } else {
+        0.0
+    };
+    // On a final-wave guaranteed clear (`remaining_after <= 0.0 && wave_cleared`), next-turn NP
+    // and stars have zero value — maximize kill reliability instead of gambling for NP.
+    let future_turn_val = if wave_cleared && remaining_after <= 0.0 {
+        0.0
+    } else {
+        1.0
+    };
+    // Against high-HP Bosses that won't die this turn, prioritize NP charging (Arts Chains)
+    // over marginal facecard crit damage.
+    let np_weight = if !wave_cleared && total_living_hp >= 100_000 {
+        420.0
+    } else {
+        180.0
+    };
     let score = (kills as f64) * 40_000.0
         + wave_clear_bonus
         + effective_dmg
-        + np_score * 180.0
-        + star_score * 60.0
+        + safety_bonus
+        + (np_score * np_weight + star_score * 60.0) * future_turn_val
         + np_utility;
     SimOutcome {
         score,

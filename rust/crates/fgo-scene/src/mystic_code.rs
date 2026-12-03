@@ -352,6 +352,33 @@ pub fn scan_owned_mystic_codes<F: FnMut(&str)>(
     })
 }
 
+fn close_master_equip_with_retry(
+    device: &mut dyn DeviceIo,
+    initial_frame: &RgbImage,
+) -> Result<bool, String> {
+    let mut frame = initial_frame.clone();
+    for attempt in 0..3 {
+        let close_pos = find_close_button(&frame);
+        device
+            .tap(close_pos.0, close_pos.1)
+            .map_err(|e| format!("关闭御主装备失败: {e}"))?;
+        thread::sleep(Duration::from_millis(500));
+        frame = device
+            .screenshot()
+            .map_err(|e| format!("截屏失败: {e}"))?;
+        if !is_master_equip_screen(&frame) {
+            return Ok(true);
+        }
+        if attempt == 2 {
+            device
+                .tap(MASTER_EQUIP_CLOSE_POS.0, MASTER_EQUIP_CLOSE_POS.1)
+                .map_err(|e| format!("关闭御主装备失败: {e}"))?;
+            thread::sleep(Duration::from_millis(500));
+        }
+    }
+    Ok(false)
+}
+
 /// Switch equipped Mystic Code from `队伍确认` (`Formation`) to `target_mc_id` and return to `队伍确认`.
 /// Returns `Ok(Some(mc_id))` if `target_mc_id` was selected and confirmed, or `Ok(None)` if not found.
 pub fn equip_mystic_code_from_formation(
@@ -378,11 +405,7 @@ pub fn equip_mystic_code_from_formation(
         }
         if panel.mc_id == Some(target_mc_id) {
             found = Some(target_mc_id);
-            let close_pos = find_close_button(&frame);
-            device
-                .tap(close_pos.0, close_pos.1)
-                .map_err(|e| format!("关闭御主装备失败: {e}"))?;
-            thread::sleep(Duration::from_millis(500));
+            let _ = close_master_equip_with_retry(device, &frame)?;
             return Ok(found);
         }
         swipe_next_mystic_code(device)?;
@@ -392,11 +415,7 @@ pub fn equip_mystic_code_from_formation(
     let frame = device
         .screenshot()
         .map_err(|e| format!("截屏失败: {e}"))?;
-    let close_pos = find_close_button(&frame);
-    device
-        .tap(close_pos.0, close_pos.1)
-        .map_err(|e| format!("关闭御主装备失败: {e}"))?;
-    thread::sleep(Duration::from_millis(500));
+    let _ = close_master_equip_with_retry(device, &frame)?;
     Ok(found)
 }
 

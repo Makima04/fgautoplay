@@ -138,7 +138,11 @@ pub fn has_command_back_button(boxes: &[OcrBox]) -> bool {
 
 /// Returns `true` when OCR explicitly confirms a benign loading/download screen or
 /// battle intro/transition HUD, allowing extended wait headroom past `unknown_limit`.
+/// Never treats an active `BattleCommand` screen (with bottom-right `返回`/`BACK`) as loading.
 pub fn is_loading_or_battle_transition(boxes: &[OcrBox]) -> bool {
+    if has_command_back_button(boxes) {
+        return false;
+    }
     boxes.iter().any(|b| {
         contains_any(
             b.text.trim(),
@@ -289,6 +293,22 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         ));
     }
 
+    // 4c. In-battle "由于能量不足，无法使用技能" / skill-unusable notice modal.
+    if contains_any(
+        full_text,
+        &["无法使用技能", "能量不足", "不能使用技能", "技能无法使用"],
+    ) {
+        let tap = find_exact_button(boxes, 420.0, 410.0, 860.0, 650.0, &["关闭", "确认"])
+            .or_else(|| find_box_in(boxes, 420.0, 410.0, 860.0, 650.0, &["关闭", "确认"]))
+            .map(box_center)
+            .or(Some((640, 560)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_skill_unusable",
+        ));
+    }
+
     // 5. Any generic single-button notice modal with an explicit centered `关闭` button
     // (evaluated before `Screen::Banner` so modals mentioning "特异点"/"开放权" never misfire
     // onto top-right `(1247, 40)`).
@@ -306,6 +326,20 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
             .map(box_center)
             .or(Some((640, 560)));
         return Some(OcrScreenHit::new(Screen::Dialog, tap, "ocr_dialog_support_gone"));
+    }
+
+    // 6b. Master Equip (`御主装备`) overlay left open -> close via top-left `关闭` back to Formation.
+    if (full_text.contains("御主装备") || full_text.contains("滑动可更换魔术礼装"))
+        && full_text.contains("魔术礼装")
+    {
+        let tap = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"])
+            .map(box_center)
+            .or(Some((85, 45)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_master_equip_close",
+        ));
     }
 
     // 7. Generic yes/no modal with explicit button pair in the centered lower dialog band
@@ -344,12 +378,20 @@ fn match_friend_request(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHi
     None
 }
 
-/// Full-screen campaign announcement or new chapter/singularity unlock banners with top-right `×`.
+/// Full-screen campaign announcement, tutorial, or chapter unlock banners with top-right `×`.
 fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     if contains_any(
         full_text,
-        &["助战选择", "队伍编成", "开始任务", "战斗结果", "获得的战利品", "与从者的牵绊"],
-    ) {
+        &[
+            "助战选择",
+            "队伍编成",
+            "开始任务",
+            "战斗结果",
+            "获得的战利品",
+            "与从者的牵绊",
+        ],
+    ) || has_command_back_button(boxes)
+    {
         return None;
     }
 
@@ -374,7 +416,7 @@ fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         && ((has_chapter_open && contains_any(full_text, &["特异点", "异闻带", "奏章", "亚种特异点"]))
             || contains_any(full_text, &["攻略特异点可获得", "攻略异闻带可获得"]))
     {
-        let tap = find_exact_button(boxes, 1200.0, 0.0, 1280.0, 85.0, &["×", "X", "x"])
+        let tap = find_exact_button(boxes, 1200.0, 0.0, 1280.0, 85.0, &["×", "X", "x", "✕"])
             .map(box_center)
             .unwrap_or((1247, 40));
         return Some(OcrScreenHit::new(
@@ -382,6 +424,29 @@ fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
             Some(tap),
             "ocr_banner_chapter_unlock",
         ));
+    }
+
+    // Feature / Mission Tutorial popups with top-right diamond `×` (e.g. Solomon bond ATK bonus
+    // "在「终局特异点冠位时间神殿 所罗门」的关卡中..." / "攻击威力提升！" / "Mission Tutorial").
+    let is_story_or_subdrawer = contains_any(full_text, &["跳过剧情", "是否跳过"])
+        || find_box_in(boxes, 1060.0, 0.0, 1280.0, 110.0, &["跳过", "SKIP"]).is_some()
+        || find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"]).is_some();
+    if !is_map_or_quest_panel
+        && !is_story_or_subdrawer
+        && !is_loading_or_battle_transition(boxes)
+    {
+        let top_right_x = find_exact_button(boxes, 1200.0, 0.0, 1280.0, 85.0, &["×", "X", "x", "✕"]);
+        let has_tutorial_text = full_text.to_ascii_lowercase().contains("mission tutorial")
+            || (contains_any(full_text, &["羁绊等级", "攻击威力提升", "和羁绊最深的从者们一起战斗吧"])
+                && contains_any(full_text, &["终局特异点", "所罗门", "的关卡中", "加成效果"]));
+        if top_right_x.is_some() || has_tutorial_text {
+            let tap = top_right_x.map(box_center).unwrap_or((1245, 34));
+            return Some(OcrScreenHit::new(
+                Screen::Banner,
+                Some(tap),
+                "ocr_banner_tutorial",
+            ));
+        }
     }
 
     None
@@ -424,17 +489,32 @@ fn right_panel_only_non_main_quests(boxes: &[OcrBox]) -> bool {
 fn match_empty_spot(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     if contains_any(
         full_text,
-        &["管理室", "助战选择", "队伍编成", "开始任务", "战斗结果", "获得的战利品"],
+        &[
+            "管理室",
+            "助战选择",
+            "队伍编成",
+            "开始任务",
+            "战斗结果",
+            "获得的战利品",
+            "与从者的牵绊",
+            "从者的牵绊",
+            "获得经验值",
+            "御主经验",
+            "请点击游戏界面",
+            "魔术礼装",
+        ],
     ) {
         return None;
     }
-    let close_tap = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭"]).map(box_center);
+    // Every real spot drawer has the top-left `关闭` button; requiring it structurally prevents
+    // Result/Bond screens (which mention `牵绊` on the right) from ever firing `EmptySpot`.
+    let close_pos = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭"]).map(box_center)?;
 
     // Case A: Only Free / Interlude / Rank-Up quests remain on this spot (no main quest).
     if right_panel_only_non_main_quests(boxes) {
         return Some(OcrScreenHit::new(
             Screen::EmptySpot,
-            Some(close_tap.unwrap_or((108, 44))),
+            Some(close_pos),
             "ocr_empty_spot_only_free_quest",
         ));
     }
@@ -443,7 +523,6 @@ fn match_empty_spot(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     if contains_any(full_text, &["消费AP", "消耗AP", "推荐等级"]) {
         return None;
     }
-    let close_pos = close_tap?;
     let bottom_hud = joined_text_in(boxes, 0.0, 520.0, 700.0, 720.0);
     let has_empty_notice = full_text.contains("没有相关任务");
     let has_map_hud = contains_any(
@@ -509,13 +588,23 @@ fn match_quest_detail(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
         return None;
     }
     // Scoped strictly to the right quest-card column (excludes chapter header y<110 and scrollbar x>1230).
-    // Includes `无战斗` / `任务进行度` for story-only cards where `消耗` and `AP 0` sit on separate lines.
+    // Includes `无战斗` / `任务进行度` for story-only cards where `消耗` and `AP 0` sit on separate lines,
+    // and Solomon Raid Boss Battle cards where `最终战` / `APO` / split `推荐`+`等级` appear.
     let right_panel = joined_text_in(boxes, 520.0, 110.0, 1230.0, 520.0);
-    if contains_any(&right_panel, &["消费AP", "消耗AP", "推荐等级", "无战斗", "任务进行度"]) {
+    let has_standard_card = contains_any(
+        &right_panel,
+        &["消费AP", "消耗AP", "推荐等级", "无战斗", "任务进行度"],
+    );
+    let has_raid_card = contains_any(&right_panel, &["最终战", "Boss Battle", "BossBattle"])
+        && contains_any(
+            &right_panel,
+            &["AP", "APO", "推荐", "举办期间", "职阶倾向", "失败时无消耗"],
+        );
+    if has_standard_card || has_raid_card {
         let tap = find_box_in(boxes, 540.0, 120.0, 1220.0, 285.0, &["主线关卡", "主线"])
             .map(|b| {
                 let (cx, cy) = box_center(b);
-                (cx.max(820), cy)
+                (cx.max(820), cy.max(165))
             })
             .or_else(|| {
                 find_box_in(
@@ -524,12 +613,26 @@ fn match_quest_detail(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
                     120.0,
                     1220.0,
                     285.0,
-                    &["消费AP", "消耗AP", "AP", "无战斗", "任务进行度"],
+                    &[
+                        "消费AP",
+                        "消耗AP",
+                        "AP",
+                        "APO",
+                        "任务进行度",
+                        "Main Quest",
+                        "最终战",
+                    ],
                 )
                 .map(box_center)
             })
             .or_else(|| {
-                find_box_in(boxes, 540.0, 120.0, 1220.0, 420.0, &["消费AP", "消耗AP", "AP"])
+                find_box_in(boxes, 540.0, 120.0, 1220.0, 285.0, &["无战斗"]).map(|b| {
+                    let (cx, cy) = box_center(b);
+                    ((cx - 120).max(760), (cy + 45).min(245))
+                })
+            })
+            .or_else(|| {
+                find_box_in(boxes, 540.0, 120.0, 1220.0, 420.0, &["消费AP", "消耗AP", "AP", "APO"])
                     .map(box_center)
             });
         return Some(OcrScreenHit::new(Screen::QuestDetail, tap, "ocr_quest_detail"));
@@ -1024,12 +1127,91 @@ mod tests {
         let card = vec![
             b("关闭", 40.0, 20.0, 150.0, 64.0),
             b("人类最古老的要塞都市", 610.0, 140.0, 880.0, 170.0),
-            b("无战斗", 960.0, 140.0, 1060.0, 170.0),
+            b("无战斗", 1120.0, 125.0, 1215.0, 153.0),
             b("消耗", 620.0, 185.0, 680.0, 205.0),
             b("任务进行度", 760.0, 185.0, 860.0, 205.0),
             b("AP 0", 620.0, 215.0, 680.0, 240.0),
         ];
         let hit = classify_ocr_boxes(&card, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::QuestDetail);
+        assert_eq!(hit.reason, "ocr_quest_detail");
+        let tap = hit.tap.unwrap();
+        assert!(tap.1 >= 180 && tap.0 < 1100, "must anchor card body not top-right 无战斗 badge: {tap:?}");
+    }
+
+    #[test]
+    fn bond_result_screen_with_kizuna_never_misclassifies_as_empty_spot() {
+        // Reproduces live log [T1099]: Result/Bond screen mentioning "牵绊" on the right
+        // without a top-left "关闭" button must NEVER trigger `Screen::EmptySpot`.
+        let bond_boxes = vec![
+            b("与从者的牵绊", 110.0, 165.0, 310.0, 205.0),
+            b("牵绊点数 +815", 720.0, 180.0, 920.0, 215.0),
+        ];
+        let hit = classify_ocr_boxes(&bond_boxes, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::Result);
+        assert_eq!(hit.reason, "ocr_result_panel");
+    }
+
+    #[test]
+    fn classifies_solomon_bond_tutorial_and_mission_tutorial_as_banner() {
+        // Reproduces live log [T653]-[T687] / logs/last_unknown.png:
+        // Solomon bond-level ATK bonus tutorial modal over Support.
+        let solomon_tutorial = vec![
+            b("在「终局特异点 冠位时间神殿 所罗门」的关卡中，", 680.0, 48.0, 1170.0, 80.0),
+            b("若己方从者的羁绊等级≥Lv.5时，", 680.0, 88.0, 1050.0, 120.0),
+            b("攻击威力提升！", 460.0, 380.0, 740.0, 425.0),
+            b("和羁绊最深的从者们一起战斗吧！", 310.0, 625.0, 890.0, 675.0),
+        ];
+        let hit = classify_ocr_boxes(
+            &solomon_tutorial,
+            &[Screen::Dialog, Screen::Banner, Screen::Support],
+        )
+        .unwrap();
+        assert_eq!(hit.screen, Screen::Banner);
+        assert_eq!(hit.reason, "ocr_banner_tutorial");
+        assert_eq!(hit.tap, Some((1245, 34)));
+
+        // Generic tutorial with explicit OCR-detected top-right `×`.
+        let generic_tutorial = vec![
+            b("×", 1230.0, 18.0, 1260.0, 48.0),
+            b("Mission Tutorial", 1180.0, 200.0, 1220.0, 500.0),
+            b("新功能说明", 540.0, 120.0, 740.0, 160.0),
+        ];
+        let hit2 = classify_ocr_boxes(&generic_tutorial, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit2.screen, Screen::Banner);
+        assert_eq!(hit2.reason, "ocr_banner_tutorial");
+        assert_eq!(hit2.tap, Some((1245, 33)));
+
+        // Must never hijack BattleCommand or Story screens that happen to have a stray `X`.
+        let battle_cmd = vec![
+            b("X", 1220.0, 20.0, 1250.0, 50.0),
+            b("返回", 1100.0, 635.0, 1200.0, 680.0),
+        ];
+        assert!(classify_ocr_boxes(&battle_cmd, SCREEN_PRIORITY).is_none());
+
+        let story = vec![
+            b("跳过", 1140.0, 20.0, 1220.0, 55.0),
+            b("X", 1235.0, 20.0, 1265.0, 55.0),
+        ];
+        let hit_story = classify_ocr_boxes(&story, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit_story.screen, Screen::Story);
+    }
+
+    #[test]
+    fn classifies_solomon_boss_battle_quest_detail_with_apo_and_split_recommend() {
+        // Reproduces live Solomon Raid screenshot OCR where "任务进行度" is missed,
+        // "AP 0" reads as "APO", and "推荐"/"等级85" sit on separate lines.
+        let solomon_card = vec![
+            b("关闭", 78.0, 48.0, 138.0, 80.0),
+            b("冠位时间神殿 所罗门", 872.0, 22.0, 1278.0, 72.0),
+            b("终局特异点", 1002.0, 74.0, 1144.0, 102.0),
+            b("情报室佛劳洛斯 最终战、", 782.0, 152.0, 996.0, 176.0),
+            b("BOFI BAEER", 786.0, 182.0, 954.0, 200.0),
+            b("APO", 790.0, 228.0, 838.0, 252.0),
+            b("推荐", 1136.0, 136.0, 1174.0, 158.0),
+            b("毎線85傾向", 1128.0, 158.0, 1230.0, 181.0),
+        ];
+        let hit = classify_ocr_boxes(&solomon_card, SCREEN_PRIORITY).unwrap();
         assert_eq!(hit.screen, Screen::QuestDetail);
         assert_eq!(hit.reason, "ocr_quest_detail");
         assert!(hit.tap.is_some());

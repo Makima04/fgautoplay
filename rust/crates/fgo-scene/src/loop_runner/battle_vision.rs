@@ -24,6 +24,10 @@ pub(super) struct FrameBattleVision<'a> {
     cached_hougu_ready: Option<[bool; 3]>,
     on_command_screen: bool,
     turn_sealed_np: [bool; 3],
+    peeked_hand: Option<([i32; 5], [usize; 5], [i32; 5])>,
+    field_portraits: [Option<[f64; fgo_detect::CARD_PORTRAIT_DIM]>; 3],
+    card_lock_slot: Option<usize>,
+    enemy_class: Option<u8>,
     fallback_np: [i32; 3],
     numeric_ocr_mode: NumericOcrMode,
     mystic_code: Option<(u32, u8)>,
@@ -33,6 +37,8 @@ pub(super) struct FrameBattleVision<'a> {
     np_cache: [Cell<Option<i32>>; 3],
     enemy_hp_cache: [Cell<Option<i32>>; 3],
     servant_hp_cache: [Cell<Option<i32>>; 3],
+    stars_cache: Cell<Option<i32>>,
+    wave_rem_cache: Cell<Option<i32>>,
 }
 
 impl<'a> FrameBattleVision<'a> {
@@ -59,6 +65,10 @@ impl<'a> FrameBattleVision<'a> {
             cached_hougu_ready: None,
             on_command_screen: false,
             turn_sealed_np: [false; 3],
+            peeked_hand: None,
+            field_portraits: [None, None, None],
+            card_lock_slot: None,
+            enemy_class: None,
             fallback_np: [UNKNOWN; 3],
             numeric_ocr_mode: NumericOcrMode::Accurate,
             mystic_code: None,
@@ -68,6 +78,8 @@ impl<'a> FrameBattleVision<'a> {
             np_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             enemy_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             servant_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
+            stars_cache: Cell::new(None),
+            wave_rem_cache: Cell::new(None),
         }
     }
 
@@ -104,6 +116,37 @@ impl<'a> FrameBattleVision<'a> {
         self.cached_hougu_ready = cached;
         self.on_command_screen = true;
         self.turn_sealed_np = turn_sealed_np;
+        self
+    }
+
+    pub(super) fn with_turn_sealed_np(mut self, turn_sealed_np: [bool; 3]) -> Self {
+        self.turn_sealed_np = turn_sealed_np;
+        self
+    }
+
+    pub(super) fn with_peeked_hand(
+        mut self,
+        peeked: Option<([i32; 5], [usize; 5], [i32; 5])>,
+    ) -> Self {
+        self.peeked_hand = peeked;
+        self
+    }
+
+    pub(super) fn with_field_portraits(
+        mut self,
+        portraits: [Option<[f64; fgo_detect::CARD_PORTRAIT_DIM]>; 3],
+    ) -> Self {
+        self.field_portraits = portraits;
+        self
+    }
+
+    pub(super) fn with_card_lock_slot(mut self, slot: Option<usize>) -> Self {
+        self.card_lock_slot = slot;
+        self
+    }
+
+    pub(super) fn with_enemy_class(mut self, enemy_class: Option<u8>) -> Self {
+        self.enemy_class = enemy_class.filter(|&c| c > 0);
         self
     }
 
@@ -214,9 +257,8 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
             let pixel_ready = self.detect.is_hougu_ready(self.frame);
             std::array::from_fn(|i| self.get_field_servant_np(i) >= 100 || pixel_ready[i])
         };
-        // Always apply per-turn sealed-NP blacklist and NP-seal OCR/template checks on
-        // `BattleCommand` frames (including mid-battle takeovers where `cached_hougu_ready` is None).
-        // Do NOT run `is_hougu_sealed` on `BattleSkill` frames where NP cards are not on screen.
+        // Always apply per-turn sealed-NP blacklist, and on `BattleCommand` frames also run
+        // NP-seal OCR/template checks (NP cards do not exist on `BattleSkill` frames).
         if self.on_command_screen {
             for i in 0..3 {
                 if out[i] {
@@ -226,16 +268,47 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
                     out[i] = !sealed;
                 }
             }
+        } else {
+            for i in 0..3 {
+                if self.turn_sealed_np[i] {
+                    out[i] = false;
+                }
+            }
         }
         out
     }
 
+    fn is_hougu_sealed(&self) -> [bool; 3] {
+        if self.on_command_screen {
+            std::array::from_fn(|i| {
+                self.turn_sealed_np[i]
+                    || is_hougu_sealed_ocr(self.frame, i)
+                    || self.detect.is_hougu_sealed(self.frame, i)
+            })
+        } else {
+            self.turn_sealed_np
+        }
+    }
+
     fn get_card_color(&self) -> [i32; 5] {
+        if !self.on_command_screen {
+            if let Some((cols, _, _)) = self.peeked_hand {
+                return cols;
+            }
+        }
         self.detect.get_card_color(self.frame)
     }
 
     fn get_card_groups(&self) -> [usize; 5] {
-        self.detect.get_card_groups(self.frame)
+        if !self.on_command_screen {
+            if let Some((_, grps, _)) = self.peeked_hand {
+                return grps;
+            }
+        }
+        if let Some(slot) = self.card_lock_slot {
+            return [slot.min(2); 5];
+        }
+        fgo_detect::match_card_groups_to_slots(self.frame, &self.field_portraits)
     }
 
     fn is_card_sealed(&self) -> [bool; 5] {
@@ -247,7 +320,64 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_card_critical_rate(&self) -> [i32; 5] {
+        if !self.on_command_screen {
+            if let Some((_, _, crit)) = self.peeked_hand {
+                return crit;
+            }
+        }
         self.detect.get_card_critical_rate(self.frame)
+    }
+
+    fn get_stars(&self) -> i32 {
+        if self.on_command_screen {
+            return 0;
+        }
+        if let Some(cached) = self.stars_cache.get() {
+            return cached;
+        }
+        let v = read_int_roi_with_mode(
+            self.frame,
+            self.ocr_rois.crit_stars,
+            0,
+            99,
+            self.numeric_ocr_mode,
+        )
+        .unwrap_or(0);
+        self.stars_cache.set(Some(v));
+        v
+    }
+
+    fn get_wave_remaining_enemies(&self) -> i32 {
+        if self.on_command_screen {
+            return UNKNOWN;
+        }
+        if let Some(cached) = self.wave_rem_cache.get() {
+            return cached;
+        }
+        let [x0, y0, x1, y1] = self.ocr_rois.wave_remaining;
+        let text: String = ocr_roi(self.frame, x0, y0, x1, y1, 2)
+            .into_iter()
+            .map(|b| b.text)
+            .collect();
+        // Require explicit Chinese reinforcement anchor (`还剩` / `剩` / `名`) so normal
+        // single-boss waves never misread unrelated top-bar digits as giant reserves.
+        let v = if text.contains("还剩") || text.contains("剩") || text.contains("名") {
+            let tail = text
+                .split_once("还剩")
+                .or_else(|| text.split_once("剩"))
+                .map(|(_, r)| r)
+                .unwrap_or(text.as_str());
+            let digits: String = tail.chars().filter(|c| c.is_ascii_digit()).collect();
+            digits
+                .parse::<i32>()
+                .ok()
+                .filter(|&n| (1..=99).contains(&n))
+                .unwrap_or(UNKNOWN)
+        } else {
+            UNKNOWN
+        };
+        self.wave_rem_cache.set(Some(v));
+        v
     }
 
     fn upcoming_wave_max_hp(&self) -> Option<i32> {
@@ -256,6 +386,10 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
 
     fn upcoming_waves(&self) -> Vec<[i32; 3]> {
         self.upcoming_waves.clone()
+    }
+
+    fn get_enemy_class(&self, _pos: usize) -> Option<u8> {
+        self.enemy_class
     }
 
     fn get_mystic_code(&self) -> Option<(u32, u8)> {
@@ -274,23 +408,30 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         self.calibration.map_or(1.0, BattleCalibration::facecard_scale)
     }
 
+    fn get_facecard_dmg_scale_for(&self, servant_id: i32) -> f64 {
+        self.calibration
+            .map_or(1.0, |c| c.facecard_scale_for(servant_id))
+    }
+
     fn get_np_refund_scale(&self, servant_id: i32) -> f64 {
         self.calibration.map_or(1.0, |c| c.np_refund_scale(servant_id))
     }
 }
 
 /// Upscaled OCR check for `宝具封印` / `无法行动` on NP card slot `pos` (`0..=2`) during `BattleCommand`.
-fn is_hougu_sealed_ocr(frame: &RgbImage, pos: usize) -> bool {
+pub(super) fn is_hougu_sealed_ocr(frame: &RgbImage, pos: usize) -> bool {
     if pos >= 3 {
         return true;
     }
     let x0 = 315 + (225 * pos) as u32;
     let x1 = x0 + 235;
-    ocr_roi(frame, x0, 165, x1, 290, 2).iter().any(|b| {
+    ocr_roi(frame, x0, 120, x1, 305, 2).iter().any(|b| {
         let t = b.text.trim();
         t.contains("封印")
+            || t.contains("具封印")
             || t.contains("无法行动")
             || t.contains("宝具封")
+            || t.contains("宝具不")
             || t.contains("无法行")
             || t.contains("行动不能")
             || t.contains("无法使用")

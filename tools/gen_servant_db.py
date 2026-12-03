@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate Rust exact servant database (ATK, NP multipliers, 1-3 skill effects, buff durations,
-5-card deck distribution, survival & NP regen effects, CN names & ascension aliases)
+5-card deck distribution, survival & NP regen effects, NP costs/drains, star gain, cooldowns,
+CD reduction, Extra card up, enemy NP seal, end-turn sleep demerits, CN names & ascension aliases)
 from Atlas Academy static CN JSON export
 (`https://api.atlasacademy.io/export/CN/nice_servant.json`).
 """
@@ -34,6 +35,7 @@ CLASS_MAP: dict[str, int] = {
     "pretender": 13,
     "beast": 14,
     "beastEresh": 14,
+    "unBeastOlgaMarie": 14,
 }
 
 # Atlas Academy CN uses numeric string codes ("1"=Arts, "2"=Buster, "3"=Quick) or names.
@@ -49,6 +51,7 @@ CARD_COLOR_MAP: dict[str, int] = {
 TRAIT_ARTS = 4001
 TRAIT_BUSTER = 4002
 TRAIT_QUICK = 4003
+TRAIT_EXTRA = 4004
 
 
 def fetch_servants() -> list[dict]:
@@ -89,12 +92,23 @@ def target_priority(mode: str) -> int:
 
 def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
     best_target = "TargetMode::SelfOnly"
-    np_charge = 0
+    self_only_np_charge = 0
+    non_self_np_charge = 0
+    np_cost = 0
+    drains_self_np = False
     np_per_turn = 0
+    np_gain_up = 0
+    np_gain_party = False
     atk_up = 0
     card_up = [0, 0, 0]  # Arts, Quick, Buster
+    extra_up = 0
     np_dmg_up = 0
     crit_up = 0
+    star_gain = 0
+    cd_reduce = 0
+    cd_reduce_self = False
+    np_seal_turns = 0
+    end_turn_sleep = False
     card_lock = (svt_id, slot_idx) in ((418, 2), (220, 2), (265, 1))
     defense = False
     heal = False
@@ -104,6 +118,10 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
     def_up = 0
     offense_turns: list[int] = []
     utility_turns: list[int] = []
+
+    raw_cds = skill.get("coolDown") or []
+    cooldown = int(raw_cds[-1]) if raw_cds else 6
+    cooldown = max(3, min(cooldown, 15))
 
     for fn in skill.get("functions") or []:
         ftype = fn.get("funcType") or ""
@@ -128,8 +146,23 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
 
         if ftype == "gainNp":
             chg = val // 100
-            if chg > np_charge:
-                np_charge = chg
+            if tmode == "TargetMode::SelfOnly":
+                self_only_np_charge = max(self_only_np_charge, chg)
+            else:
+                non_self_np_charge = max(non_self_np_charge, chg)
+        elif ftype == "lossNp" and tmode == "TargetMode::SelfOnly":
+            if val >= 10000:
+                drains_self_np = True
+                np_cost = max(np_cost, 100)
+            elif val > 0:
+                np_cost = max(np_cost, min(val // 100, 300))
+        elif ftype == "gainStar":
+            star_gain = max(star_gain, min(max(val, 0), 99))
+        elif ftype == "shortenSkill" and tmode != "TargetMode::Enemy":
+            red = min(max(val, 0), 5)
+            if red > cd_reduce:
+                cd_reduce = red
+                cd_reduce_self = tmode == "TargetMode::SelfOnly"
         elif ftype == "gainHp":
             heal = True
         elif ftype == "cardReset":
@@ -162,6 +195,13 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                     np_per_turn = max(np_per_turn, regen)
                     if eff_turn > 0:
                         utility_turns.append(eff_turn)
+                elif btype == "upDropnp" and tmode != "TargetMode::Enemy":
+                    if pct > 0:
+                        np_gain_up = max(np_gain_up, pct)
+                        if tmode == "TargetMode::Party":
+                            np_gain_party = True
+                        if eff_turn > 0:
+                            utility_turns.append(eff_turn)
                 elif btype in ("upCommandall", "upCommandatk"):
                     traits = {
                         t.get("id")
@@ -174,7 +214,9 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                         card_up[1] = max(card_up[1], pct)
                     if TRAIT_BUSTER in traits:
                         card_up[2] = max(card_up[2], pct)
-                    if not (traits & {TRAIT_ARTS, TRAIT_QUICK, TRAIT_BUSTER}) and pct > 0:
+                    if TRAIT_EXTRA in traits:
+                        extra_up = max(extra_up, pct)
+                    if not (traits & {TRAIT_ARTS, TRAIT_QUICK, TRAIT_BUSTER, TRAIT_EXTRA}) and pct > 0:
                         for c in range(3):
                             card_up[c] = max(card_up[c], pct)
                     is_offense_buff = pct > 0
@@ -194,10 +236,30 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                     defense = True
                     if eff_turn > 0:
                         utility_turns.append(eff_turn)
+                elif btype == "donotNoble" and tmode == "TargetMode::Enemy":
+                    np_seal_turns = max(np_seal_turns, eff_turn if eff_turn > 0 else 1)
+                elif btype == "selfturnendFunction" and tmode in (
+                    "TargetMode::SingleAlly",
+                    "TargetMode::SelfOnly",
+                    "TargetMode::Party",
+                ):
+                    bdetail = (buff.get("detail") or "") + (buff.get("name") or "")
+                    if any(k in bdetail for k in ("睡眠", "无法行动", "眩晕")):
+                        end_turn_sleep = True
                 elif btype in ("fixCommandcard", "commandcardReplace", "donotSelectCommandcard"):
                     card_lock = True
                 if is_offense_buff and eff_turn > 0:
                     offense_turns.append(eff_turn)
+
+    if best_target == "TargetMode::SelfOnly":
+        np_charge = max(self_only_np_charge, non_self_np_charge)
+        self_np_charge = 0
+    elif non_self_np_charge > 0:
+        np_charge = non_self_np_charge
+        self_np_charge = self_only_np_charge
+    else:
+        np_charge = 0
+        self_np_charge = self_only_np_charge
 
     if offense_turns:
         buff_turns = min(offense_turns)
@@ -208,11 +270,23 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
     return {
         "target": best_target,
         "np_charge": min(np_charge, 300),
+        "self_np_charge": min(self_np_charge, 300),
+        "np_cost": min(np_cost, 300),
+        "drains_self_np": drains_self_np,
         "np_per_turn": min(np_per_turn, 100),
+        "np_gain_up": min(np_gain_up, 200),
+        "np_gain_party": np_gain_party,
         "atk_up": min(atk_up, 200),
         "card_up": [min(x, 200) for x in card_up],
+        "extra_up": min(extra_up, 300),
         "np_dmg_up": min(np_dmg_up, 200),
         "crit_up": min(crit_up, 300),
+        "star_gain": min(star_gain, 99),
+        "cooldown": cooldown,
+        "cd_reduce": cd_reduce,
+        "cd_reduce_self": cd_reduce_self,
+        "np_seal_turns": np_seal_turns,
+        "end_turn_sleep": end_turn_sleep,
         "buff_turns": buff_turns,
         "card_lock": card_lock,
         "defense": defense,
@@ -221,6 +295,81 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
         "invul_turns": min(invul_turns, 10),
         "guts_hp": min(guts_hp, 20000),
         "def_up": min(def_up, 100),
+    }
+
+
+def parse_class_passive(svt: dict) -> dict:
+    """Extract unconditional passive combat modifiers from Atlas Academy `classPassive`."""
+    atk_up = 0
+    card_up = [0, 0, 0]
+    extra_up = 0
+    np_dmg_up = 0
+    crit_up = 0
+    np_gain_up = 0
+    np_per_turn = 0
+    star_per_turn = 0
+    flat_dmg = 0
+
+    for cp in svt.get("classPassive") or []:
+        for fn in cp.get("functions") or []:
+            ftype = fn.get("funcType") or ""
+            if ftype not in ("addState", "addStateShort"):
+                continue
+            tmode = fn.get("funcTargetType") or "self"
+            if tmode == "enemy":
+                continue
+            svals = fn.get("svals") or []
+            sval = svals[-1] if svals else {}
+            rate = int(sval.get("Rate", 1000) or 1000)
+            if rate < 500:
+                continue
+            val = int(sval.get("Value", 0) or 0)
+            if val <= 0:
+                continue
+            for buff in fn.get("buffs") or []:
+                if buff.get("ckOpIndv"):
+                    continue
+                btype = buff.get("type") or ""
+                pct = val // 10
+                if btype == "upAtk":
+                    atk_up += pct
+                elif btype == "upCommandall":
+                    traits = {
+                        t.get("id")
+                        for t in (buff.get("tvals") or []) + (buff.get("ckSelfIndv") or [])
+                        if isinstance(t, dict)
+                    }
+                    if TRAIT_ARTS in traits:
+                        card_up[0] += pct
+                    if TRAIT_QUICK in traits:
+                        card_up[1] += pct
+                    if TRAIT_BUSTER in traits:
+                        card_up[2] += pct
+                    if TRAIT_EXTRA in traits:
+                        extra_up += pct
+                elif btype == "upNpdamage":
+                    np_dmg_up += pct
+                elif btype == "upCriticaldamage":
+                    crit_up += pct
+                elif btype == "upDropnp":
+                    np_gain_up += pct
+                elif btype == "regainNp":
+                    np_per_turn += max(1, val // 100)
+                elif btype == "regainStar":
+                    star_per_turn += val
+                elif btype == "addDamage":
+                    flat_dmg += val
+
+    return {
+        "atk_up": min(atk_up, 200),
+        "card_up": [min(x, 200) for x in card_up],
+        "extra_up": min(extra_up, 200),
+        "np_dmg_up": min(np_dmg_up, 200),
+        "crit_up": min(crit_up, 200),
+        "np_gain_up": min(np_gain_up, 200),
+        "np_per_turn": min(np_per_turn, 50),
+        "star_per_turn": min(star_per_turn, 50),
+        "flat_dmg": min(flat_dmg, 10_000),
     }
 
 
@@ -246,6 +395,18 @@ def parse_np(svt: dict) -> tuple[int, int, int]:
 
 def rs_escape(s: str) -> str:
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ").strip()
+
+
+def parse_alignment(svt: dict) -> int:
+    """Return FGO Good/Evil axis alignment: 1=Good, 2=Neutral(Balanced), 3=Evil, 0=Other."""
+    names = {t.get("name") for t in (svt.get("traits") or []) if isinstance(t, dict)}
+    if "alignmentGood" in names:
+        return 1
+    if "alignmentEvil" in names:
+        return 3
+    if "alignmentBalanced" in names:
+        return 2
+    return 0
 
 
 def collect_aliases(svt: dict) -> list[str]:
@@ -284,6 +445,7 @@ def main() -> int:
         seen_ids.add(cid)
 
         class_id = CLASS_MAP.get(s.get("className") or "", 0)
+        alignment = parse_alignment(s)
         aliases = collect_aliases(s)
         name = aliases[0] if aliases else f"#{cid}"
         atk_max = int(s.get("atkMax") or 10000)
@@ -294,42 +456,70 @@ def main() -> int:
         while len(deck_cards) < 5:
             deck_cards.append([0, 0, 1, 2, 2][len(deck_cards)])
 
-        by_num: dict[int, dict] = {}
+        by_num_all: dict[int, list[dict]] = {1: [], 2: [], 3: []}
         for sk in s.get("skills") or []:
             num = int(sk.get("num") or 0)
-            if num not in (1, 2, 3):
-                continue
-            prev = by_num.get(num)
-            if prev is None or (sk.get("priority", 0), sk.get("id", 0)) > (
-                prev.get("priority", 0),
-                prev.get("id", 0),
-            ):
-                by_num[num] = sk
+            if num in (1, 2, 3):
+                by_num_all[num].append(sk)
+        for num in (1, 2, 3):
+            by_num_all[num].sort(key=lambda x: (x.get("priority", 0), x.get("id", 0)))
 
+        def empty_skill_dict() -> dict:
+            return {
+                "target": "TargetMode::SelfOnly",
+                "np_charge": 0,
+                "self_np_charge": 0,
+                "np_cost": 0,
+                "drains_self_np": False,
+                "np_per_turn": 0,
+                "np_gain_up": 0,
+                "np_gain_party": False,
+                "atk_up": 0,
+                "card_up": [0, 0, 0],
+                "extra_up": 0,
+                "np_dmg_up": 0,
+                "crit_up": 0,
+                "star_gain": 0,
+                "cooldown": 6,
+                "cd_reduce": 0,
+                "cd_reduce_self": False,
+                "np_seal_turns": 0,
+                "end_turn_sleep": False,
+                "buff_turns": 0,
+                "card_lock": False,
+                "defense": False,
+                "heal": False,
+                "taunt_turns": 0,
+                "invul_turns": 0,
+                "guts_hp": 0,
+                "def_up": 0,
+            }
+
+        # Detect ascension-gated dual-form skill kits (e.g. #444 U-Olga Marie:
+        # Form 0 = Asc 1/2 [prio=1], Form 1 = Asc 3 [prio=2]).
+        is_dual_asc = all(
+            len(by_num_all[n]) >= 2
+            and any("再临" in (x.get("detail") or "") for x in by_num_all[n])
+            for n in (1, 2, 3)
+        )
         parsed_skills = []
+        parsed_alt_skills = [] if is_dual_asc else None
         for slot_idx, num in enumerate((1, 2, 3)):
-            if num in by_num:
-                parsed_skills.append(parse_skill(by_num[num], cid, slot_idx))
+            sks = by_num_all[num]
+            if is_dual_asc:
+                # Form 0 = lowest priority (Asc 1/2), Form 1 = highest priority (Asc 3)
+                parsed_skills.append(parse_skill(sks[0], cid, slot_idx))
+                parsed_alt_skills.append(parse_skill(sks[-1], cid, slot_idx))
+            elif sks:
+                parsed_skills.append(parse_skill(sks[-1], cid, slot_idx))
             else:
-                parsed_skills.append(
-                    {
-                        "target": "TargetMode::SelfOnly",
-                        "np_charge": 0,
-                        "np_per_turn": 0,
-                        "atk_up": 0,
-                        "card_up": [0, 0, 0],
-                        "np_dmg_up": 0,
-                        "crit_up": 0,
-                        "buff_turns": 0,
-                        "card_lock": False,
-                        "defense": False,
-                        "heal": False,
-                        "taunt_turns": 0,
-                        "invul_turns": 0,
-                        "guts_hp": 0,
-                        "def_up": 0,
-                    }
-                )
+                parsed_skills.append(empty_skill_dict())
+
+        extra_aoe = any(
+            "额外攻击全体" in (p.get("detail") or "")
+            for p in (s.get("classPassive") or []) + (s.get("extraPassive") or [])
+        )
+        passive = parse_class_passive(s)
 
         records.append(
             {
@@ -337,12 +527,16 @@ def main() -> int:
                 "name": name,
                 "aliases": aliases,
                 "class_id": class_id,
+                "alignment": alignment,
                 "atk_max": atk_max,
                 "np_type": np_type,
                 "np_color": np_color,
                 "np_mul": np_mul,
                 "deck_cards": deck_cards,
+                "extra_aoe": extra_aoe,
+                "passive": passive,
                 "skills": parsed_skills,
+                "alt_skills": parsed_alt_skills,
             }
         )
 
@@ -354,7 +548,8 @@ def main() -> int:
         "//!",
         "//! Contains exact max ATK, NP type/color/Lv1 multiplier, 5-card deck distribution,",
         "//! CN name + ascension battle aliases, class ID, and structured Lv.10 1-3 skill effects",
-        "//! (offense, NP charge/regen, buff durations, taunt, invul/evade, guts, def up) for all playable servants.",
+        "//! (offense, NP charge/self-charge/cost/drain/regen, star gain, real cooldown & CD reduction,",
+        "//! Extra card up, enemy NP seal, end-turn sleep demerit, survival) for all playable servants.",
         "//! Regenerate via: `python3 tools/gen_servant_db.py`",
         "",
         "use crate::servants_data::ServantSpec;",
@@ -372,11 +567,23 @@ def main() -> int:
         "pub struct SkillEffect {",
         "    pub target: TargetMode,",
         "    pub np_charge: i32,",
+        "    pub self_np_charge: i32,",
+        "    pub np_cost: i32,",
+        "    pub drains_self_np: bool,",
         "    pub np_per_turn: i32,",
+        "    pub np_gain_up: i32,",
+        "    pub np_gain_party: bool,",
         "    pub atk_up: i32,",
         "    pub card_up: [i32; 3],",
+        "    pub extra_up: i32,",
         "    pub np_dmg_up: i32,",
         "    pub crit_up: i32,",
+        "    pub star_gain: i32,",
+        "    pub cooldown: u8,",
+        "    pub cd_reduce: u8,",
+        "    pub cd_reduce_self: bool,",
+        "    pub np_seal_turns: u8,",
+        "    pub end_turn_sleep: bool,",
         "    pub buff_turns: u8,",
         "    pub card_lock: bool,",
         "    pub defense: bool,",
@@ -391,11 +598,23 @@ def main() -> int:
         "    pub const EMPTY: Self = Self {",
         "        target: TargetMode::SelfOnly,",
         "        np_charge: 0,",
+        "        self_np_charge: 0,",
+        "        np_cost: 0,",
+        "        drains_self_np: false,",
         "        np_per_turn: 0,",
+        "        np_gain_up: 0,",
+        "        np_gain_party: false,",
         "        atk_up: 0,",
         "        card_up: [0, 0, 0],",
+        "        extra_up: 0,",
         "        np_dmg_up: 0,",
         "        crit_up: 0,",
+        "        star_gain: 0,",
+        "        cooldown: 6,",
+        "        cd_reduce: 0,",
+        "        cd_reduce_self: false,",
+        "        np_seal_turns: 0,",
+        "        end_turn_sleep: false,",
         "        buff_turns: 0,",
         "        card_lock: false,",
         "        defense: false,",
@@ -408,11 +627,17 @@ def main() -> int:
         "",
         "    pub fn is_empty(&self) -> bool {",
         "        self.np_charge == 0",
+        "            && self.self_np_charge == 0",
         "            && self.np_per_turn == 0",
+        "            && self.np_gain_up == 0",
         "            && self.atk_up == 0",
         "            && self.card_up == [0, 0, 0]",
+        "            && self.extra_up == 0",
         "            && self.np_dmg_up == 0",
         "            && self.crit_up == 0",
+        "            && self.star_gain == 0",
+        "            && self.cd_reduce == 0",
+        "            && self.np_seal_turns == 0",
         "            && !self.card_lock",
         "            && !self.defense",
         "            && !self.heal",
@@ -422,11 +647,16 @@ def main() -> int:
         "            && self.def_up == 0",
         "    }",
         "",
+        "    pub fn has_np_gain_buff(&self) -> bool {",
+        "        self.np_gain_up > 0",
+        "    }",
+        "",
         "    pub fn has_offense(&self) -> bool {",
         "        self.atk_up > 0",
         "            || self.card_up[0] > 0",
         "            || self.card_up[1] > 0",
         "            || self.card_up[2] > 0",
+        "            || self.extra_up > 0",
         "            || self.np_dmg_up > 0",
         "            || self.crit_up > 0",
         "    }",
@@ -438,6 +668,7 @@ def main() -> int:
         "            || self.invul_turns > 0",
         "            || self.guts_hp > 0",
         "            || self.def_up > 0",
+        "            || self.np_seal_turns > 0",
         "    }",
         "",
         "    pub fn offense_value(&self, dps_np_color: usize) -> i32 {",
@@ -450,29 +681,102 @@ def main() -> int:
         "    }",
         "}",
         "",
+        "pub const ALIGNMENT_OTHER: u8 = 0;",
+        "pub const ALIGNMENT_GOOD: u8 = 1;",
+        "pub const ALIGNMENT_NEUTRAL: u8 = 2;",
+        "pub const ALIGNMENT_EVIL: u8 = 3;",
+        "",
+        "#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]",
+        "pub struct PassiveEffect {",
+        "    pub atk_up: i32,",
+        "    pub card_up: [i32; 3],",
+        "    pub extra_up: i32,",
+        "    pub np_dmg_up: i32,",
+        "    pub crit_up: i32,",
+        "    pub np_gain_up: i32,",
+        "    pub np_per_turn: i32,",
+        "    pub star_per_turn: i32,",
+        "    pub flat_dmg: i32,",
+        "}",
+        "",
+        "impl PassiveEffect {",
+        "    pub const EMPTY: Self = Self {",
+        "        atk_up: 0,",
+        "        card_up: [0, 0, 0],",
+        "        extra_up: 0,",
+        "        np_dmg_up: 0,",
+        "        crit_up: 0,",
+        "        np_gain_up: 0,",
+        "        np_per_turn: 0,",
+        "        star_per_turn: 0,",
+        "        flat_dmg: 0,",
+        "    };",
+        "}",
+        "",
+        "#[allow(clippy::too_many_arguments)]",
+        "const fn ps(",
+        "    atk_up: i32,",
+        "    card_up: [i32; 3],",
+        "    extra_up: i32,",
+        "    np_dmg_up: i32,",
+        "    crit_up: i32,",
+        "    np_gain_up: i32,",
+        "    np_per_turn: i32,",
+        "    star_per_turn: i32,",
+        "    flat_dmg: i32,",
+        ") -> PassiveEffect {",
+        "    PassiveEffect {",
+        "        atk_up,",
+        "        card_up,",
+        "        extra_up,",
+        "        np_dmg_up,",
+        "        crit_up,",
+        "        np_gain_up,",
+        "        np_per_turn,",
+        "        star_per_turn,",
+        "        flat_dmg,",
+        "    }",
+        "}",
+        "",
         "#[derive(Debug, Clone, Copy)]",
         "pub struct ExactServantProfile {",
         "    pub id: i32,",
         "    pub name: &'static str,",
         "    pub aliases: &'static [&'static str],",
         "    pub class_id: u8,",
+        "    pub alignment: u8,",
         "    pub atk_max: i32,",
         "    pub np_type: u8,",
         "    pub np_color: u8,",
         "    pub np_mul: i32,",
         "    pub deck_cards: [u8; 5],",
+        "    pub extra_aoe: bool,",
+        "    pub passive: PassiveEffect,",
         "    pub skills: [SkillEffect; 3],",
+        "    pub alt_skills: Option<[SkillEffect; 3]>,",
         "}",
         "",
         "#[allow(clippy::too_many_arguments)]",
         "const fn sk(",
         "    target: TargetMode,",
         "    np_charge: i32,",
+        "    self_np_charge: i32,",
+        "    np_cost: i32,",
+        "    drains_self_np: bool,",
         "    np_per_turn: i32,",
+        "    np_gain_up: i32,",
+        "    np_gain_party: bool,",
         "    atk_up: i32,",
         "    card_up: [i32; 3],",
+        "    extra_up: i32,",
         "    np_dmg_up: i32,",
         "    crit_up: i32,",
+        "    star_gain: i32,",
+        "    cooldown: u8,",
+        "    cd_reduce: u8,",
+        "    cd_reduce_self: bool,",
+        "    np_seal_turns: u8,",
+        "    end_turn_sleep: bool,",
         "    buff_turns: u8,",
         "    card_lock: bool,",
         "    defense: bool,",
@@ -485,11 +789,23 @@ def main() -> int:
         "    SkillEffect {",
         "        target,",
         "        np_charge,",
+        "        self_np_charge,",
+        "        np_cost,",
+        "        drains_self_np,",
         "        np_per_turn,",
+        "        np_gain_up,",
+        "        np_gain_party,",
         "        atk_up,",
         "        card_up,",
+        "        extra_up,",
         "        np_dmg_up,",
         "        crit_up,",
+        "        star_gain,",
+        "        cooldown,",
+        "        cd_reduce,",
+        "        cd_reduce_self,",
+        "        np_seal_turns,",
+        "        end_turn_sleep,",
         "        buff_turns,",
         "        card_lock,",
         "        defense,",
@@ -505,25 +821,46 @@ def main() -> int:
         "pub const EXACT_PROFILES: &[ExactServantProfile] = &[",
     ]
 
+    def fmt_sk(s: dict) -> str:
+        c = s["card_up"]
+        return (
+            f"sk({s['target']}, {s['np_charge']}, {s['self_np_charge']}, {s['np_cost']}, "
+            f"{str(s['drains_self_np']).lower()}, {s['np_per_turn']}, {s['np_gain_up']}, "
+            f"{str(s['np_gain_party']).lower()}, {s['atk_up']}, [{c[0]}, {c[1]}, {c[2]}], "
+            f"{s['extra_up']}, {s['np_dmg_up']}, {s['crit_up']}, {s['star_gain']}, "
+            f"{s['cooldown']}, {s['cd_reduce']}, {str(s['cd_reduce_self']).lower()}, "
+            f"{s['np_seal_turns']}, {str(s['end_turn_sleep']).lower()}, {s['buff_turns']}, "
+            f"{str(s['card_lock']).lower()}, {str(s['defense']).lower()}, {str(s['heal']).lower()}, "
+            f"{s['taunt_turns']}, {s['invul_turns']}, {s['guts_hp']}, {s['def_up']})"
+        )
+
+    def fmt_ps(p: dict) -> str:
+        c = p["card_up"]
+        return (
+            f"ps({p['atk_up']}, [{c[0]}, {c[1]}, {c[2]}], {p['extra_up']}, "
+            f"{p['np_dmg_up']}, {p['crit_up']}, {p['np_gain_up']}, "
+            f"{p['np_per_turn']}, {p['star_per_turn']}, {p['flat_dmg']})"
+        )
+
     for r in records:
-        sk_strs = []
-        for s in r["skills"]:
-            c = s["card_up"]
-            sk_strs.append(
-                f"sk({s['target']}, {s['np_charge']}, {s['np_per_turn']}, {s['atk_up']}, [{c[0]}, {c[1]}, {c[2]}], "
-                f"{s['np_dmg_up']}, {s['crit_up']}, {s['buff_turns']}, {str(s['card_lock']).lower()}, "
-                f"{str(s['defense']).lower()}, {str(s['heal']).lower()}, "
-                f"{s['taunt_turns']}, {s['invul_turns']}, {s['guts_hp']}, {s['def_up']})"
-            )
+        sk_strs = [fmt_sk(s) for s in r["skills"]]
+        if r["alt_skills"] is not None:
+            alt_strs = [fmt_sk(s) for s in r["alt_skills"]]
+            alt_lit = f"Some([{alt_strs[0]}, {alt_strs[1]}, {alt_strs[2]}])"
+        else:
+            alt_lit = "None"
         alias_lit = ", ".join(f'"{a}"' for a in r["aliases"])
         dc = r["deck_cards"]
         lines.append(
             f'    ExactServantProfile {{ id: {r["id"]}, name: "{r["name"]}", '
             f'aliases: &[{alias_lit}], '
-            f'class_id: {r["class_id"]}, atk_max: {r["atk_max"]}, np_type: {r["np_type"]}, '
+            f'class_id: {r["class_id"]}, alignment: {r["alignment"]}, atk_max: {r["atk_max"]}, np_type: {r["np_type"]}, '
             f'np_color: {r["np_color"]}, np_mul: {r["np_mul"]}, '
             f'deck_cards: [{dc[0]}, {dc[1]}, {dc[2]}, {dc[3]}, {dc[4]}], '
-            f'skills: [{sk_strs[0]}, {sk_strs[1]}, {sk_strs[2]}] }},'
+            f'extra_aoe: {str(r["extra_aoe"]).lower()}, '
+            f'passive: {fmt_ps(r["passive"])}, '
+            f'skills: [{sk_strs[0]}, {sk_strs[1]}, {sk_strs[2]}], '
+            f'alt_skills: {alt_lit} }},'
         )
 
     lines.extend(
@@ -535,6 +872,21 @@ def main() -> int:
             "        .binary_search_by_key(&id, |p| p.id)",
             "        .ok()",
             "        .map(|i| &EXACT_PROFILES[i])",
+            "}",
+            "",
+            "pub fn skill_effect_for_form(spec: ServantSpec, skill_idx: usize, form: u8) -> SkillEffect {",
+            "    if skill_idx >= 3 {",
+            "        return SkillEffect::EMPTY;",
+            "    }",
+            "    if let Some(profile) = find_exact_profile(spec.id) {",
+            "        if form > 0 {",
+            "            if let Some(alt) = profile.alt_skills {",
+            "                return alt[skill_idx];",
+            "            }",
+            "        }",
+            "        return profile.skills[skill_idx];",
+            "    }",
+            "    skill_effect_for(spec, skill_idx)",
             "}",
             "",
             "pub fn skill_effect_for(spec: ServantSpec, skill_idx: usize) -> SkillEffect {",
@@ -570,23 +922,55 @@ def main() -> int:
             "    e",
             "}",
             "",
-            "fn parse_class_id(c: &str) -> Option<u8> {",
-            "    if c.contains(\"盾\") { Some(0) }",
-            "    else if c.contains(\"剑\") { Some(1) }",
-            "    else if c.contains(\"弓\") { Some(2) }",
-            "    else if c.contains(\"枪\") { Some(3) }",
-            "    else if c.contains(\"骑\") { Some(4) }",
-            "    else if c.contains(\"魔术\") || c.contains(\"魔木\") || c.contains(\"术师\") || c.contains(\"术\") { Some(5) }",
-            "    else if c.contains(\"暗\") || c.contains(\"杀\") { Some(6) }",
-            "    else if c.contains(\"狂\") { Some(7) }",
-            "    else if c.contains(\"裁\") { Some(8) }",
-            "    else if c.contains(\"复仇\") { Some(9) }",
-            "    else if c.contains(\"他人格\") || c.contains(\"丑\") { Some(10) }",
-            "    else if c.contains(\"月之\") || c.contains(\"之癌\") || c.contains(\"月\") { Some(11) }",
-            "    else if c.contains(\"降临\") || c.contains(\"外\") { Some(12) }",
-            "    else if c.contains(\"伪\") { Some(13) }",
-            "    else if c.contains(\"兽\") { Some(14) }",
+            "pub fn parse_class_id(c: &str) -> Option<u8> {",
+            "    let low = c.to_ascii_lowercase();",
+            "    if c.contains(\"盾\") || low.contains(\"shielder\") { Some(0) }",
+            "    else if c.contains(\"剑\") || low.contains(\"saber\") { Some(1) }",
+            "    else if c.contains(\"弓\") || low.contains(\"archer\") { Some(2) }",
+            "    else if c.contains(\"枪\") || low.contains(\"lancer\") { Some(3) }",
+            "    else if c.contains(\"骑\") || low.contains(\"rider\") { Some(4) }",
+            "    else if c.contains(\"魔术\") || c.contains(\"魔木\") || c.contains(\"术师\") || c.contains(\"术\") || low.contains(\"caster\") { Some(5) }",
+            "    else if c.contains(\"暗\") || c.contains(\"杀\") || low.contains(\"assassin\") { Some(6) }",
+            "    else if c.contains(\"狂\") || low.contains(\"berserker\") { Some(7) }",
+            "    else if c.contains(\"裁\") || low.contains(\"ruler\") { Some(8) }",
+            "    else if c.contains(\"复仇\") || low.contains(\"avenger\") { Some(9) }",
+            "    else if c.contains(\"他人格\") || c.contains(\"丑\") || low.contains(\"alterego\") { Some(10) }",
+            "    else if c.contains(\"月之\") || c.contains(\"之癌\") || c.contains(\"月\") || low.contains(\"mooncancer\") { Some(11) }",
+            "    else if c.contains(\"降临\") || c.contains(\"外\") || low.contains(\"foreigner\") { Some(12) }",
+            "    else if c.contains(\"伪\") || low.contains(\"pretender\") { Some(13) }",
+            "    else if c.contains(\"兽\") || low.contains(\"beast\") { Some(14) }",
             "    else { None }",
+            "}",
+            "",
+            "/// Standard FGO offensive class affinity multiplier (`attacker_class` hitting `enemy_class`).",
+            "pub fn class_advantage_mul(attacker_class: u8, enemy_class: u8) -> f64 {",
+            "    match (attacker_class, enemy_class) {",
+            "        (1, 3) | (2, 1) | (3, 2) | (4, 5) | (5, 6) | (6, 4) => 2.0,",
+            "        (1, 2) | (2, 3) | (3, 1) | (4, 6) | (5, 4) | (6, 5) => 0.5,",
+            "        (7, 12) => 0.5,",
+            "        (7, _) => 1.5,",
+            "        (10, 4 | 5 | 6) => 1.5,",
+            "        (10, 1 | 2 | 3) => 0.5,",
+            "        (13, 1 | 2 | 3) => 1.5,",
+            "        (13, 4 | 5 | 6) => 0.5,",
+            "        (9, 8) | (11, 9) | (8, 11) | (12, 7 | 12) => 2.0,",
+            "        (14, 1..=7) => 1.5,",
+            "        (_, 8) => 0.5,",
+            "        _ => 1.0,",
+            "    }",
+            "}",
+            "",
+            "/// Preferred Support class-filter tab to counter `enemy_class` (falls back to `berserker`).",
+            "pub fn counter_support_tab(enemy_class: u8) -> &'static str {",
+            "    match enemy_class {",
+            "        1 => \"archer\",",
+            "        2 => \"lancer\",",
+            "        3 => \"saber\",",
+            "        4 => \"assassin\",",
+            "        5 => \"rider\",",
+            "        6 => \"caster\",",
+            "        _ => \"berserker\",",
+            "    }",
             "}",
             "",
             "fn strip_level_prefix(s: &str) -> &str {",
@@ -604,8 +988,12 @@ def main() -> int:
             "fn normalize_name(s: &str) -> String {",
             "    strip_level_prefix(s)",
             "        .chars()",
+            "        .map(|c| match c as u32 {",
+            "            0xFF01..=0xFF5E => char::from_u32(c as u32 - 0xFEE0).unwrap_or(c),",
+            "            _ => c,",
+            "        })",
             "        .skip_while(|c| c.is_ascii_digit() || c.is_whitespace())",
-            "        .filter(|c| !c.is_whitespace() && !matches!(c, '·' | '・' | '。' | '.'))",
+            "        .filter(|c| !c.is_whitespace() && !matches!(c, '·' | '・' | '。' | '.' | '-' | '—' | '－'))",
             "        .flat_map(|c| c.to_lowercase())",
             "        .collect()",
             "}",
@@ -654,16 +1042,18 @@ def main() -> int:
             "        assert_eq!(lookup_servant_id_by_ocr(\"浮級60 阿尔托莉雅\", \"魔木师\"), Some(284));",
             "        assert_eq!(lookup_servant_id_by_ocr(\"等级120 伊吹童子\", \"狂战士\"), Some(355));",
             "        assert_eq!(lookup_servant_id_by_ocr(\"等级90 阿尔托莉雅\", \"剑士\"), Some(2));",
+            "        assert_eq!(lookup_servant_id_by_ocr(\"等级120 U-奥尔加玛丽\", \"兽\"), Some(444));",
             "    }",
             "",
             "    #[test]",
-            "    fn exact_profiles_preserve_buff_durations_and_survival_fields() {",
+            "    fn exact_profiles_preserve_physics_primitives_and_survival_fields() {",
             "        let ciel = find_exact_profile(418).unwrap();",
             "        assert_eq!(ciel.skills[1].buff_turns, 3);",
             "        assert_eq!(ciel.skills[0].np_per_turn, 10);",
             "        let ibuki = find_exact_profile(355).unwrap();",
             "        assert_eq!(ibuki.skills[0].buff_turns, 3);",
             "        assert_eq!(ibuki.skills[1].buff_turns, 3);",
+            "        assert_eq!(ibuki.skills[1].cd_reduce, 1);",
             "        let artoria = find_exact_profile(2).unwrap();",
             "        assert_eq!(artoria.skills[0].buff_turns, 3);",
             "        assert_eq!(artoria.skills[1].buff_turns, 1);",
@@ -675,6 +1065,45 @@ def main() -> int:
             "        assert_eq!(herc.skills[1].invul_turns, 1);",
             "        assert!(herc.skills[2].guts_hp >= 1000);",
             "        assert_eq!(herc.deck_cards, [1, 0, 2, 2, 2]);",
+            "        let castoria = find_exact_profile(284).unwrap();",
+            "        assert_eq!(castoria.skills[1].np_gain_up, 30);",
+            "        assert!(castoria.skills[1].np_gain_party);",
+            "        assert_eq!(castoria.skills[1].buff_turns, 3);",
+            "        let olga = find_exact_profile(444).unwrap();",
+            "        assert_eq!(olga.skills[0].star_gain, 50);",
+            "        assert_eq!(olga.skills[0].cd_reduce, 2);",
+            "        assert!(olga.skills[0].cd_reduce_self);",
+            "        assert_eq!(olga.skills[0].np_seal_turns, 1);",
+            "        assert_eq!(olga.skills[1].self_np_charge, 20);",
+            "        assert_eq!(olga.skills[1].np_charge, 30);",
+            "        assert_eq!(olga.skills[2].np_cost, 100);",
+            "        assert!(olga.skills[2].drains_self_np);",
+            "        assert_eq!(olga.skills[2].card_up, [0, 0, 30]);",
+            "        assert_eq!(olga.skills[2].extra_up, 100);",
+            "        let oberon = find_exact_profile(316).unwrap();",
+            "        assert!(oberon.skills[2].end_turn_sleep);",
+            "        assert_eq!(oberon.skills[2].cooldown, 8);",
+            "        let koyan = find_exact_profile(314).unwrap();",
+            "        assert_eq!(koyan.skills[0].cd_reduce, 2);",
+            "        assert!(!koyan.skills[0].cd_reduce_self);",
+            "        assert_eq!(castoria.alignment, ALIGNMENT_GOOD);",
+            "        assert_eq!(ciel.alignment, ALIGNMENT_GOOD);",
+            "        assert_ne!(ibuki.alignment, ALIGNMENT_GOOD);",
+            "        assert_eq!(find_exact_profile(309).unwrap().alignment, ALIGNMENT_EVIL);",
+            "        assert_eq!(parse_class_id(\"berserker\"), Some(7));",
+            "        assert_eq!(class_advantage_mul(6, 4), 2.0);",
+            "        assert_eq!(counter_support_tab(4), \"assassin\");",
+            "        // Class Passive physics primitives from Atlas Academy",
+            "        assert_eq!(castoria.passive.card_up[0], 12);",
+            "        assert_eq!(castoria.passive.crit_up, 10);",
+            "        assert_eq!(ciel.passive.crit_up, 12);",
+            "        assert_eq!(olga.passive.card_up[0], 10);",
+            "        assert_eq!(olga.passive.flat_dmg, 250);",
+            "        let dioscuri = find_exact_profile(278).unwrap();",
+            "        assert_eq!(dioscuri.passive.card_up, [0, 8, 7]);",
+            "        assert_eq!(dioscuri.passive.np_per_turn, 3);",
+            "        assert_eq!(dioscuri.passive.np_gain_up, 5);",
+            "        assert_eq!(dioscuri.passive.flat_dmg, 225);",
             "    }",
             "}",
         ]

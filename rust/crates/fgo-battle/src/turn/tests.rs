@@ -155,11 +155,11 @@ fn three_wave_dual_core_ciel_castoria_ibuki_plan() {
     let keys1: String = turn.select_cards(&w1).chars().take(3).collect();
     assert!(!keys1.contains('7'), "Castoria NP must not fire on W1: {keys1}");
 
-    // Wave 2 (2/3): 2 enemies (28k & 16k), both Ciel (ST) & Ibuki (AoE) ready ->
+    // Wave 2 (2/3): 2 enemies (36k & 16k), both Ciel (ST) & Ibuki (AoE) ready ->
     // Unified opportunity cost naturally chooses ST NP ('6') + facecards and saves AoE ('8')!
     let w2 = WaveSimVision {
         stage: 2,
-        enemy_hp: [28_000, 16_000, 0, 0, 0, 0],
+        enemy_hp: [36_000, 16_000, 0, 0, 0, 0],
         servant_np: [100, 100, 100],
         hougu_ready: [true, true, true],
         skills_ready: [[false; 3]; 3],
@@ -203,6 +203,7 @@ fn final_wave_aoe_wipe_skips_redundant_st_np() {
                     np_level: None, // even worst-case NP1 with Berserker 1.5x wipes 44,317!
                     skill_levels: None,
                     ce_effect: crate::policy::ce_passive_by_name("黑之圣杯", false).unwrap(),
+                    ..Default::default()
                 }
             } else {
                 ServantRuntimeStats::default()
@@ -259,6 +260,7 @@ fn final_wave_aoe_wipe_skips_trailing_support_np() {
                     np_level: Some(2),
                     skill_levels: None,
                     ce_effect: crate::policy::ce_passive_by_name("黑之圣杯", false).unwrap(),
+                    ..Default::default()
                 }
             } else {
                 ServantRuntimeStats::default()
@@ -317,6 +319,7 @@ fn final_wave_fewer_np_beats_mighty_chain_double_np() {
                     np_level: None,
                     skill_levels: None,
                     ce_effect: crate::policy::ce_passive_by_name("黑之圣杯", false).unwrap(),
+                    ..Default::default()
                 }
             } else {
                 ServantRuntimeStats::default()
@@ -330,7 +333,7 @@ fn final_wave_fewer_np_beats_mighty_chain_double_np() {
     }
     let mut turn = Turn::new();
     turn.begin_turn(&MightyTrapVision, 1);
-    turn.active_buffs[2] = ActiveBuffs { atk_up: 40, card_up: [30, 0, 30], np_dmg_up: 0, crit_up: 30, turns_left: 3 };
+    turn.active_buffs[2] = ActiveBuffs { atk_up: 40, card_up: [30, 0, 30], np_dmg_up: 0, crit_up: 30, turns_left: 3, ..Default::default() };
     let keys: String = turn.select_cards(&MightyTrapVision).chars().take(3).collect();
     assert!(keys.contains('8'), "Ibuki AoE ('8') should clear final wave: {keys}");
     assert!(!keys.contains('6'), "1-NP wipe must beat 2-NP Mighty Chain '682': {keys}");
@@ -350,6 +353,7 @@ fn unknown_np_with_hougu_ready_fallback_counts_as_100_in_skill_planning() {
                     np_level: Some(5),
                     skill_levels: Some([10, 10, 10]),
                     ce_effect: crate::policy::ce_passive_by_name("黑之圣杯", false).unwrap(),
+                    ..Default::default()
                 }
             } else {
                 ServantRuntimeStats::default()
@@ -481,6 +485,7 @@ fn buff_stacking_and_black_grail_boost_np_damage_simulation() {
         np_level: Some(2),
         skill_levels: Some([10, 10, 10]),
         ce_effect: crate::policy::ce_passive_by_name("黑之圣杯", false).unwrap(),
+        ..Default::default()
     };
     let buffs = ActiveBuffs {
         atk_up: 70,
@@ -488,6 +493,7 @@ fn buff_stacking_and_black_grail_boost_np_damage_simulation() {
         np_dmg_up: 20,
         crit_up: 80,
         turns_left: 3,
+        ..Default::default()
     };
     let boosted = estimate_np_dmg(ciel, buffed_rt, buffs, false);
     assert!(boosted > base_dmg * 4, "expected 3-bracket buff + Black Grail to >4x base NP dmg: base={base_dmg}, boosted={boosted}");
@@ -530,7 +536,7 @@ fn final_wave_boss_prefers_ready_np_over_risky_facecard_kill() {
     }
     let mut turn = Turn::new();
     turn.begin_turn(&ResidualBossVision, 1);
-    turn.active_buffs[0] = ActiveBuffs { atk_up: 70, card_up: [0, 0, 50], np_dmg_up: 20, crit_up: 80, turns_left: 2 };
+    turn.active_buffs[0] = ActiveBuffs { atk_up: 70, card_up: [0, 0, 50], np_dmg_up: 20, crit_up: 80, turns_left: 2, ..Default::default() };
     let keys: String = turn.select_cards(&ResidualBossVision).chars().take(3).collect();
     assert!(keys.contains('6'), "ready ST NP ('6') should finish 82k final-wave Boss instead of risky facecards: {keys}");
 }
@@ -592,7 +598,7 @@ fn multi_enemy_ciel_buster_brave_prefers_np_first_over_red_red_np() {
     let v = CielReadyVision(vision);
     let mut turn = Turn::new();
     turn.begin_turn(&v, 1);
-    turn.active_buffs[0] = ActiveBuffs { atk_up: 60, card_up: [30, 0, 30], np_dmg_up: 0, crit_up: 80, turns_left: 3 };
+    turn.active_buffs[0] = ActiveBuffs { atk_up: 60, card_up: [30, 0, 30], np_dmg_up: 0, crit_up: 80, turns_left: 3, ..Default::default() };
     let keys: String = turn.select_cards(&v).chars().take(3).collect();
     assert!(keys.starts_with('6'), "Ciel Buster ST NP should lead multi-enemy Brave chain (got {keys})");
 }
@@ -649,6 +655,7 @@ fn implausible_truncated_real_atk_falls_back_to_profile_atk_max_for_ibuki_np() {
                     np_level: None,
                     skill_levels: None,
                     ce_effect: crate::policy::ce_passive_by_name("黑之圣杯", false).unwrap(),
+                    ..Default::default()
                 }
             } else {
                 ServantRuntimeStats::default()
@@ -668,6 +675,7 @@ fn implausible_truncated_real_atk_falls_back_to_profile_atk_max_for_ibuki_np() {
         np_dmg_up: 30,
         crit_up: 30,
         turns_left: 2,
+        ..Default::default()
     };
     let keys: String = turn.select_cards(&TruncatedAtkVision).chars().take(3).collect();
     assert!(
@@ -693,12 +701,14 @@ fn locked_ciel_crit_buster_beats_castoria_np_in_3np_boss_burst() {
                     np_level: Some(2),
                     skill_levels: Some([10, 10, 10]),
                     ce_effect: Default::default(),
+                    ..Default::default()
                 },
                 2 => ServantRuntimeStats {
                     real_atk: Some(17_976),
                     np_level: Some(5),
                     skill_levels: Some([10, 10, 10]),
                     ce_effect: crate::policy::ce_passive_by_name("黑之圣杯", false).unwrap(),
+                    ..Default::default()
                 },
                 _ => ServantRuntimeStats::default(),
             }
@@ -718,6 +728,7 @@ fn locked_ciel_crit_buster_beats_castoria_np_in_3np_boss_burst() {
         np_dmg_up: 20,
         crit_up: 100,
         turns_left: 3,
+        ..Default::default()
     };
     turn.active_buffs[2] = ActiveBuffs {
         atk_up: 70,
@@ -725,6 +736,7 @@ fn locked_ciel_crit_buster_beats_castoria_np_in_3np_boss_burst() {
         np_dmg_up: 0,
         crit_up: 50,
         turns_left: 3,
+        ..Default::default()
     };
     let keys: String = turn.select_cards(&TristanBossVision).chars().take(3).collect();
     assert!(
@@ -734,5 +746,232 @@ fn locked_ciel_crit_buster_beats_castoria_np_in_3np_boss_burst() {
     assert!(
         keys.chars().any(|c| matches!(c, '1' | '2')),
         "should include at least one Ciel crit Buster card: got {keys}"
+    );
+}
+
+#[test]
+fn post_np_arts_chain_beats_trailing_buster_on_high_hp_boss_t587() {
+    // Reproduces live log [T587]: 1,455,847 HP Boss, Castoria ('7', Arts) & Zerktoria ('8', Arts)
+    // both at >=100% NP. Firing their NPs resets their gauge to 0%, so '785' (Arts Chain)
+    // must beat '781' (breaking Arts Chain with Ciel Buster).
+    struct T587Vision;
+    impl BattleVision for T587Vision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 1 }
+        fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 386][pos] }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 1_455_847 } else { 0 } }
+        fn get_field_servant_np(&self, pos: usize) -> i32 { [75, 100, 103][pos] }
+        fn is_hougu_ready(&self) -> [bool; 3] { [false, true, true] }
+        fn get_card_color(&self) -> [i32; 5] { [2, 0, 1, 2, 0] }
+        fn get_card_groups(&self) -> [usize; 5] { [0, 1, 1, 0, 2] }
+        fn get_card_critical_rate(&self) -> [i32; 5] { [0, 5, 1, 0, 4] }
+    }
+    let mut turn = Turn::new();
+    turn.begin_turn(&T587Vision, 1);
+    let keys: String = turn.select_cards(&T587Vision).chars().take(3).collect();
+    assert!(
+        keys.contains('7') && keys.contains('8') && (keys.contains('5') || keys.contains('2')),
+        "T587 high-HP boss should complete Arts Chain ('785'/'782') after firing Arts NPs, got {keys}"
+    );
+}
+
+#[test]
+fn solid_buster_brave_clear_beats_razor_thin_q_first_mighty_clear_t079() {
+    // Reproduces live log [T079]: W1/3 131,405 HP with Ciel S3 card-lock (all 5 cards Ciel: Q,B,A,A,B).
+    // Both '162' (Q-NP-B) and '625' (B-NP-B-B) clear with 1 NP, but '625' (Buster Brave) has huge
+    // kill-safety margin and must beat razor-thin '162'.
+    struct T079Vision;
+    impl BattleVision for T079Vision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 3 }
+        fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 386][pos] }
+        fn get_field_servant_runtime(&self, pos: usize) -> ServantRuntimeStats {
+            if pos == 0 {
+                ServantRuntimeStats {
+                    real_atk: Some(14_647),
+                    np_level: Some(2),
+                    skill_levels: Some([10, 10, 10]),
+                    ce_effect: Default::default(),
+                    ..Default::default()
+                }
+            } else {
+                ServantRuntimeStats::default()
+            }
+        }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 131_405 } else { 0 } }
+        fn get_field_servant_np(&self, pos: usize) -> i32 { [107, 100, 145][pos] }
+        fn is_hougu_ready(&self) -> [bool; 3] { [true, true, true] }
+        fn get_card_color(&self) -> [i32; 5] { [1, 2, 0, 0, 2] }
+        fn get_card_groups(&self) -> [usize; 5] { [0, 0, 0, 0, 0] }
+    }
+    let mut turn = Turn::new();
+    turn.begin_turn(&T079Vision, 1);
+    turn.active_buffs[0] = ActiveBuffs {
+        atk_up: 40,
+        card_up: [30, 0, 30],
+        np_dmg_up: 0,
+        crit_up: 50,
+        turns_left: 3,
+        ..Default::default()
+    };
+    let keys: String = turn.select_cards(&T079Vision).chars().take(3).collect();
+    assert!(
+        !keys.contains('1'),
+        "T079 should pick solid Buster Brave ('625'/'265') instead of Q-first '162', got {keys}"
+    );
+    assert!(
+        keys.contains('6') && keys.contains('2') && keys.contains('5'),
+        "T079 should pick Ciel NP + both Busters ('625'/'265'/'256'), got {keys}"
+    );
+}
+
+#[test]
+fn high_hp_boss_prefers_arts_chain_over_stray_crit_quick_t552() {
+    // Reproduces live log [T552]: 1,510,465 HP Boss, np=[65, 36, 97], cards=[Q(100%crit), A, A, A, A].
+    // Must pick an Arts Chain (cards from 2..=5) instead of breaking it with '1' (145).
+    struct T552Vision;
+    impl BattleVision for T552Vision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 1 }
+        fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 386][pos] }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 1_510_465 } else { 0 } }
+        fn get_field_servant_np(&self, pos: usize) -> i32 { [65, 36, 97][pos] }
+        fn is_hougu_ready(&self) -> [bool; 3] { [false, false, false] }
+        fn get_card_color(&self) -> [i32; 5] { [1, 0, 0, 0, 0] }
+        fn get_card_groups(&self) -> [usize; 5] { [0, 1, 1, 2, 2] }
+        fn get_card_critical_rate(&self) -> [i32; 5] { [10, 0, 5, 3, 4] }
+    }
+    let mut turn = Turn::new();
+    turn.begin_turn(&T552Vision, 1);
+    let keys: String = turn.select_cards(&T552Vision).chars().take(3).collect();
+    assert!(
+        !keys.contains('1'),
+        "T552 high-HP boss should pick Arts Chain instead of breaking it with Quick card '1', got {keys}"
+    );
+}
+
+#[test]
+fn u_olga_marie_444_casts_skills_in_live_party_418_284_444() {
+    // Reproduces live log [T957]: servants=[418, 284, 444], W1/2 hp=[27137, 29136, 27137],
+    // np=[50, 100, 50]. Because `servants_data::TABLE` stopped at #434, `servant_spec(444)`
+    // previously returned `DEFAULT_SERVANT (id=0)` and skipped all of slot 3's skills.
+    let vision = CustomVision {
+        stage: 1,
+        stage_total: 2,
+        servants: [418, 284, 444],
+        enemy_hp: [27_137, 29_136, 27_137, 0, 0, 0],
+        enemy_np: [(0, 3); 6],
+        servant_np: [50, 100, 50],
+        colors: [2, 0, 2, 0, 1],
+        groups: [0, 1, 2, 2, 0],
+        skills_ready: true,
+    };
+    let mut turn = Turn::new();
+    turn.begin_turn(&vision, 1);
+    assert_eq!(turn.servants[2].id, 444);
+    let actions = turn.skill_actions(&vision);
+    assert!(
+        actions.iter().any(|a| a.servant == 2 && a.skill == 0),
+        "U-Olga Marie (#444) S1 party buff should be queued: {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.servant == 2 && a.skill == 1),
+        "U-Olga Marie (#444) S2 party NP charge should be queued: {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.servant == 2 && a.skill == 2),
+        "U-Olga Marie (#444) S3 party offense buff should be queued: {actions:?}"
+    );
+}
+
+#[test]
+fn top_card_candidates_includes_pure_damage_hand_against_high_hp_boss() {
+    // Against a 500k Boss where Castoria Arts cards form an Arts Chain (preferred by static
+    // `np_weight=420`), `top_card_candidates` must ALSO include the pure highest-damage
+    // DPS facecard hand so Phase-2 lookahead can decide strictly by multi-turn clear turns.
+    struct HighHpBossVision;
+    impl BattleVision for HighHpBossVision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 1 }
+        fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 355][pos] }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 500_000 } else { 0 } }
+        fn get_field_servant_np(&self, pos: usize) -> i32 { [40, 40, 40][pos] }
+        fn is_hougu_ready(&self) -> [bool; 3] { [false, false, false] }
+        // Cards 1,2,3 = Ciel Buster/Arts (100% crit), Cards 4,5 = Castoria Arts (0% crit)
+        fn get_card_color(&self) -> [i32; 5] { [2, 2, 0, 0, 0] }
+        fn get_card_groups(&self) -> [usize; 5] { [0, 0, 0, 1, 1] }
+        fn get_card_critical_rate(&self) -> [i32; 5] { [10, 10, 10, 0, 0] }
+    }
+    let mut turn = Turn::new();
+    turn.begin_turn(&HighHpBossVision, 1);
+    let cands = turn.top_card_candidates(&HighHpBossVision, CardPlanHint::Default, 4);
+    assert!(
+        cands.iter().any(|(k, _)| {
+            let top3: String = k.chars().take(3).collect();
+            top3.contains('1') && top3.contains('2') && top3.contains('3')
+        }),
+        "candidate pool should expose Ciel crit Brave Chain (123) alongside Arts Chain: {cands:?}"
+    );
+}
+
+#[test]
+fn extra_up_passive_affinity_and_support_np_atk_bonus_apply_in_turn_eval() {
+    // 1. ActiveBuffs::add_scaled must accumulate `extra_up` (e.g. U-Olga S3 = +100% Extra).
+    let olga = servant_spec(444);
+    let s3 = skill_effect_for_form(olga, 2, 0);
+    assert_eq!(s3.extra_up, 100);
+    let mut buffs = ActiveBuffs::default();
+    buffs.add_scaled(s3, Some(10), s3.buff_turns.max(1));
+    assert_eq!(buffs.extra_up, 100);
+
+    // 2. infer_resist_mul must distinguish 1.5x WEAK (UnBeast/Berserker vs normal classes) from 2.0x.
+    assert!((card_eval::infer_resist_mul(14, 1, None) - 1.5).abs() < 1e-6);
+    assert!((card_eval::infer_resist_mul(14, 1, Some(1)) - 1.5).abs() < 1e-6);
+    assert!((card_eval::infer_resist_mul(14, 1, Some(7)) - 2.0).abs() < 1e-6);
+    assert!((card_eval::infer_resist_mul(1, 1, None) - 2.0).abs() < 1e-6);
+    assert!((card_eval::infer_resist_mul(1, 2, Some(3)) - 0.5).abs() < 1e-6);
+
+    // 3. Turn::top_card_candidates on UnBeast #444 vs Saber (class=1, 1.5x) should give strictly
+    //    higher expected damage for Brave with S3 `extra_up=100` & passive Arts+10% / flat+250.
+    struct OlgaVsSaberVision {
+        enemy_class: Option<u8>,
+    }
+    impl BattleVision for OlgaVsSaberVision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 1 }
+        fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 444][pos] }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 500_000 } else { 0 } }
+        fn get_enemy_class(&self, _pos: usize) -> Option<u8> { self.enemy_class }
+        fn get_field_servant_np(&self, pos: usize) -> i32 { [0, 100, 0][pos] }
+        fn is_hougu_ready(&self) -> [bool; 3] { [false, true, false] }
+        fn get_card_color(&self) -> [i32; 5] { [0, 0, 2, 1, 2] }
+        fn get_card_groups(&self) -> [usize; 5] { [2, 2, 2, 1, 0] }
+        fn get_card_critical_rate(&self) -> [i32; 5] { [10, 10, 10, 0, 0] }
+    }
+    let mut turn_neutral = Turn::new();
+    let vis_neutral = OlgaVsSaberVision { enemy_class: None };
+    turn_neutral.begin_turn(&vis_neutral, 1);
+    let mut turn_saber = Turn::new();
+    let vis_saber = OlgaVsSaberVision { enemy_class: Some(1) };
+    turn_saber.begin_turn(&vis_saber, 1);
+
+    // Inject S3 extra_up directly and compare Brave "123" with and without enemy_class=Saber.
+    turn_neutral.active_buffs[2].extra_up = 100;
+    turn_saber.active_buffs[2].extra_up = 100;
+    let d_neutral = turn_neutral
+        .top_card_candidates(&vis_neutral, CardPlanHint::Default, 4)
+        .into_iter()
+        .find(|(k, _)| k.starts_with("123") || k.starts_with("312") || k.starts_with("321"))
+        .map(|(_, s)| s.expected_damage)
+        .unwrap_or(0);
+    let d_saber = turn_saber
+        .top_card_candidates(&vis_saber, CardPlanHint::Default, 4)
+        .into_iter()
+        .find(|(k, _)| k.starts_with("123") || k.starts_with("312") || k.starts_with("321"))
+        .map(|(_, s)| s.expected_damage)
+        .unwrap_or(0);
+    assert!(
+        d_saber > (d_neutral * 14 / 10),
+        "enemy_class=Saber should boost UnBeast #444 Brave damage by ~1.5x (neutral={d_neutral}, saber={d_saber})"
     );
 }

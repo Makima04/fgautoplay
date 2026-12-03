@@ -13,11 +13,11 @@ mod tests;
 use crate::mystic_codes::master_skill_effect;
 use crate::policy::{BattlePolicy, BattleVision, ServantRuntimeStats, SkillAction, TurnPlanSummary, UNKNOWN};
 use crate::servants_data::{DEFAULT_SERVANT, ServantSpec, servant_spec};
-use crate::skill_effects::{SkillEffect, TargetMode, find_exact_profile, skill_effect_for};
+use crate::skill_effects::{PassiveEffect, SkillEffect, TargetMode, find_exact_profile, skill_effect_for_form};
 
 use self::card_eval::{
-    BASE_CARD_DMG, MIN_ROLL, RESIST_MUL, SimOutcome, estimate_np_dmg, estimate_np_dmg_with_resist,
-    is_better_outcome, scale_charge_by_skill_lv, simulate_hand,
+    BASE_CARD_DMG, MIN_ROLL, SimOutcome, estimate_np_dmg, estimate_np_dmg_with_resist,
+    infer_resist_mul, is_better_outcome, scale_charge_by_skill_lv, simulate_hand,
 };
 pub(crate) use self::card_eval::{NP_LV_SCALE, class_atk_bonus, effective_atk, scale_by_skill_lv};
 
@@ -38,8 +38,10 @@ pub enum CardPlanHint {
 pub struct ActiveBuffs {
     pub atk_up: i32,
     pub card_up: [i32; 3],
+    pub extra_up: i32,
     pub np_dmg_up: i32,
     pub crit_up: i32,
+    pub np_gain_up: i32,
     pub turns_left: u8,
 }
 
@@ -58,9 +60,13 @@ impl ActiveBuffs {
         for c in 0..3 {
             self.card_up[c] += scale_by_skill_lv(eff.card_up[c], skill_lv);
         }
+        self.extra_up += scale_by_skill_lv(eff.extra_up, skill_lv);
         self.np_dmg_up += scale_by_skill_lv(eff.np_dmg_up, skill_lv);
         self.crit_up += scale_by_skill_lv(eff.crit_up, skill_lv);
-        if eff.has_offense() {
+        if !eff.np_gain_party {
+            self.np_gain_up += scale_by_skill_lv(eff.np_gain_up, skill_lv);
+        }
+        if eff.has_offense() || eff.has_np_gain_buff() {
             self.turns_left = self.turns_left.max(duration);
         }
     }
@@ -278,7 +284,7 @@ impl Turn {
                 if self.countdown[pos][skill] > 0 || !vision.is_skill_ready(pos, skill) {
                     continue;
                 }
-                let eff = skill_effect_for(spec, skill);
+                let eff = skill_effect_for_form(spec, skill, self.runtime_stats[pos].skill_form);
                 if !eff.is_empty() {
                     ready[pos][skill] = Some(eff);
                 }
@@ -605,14 +611,27 @@ impl Turn {
                     if act.servant >= 3 || act.skill >= 3 {
                         continue;
                     }
-                    let eff = skill_effect_for(self.servants[act.servant], act.skill);
-                    if !eff.has_offense() {
+                    let eff = skill_effect_for_form(
+                        self.servants[act.servant],
+                        act.skill,
+                        self.runtime_stats[act.servant].skill_form,
+                    );
+                    if !eff.has_offense() && !eff.has_np_gain_buff() {
                         continue;
                     }
                     let dur = eff.buff_turns.max(1);
                     let sk_lv = self.runtime_stats[act.servant]
                         .skill_levels
                         .map(|lvs| lvs[act.skill]);
+                    if eff.np_gain_party && eff.np_gain_up > 0 {
+                        let scaled_gain = scale_by_skill_lv(eff.np_gain_up, sk_lv);
+                        for i in 0..3 {
+                            if self.servants[i].id != 0 {
+                                self.active_buffs[i].np_gain_up += scaled_gain;
+                                self.active_buffs[i].turns_left = self.active_buffs[i].turns_left.max(dur);
+                            }
+                        }
+                    }
                     match eff.target {
                         TargetMode::Party | TargetMode::Enemy => {
                             for i in 0..3 {
@@ -648,7 +667,8 @@ impl Turn {
                                 }
                                 b.np_dmg_up += eff.np_dmg_up;
                                 b.crit_up += eff.crit_up;
-                                if eff.has_offense() {
+                                b.np_gain_up += eff.np_gain_up;
+                                if eff.has_offense() || eff.np_gain_up > 0 {
                                     b.turns_left = b.turns_left.max(dur);
                                 }
                             };
@@ -694,6 +714,24 @@ impl Turn {
 
     /// Same unified 8-choose-3 card + NP planner, constrained by a macro-plan `CardPlanHint`.
     pub fn select_cards_with_hint(&mut self, vision: &dyn BattleVision, hint: CardPlanHint) -> String {
+        let candidates = self.top_card_candidates(vision, hint, 1);
+        if let Some((keys, summary)) = candidates.into_iter().next() {
+            self.last_plan = Some(summary);
+            keys
+        } else {
+            "12345".into()
+        }
+    }
+
+    /// Return up to `limit` diverse top-ranked 3-card hands (always including the overall best
+    /// hand first, plus the best hand for each distinct NP subset mask) so Phase-2 real-hand
+    /// lookahead can evaluate alternative NP/chain lines under the full multi-turn objective.
+    pub(crate) fn top_card_candidates(
+        &mut self,
+        vision: &dyn BattleVision,
+        hint: CardPlanHint,
+        limit: usize,
+    ) -> Vec<(String, TurnPlanSummary)> {
         let cmd_colors = vision.get_card_color();
         let sealed = vision.is_card_sealed();
         let mut ready = vision.is_hougu_ready();
@@ -717,29 +755,36 @@ impl Turn {
         group[6] = 1;
         group[7] = 2;
 
-        let mut resist = [1.0; 8];
-        for i in 0..8 {
-            resist[i] = RESIST_MUL.get(resist_raw[i] as usize).copied().unwrap_or(1.0);
-        }
         let mut critical = [0.0; 5];
         for i in 0..5 {
             critical[i] = (crit_raw[i].max(0) as f64) / 10.0;
         }
 
         let last_stage = self.stage > 0 && self.stage >= self.stage_total;
+        let enemy_np_full = (0..6).any(|i| {
+            let (cur, mx) = vision.get_enemy_np(i);
+            mx > 0 && cur >= mx
+        });
+        let any_ally_low_hp = (0..3).any(|i| {
+            let hp = vision.get_field_servant_hp(i);
+            self.is_ally_low_hp(i, hp)
+        });
+        let survival_emergency = enemy_np_full || any_ally_low_hp;
         if !last_stage {
             match hint {
                 CardPlanHint::ConserveNp => {
                     for i in 0..3 {
-                        if self.servants[i].np_type != 2 {
+                        if self.servants[i].np_type != 2 || !survival_emergency {
                             ready[i] = false;
                         }
                     }
                 }
                 CardPlanHint::PrioritizeSlot(slot) => {
-                    for i in 0..3 {
-                        if i != slot && self.servants[i].np_type != 2 {
-                            ready[i] = false;
+                    if slot < 3 && ready[slot] {
+                        for i in 0..3 {
+                            if i != slot && self.servants[i].np_type != 2 {
+                                ready[i] = false;
+                            }
                         }
                     }
                 }
@@ -753,16 +798,8 @@ impl Turn {
         };
         let living_count = self.enemy.iter().filter(|&&hp| hp > 0).count() as u8;
         let max_hp = self.enemy.iter().copied().filter(|&hp| hp > 0).max().unwrap_or(0);
-        let enemy_np_full = (0..6).any(|i| {
-            let (cur, mx) = vision.get_enemy_np(i);
-            mx > 0 && cur >= mx
-        });
-        let any_ally_low_hp = (0..3).any(|i| {
-            let hp = vision.get_field_servant_hp(i);
-            self.is_ally_low_hp(i, hp)
-        });
         let support_np_useful =
-            (last_stage && max_hp >= 50_000) || max_hp >= 80_000 || enemy_np_full || any_ally_low_hp;
+            (last_stage && max_hp >= 50_000) || max_hp >= 80_000 || survival_emergency;
 
         // Pick initial enemy target: highest HP living enemy.
         if self.stage_turn == 1
@@ -784,15 +821,27 @@ impl Turn {
             *bb = vision.get_enemy_break_bars(i);
         }
 
+        let enemy_classes: [Option<u8>; 6] = std::array::from_fn(|p| vision.get_enemy_class(p));
+        let cur_enemy_class = if self.target >= 0 {
+            enemy_classes.get(self.target as usize).copied().flatten()
+        } else {
+            None
+        };
+
         // Per-servant conservative normal card damage: `0.23 * ATK * classAtkBonus * 0.90 * fc_scale`.
-        let fc_scale = vision.get_facecard_dmg_scale();
-        let mut card_base_dmg = [BASE_CARD_DMG * fc_scale; 3];
-        let mut is_berserker = [false; 3];
+        let mut card_base_dmg = [BASE_CARD_DMG * vision.get_facecard_dmg_scale(); 3];
+        let mut class_ids = [0u8; 3];
+        let mut passives = [PassiveEffect::EMPTY; 3];
+        let mut extra_aoe = [false; 3];
         let mut np_types = [1u8; 3];
         let mut np_dmgs = [0i32; 3];
         for i in 0..3 {
             let profile = find_exact_profile(self.servants[i].id);
-            is_berserker[i] = profile.is_some_and(|p| p.class_id == 7);
+            let fc_scale = vision.get_facecard_dmg_scale_for(self.servants[i].id);
+            card_base_dmg[i] = BASE_CARD_DMG * fc_scale;
+            class_ids[i] = profile.map_or(0, |p| p.class_id);
+            passives[i] = profile.map_or(PassiveEffect::EMPTY, |p| p.passive);
+            extra_aoe[i] = profile.is_some_and(|p| p.extra_aoe);
             if let Some(a) = effective_atk(self.runtime_stats[i], profile) {
                 let class_mul = profile.map_or(1.0, |p| class_atk_bonus(p.class_id));
                 card_base_dmg[i] = 0.23 * (a as f64) * class_mul * MIN_ROLL * fc_scale;
@@ -803,12 +852,13 @@ impl Turn {
                 1
             };
             if ready[i] && np_types[i] != 2 {
+                let np_res_mul = infer_resist_mul(class_ids[i], resist_raw[5 + i], cur_enemy_class);
                 let raw_np = estimate_np_dmg_with_resist(
                     self.servants[i],
                     self.runtime_stats[i],
                     self.active_buffs[i],
                     np_types[i] == 1,
-                    resist[5 + i],
+                    np_res_mul,
                 );
                 np_dmgs[i] = ((raw_np as f64) * vision.get_np_dmg_scale(self.servants[i].id)).round() as i32;
             }
@@ -822,9 +872,12 @@ impl Turn {
             }
         }
 
-        let mut best_trio = [0usize, 1, 2];
-        let mut best_eval: Option<SimOutcome> = None;
+        let final_boss_wave = last_stage && max_hp >= 25_000;
+        let support_np_survival = enemy_np_full || any_ally_low_hp;
         let mut any_corpse_lock_avoided = false;
+        let mut best_overall: Option<([usize; 3], SimOutcome)> = None;
+        let mut best_pure_dmg: Option<([usize; 3], SimOutcome)> = None;
+        let mut best_by_np_mask: [Option<([usize; 3], SimOutcome)>; 8] = Default::default();
 
         for a_idx in 0..pool.len() {
             for b_idx in 0..pool.len() {
@@ -836,17 +889,19 @@ impl Turn {
                         continue;
                     }
                     let trio = [pool[a_idx], pool[b_idx], pool[c_idx]];
-                    let support_np_survival = enemy_np_full || any_ally_low_hp;
                     let outcome = simulate_hand(
                         &trio,
                         &color,
                         &group,
                         &sealed,
-                        &resist,
+                        &resist_raw,
                         &critical,
                         &needs_np,
                         &card_base_dmg,
-                        &is_berserker,
+                        &class_ids,
+                        &enemy_classes,
+                        &passives,
+                        &extra_aoe,
                         &np_types,
                         &np_dmgs,
                         &self.active_buffs,
@@ -862,38 +917,95 @@ impl Turn {
                     if outcome.corpse_locked {
                         any_corpse_lock_avoided = true;
                     }
-                    let final_boss_wave = last_stage && max_hp >= 25_000;
-                    if best_eval
+                    let mut np_mask = 0usize;
+                    for &idx in &trio {
+                        if idx >= 5 {
+                            np_mask |= 1 << (idx - 5);
+                        }
+                    }
+                    if best_overall
                         .as_ref()
-                        .is_none_or(|b| is_better_outcome(&outcome, b, final_boss_wave))
+                        .is_none_or(|(_, b)| is_better_outcome(&outcome, b, final_boss_wave))
                     {
-                        best_trio = trio;
-                        best_eval = Some(outcome);
+                        best_overall = Some((trio, outcome.clone()));
+                    }
+                    if limit > 1 {
+                        if best_pure_dmg.as_ref().is_none_or(|(_, b)| {
+                            outcome.kills > b.kills
+                                || (outcome.kills == b.kills
+                                    && outcome.effective_dmg > b.effective_dmg)
+                        }) {
+                            best_pure_dmg = Some((trio, outcome.clone()));
+                        }
+                        let slot_best = &mut best_by_np_mask[np_mask];
+                        if slot_best
+                            .as_ref()
+                            .is_none_or(|(_, b)| is_better_outcome(&outcome, b, final_boss_wave))
+                        {
+                            *slot_best = Some((trio, outcome));
+                        }
                     }
                 }
             }
         }
-        let best_eval = best_eval.unwrap_or_default();
 
-        let mut order = Vec::with_capacity(5);
-        order.extend_from_slice(&best_trio);
-        for i in 0..5 {
-            if !best_trio.contains(&i) {
-                order.push(i);
+        const KEYS: [char; 8] = ['1', '2', '3', '4', '5', '6', '7', '8'];
+        let build_entry = |trio: [usize; 3], ev: SimOutcome| -> (String, TurnPlanSummary) {
+            let mut order = Vec::with_capacity(5);
+            order.extend_from_slice(&trio);
+            for i in 0..5 {
+                if !trio.contains(&i) {
+                    order.push(i);
+                }
+            }
+            let keys: String = order.into_iter().take(5).map(|i| KEYS[i]).collect();
+            let summary = TurnPlanSummary {
+                cards: keys.chars().take(3).collect(),
+                expected_kills: ev.kills,
+                chain_label: ev.chain_label,
+                avoided_corpse_lock: any_corpse_lock_avoided && !ev.corpse_locked,
+                expected_damage: ev.raw_dmg.round() as i32,
+                expected_effective_damage: ev.effective_dmg.round() as i32,
+                wave_cleared: ev.wave_cleared,
+            };
+            (keys, summary)
+        };
+
+        let mut out = Vec::new();
+        if let Some((trio, ev)) = best_overall {
+            out.push(build_entry(trio, ev));
+        }
+        if limit > 1 {
+            // Always expose the pure highest effective-damage hand to Phase-2 multi-turn
+            // lookahead so high-HP fights can objectively compare DPS facecards vs Arts Chains.
+            if let Some((trio, ev)) = best_pure_dmg {
+                let entry = build_entry(trio, ev);
+                if !out.iter().any(|(k, _)| k.chars().take(3).eq(entry.0.chars().take(3))) {
+                    out.push(entry);
+                }
+            }
+            let mut extras: Vec<([usize; 3], SimOutcome)> =
+                best_by_np_mask.into_iter().flatten().collect();
+            extras.sort_by(|(_, a), (_, b)| {
+                if is_better_outcome(a, b, final_boss_wave) {
+                    std::cmp::Ordering::Less
+                } else if is_better_outcome(b, a, final_boss_wave) {
+                    std::cmp::Ordering::Greater
+                } else {
+                    std::cmp::Ordering::Equal
+                }
+            });
+            for (trio, ev) in extras {
+                if out.len() >= limit {
+                    break;
+                }
+                let entry = build_entry(trio, ev);
+                if !out.iter().any(|(k, _)| k.chars().take(3).eq(entry.0.chars().take(3))) {
+                    out.push(entry);
+                }
             }
         }
-        const KEYS: [char; 8] = ['1', '2', '3', '4', '5', '6', '7', '8'];
-        let keys: String = order.into_iter().take(5).map(|i| KEYS[i]).collect();
-
-        self.last_plan = Some(TurnPlanSummary {
-            cards: keys.chars().take(3).collect(),
-            expected_kills: best_eval.kills,
-            chain_label: best_eval.chain_label,
-            avoided_corpse_lock: any_corpse_lock_avoided && !best_eval.corpse_locked,
-            expected_damage: best_eval.raw_dmg.round() as i32,
-            expected_effective_damage: best_eval.effective_dmg.round() as i32,
-        });
-        keys
+        out
     }
 }
 

@@ -102,6 +102,9 @@ pub struct ServantRuntimeStats {
     /// Combat passive multipliers from the equipped Craft Essence (e.g. Black Grail +60%/+80% NP dmg).
     #[serde(default)]
     pub ce_effect: CePassiveEffect,
+    /// Ascension-gated skill kit selector for dual-form servants (0 = default / Asc 1-2, 1 = alt / Asc 3).
+    #[serde(default)]
+    pub skill_form: u8,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -114,6 +117,8 @@ pub struct TurnPlanSummary {
     pub expected_damage: i32,
     #[serde(default)]
     pub expected_effective_damage: i32,
+    #[serde(default)]
+    pub wave_cleared: bool,
 }
 
 pub trait BattleVision {
@@ -131,12 +136,19 @@ pub trait BattleVision {
     fn get_field_servant_hp(&self, _pos: usize) -> i32 { UNKNOWN }
     fn is_skill_ready(&self, _servant: usize, _skill: usize) -> bool { false }
     fn is_hougu_ready(&self) -> [bool; 3] { [false; 3] }
+    /// Ally NP-seal flags (`宝具封印` / `无法行动`) for the current turn, known before card taps.
+    fn is_hougu_sealed(&self) -> [bool; 3] { [false; 3] }
     fn get_card_color(&self) -> [i32; 5] { [UNKNOWN; 5] }
     /// Servant slot owner (0..=2) for each of the 5 command cards (used for Brave Chain & corpse-locking).
     fn get_card_groups(&self) -> [usize; 5] { [0, 1, 2, 0, 1] }
     fn is_card_sealed(&self) -> [bool; 5] { [false; 5] }
     fn get_card_resist(&self) -> [i32; 8] { [0; 8] }
     fn get_card_critical_rate(&self) -> [i32; 5] { [0; 5] }
+    /// Current crit stars visible on the battle skill screen (`0..=99`).
+    fn get_stars(&self) -> i32 { 0 }
+    /// Total remaining enemies in the current wave (including those currently on field,
+    /// e.g. `敌方单位 还剩4名` -> `4`, meaning 3 on field + 1 reinforcement in reserve).
+    fn get_wave_remaining_enemies(&self) -> i32 { UNKNOWN }
     /// Optional max enemy HP in upcoming waves (from quest knowledge base), if known.
     fn upcoming_wave_max_hp(&self) -> Option<i32> { None }
     /// Optional per-wave enemy HPs for upcoming waves (after current stage), used by lookahead search.
@@ -155,6 +167,10 @@ pub trait BattleVision {
     fn get_np_dmg_scale(&self, _servant_id: i32) -> f64 { 1.0 }
     /// Online-calibrated global facecard damage multiplier (default `1.0`).
     fn get_facecard_dmg_scale(&self) -> f64 { 1.0 }
+    /// Online-calibrated per-servant facecard damage multiplier (defaults to global `get_facecard_dmg_scale()`).
+    fn get_facecard_dmg_scale_for(&self, _servant_id: i32) -> f64 {
+        self.get_facecard_dmg_scale()
+    }
     /// Online-calibrated NP refund multiplier for `servant_id` (default `1.0`).
     fn get_np_refund_scale(&self, _servant_id: i32) -> f64 { 1.0 }
 }

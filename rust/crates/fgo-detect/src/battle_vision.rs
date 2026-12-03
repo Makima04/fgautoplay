@@ -16,6 +16,10 @@ const CRITICAL_THRESHOLD: f64 = 0.06;
 const ENEMY_CHARGE_THRESHOLD: f64 = 0.10;
 const CARD_GROUP_MERGE_THRESHOLD: f64 = 0.085;
 
+/// Flattened `27×16×3` RGB portrait feature vector shared between field servant portraits
+/// (`BattleSkill`) and command-card portraits (`BattleCommand`).
+pub const CARD_PORTRAIT_DIM: usize = 27 * 16 * 3;
+
 /// Logical 1280×720 center coordinates of the 9 servant skill icons (`[servant][skill]`).
 pub const SKILL_ICON_CENTERS: [[(u32, u32); 3]; 3] = [
     [(73, 573), (163, 573), (257, 573)],
@@ -320,6 +324,228 @@ impl Detect {
         }
         best.map(|(idx, _)| idx)
     }
+}
+
+/// Capture downsampled `27×16` RGB portrait features for each of the 3 field servant slots
+/// on a `BattleSkill` frame (`rect = (120 + 318*pos, 421, 207 + 318*pos, 490)`).
+pub fn capture_field_servant_portraits(frame: &RgbImage) -> [Option<[f64; CARD_PORTRAIT_DIM]>; 3] {
+    let (fw, fh) = frame.dimensions();
+    if fw < 900 || fh < 500 {
+        return [None, None, None];
+    }
+    let mut out = [None, None, None];
+    for pos in 0..3 {
+        let x0 = 120 + 318 * pos;
+        let y0 = 421;
+        let w = 87;
+        let h = 69;
+        if x0 + w > fw as usize || y0 + h > fh as usize {
+            continue;
+        }
+        let patch = downsample_rect_27x16(frame, x0, y0, w, h);
+        let energy: f64 = patch.iter().map(|&v| v * v).sum();
+        if energy > 1e-6 {
+            out[pos] = Some(patch);
+        }
+    }
+    out
+}
+
+fn downsample_rect_27x16(
+    frame: &RgbImage,
+    x0: usize,
+    y0: usize,
+    w: usize,
+    h: usize,
+) -> [f64; CARD_PORTRAIT_DIM] {
+    const DW: usize = 27;
+    const DH: usize = 16;
+    let fw = frame.width() as usize;
+    let raw = frame.as_raw();
+    let stride = fw * 3;
+    let mut patch = [0.0_f64; CARD_PORTRAIT_DIM];
+    let mut idx = 0;
+    for cy in 0..DH {
+        let sy0 = y0 + (cy * h) / DH;
+        let sy1 = (y0 + ((cy + 1) * h) / DH).max(sy0 + 1);
+        for cx in 0..DW {
+            let sx0 = x0 + (cx * w) / DW;
+            let sx1 = (x0 + ((cx + 1) * w) / DW).max(sx0 + 1);
+            let mut sr = 0u32;
+            let mut sg = 0u32;
+            let mut sb = 0u32;
+            let mut cnt = 0u32;
+            for y in sy0..sy1 {
+                let row = y * stride;
+                for x in sx0..sx1 {
+                    let off = row + x * 3;
+                    sr += raw[off] as u32;
+                    sg += raw[off + 1] as u32;
+                    sb += raw[off + 2] as u32;
+                    cnt += 1;
+                }
+            }
+            let denom = cnt.max(1) as f64;
+            patch[idx] = sr as f64 / denom;
+            patch[idx + 1] = sg as f64 / denom;
+            patch[idx + 2] = sb as f64 / denom;
+            idx += 3;
+        }
+    }
+    patch
+}
+
+fn patch_norm_sq_dist(a: &[f64; CARD_PORTRAIT_DIM], b: &[f64; CARD_PORTRAIT_DIM]) -> f64 {
+    let mut diff_sq = 0.0_f64;
+    let mut na = 0.0_f64;
+    let mut nb = 0.0_f64;
+    for k in 0..CARD_PORTRAIT_DIM {
+        let d = a[k] - b[k];
+        diff_sq += d * d;
+        na += a[k] * a[k];
+        nb += b[k] * b[k];
+    }
+    let denom = (na * nb).sqrt();
+    if denom > 1e-9 {
+        (diff_sq / denom).clamp(0.0, 1.0)
+    } else {
+        1.0
+    }
+}
+
+/// Cluster the 5 command cards by visual similarity AND bind each cluster to its real
+/// field servant slot (`0..=2`) using portrait features captured on `BattleSkill`.
+/// Falls back to canonical left-to-right cluster IDs if `slot_portraits` are unavailable.
+pub fn match_card_groups_to_slots(
+    frame: &RgbImage,
+    slot_portraits: &[Option<[f64; CARD_PORTRAIT_DIM]>; 3],
+) -> [usize; 5] {
+    let (fw, fh) = frame.dimensions();
+    if fw < 1212 || fh < 498 {
+        return [0, 1, 2, 0, 1];
+    }
+    let valid_slots: Vec<usize> = (0..3).filter(|&s| slot_portraits[s].is_some()).collect();
+    if valid_slots.len() < 2 {
+        return cluster_card_portraits(frame);
+    }
+
+    let patches: [[f64; CARD_PORTRAIT_DIM]; 5] =
+        std::array::from_fn(|i| downsample_rect_27x16(frame, 76 + 257 * i, 431, 108, 67));
+    let mut dist = [[0.0_f64; 5]; 5];
+    for i in 0..5 {
+        for j in (i + 1)..5 {
+            let s = patch_norm_sq_dist(&patches[i], &patches[j]);
+            dist[i][j] = s;
+            dist[j][i] = s;
+        }
+    }
+
+    let mut clusters: Vec<Vec<usize>> = (0..5).map(|i| vec![i]).collect();
+    loop {
+        if clusters.len() <= 1 {
+            break;
+        }
+        let mut best_pair = (0usize, 1usize);
+        let mut best_d = f64::INFINITY;
+        for a in 0..clusters.len() {
+            for b in (a + 1)..clusters.len() {
+                let mut max_d = 0.0_f64;
+                for &i in &clusters[a] {
+                    for &j in &clusters[b] {
+                        if dist[i][j] > max_d {
+                            max_d = dist[i][j];
+                        }
+                    }
+                }
+                if max_d < best_d {
+                    best_d = max_d;
+                    best_pair = (a, b);
+                }
+            }
+        }
+        if best_d < CARD_GROUP_MERGE_THRESHOLD || clusters.len() > valid_slots.len().max(1) {
+            let (a, b) = best_pair;
+            let moved = clusters.remove(b);
+            clusters[a].extend(moved);
+        } else {
+            break;
+        }
+    }
+
+    let k = clusters.len();
+    let mut cost = vec![[1.0_f64; 3]; k];
+    for (ci, cl) in clusters.iter().enumerate() {
+        let mut mean = [0.0_f64; CARD_PORTRAIT_DIM];
+        let inv = 1.0 / (cl.len().max(1) as f64);
+        for &card in cl {
+            for d in 0..CARD_PORTRAIT_DIM {
+                mean[d] += patches[card][d] * inv;
+            }
+        }
+        for &slot in &valid_slots {
+            if let Some(ref sp) = slot_portraits[slot] {
+                cost[ci][slot] = patch_norm_sq_dist(&mean, sp);
+            }
+        }
+    }
+
+    let mut best_assign = vec![0usize; k];
+    let mut best_cost = f64::INFINITY;
+    match k {
+        1 => {
+            for &s0 in &valid_slots {
+                if cost[0][s0] < best_cost {
+                    best_cost = cost[0][s0];
+                    best_assign[0] = s0;
+                }
+            }
+        }
+        2 => {
+            for &s0 in &valid_slots {
+                for &s1 in &valid_slots {
+                    if s0 == s1 {
+                        continue;
+                    }
+                    let c = cost[0][s0] + cost[1][s1];
+                    if c < best_cost {
+                        best_cost = c;
+                        best_assign[0] = s0;
+                        best_assign[1] = s1;
+                    }
+                }
+            }
+        }
+        _ => {
+            for &s0 in &valid_slots {
+                for &s1 in &valid_slots {
+                    if s1 == s0 {
+                        continue;
+                    }
+                    for &s2 in &valid_slots {
+                        if s2 == s0 || s2 == s1 {
+                            continue;
+                        }
+                        let c = cost[0][s0] + cost[1][s1] + cost[2][s2];
+                        if c < best_cost {
+                            best_cost = c;
+                            best_assign[0] = s0;
+                            best_assign[1] = s1;
+                            best_assign[2] = s2;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let mut groups = [0usize; 5];
+    for (ci, cl) in clusters.iter().enumerate() {
+        let slot = best_assign[ci].min(2);
+        for &card in cl {
+            groups[card] = slot;
+        }
+    }
+    groups
 }
 
 /// Downsample each of the 5 command card portrait crops `(76 + 257*i, 431, 184 + 257*i, 498)`
@@ -643,6 +869,47 @@ mod tests {
 
         let groups = cluster_card_portraits(&frame);
         assert_eq!(groups, [0, 1, 2, 1, 1]);
+    }
+
+    #[test]
+    fn match_card_groups_binds_locked_slot2_and_mixed_hands_to_true_slots() {
+        let ciel = [160, 60, 190];
+        let castoria = [230, 200, 90];
+        let olga = [50, 160, 230];
+
+        // Paint field servant portraits at BattleSkill coordinates (120 + 318*pos, 421, 87x69).
+        let mut skill_frame = RgbImage::from_pixel(1280, 720, Rgb([10, 10, 10]));
+        for (pos, rgb) in [(0usize, ciel), (1, castoria), (2, olga)] {
+            let x0 = (120 + 318 * pos) as u32;
+            for y in 421..490 {
+                for x in x0..(x0 + 87) {
+                    let r = rgb[0].saturating_add(((x - x0) / 8) as u8);
+                    let g = rgb[1].saturating_add(((y - 421) / 8) as u8);
+                    skill_frame.put_pixel(x, y, Rgb([r, g, rgb[2]]));
+                }
+            }
+        }
+        let slot_portraits = capture_field_servant_portraits(&skill_frame);
+
+        // 1. All 5 cards locked to Slot 2 (Olga) must bind to [2, 2, 2, 2, 2], NOT [0, 0, 0, 0, 0]!
+        let mut locked_frame = RgbImage::from_pixel(1280, 720, Rgb([10, 10, 10]));
+        for i in 0..5 {
+            paint_card_portrait(&mut locked_frame, i, olga);
+        }
+        assert_eq!(
+            match_card_groups_to_slots(&locked_frame, &slot_portraits),
+            [2, 2, 2, 2, 2]
+        );
+
+        // 2. Mixed hand [Olga(2), Ciel(0), Olga(2), Castoria(1), Ciel(0)] must preserve true slots!
+        let mut mixed_frame = RgbImage::from_pixel(1280, 720, Rgb([10, 10, 10]));
+        for (i, rgb) in [(0, olga), (1, ciel), (2, olga), (3, castoria), (4, ciel)] {
+            paint_card_portrait(&mut mixed_frame, i, rgb);
+        }
+        assert_eq!(
+            match_card_groups_to_slots(&mixed_frame, &slot_portraits),
+            [2, 0, 2, 1, 0]
+        );
     }
 
     #[test]

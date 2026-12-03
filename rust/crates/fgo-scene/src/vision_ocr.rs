@@ -293,6 +293,30 @@ pub fn parse_skill_slot(text: &str) -> Option<u32> {
         .filter(|&d| (1..=9).contains(&d))
 }
 
+/// Parse 3 support skill levels (`1..=10`) from a combined horizontal strip
+/// (e.g. `"10 / 10 / 10"`, `"10 10 10"`, `"10/9/10"`) as a fallback when narrow per-slot crops miss.
+pub fn parse_skill_strip(text: &str) -> Option<[u32; 3]> {
+    let normalized: String = text
+        .chars()
+        .map(|c| match c {
+            'O' | 'o' | 'ｏ' | '〇' => '0',
+            '０'..='９' => char::from_u32(('0' as u32) + (c as u32 - '０' as u32)).unwrap_or(' '),
+            '0'..='9' => c,
+            _ => ' ',
+        })
+        .collect();
+    let nums: Vec<u32> = normalized
+        .split_whitespace()
+        .filter_map(|tok| tok.parse::<u32>().ok())
+        .filter(|&v| (1..=10).contains(&v))
+        .collect();
+    if nums.len() == 3 {
+        Some([nums[0], nums[1], nums[2]])
+    } else {
+        None
+    }
+}
+
 /// Native macOS Vision-backed SupportOcr: single pass for servant names + NP level,
 /// plus targeted crops for level badge and 3 skill slots.
 pub struct NativeSupportOcr;
@@ -342,13 +366,25 @@ impl SupportOcr for NativeSupportOcr {
             let np_text: String = np_items.iter().map(|i| i.text.as_str()).collect();
             let np_level = parse_np_level(&np_text);
 
-            // Portrait top level badge
-            let ly0 = (ay - 96).max(0) as u32;
-            let ly1 = (ay - 56).max(0) as u32;
-            let lv_boxes = ocr_roi(frame, 75, ly0, 215, ly1, 2);
-            let level = lv_boxes.iter().find_map(|b| parse_level(&b.text));
+            // Portrait top level badge (clamped >= 180 to stay below the class-filter header bar).
+            let ly0 = (ay - 96).max(180) as u32;
+            let ly1 = (ay - 56).max(180) as u32;
+            let mut level = if ly1 >= ly0 + 12 {
+                let lv_boxes = ocr_roi(frame, 75, ly0, 215, ly1, 2);
+                lv_boxes.iter().find_map(|b| parse_level(&b.text))
+            } else {
+                None
+            };
+            if level.is_none() && ay >= 245 {
+                let fy0 = (ay - 104).max(180) as u32;
+                let fy1 = (ay - 48).max(180) as u32;
+                if fy1 >= fy0 + 12 {
+                    let lv_boxes = ocr_roi(frame, 65, fy0, 225, fy1, 2);
+                    level = lv_boxes.iter().find_map(|b| parse_level(&b.text));
+                }
+            }
 
-            // 3 left-aligned skill digit slots
+            // 3 left-aligned skill digit slots + full-strip fallback when any slot drops to 0.
             let sy0 = (ay + 43).max(0) as u32;
             let sy1 = (ay + 69).max(0) as u32;
             let skills = if sy1 <= fh {
@@ -357,6 +393,30 @@ impl SupportOcr for NativeSupportOcr {
                 for (i, &(sx0, sx1)) in slots.iter().enumerate() {
                     let boxes = ocr_roi(frame, sx0, sy0, sx1, sy1, 2);
                     sk[i] = boxes.iter().find_map(|b| parse_skill_slot(&b.text)).unwrap_or(0);
+                }
+                if sk.iter().any(|&v| v == 0) {
+                    let strip_boxes = ocr_roi(
+                        frame,
+                        815,
+                        sy0.saturating_sub(4),
+                        965u32.min(fw),
+                        (sy1 + 4).min(fh),
+                        2,
+                    );
+                    let mut sorted: Vec<&OcrBox> = strip_boxes.iter().collect();
+                    sorted.sort_by(|a, b| a.x0.total_cmp(&b.x0));
+                    let joined: String = sorted
+                        .iter()
+                        .map(|b| b.text.trim())
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    if let Some(full) = parse_skill_strip(&joined) {
+                        for i in 0..3 {
+                            if sk[i] == 0 {
+                                sk[i] = full[i];
+                            }
+                        }
+                    }
                 }
                 if sk.iter().any(|&v| v > 0) {
                     Some(sk)
@@ -657,6 +717,9 @@ mod tests {
         assert_eq!(parse_skill_slot("101"), Some(10));
         assert_eq!(parse_skill_slot("5元"), Some(5));
         assert_eq!(parse_skill_slot("6.4"), Some(6));
+        assert_eq!(parse_skill_strip("10 / 10 / 10"), Some([10, 10, 10]));
+        assert_eq!(parse_skill_strip("10 9 1O"), Some([10, 9, 10]));
+        assert_eq!(parse_skill_strip("10 / 10"), None);
     }
 
     #[test]

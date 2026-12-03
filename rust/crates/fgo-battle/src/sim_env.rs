@@ -14,7 +14,7 @@
 use crate::mystic_codes::master_skill_effect;
 use crate::policy::{BattlePolicy, BattleVision, ServantRuntimeStats, SkillAction, SkillKind};
 use crate::servants_data::servant_spec;
-use crate::skill_effects::{TargetMode, find_exact_profile, skill_effect_for};
+use crate::skill_effects::{PassiveEffect, TargetMode, find_exact_profile, skill_effect_for_form};
 use crate::turn::{NP_LV_SCALE, class_atk_bonus, effective_atk, scale_by_skill_lv};
 
 /// Standard FGO 15-class affinity multiplier (`attacker_class` hitting `defender_class`).
@@ -105,6 +105,7 @@ pub fn class_affinity(attacker: u8, defender: u8) -> f64 {
 pub struct TimedBuff {
     pub atk_up: i32,
     pub card_up: [i32; 3],
+    pub extra_up: i32,
     pub np_dmg_up: i32,
     pub crit_up: i32,
     pub np_gain_up: i32,
@@ -123,6 +124,7 @@ pub struct SimEnemy {
     pub np: i32,
     pub np_max: i32,
     pub stunned_turns: u8,
+    pub np_sealed_turns: u8,
 }
 
 impl SimEnemy {
@@ -136,6 +138,7 @@ impl SimEnemy {
             np: 0,
             np_max,
             stunned_turns: 0,
+            np_sealed_turns: 0,
         }
     }
 
@@ -168,6 +171,9 @@ pub struct SimServant {
     pub invul_turns: u8,
     pub guts_hp: i32,
     pub guts_turns: u8,
+    pub sleep_turns: u8,
+    pub pending_sleep: bool,
+    pub np_sealed_turns: u8,
 }
 
 impl SimServant {
@@ -185,6 +191,9 @@ impl SimServant {
             invul_turns: 0,
             guts_hp: 0,
             guts_turns: 0,
+            sleep_turns: 0,
+            pending_sleep: false,
+            np_sealed_turns: 0,
         }
     }
 
@@ -224,7 +233,7 @@ impl SimServant {
         base * scale
     }
 
-    fn np_type(&self) -> u8 {
+    pub fn np_type(&self) -> u8 {
         find_exact_profile(self.id)
             .map(|p| p.np_type)
             .unwrap_or_else(|| servant_spec(self.id).np_type)
@@ -242,25 +251,45 @@ impl SimServant {
             .unwrap_or([0, 0, 1, 2, 2])
     }
 
+    pub fn extra_aoe(&self) -> bool {
+        find_exact_profile(self.id).is_some_and(|p| p.extra_aoe)
+    }
+
+    pub fn passive(&self) -> PassiveEffect {
+        find_exact_profile(self.id).map_or(PassiveEffect::EMPTY, |p| p.passive)
+    }
+
     pub fn total_atk_up(&self) -> i32 {
-        self.runtime.ce_effect.atk_up + self.buffs.iter().map(|b| b.atk_up).sum::<i32>()
+        self.passive().atk_up
+            + self.runtime.ce_effect.atk_up
+            + self.buffs.iter().map(|b| b.atk_up).sum::<i32>()
     }
 
     pub fn total_card_up(&self, col: usize) -> i32 {
         let c = col.min(2);
-        self.runtime.ce_effect.card_up[c] + self.buffs.iter().map(|b| b.card_up[c]).sum::<i32>()
+        self.passive().card_up[c]
+            + self.runtime.ce_effect.card_up[c]
+            + self.buffs.iter().map(|b| b.card_up[c]).sum::<i32>()
+    }
+
+    pub fn total_extra_up(&self) -> i32 {
+        self.passive().extra_up + self.buffs.iter().map(|b| b.extra_up).sum::<i32>()
     }
 
     pub fn total_np_dmg_up(&self) -> i32 {
-        self.runtime.ce_effect.np_dmg_up + self.buffs.iter().map(|b| b.np_dmg_up).sum::<i32>()
+        self.passive().np_dmg_up
+            + self.runtime.ce_effect.np_dmg_up
+            + self.buffs.iter().map(|b| b.np_dmg_up).sum::<i32>()
     }
 
     pub fn total_crit_up(&self) -> i32 {
-        self.runtime.ce_effect.crit_up + self.buffs.iter().map(|b| b.crit_up).sum::<i32>()
+        self.passive().crit_up
+            + self.runtime.ce_effect.crit_up
+            + self.buffs.iter().map(|b| b.crit_up).sum::<i32>()
     }
 
     pub fn total_np_gain_up(&self) -> i32 {
-        self.buffs.iter().map(|b| b.np_gain_up).sum::<i32>()
+        self.passive().np_gain_up + self.buffs.iter().map(|b| b.np_gain_up).sum::<i32>()
     }
 
     pub fn total_def_up(&self) -> i32 {
@@ -268,7 +297,15 @@ impl SimServant {
     }
 
     pub fn total_np_per_turn(&self) -> i32 {
-        self.buffs.iter().map(|b| b.np_per_turn).sum::<i32>()
+        self.passive().np_per_turn + self.buffs.iter().map(|b| b.np_per_turn).sum::<i32>()
+    }
+
+    pub fn flat_dmg(&self) -> i32 {
+        self.passive().flat_dmg
+    }
+
+    pub fn star_per_turn(&self) -> i32 {
+        self.passive().star_per_turn
     }
 
     fn take_enemy_damage(&mut self, raw_dmg: i32, attacker_class: u8) {
@@ -289,7 +326,7 @@ impl SimServant {
     }
 
     fn tick_end_of_turn(&mut self) {
-        if self.hp > 0 {
+        if self.hp > 0 && self.sleep_turns == 0 {
             let regen = self.total_np_per_turn();
             if regen > 0 {
                 self.np = (self.np + regen).min(300);
@@ -305,10 +342,18 @@ impl SimServant {
         if self.guts_turns == 0 {
             self.guts_hp = 0;
         }
+        self.sleep_turns = self.sleep_turns.saturating_sub(1);
+        self.np_sealed_turns = self.np_sealed_turns.saturating_sub(1);
         for b in &mut self.buffs {
             b.turns_left = b.turns_left.saturating_sub(1);
         }
         self.buffs.retain(|b| b.turns_left > 0);
+        if self.pending_sleep {
+            self.pending_sleep = false;
+            self.buffs.clear();
+            self.sleep_turns = 10;
+            self.taunt_turns = self.taunt_turns.max(3);
+        }
     }
 }
 
@@ -330,6 +375,7 @@ pub struct SimResult {
 #[derive(Debug, Clone)]
 pub struct BattleSimEnv {
     pub quest: SimQuest,
+    pub wave_reserves: Vec<Vec<SimEnemy>>,
     pub party: [SimServant; 3],
     pub wave_idx: usize,
     pub turn: u32,
@@ -340,6 +386,7 @@ pub struct BattleSimEnv {
     pub mystic_code: Option<(u32, u8)>,
     pub master_skill_cd: [u8; 3],
     pub facecard_dmg_scale: f64,
+    pub facecard_dmg_scales: [f64; 3],
     pub np_dmg_scales: [f64; 3],
     pub np_refund_scales: [f64; 3],
     deck_cursor: usize,
@@ -349,8 +396,10 @@ pub struct BattleSimEnv {
 
 impl BattleSimEnv {
     pub fn new(quest: SimQuest, party: [SimServant; 3], seed: u64) -> Self {
+        let reserve_len = quest.waves.len();
         let mut env = Self {
             quest,
+            wave_reserves: vec![Vec::new(); reserve_len],
             party,
             wave_idx: 0,
             turn: 0,
@@ -361,6 +410,7 @@ impl BattleSimEnv {
             mystic_code: None,
             master_skill_cd: [0; 3],
             facecard_dmg_scale: 1.0,
+            facecard_dmg_scales: [1.0; 3],
             np_dmg_scales: [1.0; 3],
             np_refund_scales: [1.0; 3],
             deck_cursor: 0,
@@ -389,21 +439,28 @@ impl BattleSimEnv {
         seed: u64,
     ) -> Self {
         let mut current_wave = Vec::new();
-        for pos in 0..3 {
-            let hp = vision.get_enemy_hp(pos);
-            if hp > 0 {
-                let (en_np, en_np_max) = vision.get_enemy_np(pos);
-                let np_max = if en_np_max > 0 { en_np_max } else { 4 };
-                let class_id = vision.get_enemy_class(pos).unwrap_or(0);
-                let break_bars = vision.get_enemy_break_bars(pos);
-                current_wave.push(
-                    SimEnemy::new(format!("E{}", pos + 1), class_id, hp, np_max)
-                        .with_break_bars(break_bars)
-                        .with_np(en_np),
-                );
+        let rem_total = vision.get_wave_remaining_enemies();
+        let last_alive_slot = (0..3).rev().find(|&pos| vision.get_enemy_hp(pos) > 0);
+        if let Some(last_pos) = last_alive_slot {
+            let alive_cnt = (0..3).filter(|&p| vision.get_enemy_hp(p) > 0).count() as i32;
+            let end_pos = if rem_total > alive_cnt { 2 } else { last_pos };
+            for pos in 0..=end_pos {
+                let hp = vision.get_enemy_hp(pos);
+                if hp > 0 {
+                    let (en_np, en_np_max) = vision.get_enemy_np(pos);
+                    let np_max = if en_np_max > 0 { en_np_max } else { 4 };
+                    let class_id = vision.get_enemy_class(pos).unwrap_or(0);
+                    let break_bars = vision.get_enemy_break_bars(pos);
+                    current_wave.push(
+                        SimEnemy::new(format!("E{}", pos + 1), class_id, hp, np_max)
+                            .with_break_bars(break_bars)
+                            .with_np(en_np),
+                    );
+                } else {
+                    current_wave.push(SimEnemy::new(format!("E{}", pos + 1), 0, 0, 4));
+                }
             }
-        }
-        if current_wave.is_empty() {
+        } else {
             current_wave.push(SimEnemy::new("E1", 0, 30_000, 4));
         }
 
@@ -426,10 +483,26 @@ impl BattleSimEnv {
                     }
                 }
             } else {
-                let fallback_hp = vision.upcoming_wave_max_hp().unwrap_or(45_000);
+                let cur_max_hp = waves[0]
+                    .iter()
+                    .map(|e| e.max_hp)
+                    .max()
+                    .unwrap_or(45_000);
+                let cur_count = waves[0].len();
+                let fallback_hp = vision
+                    .upcoming_wave_max_hp()
+                    .unwrap_or_else(|| ((cur_max_hp as f64) * 1.25).round() as i32)
+                    .clamp(25_000, 220_000);
                 for w in 0..rem {
                     let is_last = w + 1 == rem;
-                    let enemies = if is_last {
+                    let enemies = if cur_count == 1 {
+                        let hp = if is_last {
+                            ((fallback_hp as f64) * 1.15).round().min(240_000.0) as i32
+                        } else {
+                            fallback_hp
+                        };
+                        vec![SimEnemy::new(if is_last { "Boss" } else { "Mid" }, 0, hp, 4)]
+                    } else if is_last {
                         vec![
                             SimEnemy::new("Boss", 0, fallback_hp, 4),
                             SimEnemy::new("MobA", 0, (fallback_hp / 3).max(12_000), 3),
@@ -446,6 +519,7 @@ impl BattleSimEnv {
         }
 
         let hougu_ready = vision.is_hougu_ready();
+        let hougu_sealed = vision.is_hougu_sealed();
         let party: [SimServant; 3] = std::array::from_fn(|i| {
             let id = vision.get_field_servant(i);
             let np_raw = vision.get_field_servant_np(i);
@@ -466,6 +540,7 @@ impl BattleSimEnv {
                 .with_runtime(vision.get_field_servant_runtime(i))
                 .with_hp(hp, max_hp)
                 .with_skill_cd(skill_cd);
+            s.np_sealed_turns = if hougu_sealed[i] { 1 } else { 0 };
             s.buffs = tracked_buffs[i].clone();
             s
         });
@@ -482,10 +557,42 @@ impl BattleSimEnv {
         env.master_skill_cd = std::array::from_fn(|k| {
             if vision.is_master_skill_ready(k) { 0 } else { 5 }
         });
+        env.stars = vision.get_stars().clamp(0, 99);
+        // Populate reinforcement reserves for multi-enemy reinforcement waves (`敌方单位 还剩N名`).
+        let rem_total = vision.get_wave_remaining_enemies();
+        let living_now = env.current_enemies().iter().filter(|e| e.is_alive()).count();
+        if rem_total > living_now as i32 && living_now > 0 {
+            let reserve_cnt = ((rem_total as usize) - living_now).min(24);
+            let avg_hp: i32 = (env
+                .current_enemies()
+                .iter()
+                .filter(|e| e.is_alive())
+                .map(|e| e.hp as i64)
+                .sum::<i64>()
+                / (living_now as i64)) as i32;
+            let template_class = env
+                .current_enemies()
+                .iter()
+                .find(|e| e.is_alive())
+                .map_or(0, |e| e.class_id);
+            if let Some(reserves) = env.wave_reserves.get_mut(0) {
+                for r_idx in 0..reserve_cnt {
+                    reserves.push(SimEnemy::new(
+                        format!("W1R{}", r_idx + 1),
+                        template_class,
+                        avg_hp.max(5_000),
+                        4,
+                    ));
+                }
+            }
+        }
         env.facecard_dmg_scale = vision.get_facecard_dmg_scale();
+        env.facecard_dmg_scales =
+            std::array::from_fn(|i| vision.get_facecard_dmg_scale_for(env.party[i].id));
         env.np_dmg_scales = std::array::from_fn(|i| vision.get_np_dmg_scale(env.party[i].id));
         env.np_refund_scales = std::array::from_fn(|i| vision.get_np_refund_scale(env.party[i].id));
-        // If real command cards are already visible (e.g. unit tests), sync them.
+        // If real command cards are already visible (e.g. unit tests), sync them;
+        // otherwise reflect observed skill-screen crit stars into dealt hand crit rates.
         let v_cols = vision.get_card_color();
         if v_cols.iter().all(|&c| (0..=2).contains(&c)) {
             env.hand_colors = v_cols;
@@ -494,6 +601,8 @@ impl BattleSimEnv {
             for i in 0..5 {
                 env.hand_crit[i] = v_crit[i].clamp(0, 10);
             }
+        } else if env.stars > 0 {
+            env.apply_stars_to_hand_crit();
         }
         env
     }
@@ -589,7 +698,7 @@ impl BattleSimEnv {
         if max <= 0 { 0.0 } else { (cur as f64) / (max as f64) }
     }
 
-    fn current_enemies(&self) -> &[SimEnemy] {
+    pub fn current_enemies(&self) -> &[SimEnemy] {
         self.quest.waves.get(self.wave_idx).map_or(&[], Vec::as_slice)
     }
 
@@ -599,20 +708,34 @@ impl BattleSimEnv {
                 if act.servant >= 3
                     || act.skill >= 3
                     || self.party[act.servant].hp <= 0
+                    || self.party[act.servant].sleep_turns > 0
                     || self.party[act.servant].skill_cd[act.skill] > 0
                 {
                     return;
                 }
                 let spec = servant_spec(self.party[act.servant].id);
-                let eff = skill_effect_for(spec, act.skill);
+                let eff = skill_effect_for_form(
+                    spec,
+                    act.skill,
+                    self.party[act.servant].runtime.skill_form,
+                );
                 if eff.is_empty() {
                     return;
+                }
+                // Enforce objective NP-cost prerequisite (e.g. skills requiring >= 100% NP).
+                if eff.np_cost > 0 && self.party[act.servant].np < eff.np_cost {
+                    return;
+                }
+                if eff.drains_self_np {
+                    self.party[act.servant].np = 0;
+                } else if eff.np_cost > 0 {
+                    self.party[act.servant].np = (self.party[act.servant].np - eff.np_cost).max(0);
                 }
                 let sk_lv = self.party[act.servant]
                     .runtime
                     .skill_levels
                     .map(|lvs| lvs[act.skill]);
-                self.party[act.servant].skill_cd[act.skill] = 6;
+                self.party[act.servant].skill_cd[act.skill] = eff.cooldown.max(1);
                 self.total_skills_cast += 1;
 
                 let recipients: Vec<usize> = match eff.target {
@@ -629,34 +752,58 @@ impl BattleSimEnv {
                 };
 
                 let scaled_charge = scale_by_skill_lv(eff.np_charge, sk_lv);
+                let scaled_self_charge = scale_by_skill_lv(eff.self_np_charge, sk_lv);
                 let scaled_regen = scale_by_skill_lv(eff.np_per_turn, sk_lv);
+                let scaled_np_gain = scale_by_skill_lv(eff.np_gain_up, sk_lv);
                 let scaled_atk = scale_by_skill_lv(eff.atk_up, sk_lv);
                 let scaled_card = [
                     scale_by_skill_lv(eff.card_up[0], sk_lv),
                     scale_by_skill_lv(eff.card_up[1], sk_lv),
                     scale_by_skill_lv(eff.card_up[2], sk_lv),
                 ];
+                let scaled_extra = scale_by_skill_lv(eff.extra_up, sk_lv);
                 let scaled_np_dmg = scale_by_skill_lv(eff.np_dmg_up, sk_lv);
                 let scaled_crit = scale_by_skill_lv(eff.crit_up, sk_lv);
                 let scaled_def = scale_by_skill_lv(eff.def_up, sk_lv);
                 let dur = eff.buff_turns.max(1);
 
-                for r in recipients {
+                if scaled_self_charge > 0 {
+                    let caster = &mut self.party[act.servant];
+                    caster.np = (caster.np + scaled_self_charge).min(300);
+                }
+
+                let local_np_gain = if eff.np_gain_party { 0 } else { scaled_np_gain };
+                if eff.np_gain_party && scaled_np_gain > 0 {
+                    for s in &mut self.party {
+                        if s.hp > 0 {
+                            s.buffs.push(TimedBuff {
+                                np_gain_up: scaled_np_gain,
+                                turns_left: dur,
+                                ..Default::default()
+                            });
+                        }
+                    }
+                }
+
+                for &r in &recipients {
                     let s = &mut self.party[r];
                     s.np = (s.np + scaled_charge).min(300);
                     if scaled_atk > 0
                         || scaled_card != [0, 0, 0]
+                        || scaled_extra > 0
                         || scaled_np_dmg > 0
                         || scaled_crit > 0
+                        || local_np_gain > 0
                         || scaled_def > 0
                         || scaled_regen > 0
                     {
                         s.buffs.push(TimedBuff {
                             atk_up: scaled_atk,
                             card_up: scaled_card,
+                            extra_up: scaled_extra,
                             np_dmg_up: scaled_np_dmg,
                             crit_up: scaled_crit,
-                            np_gain_up: 0,
+                            np_gain_up: local_np_gain,
                             def_up: scaled_def,
                             np_per_turn: scaled_regen,
                             turns_left: dur,
@@ -675,14 +822,42 @@ impl BattleSimEnv {
                         s.guts_hp = eff.guts_hp;
                         s.guts_turns = eff.buff_turns.max(3);
                     }
+                    if eff.end_turn_sleep {
+                        s.pending_sleep = true;
+                    }
                 }
-                // Skills with strong crit buffs or card-lock typically supply crit stars on cast.
-                if scaled_crit >= 30 {
-                    self.stars = (self.stars + 20).min(50);
+                if eff.cd_reduce > 0 {
+                    if eff.cd_reduce_self {
+                        for k in 0..3 {
+                            if k != act.skill {
+                                self.party[act.servant].skill_cd[k] =
+                                    self.party[act.servant].skill_cd[k].saturating_sub(eff.cd_reduce);
+                            }
+                        }
+                    } else {
+                        for &r in &recipients {
+                            for k in 0..3 {
+                                if r == act.servant && k == act.skill {
+                                    continue;
+                                }
+                                self.party[r].skill_cd[k] =
+                                    self.party[r].skill_cd[k].saturating_sub(eff.cd_reduce);
+                            }
+                        }
+                    }
+                }
+                if eff.np_seal_turns > 0 {
+                    if let Some(wave) = self.quest.waves.get_mut(self.wave_idx) {
+                        for en in wave.iter_mut().filter(|e| e.is_alive()) {
+                            en.np_sealed_turns = en.np_sealed_turns.max(eff.np_seal_turns);
+                        }
+                    }
+                }
+                if eff.star_gain > 0 {
+                    self.stars = (self.stars + eff.star_gain).min(99);
                     self.apply_stars_to_hand_crit();
                 }
                 if eff.card_lock {
-                    self.stars = (self.stars + 25).min(50);
                     self.party[act.servant].card_lock_turns = 1;
                     self.deal_hand();
                 }
@@ -854,6 +1029,7 @@ impl BattleSimEnv {
             colors.len() == 3 && colors.contains(&0) && colors.contains(&1) && colors.contains(&2);
         let is_buster_chain = colors.len() == 3 && colors.iter().all(|&c| c == 2);
         let is_arts_chain = colors.len() == 3 && colors.iter().all(|&c| c == 0);
+        let is_quick_chain = colors.len() == 3 && colors.iter().all(|&c| c == 1);
         let first_buster = is_mighty || colors.first() == Some(&2);
         let first_arts = is_mighty || colors.first() == Some(&0);
 
@@ -864,7 +1040,11 @@ impl BattleSimEnv {
         for (pos, &idx) in chosen.iter().enumerate() {
             if idx >= 5 {
                 let s_idx = idx - 5;
-                if self.party[s_idx].np < 100 || self.party[s_idx].hp <= 0 {
+                if self.party[s_idx].np < 100
+                    || self.party[s_idx].hp <= 0
+                    || self.party[s_idx].sleep_turns > 0
+                    || self.party[s_idx].np_sealed_turns > 0
+                {
                     continue;
                 }
                 self.party[s_idx].np = 0;
@@ -902,13 +1082,15 @@ impl BattleSimEnv {
                     * self.np_dmg_scales[s_idx];
 
                 let mut hits_alive = 0usize;
+                let flat_dmg = s.flat_dmg();
                 if np_type == 1 {
                     let count = self.current_enemies().len();
                     for e in 0..count {
                         if self.current_enemies()[e].is_alive() {
                             hits_alive += 1;
                             let def_class = self.current_enemies()[e].class_id;
-                            let dmg = (base_dmg * class_affinity(atk_class, def_class)) as i32;
+                            let dmg = (base_dmg * class_affinity(atk_class, def_class)) as i32
+                                + flat_dmg;
                             self.deal_damage_to_enemy(e, dmg);
                         }
                     }
@@ -926,7 +1108,9 @@ impl BattleSimEnv {
                     if let Some(en) = self.current_enemies().get(cur_target) {
                         if en.is_alive() {
                             hits_alive = 1;
-                            let dmg = (base_dmg * class_affinity(atk_class, en.class_id)) as i32;
+                            let dmg =
+                                (base_dmg * class_affinity(atk_class, en.class_id)) as i32
+                                    + flat_dmg;
                             self.deal_damage_to_enemy(cur_target, dmg);
                         }
                     }
@@ -954,7 +1138,7 @@ impl BattleSimEnv {
             }
 
             let srv = self.hand_groups[idx];
-            if self.party[srv].hp <= 0 {
+            if self.party[srv].hp <= 0 || self.party[srv].sleep_turns > 0 {
                 continue;
             }
             // Exact FGO corpse-locking vs target-switching rule.
@@ -988,7 +1172,8 @@ impl BattleSimEnv {
             let atk_mul = 1.0 + (s.total_atk_up() as f64) / 100.0;
             let card_mul = 1.0 + (s.total_card_up(col) as f64) / 100.0;
             let crit_rate = (self.hand_crit[idx] as f64 / 10.0).min(1.0);
-            let crit_mul = 1.0 + crit_rate * (1.0 + s.total_crit_up() as f64 / 100.0);
+            // True FGO crit expectation: (1-p)*1 + p*2*(1+crit_up) = 1 + p*(1 + 2*crit_up).
+            let crit_mul = 1.0 + crit_rate * (1.0 + 2.0 * (s.total_crit_up() as f64 / 100.0));
             let first_add = if first_buster { 0.5 } else { 0.0 };
             let chain_add = if is_buster_chain && col == 2 { 0.2 } else { 0.0 };
             let dmg = (0.23
@@ -998,7 +1183,8 @@ impl BattleSimEnv {
                 * (pos_mul * col_atk * card_mul + first_add + chain_add)
                 * atk_mul
                 * crit_mul
-                * self.facecard_dmg_scale) as i32;
+                * self.facecard_dmg_scales[srv]) as i32
+                + s.flat_dmg();
 
             let np_gain_mul = 1.0 + (s.total_np_gain_up() as f64) / 100.0;
             let np_gain =
@@ -1017,31 +1203,78 @@ impl BattleSimEnv {
             };
         }
 
-        // Brave Chain Extra attack (same servant -> corpse-locked if target dead).
+        // Brave Chain Extra attack:
+        // - Servants with `extra_aoe` (e.g. U-Olga Marie passive "额外攻击全体攻击化") strike
+        //   ALL living enemies independently (0.5x per target when >=2 alive, 1.0x when 1 alive).
+        // - Normal servants retarget only if Card 3 was an NP (`prev_servant.is_none()`);
+        //   after a normal Card 3 kill, Extra corpse-locks onto the dead target.
         if groups.len() == 3 && groups[0] == groups[1] && groups[1] == groups[2] {
             let srv = groups[0];
-            next_stars += 5;
-            if let Some(en) = self
-                .current_enemies()
-                .get(cur_target)
-                .filter(|e| e.is_alive())
-            {
-                let extra_mul = if is_buster_chain || is_arts_chain {
+            if self.party[srv].hp > 0 && self.party[srv].sleep_turns == 0 {
+                next_stars += 5;
+                let extra_mul = if is_buster_chain || is_arts_chain || is_quick_chain {
                     3.5
                 } else {
                     2.0
                 };
                 let s = &self.party[srv];
+                let is_extra_aoe = s.extra_aoe();
                 let atk_class = s.class_id();
+                let atk_effective = s.atk_effective();
                 let atk_mul = 1.0 + (s.total_atk_up() as f64) / 100.0;
-                let dmg = (0.23
-                    * s.atk_effective()
+                let extra_buff_mul = 1.0 + (s.total_extra_up() as f64) / 100.0;
+                let flat_dmg = s.flat_dmg();
+                let base_extra = 0.23
+                    * atk_effective
                     * class_atk_bonus(atk_class)
-                    * class_affinity(atk_class, en.class_id)
                     * extra_mul
+                    * extra_buff_mul
                     * atk_mul
-                    * self.facecard_dmg_scale) as i32;
-                self.deal_damage_to_enemy(cur_target, dmg);
+                    * self.facecard_dmg_scales[srv];
+
+                if is_extra_aoe {
+                    let count = self.current_enemies().len();
+                    let living = self
+                        .current_enemies()
+                        .iter()
+                        .filter(|e| e.is_alive())
+                        .count();
+                    if living > 0 {
+                        let aoe_scale = if living > 1 { 0.5 } else { 1.0 };
+                        for e in 0..count {
+                            if self.current_enemies()[e].is_alive() {
+                                let def_class = self.current_enemies()[e].class_id;
+                                let dmg = (base_extra
+                                    * aoe_scale
+                                    * class_affinity(atk_class, def_class))
+                                    as i32
+                                    + flat_dmg;
+                                self.deal_damage_to_enemy(e, dmg);
+                            }
+                        }
+                    }
+                } else {
+                    if prev_servant.is_none()
+                        && !self
+                            .current_enemies()
+                            .get(cur_target)
+                            .is_some_and(SimEnemy::is_alive)
+                    {
+                        if let Some(nt) = self.current_enemies().iter().position(SimEnemy::is_alive)
+                        {
+                            cur_target = nt;
+                        }
+                    }
+                    if let Some(en) = self
+                        .current_enemies()
+                        .get(cur_target)
+                        .filter(|e| e.is_alive())
+                    {
+                        let dmg = (base_extra * class_affinity(atk_class, en.class_id)) as i32
+                            + flat_dmg;
+                        self.deal_damage_to_enemy(cur_target, dmg);
+                    }
+                }
             }
         }
         if is_arts_chain {
@@ -1049,7 +1282,16 @@ impl BattleSimEnv {
                 self.party[g].np = (self.party[g].np + 20).min(300);
             }
         }
-        self.stars = next_stars.clamp(0, 50);
+        if is_quick_chain {
+            next_stars += 10;
+        }
+        next_stars += self
+            .party
+            .iter()
+            .filter(|s| s.hp > 0 && s.sleep_turns == 0)
+            .map(SimServant::star_per_turn)
+            .sum::<i32>();
+        self.stars = next_stars.clamp(0, 99);
     }
 
     pub fn finish_turn_phase(&mut self) {
@@ -1059,6 +1301,24 @@ impl BattleSimEnv {
                 if en.hp == 0 && en.break_bars > 0 {
                     en.break_bars -= 1;
                     en.hp = en.max_hp;
+                }
+            }
+        }
+
+        // Spawn reinforcements into vacated enemy slots if this wave still has reserves.
+        if let (Some(wave), Some(reserves)) = (
+            self.quest.waves.get_mut(self.wave_idx),
+            self.wave_reserves.get_mut(self.wave_idx),
+        ) {
+            if !reserves.is_empty() {
+                for en in wave.iter_mut() {
+                    if !en.is_alive() {
+                        if let Some(next_en) = reserves.pop() {
+                            *en = next_en;
+                        } else {
+                            break;
+                        }
+                    }
                 }
             }
         }
@@ -1079,11 +1339,17 @@ impl BattleSimEnv {
                                 en.stunned_turns -= 1;
                                 return None;
                             }
-                            en.np += 1;
-                            let is_np = en.np_max > 0 && en.np >= en.np_max;
-                            if is_np {
-                                en.np = 0;
-                            }
+                            let is_np = if en.np_sealed_turns > 0 {
+                                en.np_sealed_turns -= 1;
+                                false
+                            } else {
+                                en.np += 1;
+                                let fire = en.np_max > 0 && en.np >= en.np_max;
+                                if fire {
+                                    en.np = 0;
+                                }
+                                fire
+                            };
                             let dmg = if is_np {
                                 (en.max_hp / 18).clamp(3_200, 9_500)
                             } else {
@@ -1217,9 +1483,17 @@ impl BattleVision for BattleSimEnv {
 
     fn is_hougu_ready(&self) -> [bool; 3] {
         [
-            self.party[0].hp > 0 && self.party[0].np >= 100,
-            self.party[1].hp > 0 && self.party[1].np >= 100,
-            self.party[2].hp > 0 && self.party[2].np >= 100,
+            self.party[0].hp > 0 && self.party[0].np >= 100 && self.party[0].np_sealed_turns == 0,
+            self.party[1].hp > 0 && self.party[1].np >= 100 && self.party[1].np_sealed_turns == 0,
+            self.party[2].hp > 0 && self.party[2].np >= 100 && self.party[2].np_sealed_turns == 0,
+        ]
+    }
+
+    fn is_hougu_sealed(&self) -> [bool; 3] {
+        [
+            self.party[0].np_sealed_turns > 0,
+            self.party[1].np_sealed_turns > 0,
+            self.party[2].np_sealed_turns > 0,
         ]
     }
 
@@ -1233,6 +1507,10 @@ impl BattleVision for BattleSimEnv {
 
     fn get_card_critical_rate(&self) -> [i32; 5] {
         self.hand_crit
+    }
+
+    fn get_stars(&self) -> i32 {
+        self.stars
     }
 
     fn upcoming_wave_max_hp(&self) -> Option<i32> {
@@ -1276,6 +1554,13 @@ impl BattleVision for BattleSimEnv {
 
     fn get_facecard_dmg_scale(&self) -> f64 {
         self.facecard_dmg_scale
+    }
+
+    fn get_facecard_dmg_scale_for(&self, servant_id: i32) -> f64 {
+        self.party
+            .iter()
+            .position(|s| s.id == servant_id && servant_id > 0)
+            .map_or(self.facecard_dmg_scale, |i| self.facecard_dmg_scales[i])
     }
 
     fn get_np_refund_scale(&self, servant_id: i32) -> f64 {
@@ -1395,6 +1680,7 @@ mod tests {
             np_level: Some(5),
             skill_levels: Some([10, 10, 10]),
             ce_effect: ce_passive_by_name("黑之圣杯", true).unwrap(),
+            ..Default::default()
         };
         let mut env_bg = make_env(3, bg_rt);
         env_bg.execute_cards("6", 0);
@@ -1500,5 +1786,312 @@ mod tests {
             1,
             "1/1 single-wave boss must ignore stale upcoming_waves cache"
         );
+    }
+
+    #[test]
+    fn olga_444_s3_requires_100_np_drains_np_and_boosts_extra_chain() {
+        let quest = SimQuest {
+            name: "所长物理原语校验".into(),
+            waves: vec![vec![SimEnemy::new("Boss", 1, 500_000, 4)]],
+        };
+        let party = [
+            SimServant::new(418, 0),
+            SimServant::new(284, 0),
+            SimServant::new(444, 50), // < 100% NP
+        ];
+        let mut env = BattleSimEnv::new(quest.clone(), party, 11);
+        // S3 requires >= 100% NP: casting at 50% must be rejected as illegal (no-op).
+        env.apply_skill_action(SkillAction::servant(2, 2, 0));
+        assert_eq!(env.party[2].np, 50, "S3 must not cast below 100% NP");
+        assert_eq!(env.party[2].skill_cd[2], 0, "rejected S3 must not enter CD");
+
+        // S2 grants +30% party + +20% extra self = +50% to #444 (50 -> 100) and +30% to allies!
+        env.apply_skill_action(SkillAction::servant(2, 1, 0));
+        assert_eq!(env.party[2].np, 100, "S2 should grant 30% party + 20% self = 50%");
+        assert_eq!(env.party[0].np, 30, "S2 should grant 30% party to allies");
+        assert_eq!(env.party[2].skill_cd[1], 7, "S2 must enter real Lv10 CD=7");
+
+        // Now at 100% NP, S3 is legal, drains #444 NP to 0, and grants +100% Extra up & +30% Buster!
+        env.apply_skill_action(SkillAction::servant(2, 2, 0));
+        assert_eq!(env.party[2].np, 0, "S3 must drain caster NP to 0");
+        assert_eq!(env.party[2].total_card_up(2), 30, "S3 Buster up must be 30% (not 100%)");
+        assert_eq!(env.party[2].total_card_up(0), 0, "S3 must not grant Arts up");
+        assert_eq!(env.party[2].total_extra_up(), 100, "S3 must grant +100% Extra up");
+
+        // Verify Extra up boosts Brave Chain Extra damage vs an identical env without extra_up.
+        env.hand_colors = [2, 2, 0, 1, 0];
+        env.hand_groups = [2, 2, 2, 0, 1];
+        env.hand_crit = [0; 5];
+        let mut env_no_extra = env.clone();
+        for b in &mut env_no_extra.party[2].buffs {
+            b.extra_up = 0;
+        }
+        env.execute_cards("123", 0);
+        env_no_extra.execute_cards("123", 0);
+        assert!(
+            env.get_enemy_hp(0) < env_no_extra.get_enemy_hp(0),
+            "100% extra_up must strictly increase Brave Chain damage"
+        );
+    }
+
+    #[test]
+    fn cd_reduce_and_real_cooldown_enable_skill_refresh() {
+        let quest = SimQuest {
+            name: "减CD与真实冷却校验".into(),
+            waves: vec![vec![SimEnemy::new("Boss", 1, 300_000, 4)]],
+        };
+        let party = [
+            SimServant::new(418, 0),
+            SimServant::new(314, 0), // Koyanskaya of Light (S1: SingleAlly +50% NP & CD-2)
+            SimServant::new(444, 0), // U-Olga Marie (S1: Self CD-2, 50 stars, enemy NP seal)
+        ];
+        let mut env = BattleSimEnv::new(quest, party, 7);
+        env.apply_skill_action(SkillAction::servant(2, 1, 0)); // #444 S2 -> CD=7
+        assert_eq!(env.party[2].skill_cd[1], 7);
+        env.apply_skill_action(SkillAction::servant(2, 0, 0)); // #444 S1 -> self CD-2 (S2: 7->5, S1 stays 7)
+        assert_eq!(env.party[2].skill_cd[1], 5, "S1 self CD-2 should reduce S2 from 7 to 5");
+        assert_eq!(env.party[2].skill_cd[0], 7, "S1 should not reduce its own newly-triggered CD");
+        assert_eq!(env.quest.waves[0][0].np_sealed_turns, 1, "S1 should seal enemy NP for 1T");
+
+        env.apply_skill_action(SkillAction::servant(1, 0, 3)); // Koyan S1 on slot 3 (#444) -> CD-2
+        assert_eq!(env.party[2].skill_cd[1], 3, "Koyan S1 CD-2 should reduce #444 S2 from 5 to 3");
+        assert_eq!(env.party[2].skill_cd[0], 5, "Koyan S1 CD-2 should reduce #444 S1 from 7 to 5");
+    }
+
+    #[test]
+    fn star_gain_and_vision_stars_flow_into_hand_crit_rate() {
+        struct StarVision;
+        impl BattleVision for StarVision {
+            fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 100_000 } else { 0 } }
+            fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 444][pos] }
+            fn get_stars(&self) -> i32 { 50 }
+        }
+        let env_from_vis = BattleSimEnv::from_vision(
+            &StarVision,
+            &[Vec::new(), Vec::new(), Vec::new()],
+            &[14_000, 11_000, 16_000],
+            11,
+        );
+        assert_eq!(env_from_vis.stars, 50);
+        assert!(
+            env_from_vis.hand_crit.iter().all(|&c| c == 10),
+            "50 stars from BattleVision should yield 100% crit on all 5 cards: {:?}",
+            env_from_vis.hand_crit
+        );
+
+        let quest = SimQuest {
+            name: "出星校验".into(),
+            waves: vec![vec![SimEnemy::new("Boss", 1, 100_000, 4)]],
+        };
+        let mut env = BattleSimEnv::new(
+            quest,
+            [SimServant::new(418, 0), SimServant::new(284, 0), SimServant::new(444, 0)],
+            11,
+        );
+        assert_eq!(env.stars, 0);
+        env.apply_skill_action(SkillAction::servant(2, 0, 0)); // #444 S1 -> +50 stars
+        assert_eq!(env.stars, 50);
+        assert!(
+            env.hand_crit.iter().all(|&c| c == 10),
+            "#444 S1 50 stars should immediately saturate hand crit to 100%: {:?}",
+            env.hand_crit
+        );
+    }
+
+    #[test]
+    fn ciel_b_np_b_clears_3_mobs_while_np_b_b_corpse_locks_to_2_kills() {
+        let make_env = || {
+            let quest = SimQuest {
+                name: "三小怪转火物理校验".into(),
+                waves: vec![vec![
+                    SimEnemy::new("MobA", 6, 12_000, 3),
+                    SimEnemy::new("MobB", 6, 12_000, 3),
+                    SimEnemy::new("MobC", 6, 12_000, 3),
+                ]],
+            };
+            let mut env = BattleSimEnv::new(
+                quest,
+                [SimServant::new(418, 100), SimServant::new(284, 0), SimServant::new(444, 0)],
+                11,
+            );
+            // All 5 cards belong to Ciel (slot 0), 100% crit Buster/Arts.
+            env.hand_groups = [0, 0, 0, 0, 0];
+            env.hand_colors = [2, 2, 0, 0, 1];
+            env.hand_crit = [10, 10, 10, 10, 10];
+            env.party[0].buffs.push(TimedBuff {
+                atk_up: 40,
+                card_up: [30, 0, 30],
+                crit_up: 50,
+                turns_left: 3,
+                ..Default::default()
+            });
+            env
+        };
+
+        // B(kills A) -> ST NP(retargets & kills B) -> B(retargets & kills C) => 3 kills!
+        let mut env_bnb = make_env();
+        env_bnb.execute_cards("162", 0);
+        let alive_bnb = env_bnb.current_enemies().iter().filter(|e| e.is_alive()).count();
+        assert_eq!(alive_bnb, 0, "红-宝-红 should clear all 3 mobs via NP retargeting");
+
+        // ST NP(kills A) -> B(retargets & kills B) -> B(corpse-locks on B!) -> EX(corpse-locks on B!) => 2 kills!
+        let mut env_nbb = make_env();
+        env_nbb.execute_cards("612", 0);
+        let alive_nbb = env_nbb.current_enemies().iter().filter(|e| e.is_alive()).count();
+        assert_eq!(alive_nbb, 1, "宝-红-红 should corpse-lock on MobB and leave MobC alive");
+    }
+
+    #[test]
+    fn olga_444_aoe_extra_hits_all_living_enemies_without_corpse_lock() {
+        let olga = SimServant::new(444, 0);
+        assert!(olga.extra_aoe(), "#444 U-Olga Marie must have extra_aoe == true from Atlas passive");
+        assert!(!SimServant::new(418, 0).extra_aoe(), "#418 Ciel must have normal ST Extra");
+
+        let quest = SimQuest {
+            name: "所长全体EX校验".into(),
+            waves: vec![vec![
+                SimEnemy::new("MobA", 1, 5_000, 3),
+                SimEnemy::new("MobB", 1, 100_000, 3),
+                SimEnemy::new("MobC", 1, 100_000, 3),
+            ]],
+        };
+        let mut env = BattleSimEnv::new(
+            quest,
+            [SimServant::new(418, 0), SimServant::new(284, 0), olga],
+            11,
+        );
+        env.hand_groups = [2, 2, 2, 0, 1];
+        env.hand_colors = [2, 2, 2, 0, 0];
+        env.hand_crit = [10, 10, 10, 0, 0];
+        env.execute_cards("123", 0);
+        // Card 1 kills MobA; Cards 2 & 3 corpse-lock on MobA; AoE Extra still damages BOTH MobB & MobC!
+        assert_eq!(env.current_enemies()[0].hp, 0);
+        assert!(
+            env.current_enemies()[1].hp < 100_000 && env.current_enemies()[2].hp < 100_000,
+            "U-Olga Marie AoE Extra must hit all living enemies even after normal-card corpse-lock: {:?}",
+            env.current_enemies().iter().map(|e| e.hp).collect::<Vec<_>>()
+        );
+        let multi_dmg = 100_000 - env.current_enemies()[1].hp;
+
+        // With only 1 living enemy, AoE Extra deals full 1.0x (approx 2x the multi-target per-enemy damage).
+        let quest_single = SimQuest {
+            name: "所长单体目标EX校验".into(),
+            waves: vec![vec![
+                SimEnemy::new("MobA", 1, 5_000, 3),
+                SimEnemy::new("MobB", 1, 100_000, 3),
+            ]],
+        };
+        let mut env_single = BattleSimEnv::new(
+            quest_single,
+            [SimServant::new(418, 0), SimServant::new(284, 0), SimServant::new(444, 0)],
+            11,
+        );
+        env_single.hand_groups = [2, 2, 2, 0, 1];
+        env_single.hand_colors = [2, 2, 2, 0, 0];
+        env_single.hand_crit = [10, 10, 10, 0, 0];
+        env_single.execute_cards("123", 0);
+        let single_dmg = 100_000 - env_single.current_enemies()[1].hp;
+        assert!(
+            single_dmg >= multi_dmg * 19 / 10,
+            "single living target should take full 1.0x AoE Extra (~2x of multi 0.5x): single={single_dmg}, multi={multi_dmg}"
+        );
+    }
+
+    #[test]
+    fn from_vision_preserves_enemy_slot_indices_after_slot0_dies() {
+        struct Slot0DeadVision;
+        impl BattleVision for Slot0DeadVision {
+            fn get_stage(&self) -> i32 { 2 }
+            fn get_stage_total(&self) -> i32 { 2 }
+            fn get_enemy_hp(&self, pos: usize) -> i32 { [0, 27_204, 1_645][pos] }
+            fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 444][pos] }
+        }
+        let env = BattleSimEnv::from_vision(
+            &Slot0DeadVision,
+            &[Vec::new(), Vec::new(), Vec::new()],
+            &[14_000, 11_000, 16_000],
+            11,
+        );
+        assert_eq!(env.current_enemies().len(), 3);
+        assert_eq!(env.current_enemies()[0].hp, 0);
+        assert_eq!(env.current_enemies()[1].hp, 27_204);
+        assert_eq!(env.current_enemies()[2].hp, 1_645);
+    }
+
+    #[test]
+    fn ciel_vs_olga_three_buster_1t_clear_on_three_15k_mobs() {
+        let make_mobs = || {
+            vec![vec![
+                SimEnemy::new("MobA", 1, 15_000, 3),
+                SimEnemy::new("MobB", 1, 15_000, 3),
+                SimEnemy::new("MobC", 1, 15_000, 3),
+            ]]
+        };
+        // 1. Ciel (#418, no AoE Extra): 3 Buster crits kill MobA on Card 1, then Cards 2 & 3 + Extra
+        //    corpse-lock on MobA -> only 1 kill without NP!
+        let mut ciel_env = BattleSimEnv::new(
+            SimQuest { name: "希耶尔三红对比".into(), waves: make_mobs() },
+            [SimServant::new(418, 0), SimServant::new(284, 0), SimServant::new(444, 0)],
+            11,
+        );
+        ciel_env.hand_groups = [0, 0, 0, 1, 2];
+        ciel_env.hand_colors = [2, 2, 2, 0, 0];
+        ciel_env.hand_crit = [10, 10, 10, 0, 0];
+        ciel_env.execute_cards("123", 0);
+        let ciel_alive = ciel_env.current_enemies().iter().filter(|e| e.is_alive()).count();
+        assert_eq!(ciel_alive, 2, "Ciel without NP/extra_aoe corpse-locks to 1 kill");
+
+        // 2. U-Olga Marie (#444, with extra_aoe): 3 Buster crits kill MobA on Card 1, and her AoE
+        //    Extra clears both MobB & MobC in 1T when buffed (Lv120 ATK + S3 +100% Extra + ATK/Buster).
+        let mut olga = SimServant::new(444, 0);
+        olga.runtime.real_atk = Some(18_896);
+        olga.buffs.push(TimedBuff {
+            atk_up: 30,
+            card_up: [0, 0, 30],
+            extra_up: 100,
+            turns_left: 3,
+            ..Default::default()
+        });
+        let mut olga_env = BattleSimEnv::new(
+            SimQuest { name: "所长三红对比".into(), waves: make_mobs() },
+            [SimServant::new(418, 0), SimServant::new(284, 0), olga],
+            11,
+        );
+        olga_env.hand_groups = [2, 2, 2, 0, 1];
+        olga_env.hand_colors = [2, 2, 2, 0, 0];
+        olga_env.hand_crit = [10, 10, 10, 0, 0];
+        olga_env.execute_cards("123", 0);
+        let olga_alive = olga_env.current_enemies().iter().filter(|e| e.is_alive()).count();
+        assert_eq!(olga_alive, 0, "Olga with extra_aoe clears all 3x15k mobs in 1T");
+    }
+
+    #[test]
+    fn class_passives_apply_card_crit_flat_dmg_and_regen_in_sim_env() {
+        let ciel = SimServant::new(418, 0);
+        let olga = SimServant::new(444, 0);
+        let dioscuri = SimServant::new(278, 10);
+        assert_eq!(ciel.total_crit_up(), 12, "Ciel passive 单独行动 EX +12% crit_up");
+        assert_eq!(olga.total_card_up(0), 10, "Olga passive 阵地建造 A +10% Arts");
+        assert_eq!(olga.flat_dmg(), 250, "Olga passive 神性 EX +250 flat_dmg");
+        assert_eq!(dioscuri.total_np_per_turn(), 3, "Dioscuri passive 自我回复 +3% NP/turn");
+
+        let mut env = BattleSimEnv::new(
+            SimQuest {
+                name: "被动与独立校准检验".into(),
+                waves: vec![vec![SimEnemy::new("Target", 1, 500_000, 4)]],
+            },
+            [ciel, olga, dioscuri],
+            11,
+        );
+        env.facecard_dmg_scales = [1.0, 2.0, 1.0];
+        env.hand_groups = [1, 1, 1, 0, 2]; // Olga Arts crits
+        env.hand_colors = [0, 0, 0, 2, 1];
+        env.hand_crit = [10, 10, 10, 0, 0];
+        env.execute_cards("123", 0);
+        let dmg_dealt = 500_000 - env.current_enemies()[0].hp;
+        env.finish_turn_phase();
+        // Dioscuri had 10 NP -> passive +3 NP regen end of turn (no NP cards used) => 13 NP!
+        assert_eq!(env.party[2].np, 13, "Dioscuri passive regainNp should add +3% NP on end of turn");
+        assert!(dmg_dealt > 80_000, "Olga 2.0x facecard scale + 阵地建造 + 神性 should deal heavy Arts crit dmg: {dmg_dealt}");
     }
 }

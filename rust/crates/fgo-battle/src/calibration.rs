@@ -11,8 +11,10 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use crate::skill_effects::find_exact_profile;
+
 const FC_MIN: f64 = 0.50;
-const FC_MAX: f64 = 1.50;
+const FC_MAX: f64 = 2.50;
 const FC_ALPHA: f64 = 0.20;
 
 const NP_DMG_MIN: f64 = 0.55;
@@ -34,6 +36,10 @@ pub struct BattleCalibration {
     #[serde(default)]
     pub facecard_samples: u32,
     #[serde(default)]
+    pub facecard_scale_by_servant: BTreeMap<i32, f64>,
+    #[serde(default)]
+    pub facecard_samples_by_servant: BTreeMap<i32, u32>,
+    #[serde(default)]
     pub np_dmg_scale: BTreeMap<i32, f64>,
     #[serde(default)]
     pub np_dmg_samples: BTreeMap<i32, u32>,
@@ -48,6 +54,8 @@ impl Default for BattleCalibration {
         Self {
             facecard_dmg_scale: 1.0,
             facecard_samples: 0,
+            facecard_scale_by_servant: BTreeMap::new(),
+            facecard_samples_by_servant: BTreeMap::new(),
             np_dmg_scale: BTreeMap::new(),
             np_dmg_samples: BTreeMap::new(),
             np_refund_scale: BTreeMap::new(),
@@ -80,6 +88,17 @@ impl BattleCalibration {
             self.facecard_dmg_scale = 1.0;
         }
         self.facecard_dmg_scale = self.facecard_dmg_scale.clamp(FC_MIN, FC_MAX);
+        // Strip any support-NP servants (np_type == 2, e.g. Castoria #284) from NP damage calibration.
+        let is_support_np = |sid: &i32| find_exact_profile(*sid).is_some_and(|p| p.np_type == 2);
+        self.np_dmg_scale.retain(|sid, _| !is_support_np(sid));
+        self.np_dmg_samples.retain(|sid, _| !is_support_np(sid));
+        for v in self.facecard_scale_by_servant.values_mut() {
+            *v = if v.is_finite() {
+                v.clamp(FC_MIN, FC_MAX)
+            } else {
+                1.0
+            };
+        }
         for v in self.np_dmg_scale.values_mut() {
             *v = if v.is_finite() {
                 v.clamp(NP_DMG_MIN, NP_DMG_MAX)
@@ -98,6 +117,17 @@ impl BattleCalibration {
 
     pub fn facecard_scale(&self) -> f64 {
         self.facecard_dmg_scale.clamp(FC_MIN, FC_MAX)
+    }
+
+    pub fn facecard_scale_for(&self, servant_id: i32) -> f64 {
+        if servant_id <= 0 {
+            return self.facecard_scale();
+        }
+        self.facecard_scale_by_servant
+            .get(&servant_id)
+            .copied()
+            .unwrap_or_else(|| self.facecard_scale())
+            .clamp(FC_MIN, FC_MAX)
     }
 
     pub fn np_dmg_scale(&self, servant_id: i32) -> f64 {
@@ -129,7 +159,7 @@ impl BattleCalibration {
             return false;
         }
         let ratio = (actual_eff as f64) / (pred_eff as f64);
-        if !(0.30..=3.00).contains(&ratio) {
+        if !(0.30..=3.50).contains(&ratio) {
             return false;
         }
         let cur = self.facecard_scale();
@@ -139,10 +169,39 @@ impl BattleCalibration {
         true
     }
 
+    /// Update per-servant facecard damage multiplier when a turn's non-NP damage comes from
+    /// a single servant (e.g. Brave chain, card lock, or Support NP + 2 same-servant cards).
+    pub fn observe_facecard_damage_for(
+        &mut self,
+        servant_id: i32,
+        actual_eff: i32,
+        pred_eff: i32,
+    ) -> bool {
+        if servant_id <= 0 || actual_eff <= 0 || pred_eff < 3_000 {
+            return false;
+        }
+        let ratio = (actual_eff as f64) / (pred_eff as f64);
+        if !(0.30..=4.00).contains(&ratio) {
+            return false;
+        }
+        let cur = self.facecard_scale_for(servant_id);
+        let implied = (cur * ratio).clamp(FC_MIN, FC_MAX);
+        let next = ((1.0 - FC_ALPHA) * cur + FC_ALPHA * implied).clamp(FC_MIN, FC_MAX);
+        self.facecard_scale_by_servant.insert(servant_id, next);
+        *self
+            .facecard_samples_by_servant
+            .entry(servant_id)
+            .or_insert(0) += 1;
+        true
+    }
+
     /// Update per-servant NP damage multiplier from a single-NP turn observation.
     /// `pred_dmg` is expected to already include the current `np_dmg_scale(servant_id)`.
     pub fn observe_np_damage(&mut self, servant_id: i32, actual_dmg: i32, pred_dmg: i32) -> bool {
         if servant_id <= 0 || actual_dmg <= 0 || pred_dmg < 10_000 {
+            return false;
+        }
+        if find_exact_profile(servant_id).is_some_and(|p| p.np_type == 2) {
             return false;
         }
         let ratio = (actual_dmg as f64) / (pred_dmg as f64);
@@ -178,27 +237,35 @@ impl BattleCalibration {
 
     /// Compact diagnostic summary for `latest.log` (`cal(fc=0.78x np=[355:1.64x/rf1.30x])`).
     pub fn compact_summary(&self, field_servants: [i32; 3]) -> String {
-        let mut np_parts = Vec::new();
+        let mut srv_parts = Vec::new();
         for sid in field_servants {
             if sid <= 0 {
                 continue;
             }
             let dmg = self.np_dmg_scale.get(&sid).copied();
             let rf = self.np_refund_scale.get(&sid).copied();
-            match (dmg, rf) {
-                (Some(d), Some(r)) => np_parts.push(format!("{sid}:{d:.2}x/rf{r:.2}x")),
-                (Some(d), None) => np_parts.push(format!("{sid}:{d:.2}x")),
-                (None, Some(r)) => np_parts.push(format!("{sid}:rf{r:.2}x")),
-                (None, None) => {}
+            let fc = self.facecard_scale_by_servant.get(&sid).copied();
+            let mut tags = Vec::new();
+            if let Some(d) = dmg {
+                tags.push(format!("{d:.2}x"));
+            }
+            if let Some(f) = fc {
+                tags.push(format!("fc{f:.2}x"));
+            }
+            if let Some(r) = rf {
+                tags.push(format!("rf{r:.2}x"));
+            }
+            if !tags.is_empty() {
+                srv_parts.push(format!("{sid}:{}", tags.join("/")));
             }
         }
-        if np_parts.is_empty() && self.facecard_samples == 0 {
+        if srv_parts.is_empty() && self.facecard_samples == 0 {
             return String::new();
         }
-        if np_parts.is_empty() {
+        if srv_parts.is_empty() {
             format!("cal(fc={:.2}x)", self.facecard_scale())
         } else {
-            format!("cal(fc={:.2}x np=[{}])", self.facecard_scale(), np_parts.join(","))
+            format!("cal(fc={:.2}x np=[{}])", self.facecard_scale(), srv_parts.join(","))
         }
     }
 }
@@ -243,6 +310,7 @@ mod tests {
     fn rejects_outliers_zero_damage_and_invalid_servants() {
         let mut cal = BattleCalibration::default();
         assert!(!cal.observe_np_damage(0, 100_000, 100_000));
+        assert!(!cal.observe_np_damage(284, 120_000, 40_000)); // Castoria support NP (np_type=2)
         assert!(!cal.observe_np_damage(355, 0, 100_000)); // invul/evade 0-dmg frame
         assert!(!cal.observe_np_damage(355, 10_000, 100_000)); // 0.10x outlier
         assert!(!cal.observe_np_damage(355, 500_000, 100_000)); // 5.0x OCR glitch
@@ -267,5 +335,31 @@ mod tests {
         assert_eq!(loaded, cal);
         let summary = loaded.compact_summary([418, 284, 355]);
         assert!(summary.contains("fc=") && summary.contains("355:"), "got: {summary}");
+    }
+
+    #[test]
+    fn per_servant_facecard_calibration_learns_independently_and_loads_legacy_json() {
+        let mut cal = BattleCalibration::default();
+        for _ in 0..16 {
+            let cur = cal.facecard_scale_for(444);
+            let pred = (30_000.0 * cur).round() as i32;
+            assert!(cal.observe_facecard_damage_for(444, 60_000, pred));
+        }
+        let s444 = cal.facecard_scale_for(444);
+        assert!(
+            (1.80..=2.10).contains(&s444),
+            "per-servant facecard scale should exceed legacy 1.50 cap and converge near 2.0x, got {s444:.3}"
+        );
+        // Other servants fall back cleanly to global scale without cross-contamination.
+        assert!((cal.facecard_scale_for(418) - 1.0).abs() < 1e-6);
+        assert!((cal.facecard_scale_for(284) - 1.0).abs() < 1e-6);
+        let summary = cal.compact_summary([418, 284, 444]);
+        assert!(summary.contains("444:fc"), "expected 444 per-servant fc in summary: {summary}");
+
+        // Legacy calibration.json without `facecard_scale_by_servant` deserializes cleanly.
+        let legacy_json = r#"{"facecard_dmg_scale":1.25,"facecard_samples":5,"np_dmg_scale":{},"np_dmg_samples":{},"np_refund_scale":{},"np_refund_samples":{}}"#;
+        let legacy: BattleCalibration = serde_json::from_str(legacy_json).unwrap();
+        assert!((legacy.facecard_scale_for(444) - 1.25).abs() < 1e-6);
+        assert!((legacy.facecard_scale_for(284) - 1.25).abs() < 1e-6);
     }
 }

@@ -143,6 +143,7 @@ pub struct FormationSlotStats {
     pub ce_name: Option<String>,
     pub ce_mlb: bool,
     pub is_support: bool,
+    pub skill_form: u8,
 }
 
 impl FormationSlotStats {
@@ -715,7 +716,7 @@ pub fn read_frontline_stats_with_ce(
             let x1 = x0 + 190;
             let top_boxes = ocr_roi(frame, x0, 175, x1, 228, 1);
             let class_boxes = ocr_roi(frame, x0, 218, x0 + 96, 256, 2);
-            let skill_boxes = ocr_roi(frame, x0, 396, x1, 432, 1);
+            let skill_boxes = ocr_roi(frame, x0, 396, x1, 432, 2);
             let num_boxes = ocr_roi(frame, x0, 518, x1, 598, 1);
             (top_boxes, class_boxes, skill_boxes, num_boxes)
         });
@@ -778,6 +779,7 @@ pub fn read_frontline_stats_with_ce(
             ce_name: ce_matches[slot].clone(),
             ce_mlb: has_ce_mlb_star(frame, x0),
             is_support: is_sup,
+            skill_form: 0,
         }
     })
 }

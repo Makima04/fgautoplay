@@ -12,8 +12,8 @@ use std::sync::OnceLock;
 use image::RgbImage;
 
 pub use battle_vision::{
-    BattleHudSnapshot, SKILL_ICON_CENTERS, capture_skill_patch, cluster_card_portraits,
-    skill_patch_diff,
+    BattleHudSnapshot, CARD_PORTRAIT_DIM, SKILL_ICON_CENTERS, capture_field_servant_portraits,
+    capture_skill_patch, cluster_card_portraits, match_card_groups_to_slots, skill_patch_diff,
 };
 pub use portraits::PortraitBank;
 pub use probes::{CLOSE_PROBES, PROBES, Probe, probe_by_name};
@@ -208,19 +208,40 @@ impl Detect {
     }
 
     pub fn find_next_node(&self, frame: &RgbImage) -> Option<(i32, i32)> {
-        self.find_center(frame, "next_node")
+        self.find_next_node_min_x(frame, 0)
+    }
+
+    pub fn find_next_node_min_x(&self, frame: &RgbImage, min_x: u32) -> Option<(i32, i32)> {
+        let probe = probe_by_name("next_node")?;
+        let tmpl = self.bank.get(probe.template)?;
+        let mut rect = probe.rect;
+        rect.x1 = rect.x1.max(min_x);
+        if rect.x2 <= rect.x1 {
+            return None;
+        }
+        let hit = match_template(frame, tmpl, rect, probe.threshold);
+        if hit.found() { hit.center } else { None }
     }
 
     /// Fallback `next_node` matcher using only the bottom half (golden V-tip) of `next_node.png`
     /// so sandstorm/fog overlays obscuring the upper "下一个" text still locate the story arrow.
     pub fn find_next_node_tip(&self, frame: &RgbImage) -> Option<(i32, i32)> {
+        self.find_next_node_tip_min_x(frame, 0)
+    }
+
+    pub fn find_next_node_tip_min_x(&self, frame: &RgbImage, min_x: u32) -> Option<(i32, i32)> {
         let probe = probe_by_name("next_node")?;
         let full = self.bank.get(probe.template)?;
         let tip = self
             .next_node_tip
             .get_or_init(|| full.crop_bottom_half())
             .as_ref()?;
-        let hit = match_template(frame, tip, probe.rect, (probe.threshold + 0.02).min(0.32));
+        let mut rect = probe.rect;
+        rect.x1 = rect.x1.max(min_x);
+        if rect.x2 <= rect.x1 {
+            return None;
+        }
+        let hit = match_template(frame, tip, rect, (probe.threshold + 0.02).min(0.32));
         if hit.found() {
             hit.center.map(|(cx, cy)| (cx, (cy - (full.height as i32) / 4).max(0)))
         } else {
@@ -235,6 +256,78 @@ impl Detect {
     pub fn find_start(&self, frame: &RgbImage) -> Option<(i32, i32)> {
         self.find_center(frame, "formation")
     }
+
+    /// Detect FGO's standard top-right rotated-diamond `×` close badge used on
+    /// tutorial/announcement modals (centered near `(1245, 32)` in 1280×720).
+    pub fn find_banner_close(&self, frame: &RgbImage) -> Option<(i32, i32)> {
+        find_banner_close(frame)
+    }
+}
+
+/// Pure-graphic detector for FGO's standard top-right diamond `×` close button
+/// (`cx ∈ 1215..=1260, cy ∈ 22..=58` in 1280×720): dark `×` strokes along both
+/// diagonals surrounded by bright white triangles in all four cardinal directions.
+pub fn find_banner_close(frame: &RgbImage) -> Option<(i32, i32)> {
+    let w = frame.width() as i32;
+    let h = frame.height() as i32;
+    if w < 1280 || h < 720 {
+        return None;
+    }
+
+    let lum = |x: i32, y: i32| -> u16 {
+        let p = frame.get_pixel(x as u32, y as u32).0;
+        u16::from(p[0]) + u16::from(p[1]) + u16::from(p[2])
+    };
+
+    let mut best: Option<(u32, (i32, i32))> = None;
+    for cy in 22..=58 {
+        for cx in 1215..=1260 {
+            if cx - 15 < 0 || cx + 15 >= w || cy - 15 < 0 || cy + 15 >= h {
+                continue;
+            }
+            let mut diag_main = 0u32;
+            let mut diag_anti = 0u32;
+            for d in -10..=10 {
+                if lum(cx + d, cy + d) < 360 {
+                    diag_main += 1;
+                }
+                if lum(cx + d, cy - d) < 360 {
+                    diag_anti += 1;
+                }
+            }
+            if diag_main < 18 || diag_anti < 18 {
+                continue;
+            }
+
+            let mut top = 0u32;
+            let mut bot = 0u32;
+            let mut left = 0u32;
+            let mut right = 0u32;
+            for d in 9..=15 {
+                if lum(cx, cy - d) > 585 {
+                    top += 1;
+                }
+                if lum(cx, cy + d) > 585 {
+                    bot += 1;
+                }
+                if lum(cx - d, cy) > 585 {
+                    left += 1;
+                }
+                if lum(cx + d, cy) > 585 {
+                    right += 1;
+                }
+            }
+            if top < 6 || bot < 6 || left < 6 || right < 6 {
+                continue;
+            }
+
+            let score = diag_main + diag_anti + (top + bot + left + right) * 2;
+            if best.is_none_or(|(s, _)| score > s) {
+                best = Some((score, (cx, cy)));
+            }
+        }
+    }
+    best.map(|(_, pos)| pos)
 }
 
 #[cfg(test)]
@@ -310,5 +403,56 @@ mod tests {
         let node_ms = t1.elapsed().as_secs_f64() * 1000.0;
         assert!(node.is_some(), "expected next_node hit on 04_new_node.png");
         println!("diag={diag_ms:.1}ms next_node={node_ms:.1}ms pos={node:?}");
+    }
+
+    #[test]
+    fn banner_close_detects_diamond_x_and_rejects_normal_screens() {
+        // Synthetic standard FGO top-right rotated-diamond `×` badge centered at (1245, 32).
+        let mut synth = RgbImage::from_pixel(1280, 720, Rgb([40, 50, 70]));
+        let (cx, cy) = (1245i32, 32i32);
+        for y in (cy - 20)..=(cy + 20) {
+            for x in (cx - 20)..=(cx + 20) {
+                if (x - cx).abs() + (y - cy).abs() <= 20 {
+                    synth.put_pixel(x as u32, y as u32, Rgb([235, 238, 245]));
+                }
+            }
+        }
+        for d in -11..=11 {
+            for dy in -2..=2 {
+                synth.put_pixel((cx + d) as u32, (cy + d + dy) as u32, Rgb([20, 35, 65]));
+                synth.put_pixel((cx + d) as u32, (cy - d + dy) as u32, Rgb([20, 35, 65]));
+            }
+        }
+        let hit = find_banner_close(&synth).expect("synthetic diamond X must match");
+        assert!((hit.0 - cx).abs() <= 2 && (hit.1 - cy).abs() <= 2, "hit={hit:?}");
+
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        for rel in [
+            "artifacts/raw/01_home.png",
+            "artifacts/raw/03_map.png",
+            "artifacts/raw/05_skip.png",
+            "artifacts/raw/07_quest.png",
+            "artifacts/raw/08_support.png",
+            "artifacts/raw/09_formation.png",
+            "artifacts/raw/10_attack.png",
+            "artifacts/raw/11_result.png",
+            "artifacts/raw/13_master_equip.png",
+        ] {
+            let p = root.join(rel);
+            if p.is_file() {
+                let im = image::open(&p).expect("open raw sample").to_rgb8();
+                assert_eq!(find_banner_close(&im), None, "false positive on {rel}");
+            }
+        }
+
+        let last_unknown = root.join("logs/last_unknown.png");
+        if last_unknown.is_file() {
+            let im = image::open(&last_unknown).expect("open last_unknown").to_rgb8();
+            let pos = find_banner_close(&im).expect("last_unknown.png top-right X must match");
+            assert!(
+                (1225..=1260).contains(&pos.0) && (22..=50).contains(&pos.1),
+                "unexpected pos={pos:?}"
+            );
+        }
     }
 }

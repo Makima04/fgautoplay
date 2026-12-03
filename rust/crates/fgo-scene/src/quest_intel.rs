@@ -22,6 +22,13 @@ pub struct QuestRecord {
     pub waves: BTreeMap<i32, WaveIntel>,
     #[serde(default)]
     pub estimated: bool,
+    /// True when the quest has an anti-Good immunity gimmick (e.g. Babylonia Quetzalcoatl),
+    /// learned automatically after 2 consecutive zero-damage turns with an all-Good frontline.
+    #[serde(default)]
+    pub avoid_good: bool,
+    /// Dominant enemy class ID (`1..=14`) observed in battle, used for class-advantage support selection.
+    #[serde(default)]
+    pub enemy_class: Option<u8>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -70,12 +77,32 @@ fn normalize_quest_key(s: &str) -> String {
         .collect()
 }
 
+/// Returns `true` only for genuine quest titles that are safe to cache and query.
+/// Rejects placeholder/UI-noise keys such as `"default"`, `"上次执行"`, `"新！"`, or 1-char symbols.
+pub fn is_cacheable_quest_key(key: &str) -> bool {
+    let trimmed = key.trim();
+    if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("default") {
+        return false;
+    }
+    let norm = normalize_quest_key(trimmed);
+    if norm.chars().count() < 2 {
+        return false;
+    }
+    !matches!(
+        trimmed,
+        "上次执行" | "新！" | "新" | "主线" | "主线关卡" | "自由关卡" | "无战斗" | "消耗" | "任务进行度"
+    )
+}
+
 impl QuestIntelBank {
     pub fn load(path: &Path) -> Self {
         let Ok(text) = fs::read_to_string(path) else {
             return Self::default();
         };
-        serde_json::from_str(&text).unwrap_or_default()
+        let mut bank: Self = serde_json::from_str(&text).unwrap_or_default();
+        // Self-heal legacy polluted entries (e.g. "default", "上次执行", "→", "尼") on load.
+        bank.quests.retain(|k, _| is_cacheable_quest_key(k));
+        bank
     }
 
     /// Load all per-chapter static quest JSON files under `dir` (e.g. `data/quests/main/`).
@@ -119,6 +146,8 @@ impl QuestIntelBank {
                     total_waves: q.total_waves.max(waves.len() as i32),
                     waves,
                     estimated: all_estimated,
+                    avoid_good: is_known_anti_good_quest(&q.name),
+                    enemy_class: known_quest_enemy_class(&q.name),
                 };
                 for key_raw in [&q.name, &q.spot_name] {
                     let norm = normalize_quest_key(key_raw);
@@ -156,7 +185,8 @@ impl QuestIntelBank {
     }
 
     /// Record observed enemy HPs for a wave. Preserves the highest observed wave HP
-    /// so mid-wave damaged readings never overwrite full-wave start HP.
+    /// so mid-wave damaged readings never overwrite full-wave start HP, while refusing
+    /// uncacheable placeholder/UI-noise keys.
     pub fn record_wave(
         &mut self,
         quest_key: &str,
@@ -164,7 +194,7 @@ impl QuestIntelBank {
         total_waves: i32,
         enemy_hp: [i32; 3],
     ) {
-        if stage <= 0 {
+        if stage <= 0 || !is_cacheable_quest_key(quest_key) {
             return;
         }
         let max_hp = enemy_hp.iter().copied().filter(|&hp| hp > 0).max().unwrap_or(0);
@@ -172,20 +202,25 @@ impl QuestIntelBank {
             return;
         }
         let count = enemy_hp.iter().filter(|&&hp| hp > 0).count() as u8;
-        let key = if quest_key.trim().is_empty() {
-            "default".to_string()
-        } else {
-            quest_key.trim().to_string()
-        };
+        let key = quest_key.trim().to_string();
 
         let record = self.quests.entry(key.clone()).or_insert_with(|| QuestRecord {
             name: key,
             total_waves: total_waves.max(stage),
             waves: BTreeMap::new(),
             estimated: false,
+            avoid_good: false,
+            enemy_class: None,
         });
+        // If total wave count changed (e.g. a different phase of the same section), reset stale waves
+        // instead of merging incompatible battles together.
+        if total_waves > 0 && record.total_waves > 0 && record.total_waves != total_waves {
+            record.waves.clear();
+            record.total_waves = total_waves.max(stage);
+        } else {
+            record.total_waves = record.total_waves.max(total_waves).max(stage);
+        }
         record.estimated = false;
-        record.total_waves = record.total_waves.max(total_waves).max(stage);
 
         let entry = record.waves.entry(stage).or_insert(WaveIntel {
             enemy_count: count,
@@ -204,8 +239,10 @@ impl QuestIntelBank {
     }
 
     fn find_record(&self, quest_key: &str) -> Option<&QuestRecord> {
-        let trimmed = quest_key.trim();
-        let key = if trimmed.is_empty() { "default" } else { trimmed };
+        if !is_cacheable_quest_key(quest_key) {
+            return None;
+        }
+        let key = quest_key.trim();
         if let Some(rec) = self.quests.get(key) {
             return Some(rec);
         }
@@ -224,9 +261,58 @@ impl QuestIntelBank {
             .map(|(_, rec)| rec)
     }
 
+    /// Sanity gate: confirm a cached/static `QuestRecord` actually matches the live battle's
+    /// wave count and current-wave enemy scale before trusting its upcoming waves.
+    fn record_matches_live(
+        rec: &QuestRecord,
+        current_stage: i32,
+        stage_total: i32,
+        current_enemy_hp: [i32; 3],
+    ) -> bool {
+        if stage_total > 0 && rec.total_waves > 0 && rec.total_waves != stage_total {
+            return false;
+        }
+        let cur_max = current_enemy_hp.iter().copied().filter(|&hp| hp > 0).max().unwrap_or(0);
+        let cur_count = current_enemy_hp.iter().filter(|&&hp| hp > 0).count() as u8;
+        if cur_max > 0 {
+            if let Some(w) = rec.waves.get(&current_stage) {
+                if w.max_hp > 0 {
+                    // Reject if live max HP exceeds cached max HP by >2.5x, or if cached wave
+                    // has both >2.5x higher HP AND strictly more enemies (classic cross-battle mismatch).
+                    if (cur_max as f64) > (w.max_hp as f64) * 2.5 {
+                        return false;
+                    }
+                    if (w.max_hp as f64) > (cur_max as f64) * 2.5 && w.enemy_count > cur_count {
+                        return false;
+                    }
+                }
+            }
+        }
+        true
+    }
+
     /// Return the maximum enemy HP known in any wave after `current_stage`.
     pub fn upcoming_wave_max_hp(&self, quest_key: &str, current_stage: i32) -> Option<i32> {
         let rec = self.find_record(quest_key)?;
+        rec.waves
+            .iter()
+            .filter(|&(&w, _)| w > current_stage)
+            .map(|(_, intel)| intel.max_hp)
+            .max()
+    }
+
+    /// Validated variant of `upcoming_wave_max_hp` that rejects mismatched/stale quest records.
+    pub fn upcoming_wave_max_hp_validated(
+        &self,
+        quest_key: &str,
+        current_stage: i32,
+        stage_total: i32,
+        current_enemy_hp: [i32; 3],
+    ) -> Option<i32> {
+        let rec = self.find_record(quest_key)?;
+        if !Self::record_matches_live(rec, current_stage, stage_total, current_enemy_hp) {
+            return None;
+        }
         rec.waves
             .iter()
             .filter(|&(&w, _)| w > current_stage)
@@ -255,6 +341,36 @@ impl QuestIntelBank {
             .collect()
     }
 
+    /// Validated variant of `upcoming_waves` that rejects mismatched/stale quest records.
+    pub fn upcoming_waves_validated(
+        &self,
+        quest_key: &str,
+        current_stage: i32,
+        stage_total: i32,
+        current_enemy_hp: [i32; 3],
+    ) -> Vec<[i32; 3]> {
+        let Some(rec) = self.find_record(quest_key) else {
+            return Vec::new();
+        };
+        if !Self::record_matches_live(rec, current_stage, stage_total, current_enemy_hp) {
+            return Vec::new();
+        }
+        rec.waves
+            .iter()
+            .filter(|&(&w, _)| w > current_stage)
+            .map(|(_, intel)| {
+                if intel.enemy_hp.iter().any(|&hp| hp > 0) {
+                    intel.enemy_hp
+                } else if intel.max_hp > 0 {
+                    [intel.max_hp, 0, 0]
+                } else {
+                    [0, 0, 0]
+                }
+            })
+            .filter(|arr| arr.iter().any(|&hp| hp > 0))
+            .collect()
+    }
+
     /// Return `Some(true)` if every known wave of the quest has exactly 1 enemy,
     /// `Some(false)` if any wave has >= 2 enemies, or `None` if unknown / estimated-only.
     pub fn is_single_enemy_only(&self, quest_key: &str) -> Option<bool> {
@@ -263,6 +379,69 @@ impl QuestIntelBank {
             return None;
         }
         Some(rec.waves.values().all(|w| w.enemy_count == 1))
+    }
+
+    /// Whether Good-alignment servants should be avoided for this quest (known gimmick or learned).
+    pub fn should_avoid_good(&self, quest_key: &str) -> bool {
+        if is_known_anti_good_quest(quest_key) {
+            return true;
+        }
+        self.find_record(quest_key).is_some_and(|r| r.avoid_good)
+    }
+
+    /// Dominant enemy class ID (`1..=14`) if known from static data or prior battle observation.
+    pub fn dominant_enemy_class(&self, quest_key: &str) -> Option<u8> {
+        self.find_record(quest_key)
+            .and_then(|r| r.enemy_class)
+            .or_else(|| known_quest_enemy_class(quest_key))
+    }
+
+    /// Persist a runtime-learned `avoid_good` flag for `quest_key`.
+    pub fn record_avoid_good(&mut self, quest_key: &str) -> bool {
+        if !is_cacheable_quest_key(quest_key) {
+            return false;
+        }
+        let key = quest_key.trim().to_string();
+        let rec = self.quests.entry(key.clone()).or_insert_with(|| QuestRecord {
+            name: key,
+            ..Default::default()
+        });
+        if rec.avoid_good {
+            return false;
+        }
+        rec.avoid_good = true;
+        true
+    }
+
+    /// Persist a runtime-learned dominant enemy class ID (`1..=14`) for `quest_key`.
+    pub fn record_enemy_class(&mut self, quest_key: &str, class_id: u8) -> bool {
+        if !(1..=14).contains(&class_id) || !is_cacheable_quest_key(quest_key) {
+            return false;
+        }
+        let key = quest_key.trim().to_string();
+        let rec = self.quests.entry(key.clone()).or_insert_with(|| QuestRecord {
+            name: key,
+            ..Default::default()
+        });
+        if rec.enemy_class == Some(class_id) {
+            return false;
+        }
+        rec.enemy_class = Some(class_id);
+        true
+    }
+}
+
+fn is_known_anti_good_quest(quest_name: &str) -> bool {
+    quest_name.contains("你好，太阳女神")
+        || quest_name.contains("太阳神殿")
+        || quest_name.contains("魁札尔")
+}
+
+fn known_quest_enemy_class(quest_name: &str) -> Option<u8> {
+    if quest_name.contains("你好，太阳女神") || quest_name.contains("太阳神殿") {
+        Some(4)
+    } else {
+        None
     }
 }
 
@@ -298,8 +477,40 @@ mod tests {
                 total_waves: 1,
                 waves: BTreeMap::from([(1, WaveIntel { enemy_count: 1, max_hp: 10000, enemy_hp: [10000, 0, 0] })]),
                 estimated: true,
+                ..Default::default()
             },
         );
         assert_eq!(bank.is_single_enemy_only("占位关卡"), None);
+    }
+
+    #[test]
+    fn rejects_uncacheable_keys_and_validates_live_wave_consistency() {
+        let mut bank = QuestIntelBank::default();
+        for bad in ["default", "", "→", "尼", "上次执行", "新！"] {
+            assert!(!is_cacheable_quest_key(bad), "should reject {bad:?}");
+            bank.record_wave(bad, 1, 3, [592_242, 9_087, 8_817]);
+            bank.record_wave(bad, 2, 3, [378_360, 69_069, 29_491]);
+            assert!(bank.upcoming_waves(bad, 1).is_empty());
+        }
+
+        bank.record_wave("早安，金星女神 (1/4)", 1, 3, [592_242, 9_087, 8_817]);
+        bank.record_wave("早安，金星女神 (1/4)", 2, 3, [378_360, 69_069, 29_491]);
+        bank.record_wave("早安，金星女神 (1/4)", 3, 3, [370_686, 203_132, 44_317]);
+        assert!(
+            bank.upcoming_waves_validated("早安，金星女神 (1/4)", 1, 3, [0, 0, 110_334])
+                .is_empty(),
+            "single 110k enemy must reject cached 3-enemy 592k wave"
+        );
+        assert!(
+            bank.upcoming_waves_validated("早安，金星女神 (1/4)", 1, 2, [592_242, 9_087, 8_817])
+                .is_empty(),
+            "mismatched stage_total must reject cached upcoming waves"
+        );
+        assert_eq!(
+            bank.upcoming_waves_validated("早安，金星女神 (1/4)", 1, 3, [592_242, 9_087, 8_817])
+                .len(),
+            2,
+            "matching wave scale and stage_total should return cached upcoming waves"
+        );
     }
 }

@@ -31,6 +31,8 @@ pub const DEFAULT_ENEMY_HP_ROIS: [[u32; 4]; 3] = [
 ];
 
 pub const DEFAULT_STAGE_PAIR_ROI: [u32; 4] = [880, 10, 940, 40];
+pub const DEFAULT_CRIT_STARS_ROI: [u32; 4] = [1015, 666, 1070, 698];
+pub const DEFAULT_WAVE_REMAINING_ROI: [u32; 4] = [675, 34, 800, 68];
 
 fn default_servant_np() -> [[u32; 4]; 3] {
     DEFAULT_SERVANT_NP_ROIS
@@ -48,6 +50,14 @@ fn default_stage_pair() -> [u32; 4] {
     DEFAULT_STAGE_PAIR_ROI
 }
 
+fn default_crit_stars() -> [u32; 4] {
+    DEFAULT_CRIT_STARS_ROI
+}
+
+fn default_wave_remaining() -> [u32; 4] {
+    DEFAULT_WAVE_REMAINING_ROI
+}
+
 /// Logical 1280×720 `[x0, y0, x1, y1]` OCR regions used during battle.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OcrRoiConfig {
@@ -59,6 +69,10 @@ pub struct OcrRoiConfig {
     pub enemy_hp: [[u32; 4]; 3],
     #[serde(default = "default_stage_pair")]
     pub stage_pair: [u32; 4],
+    #[serde(default = "default_crit_stars")]
+    pub crit_stars: [u32; 4],
+    #[serde(default = "default_wave_remaining")]
+    pub wave_remaining: [u32; 4],
 }
 
 impl Default for OcrRoiConfig {
@@ -68,6 +82,8 @@ impl Default for OcrRoiConfig {
             servant_hp: DEFAULT_SERVANT_HP_ROIS,
             enemy_hp: DEFAULT_ENEMY_HP_ROIS,
             stage_pair: DEFAULT_STAGE_PAIR_ROI,
+            crit_stars: DEFAULT_CRIT_STARS_ROI,
+            wave_remaining: DEFAULT_WAVE_REMAINING_ROI,
         }
     }
 }
@@ -92,6 +108,8 @@ impl OcrRoiConfig {
             self.enemy_hp[i] = sanitize_rect(self.enemy_hp[i], DEFAULT_ENEMY_HP_ROIS[i]);
         }
         self.stage_pair = sanitize_rect(self.stage_pair, DEFAULT_STAGE_PAIR_ROI);
+        self.crit_stars = sanitize_rect(self.crit_stars, DEFAULT_CRIT_STARS_ROI);
+        self.wave_remaining = sanitize_rect(self.wave_remaining, DEFAULT_WAVE_REMAINING_ROI);
         self
     }
 
@@ -120,6 +138,7 @@ pub enum RoiTarget {
     ServantHp(usize),
     EnemyHp(usize),
     StagePair,
+    CritStars,
 }
 
 impl RoiTarget {
@@ -134,6 +153,7 @@ impl RoiTarget {
         RoiTarget::EnemyHp(1),
         RoiTarget::EnemyHp(2),
         RoiTarget::StagePair,
+        RoiTarget::CritStars,
     ];
 
     pub fn short_label(self) -> &'static str {
@@ -148,6 +168,7 @@ impl RoiTarget {
             RoiTarget::EnemyHp(1) => "敌HP2",
             RoiTarget::EnemyHp(2) => "敌HP3",
             RoiTarget::StagePair => "波次",
+            RoiTarget::CritStars => "暴击星",
             _ => "ROI",
         }
     }
@@ -164,6 +185,7 @@ impl RoiTarget {
             RoiTarget::EnemyHp(1) => "敌方HP2",
             RoiTarget::EnemyHp(2) => "敌方HP3",
             RoiTarget::StagePair => "波次 (1/3)",
+            RoiTarget::CritStars => "暴击星 (右下)",
             _ => "ROI",
         }
     }
@@ -174,6 +196,7 @@ impl RoiTarget {
             RoiTarget::ServantHp(i) => cfg.servant_hp[i.min(2)],
             RoiTarget::EnemyHp(i) => cfg.enemy_hp[i.min(2)],
             RoiTarget::StagePair => cfg.stage_pair,
+            RoiTarget::CritStars => cfg.crit_stars,
         }
     }
 
@@ -185,13 +208,14 @@ impl RoiTarget {
             RoiTarget::ServantHp(i) => cfg.servant_hp[i.min(2)] = clean,
             RoiTarget::EnemyHp(i) => cfg.enemy_hp[i.min(2)] = clean,
             RoiTarget::StagePair => cfg.stage_pair = clean,
+            RoiTarget::CritStars => cfg.crit_stars = clean,
         }
     }
 
     /// Run live Vision OCR on `frame` for this target ROI and return `(raw_text, parsed_summary)`.
     pub fn test_ocr(self, cfg: &OcrRoiConfig, frame: &RgbImage) -> (String, String) {
         let r = self.get(cfg);
-        let scale = if matches!(self, RoiTarget::StagePair) { 3 } else { 2 };
+        let scale = if matches!(self, RoiTarget::StagePair | RoiTarget::CritStars) { 3 } else { 2 };
         let boxes = ocr_roi(frame, r[0], r[1], r[2], r[3], scale);
         let raw: String = boxes.iter().map(|b| b.text.as_str()).collect::<Vec<_>>().join(" ");
         let parsed = match self {
@@ -208,6 +232,11 @@ impl RoiTarget {
             RoiTarget::StagePair => {
                 let pair = parse_stage_pair(&raw).unwrap_or_else(|| ocr_stage_pair_roi(frame, r));
                 format!("{}/{}", pair.0, pair.1)
+            }
+            RoiTarget::CritStars => {
+                let v = parse_int_digits(&raw, 0, 99)
+                    .or_else(|| ocr_int_roi(frame, r[0], r[1], r[2], r[3], 3, 0, 99));
+                v.map(|n| format!("{n}星")).unwrap_or_else(|| "未识别".into())
             }
         };
         (raw, parsed)
@@ -227,5 +256,20 @@ mod tests {
         // Tiny (<8px) drag should fall back to default rather than breaking OCR.
         RoiTarget::ServantNp(2).set(&mut cfg, [850, 654, 853, 656]);
         assert_eq!(cfg.servant_np[2], DEFAULT_SERVANT_NP_ROIS[2]);
+        assert_eq!(cfg.crit_stars, DEFAULT_CRIT_STARS_ROI);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn crit_stars_roi_reads_zero_on_real_attack_screenshot() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/10_attack.png");
+        if !path.is_file() {
+            return;
+        }
+        let img = image::open(&path).expect("open 10_attack.png").to_rgb8();
+        let cfg = OcrRoiConfig::default();
+        let (_raw, parsed) = RoiTarget::CritStars.test_ocr(&cfg, &img);
+        assert_eq!(parsed, "0星", "expected 0 stars on 10_attack.png, got {parsed}");
     }
 }
