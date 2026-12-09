@@ -170,6 +170,75 @@ fn has_ready_np_draining_skill(env: &BattleSimEnv) -> bool {
     false
 }
 
+/// Generic Layer-2 stepping-stone detector for pre-drain NP charging:
+/// Returns positive NP progress (`> 0`) when a living frontline servant STILL holds BOTH
+/// (a) an off-cooldown NP-draining/costing skill (`drains_self_np || np_cost > 0`) AND
+/// (b) an off-cooldown `>= 100%` NP refill skill (`self_np_charge >= 100 || np_charge >= 100`),
+/// and this step increased that servant's NP toward the drain prerequisite WITHOUT spending
+/// the `>= 100%` refill skill. Protecting 1 beam slot for this lineage prevents greedy depth-1
+/// refills from extinguishing multi-step `battery -> drain -> refill` optimal lines.
+pub(crate) fn pre_drain_charge_progress(before: &BattleSimEnv, after: &BattleSimEnv) -> i32 {
+    let mut best = 0i32;
+    for i in 0..3 {
+        let bs = &before.party[i];
+        let as_ = &after.party[i];
+        if as_.id == 0 || as_.hp <= 0 || as_.sleep_turns > 0 || bs.id != as_.id {
+            continue;
+        }
+        let spec = servant_spec(as_.id);
+        let mut drain_req: Option<i32> = None;
+        let mut has_ready_big_refill = false;
+        for k in 0..3 {
+            if as_.skill_cd[k] > 0 {
+                continue;
+            }
+            let eff = skill_effect_for_form(spec, k, as_.runtime.skill_form);
+            if eff.drains_self_np || eff.np_cost > 0 {
+                let req = eff.np_cost.max(100);
+                drain_req = Some(drain_req.map_or(req, |cur| cur.max(req)));
+            }
+            if eff.self_np_charge >= 100 || eff.np_charge >= 100 {
+                has_ready_big_refill = true;
+            }
+        }
+        if let Some(req) = drain_req {
+            if has_ready_big_refill && bs.np < req && as_.np > bs.np {
+                // Return cumulative NP level reached toward `req` (e.g. 50 -> 70 -> 90 -> 100)
+                // rather than single-step delta so higher cumulative chains strictly beat late +30s.
+                best = best.max(as_.np.min(req));
+            }
+        }
+    }
+    best
+}
+
+/// Generic Layer-2 stepping-stone detector for post-drain refill readiness:
+/// Returns `true` when a living frontline servant just consumed/drained NP (`after.np < before.np`)
+/// while STILL holding an off-cooldown `>= 100%` NP refill skill in `after` (distinguishing live
+/// `drain -> refill` paths from dead-end `refill -> drain` paths that already burned their refill).
+pub(crate) fn post_drain_refill_ready(before: &BattleSimEnv, after: &BattleSimEnv) -> bool {
+    for i in 0..3 {
+        let bs = &before.party[i];
+        let as_ = &after.party[i];
+        if as_.id == 0 || as_.hp <= 0 || as_.sleep_turns > 0 || bs.id != as_.id {
+            continue;
+        }
+        if as_.np >= bs.np {
+            continue;
+        }
+        let spec = servant_spec(as_.id);
+        for k in 0..3 {
+            if as_.skill_cd[k] == 0 {
+                let eff = skill_effect_for_form(spec, k, as_.runtime.skill_form);
+                if eff.self_np_charge >= 100 || eff.np_charge >= 100 {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
 /// Lossless Partial-Order Reduction (POR) classifier:
 /// Returns `true` for order-sensitive primitives (`OrderChange`, `CardShuffle`, `drains_self_np`,
 /// `np_cost > 0`, `cd_reduce > 0`, `card_lock`, `end_turn_sleep`, and NP charges while a ready

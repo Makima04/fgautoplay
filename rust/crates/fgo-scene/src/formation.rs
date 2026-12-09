@@ -267,6 +267,16 @@ pub struct OwnedMysticCode {
     pub level: u8,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LastFrontlineSnapshot {
+    pub frontline: [FormationSlotStats; 3],
+    #[serde(default)]
+    pub support_id: Option<i32>,
+    /// Confirmed frontline servant IDs once battle starts (`0` = not yet bound).
+    #[serde(default)]
+    pub servant_ids: [i32; 3],
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AccountRoster {
     #[serde(default)]
@@ -283,6 +293,10 @@ pub struct AccountRoster {
     /// Currently equipped Mystic Code ID on this account, if known.
     #[serde(default)]
     pub equipped_mystic_code: Option<u32>,
+    /// Most recently launched Formation frontline (including borrowed friend support) so mid-battle
+    /// restarts that skip `FORMATION` still recover real Lv/ATK/NP/CE stats.
+    #[serde(default)]
+    pub last_frontline: Option<LastFrontlineSnapshot>,
 }
 
 /// Persistent per-account cache of owned servants' ATK, CE, active skill & NP levels (`config/roster.json`).
@@ -738,6 +752,75 @@ impl RosterCache {
             }
         }
         changed_count
+    }
+
+    /// Persist the most recently launched Formation frontline (including friend support stats)
+    /// so a mid-battle restart that skips `FORMATION` can restore real Lv/ATK/NP/CE stats.
+    pub fn record_last_frontline(
+        &mut self,
+        account: &str,
+        frontline: &[FormationSlotStats; 3],
+        support_id: Option<i32>,
+        servant_ids: [i32; 3],
+    ) -> bool {
+        let has_any_stats = frontline.iter().any(|s| s.level.is_some() || s.atk.is_some());
+        if !has_any_stats {
+            return false;
+        }
+        let acct = self.accounts.entry(norm_account(account)).or_default();
+        let snap = LastFrontlineSnapshot {
+            frontline: frontline.clone(),
+            support_id,
+            servant_ids,
+        };
+        if acct.last_frontline.as_ref() == Some(&snap) {
+            return false;
+        }
+        acct.last_frontline = Some(snap);
+        true
+    }
+
+    /// Restore cached `last_frontline` stats onto empty slots when starting mid-battle without
+    /// passing `FORMATION`, guarded by either confirmed `servant_ids` or `support_id` match.
+    pub fn restore_last_frontline(
+        &self,
+        account: &str,
+        field_servants: [i32; 3],
+        frontline: &mut [FormationSlotStats; 3],
+    ) -> bool {
+        let Some(acct) = self.accounts.get(&norm_account(account)) else {
+            return false;
+        };
+        let Some(snap) = acct.last_frontline.as_ref() else {
+            return false;
+        };
+        let has_bound_ids = snap.servant_ids.iter().any(|&id| id > 0);
+        let matches_lineup = if has_bound_ids {
+            (0..3).all(|i| {
+                field_servants[i] <= 0
+                    || snap.servant_ids[i] <= 0
+                    || field_servants[i] == snap.servant_ids[i]
+            })
+        } else if let Some(sup_id) = snap.support_id {
+            let sup_slot = snap.frontline.iter().position(|s| s.is_support);
+            sup_slot.is_some_and(|idx| field_servants[idx] == sup_id)
+        } else {
+            false
+        };
+        if !matches_lineup {
+            return false;
+        }
+        let mut restored = false;
+        for i in 0..3 {
+            if frontline[i].level.is_none()
+                && frontline[i].atk.is_none()
+                && (snap.frontline[i].level.is_some() || snap.frontline[i].atk.is_some())
+            {
+                frontline[i] = snap.frontline[i].clone();
+                restored = true;
+            }
+        }
+        restored
     }
 }
 
@@ -1312,6 +1395,80 @@ mod tests {
         let mut alt = FormationSlotStats::default();
         assert!(!cache.apply_servant_for("alt_acc", 418, &mut alt));
         assert_eq!(alt.atk, None);
+    }
+
+    #[test]
+    fn last_frontline_snapshot_restores_support_and_owned_stats_across_restart() {
+        let mut cache = RosterCache::default();
+        let frontline = [
+            FormationSlotStats {
+                slot: 0,
+                level: Some(90),
+                atk: Some(11_484),
+                np_level: Some(1),
+                skills: Some([10, 10, 10]),
+                ..Default::default()
+            },
+            FormationSlotStats {
+                slot: 1,
+                level: Some(90),
+                atk: Some(11_860),
+                np_level: Some(1),
+                skills: Some([10, 10, 10]),
+                ce_mlb: true,
+                ..Default::default()
+            },
+            FormationSlotStats {
+                slot: 2,
+                level: Some(120),
+                atk: Some(18_531),
+                np_level: Some(5),
+                skills: Some([10, 10, 10]),
+                ce_mlb: true,
+                is_support: true,
+                ..Default::default()
+            },
+        ];
+
+        // Case 1: Pre-Turn-1 restart (Run 1 crashed during LOADING before servant_ids were bound).
+        // Matching by `support_id == 444` at the `is_support` slot restores all 3 slots.
+        assert!(cache.record_last_frontline("default", &frontline, Some(444), [0, 0, 0]));
+        let mut restored = std::array::from_fn(|i| FormationSlotStats {
+            slot: i,
+            ..Default::default()
+        });
+        assert!(cache.restore_last_frontline("default", [150, 284, 444], &mut restored));
+        assert_eq!(restored[2].level, Some(120));
+        assert_eq!(restored[2].atk, Some(18_531));
+        assert_eq!(restored[2].np_level, Some(5));
+        assert!(restored[2].is_support);
+        assert_eq!(restored[0].atk, Some(11_484));
+        assert_eq!(restored[1].atk, Some(11_860));
+
+        // Mismatched support servant_id must NOT restore stale frontline stats.
+        let mut wrong_sup = std::array::from_fn(|i| FormationSlotStats {
+            slot: i,
+            ..Default::default()
+        });
+        assert!(!cache.restore_last_frontline("default", [150, 284, 309], &mut wrong_sup));
+        assert_eq!(wrong_sup[2].atk, None);
+
+        // Case 2: Post-Turn-1 binding (servant_ids confirmed). Exact lineup matches; different lineup rejects.
+        assert!(cache.record_last_frontline("default", &frontline, Some(444), [150, 284, 444]));
+        let mut restored_bound = std::array::from_fn(|i| FormationSlotStats {
+            slot: i,
+            ..Default::default()
+        });
+        assert!(cache.restore_last_frontline("default", [150, 284, 444], &mut restored_bound));
+        assert_eq!(restored_bound[2].atk, Some(18_531));
+
+        let mut wrong_party = std::array::from_fn(|i| FormationSlotStats {
+            slot: i,
+            ..Default::default()
+        });
+        assert!(!cache.restore_last_frontline("default", [418, 284, 444], &mut wrong_party));
+        assert_eq!(wrong_party[0].atk, None);
+        assert_eq!(wrong_party[2].atk, None);
     }
 
     #[test]

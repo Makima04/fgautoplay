@@ -355,7 +355,7 @@ pub enum ApplePolicy {
     /// Stop cleanly with `"ap_empty"` (default, preserves legacy behavior).
     #[default]
     Stop,
-    /// Consume 青铜树苗 only.
+    /// Consume 青铜果实 only (never taps 兑换青铜树苗).
     Blue,
     /// Consume 赤铜果实 only.
     Bronze,
@@ -363,9 +363,9 @@ pub enum ApplePolicy {
     Silver,
     /// Consume 黄金果实 only.
     Gold,
-    /// Prefer smallest apples first: 青铜树苗 -> 赤铜果实 -> 白银果实 -> 黄金果实.
+    /// Prefer smallest apples first: 青铜果实 -> 赤铜果实 -> 白银果实 -> 黄金果实.
     PreferSmall,
-    /// Prefer gold apples first: 黄金果实 -> 白银果实 -> 赤铜果实 -> 青铜树苗.
+    /// Prefer gold apples first: 黄金果实 -> 白银果实 -> 赤铜果实 -> 青铜果实.
     PreferGold,
 }
 
@@ -373,7 +373,7 @@ impl ApplePolicy {
     pub fn label(self) -> &'static str {
         match self {
             ApplePolicy::Stop => "AP 耗尽即停机",
-            ApplePolicy::Blue => "仅吃青苹果 (青铜树苗)",
+            ApplePolicy::Blue => "仅吃青苹果 (青铜果实)",
             ApplePolicy::Bronze => "仅吃铜苹果 (赤铜果实)",
             ApplePolicy::Silver => "仅吃银苹果 (白银果实)",
             ApplePolicy::Gold => "仅吃金苹果 (黄金果实)",
@@ -392,19 +392,30 @@ impl ApplePolicy {
         ApplePolicy::PreferGold,
     ];
 
+    const BLUE_KEYWORDS: &'static [&'static str] = &["青铜果实", "青铜之果", "青苹果"];
+    const BRONZE_KEYWORDS: &'static [&'static str] = &["赤铜果实", "赤铜之果", "铜苹果"];
+    const SILVER_KEYWORDS: &'static [&'static str] = &["白银果实", "白银之果", "银苹果"];
+    const GOLD_KEYWORDS: &'static [&'static str] = &["黄金果实", "黄金之果", "金苹果"];
+
     fn keyword_order(self) -> &'static [&'static [&'static str]] {
-        const BLUE: &[&str] = &["青铜树苗", "青铜之苗", "青苹果"];
-        const BRONZE: &[&str] = &["赤铜果实", "赤铜之果", "铜苹果"];
-        const SILVER: &[&str] = &["白银果实", "白银之果", "银苹果"];
-        const GOLD: &[&str] = &["黄金果实", "黄金之果", "金苹果"];
         match self {
             ApplePolicy::Stop => &[],
-            ApplePolicy::Blue => &[BLUE],
-            ApplePolicy::Bronze => &[BRONZE],
-            ApplePolicy::Silver => &[SILVER],
-            ApplePolicy::Gold => &[GOLD],
-            ApplePolicy::PreferSmall => &[BLUE, BRONZE, SILVER, GOLD],
-            ApplePolicy::PreferGold => &[GOLD, SILVER, BRONZE, BLUE],
+            ApplePolicy::Blue => &[Self::BLUE_KEYWORDS],
+            ApplePolicy::Bronze => &[Self::BRONZE_KEYWORDS],
+            ApplePolicy::Silver => &[Self::SILVER_KEYWORDS],
+            ApplePolicy::Gold => &[Self::GOLD_KEYWORDS],
+            ApplePolicy::PreferSmall => &[
+                Self::BLUE_KEYWORDS,
+                Self::BRONZE_KEYWORDS,
+                Self::SILVER_KEYWORDS,
+                Self::GOLD_KEYWORDS,
+            ],
+            ApplePolicy::PreferGold => &[
+                Self::GOLD_KEYWORDS,
+                Self::SILVER_KEYWORDS,
+                Self::BRONZE_KEYWORDS,
+                Self::BLUE_KEYWORDS,
+            ],
         }
     }
 }
@@ -415,13 +426,14 @@ enum ApRecoveryStage {
     ConfirmUse,
 }
 
-/// Stateful AP recovery sub-operation for FGO CN `AP回复` modal.
+/// Stateful AP recovery sub-operation for FGO CN `行动力回复` modal.
 #[derive(Debug, Clone)]
 pub struct ApRecoveryOp {
     policy: ApplePolicy,
     stage: ApRecoveryStage,
     guard: OperationGuard,
     apples_used: u32,
+    scrolled_bottom: bool,
 }
 
 impl ApRecoveryOp {
@@ -429,8 +441,9 @@ impl ApRecoveryOp {
         Self {
             policy,
             stage: ApRecoveryStage::SelectApple,
-            guard: OperationGuard::new(6, 1),
+            guard: OperationGuard::new(8, 1),
             apples_used: 0,
+            scrolled_bottom: false,
         }
     }
 
@@ -449,20 +462,75 @@ impl ApRecoveryOp {
     pub fn reset_cycle(&mut self) {
         self.stage = ApRecoveryStage::SelectApple;
         self.guard.reset();
+        self.scrolled_bottom = false;
     }
 
-    /// Find an apple row matching `keywords` whose visible count is not `0个` / `持有数 0`.
+    fn is_excluded_apple_box(text: &str) -> bool {
+        let t = text.trim();
+        t.contains("兑换")
+            || t.contains("交换")
+            || t.contains("树苗")
+            || t.contains("需要")
+            || t.contains("生成")
+            || t.contains("圣晶石")
+    }
+
+    fn is_zero_count_text(text: &str) -> bool {
+        let t = text.replace(' ', "");
+        t == "0"
+            || t == "0个"
+            || t == "0持有"
+            || t == "持有0"
+            || t == "持有0个"
+            || t.ends_with("持有数0")
+            || t.ends_with("持有数0个")
+    }
+
+    /// Detect the Bronze Sapling crafting sub-modal (`兑换青铜树苗` -> `需要 青铜树苗 / 交换 / 取消`)
+    /// without false-triggering on the bottom-right `兑换青铜树苗` button on the main AP list.
+    fn is_sapling_exchange_modal(full_text: &str) -> bool {
+        (full_text.contains("需要")
+            && (full_text.contains("青铜树苗") || full_text.contains("交换")))
+            || full_text.contains("交换时间")
+            || full_text.contains("行动力不足")
+            || (full_text.contains("兑换")
+                && full_text.contains("取消")
+                && full_text.contains("交换"))
+    }
+
+    fn find_cancel_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+        boxes
+            .iter()
+            .find(|b| {
+                let cx = 0.5 * (b.x0 + b.x1);
+                let cy = b.cy();
+                cx >= 220.0
+                    && cx <= 660.0
+                    && cy >= 480.0
+                    && cy <= 660.0
+                    && matches!(b.text.trim(), "取消" | "关闭")
+            })
+            .map(|b| {
+                (
+                    (0.5 * (b.x0 + b.x1)).round() as i32,
+                    (0.5 * (b.y0 + b.y1)).round() as i32,
+                )
+            })
+    }
+
+    /// Find an apple row inside the scrollable list (`y: 160..575`, excluding the bottom
+    /// `兑换青铜树苗` button and any crafting/exchange text) whose visible count is non-zero.
     fn find_apple_box<'a>(boxes: &'a [OcrBox], keywords: &[&str]) -> Option<&'a OcrBox> {
         let apple_box = boxes.iter().find(|b| {
             let cy = b.cy();
-            cy >= 160.0 && cy <= 640.0 && keywords.iter().any(|k| b.text.contains(k))
+            cy >= 160.0
+                && cy <= 575.0
+                && !Self::is_excluded_apple_box(&b.text)
+                && keywords.iter().any(|k| b.text.contains(k))
         })?;
-        // Reject explicitly empty apple row (`持有数 0` / `0个` on same horizontal band).
+        // Reject explicitly empty apple row (`0持有` / `持有数 0` / `0个` on same horizontal band).
         let row_empty = boxes.iter().any(|b| {
-            (b.cy() - apple_box.cy()).abs() <= 45.0 && {
-                let t = b.text.replace(' ', "");
-                t == "0" || t == "0个" || t.ends_with("持有数0") || t.ends_with("持有数0个")
-            }
+            (b.cy() - apple_box.cy()).abs() <= 45.0 && Self::is_zero_count_text(&b.text)
         });
         if row_empty { None } else { Some(apple_box) }
     }
@@ -487,7 +555,7 @@ impl ApRecoveryOp {
             })
     }
 
-    /// Execute one tick while on `Screen::ApEmpty` (or its confirmation modal).
+    /// Execute one tick while on `Screen::ApEmpty` (or its confirmation / exchange sub-modal).
     pub fn step(
         &mut self,
         boxes: &[OcrBox],
@@ -506,13 +574,38 @@ impl ApRecoveryOp {
             };
         }
 
-        // If confirmation dialog ("要使用...恢复AP吗" + "决定") is already visible, confirm it.
         let full_text: String = boxes.iter().map(|b| b.text.trim()).collect();
-        let has_confirm_prompt = full_text.contains("使用")
+
+        // Escape the Bronze Sapling crafting sub-modal if it was accidentally opened.
+        if Self::is_sapling_exchange_modal(&full_text) {
+            let tap = Self::find_cancel_button(boxes).unwrap_or((455, 588));
+            if let Err(reason) = self.guard.record_retry("ap_close_exchange") {
+                return OperationRoundResult::Fail { reason };
+            }
+            if !dry_run {
+                if let Err(err) = device.tap(tap.0, tap.1) {
+                    return OperationRoundResult::Fail {
+                        reason: format!("device_error:{err}"),
+                    };
+                }
+            }
+            self.stage = ApRecoveryStage::SelectApple;
+            self.guard.trigger_cooldown();
+            return OperationRoundResult::Retry {
+                wait_ms: 450,
+                tap: Some(tap),
+                detail: "ap_close_sapling_exchange".to_string(),
+            };
+        }
+
+        // If confirmation dialog ("要使用...回复行动力吗" + "决定") is visible, confirm it.
+        let confirm_btn = Self::find_confirm_button(boxes);
+        let has_confirm_prompt = (full_text.contains("使用") || full_text.contains("消耗"))
             && (full_text.contains("恢复") || full_text.contains("回复"))
-            && full_text.contains("决定");
-        if self.stage == ApRecoveryStage::ConfirmUse || has_confirm_prompt {
-            let tap = Self::find_confirm_button(boxes).unwrap_or((835, 560));
+            && (full_text.contains("决定") || confirm_btn.is_some());
+        if has_confirm_prompt || (self.stage == ApRecoveryStage::ConfirmUse && confirm_btn.is_some())
+        {
+            let tap = confirm_btn.unwrap_or((835, 560));
             if let Err(reason) = self.guard.record_retry("ap_confirm") {
                 return OperationRoundResult::Fail { reason };
             }
@@ -529,6 +622,41 @@ impl ApRecoveryOp {
                 status: "ap_refilled",
                 tap: Some(tap),
                 detail: format!("ap_refill_confirm total_apples={}", self.apples_used),
+            };
+        }
+        // Previous tap did not open the confirmation dialog -> drop back to selection.
+        if self.stage == ApRecoveryStage::ConfirmUse {
+            self.stage = ApRecoveryStage::SelectApple;
+        }
+
+        // For PreferSmall (青→铜→银→金), FGO CN places 黄金果实/白银果实 at the top and
+        // 赤铜果实/青铜果实 below the fold. Scroll down once first before falling back to Silver/Gold.
+        let sees_blue_row = boxes.iter().any(|b| {
+            let cy = b.cy();
+            cy >= 160.0
+                && cy <= 575.0
+                && !Self::is_excluded_apple_box(&b.text)
+                && ApplePolicy::BLUE_KEYWORDS.iter().any(|k| b.text.contains(k))
+        });
+        if self.policy == ApplePolicy::PreferSmall && !self.scrolled_bottom && !sees_blue_row {
+            if let Err(_) = self.guard.record_retry("ap_scroll") {
+                return OperationRoundResult::Fail {
+                    reason: "ap_empty_no_apple".to_string(),
+                };
+            }
+            if !dry_run {
+                if let Err(err) = device.swipe(640, 500, 640, 220, 300) {
+                    return OperationRoundResult::Fail {
+                        reason: format!("device_error:{err}"),
+                    };
+                }
+            }
+            self.scrolled_bottom = true;
+            self.guard.trigger_cooldown();
+            return OperationRoundResult::Retry {
+                wait_ms: 450,
+                tap: None,
+                detail: "ap_scroll_for_small_apple".to_string(),
             };
         }
 
@@ -559,24 +687,37 @@ impl ApRecoveryOp {
             }
         }
 
-        // Preferred apple not visible yet: scroll down once inside the AP modal, up to retry limit.
+        // Preferred apple not visible yet: scroll down (or back up if PreferSmall already checked bottom).
         if let Err(_) = self.guard.record_retry("ap_scroll") {
             return OperationRoundResult::Fail {
                 reason: "ap_empty_no_apple".to_string(),
             };
         }
+        let scroll_up = self.scrolled_bottom && self.policy == ApplePolicy::PreferSmall;
         if !dry_run {
-            if let Err(err) = device.swipe(640, 520, 640, 260, 280) {
+            let res = if scroll_up {
+                device.swipe(640, 240, 640, 520, 300)
+            } else {
+                device.swipe(640, 500, 640, 220, 300)
+            };
+            if let Err(err) = res {
                 return OperationRoundResult::Fail {
                     reason: format!("device_error:{err}"),
                 };
             }
         }
+        if !scroll_up {
+            self.scrolled_bottom = true;
+        }
         self.guard.trigger_cooldown();
         OperationRoundResult::Retry {
             wait_ms: 450,
             tap: None,
-            detail: "ap_scroll_for_apple".to_string(),
+            detail: if scroll_up {
+                "ap_scroll_up_for_apple".to_string()
+            } else {
+                "ap_scroll_for_apple".to_string()
+            },
         }
     }
 }
@@ -689,11 +830,11 @@ mod tests {
 
         let mut op = ApRecoveryOp::new(ApplePolicy::PreferSmall);
         let ap_list = vec![
-            ob("AP回复", 540.0, 80.0, 720.0, 120.0),
-            ob("青铜树苗", 460.0, 240.0, 620.0, 280.0),
-            ob("持有数 0", 780.0, 245.0, 900.0, 275.0),
+            ob("行动力回复", 540.0, 80.0, 720.0, 120.0),
+            ob("青铜果实", 460.0, 240.0, 620.0, 280.0),
+            ob("0 持有", 780.0, 245.0, 900.0, 275.0),
             ob("白银果实", 460.0, 380.0, 620.0, 420.0),
-            ob("持有数 42", 780.0, 385.0, 900.0, 415.0),
+            ob("42 持有", 780.0, 385.0, 900.0, 415.0),
         ];
         // Blue has 0 -> must skip Blue and tap Silver at (540, 400).
         let r1 = op.step(&ap_list, false, &mut dev);
@@ -711,7 +852,7 @@ mod tests {
 
         // Confirmation modal -> tap "决定"
         let confirm = vec![
-            ob("要使用白银果实恢复AP吗？", 400.0, 260.0, 880.0, 310.0),
+            ob("要使用白银果实回复行动力吗？", 400.0, 260.0, 880.0, 310.0),
             ob("取消", 360.0, 530.0, 500.0, 580.0),
             ob("决定", 780.0, 530.0, 920.0, 580.0),
         ];
@@ -725,6 +866,81 @@ mod tests {
             }
         ));
         assert_eq!(op.apples_used(), 1);
+    }
+
+    #[test]
+    fn ap_recovery_op_rejects_sapling_exchange_and_scrolls_for_blue_apple() {
+        let mut op = ApRecoveryOp::new(ApplePolicy::PreferSmall);
+        let mut dev = DummyDevice::new();
+
+        // 1. Live bug regression: if the Bronze Sapling exchange sub-modal is open, tap "取消".
+        let exchange_modal = vec![
+            ob("青铜果实", 480.0, 200.0, 580.0, 235.0),
+            ob("兑换【回复40点行动力的果实】", 480.0, 240.0, 760.0, 265.0),
+            ob("需要 青铜树苗", 340.0, 360.0, 500.0, 390.0),
+            ob("交换 青铜果实", 340.0, 460.0, 500.0, 490.0),
+            ob("行动力不足。", 560.0, 505.0, 700.0, 535.0),
+            ob("取消", 400.0, 565.0, 510.0, 610.0),
+            ob("交换", 720.0, 565.0, 830.0, 610.0),
+        ];
+        let r_esc = op.step(&exchange_modal, false, &mut dev);
+        assert!(matches!(
+            r_esc,
+            OperationRoundResult::Retry {
+                tap: Some((455, 588)),
+                ref detail,
+                ..
+            } if detail == "ap_close_sapling_exchange"
+        ));
+        assert!(matches!(
+            op.step(&exchange_modal, false, &mut dev),
+            OperationRoundResult::Wait { .. }
+        ));
+
+        // 2. Top page of 行动力回复: Gold + Silver + bottom-right 兑换青铜树苗 button.
+        //    PreferSmall MUST scroll down first (never tap 兑换青铜树苗, never eat Silver yet).
+        let top_page = vec![
+            ob("行动力回复", 560.0, 125.0, 720.0, 160.0),
+            ob("黄金果实", 460.0, 260.0, 600.0, 295.0),
+            ob("199 持有", 760.0, 260.0, 880.0, 295.0),
+            ob("白银果实", 460.0, 415.0, 600.0, 450.0),
+            ob("21 持有", 760.0, 415.0, 880.0, 450.0),
+            ob("关闭", 560.0, 585.0, 700.0, 625.0),
+            ob("兑换青铜树苗", 815.0, 585.0, 960.0, 625.0),
+        ];
+        let r_scroll = op.step(&top_page, false, &mut dev);
+        assert!(matches!(
+            r_scroll,
+            OperationRoundResult::Retry {
+                tap: None,
+                ref detail,
+                ..
+            } if detail == "ap_scroll_for_small_apple"
+        ));
+        assert_eq!(dev.swipes, 1);
+        assert!(matches!(
+            op.step(&top_page, false, &mut dev),
+            OperationRoundResult::Wait { .. }
+        ));
+
+        // 3. After scrolling down, 青铜果实 (2 持有) is visible -> tap it!
+        let bottom_page = vec![
+            ob("行动力回复", 560.0, 125.0, 720.0, 160.0),
+            ob("赤铜果实", 460.0, 260.0, 600.0, 295.0),
+            ob("0 持有", 760.0, 260.0, 880.0, 295.0),
+            ob("青铜果实", 460.0, 415.0, 600.0, 450.0),
+            ob("2 持有", 760.0, 415.0, 880.0, 450.0),
+            ob("兑换青铜树苗", 815.0, 585.0, 960.0, 625.0),
+        ];
+        let r_pick = op.step(&bottom_page, false, &mut dev);
+        assert!(matches!(
+            r_pick,
+            OperationRoundResult::Retry {
+                tap: Some((530, 433)),
+                ref detail,
+                ..
+            } if detail.contains("青铜果实")
+        ));
     }
 
     #[test]

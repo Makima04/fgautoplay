@@ -7,7 +7,7 @@
 - `rust/crates/fgo-detect`: Pure-graphic/pixel detectors (`ATTACK`, 5-card `cardstrip`, map `NEXT` icons, Break bars, enemy NP pips, Buff icons, skill border/interior + ready-snapshot diff).
 - `rust/crates/fgo-battle`: 447 CN servants exact DB (`skill_effects.rs` as single source of truth; `servants_data.rs` delegates to it), battle solver (`turn/`), offline multi-turn simulator (`sim_env.rs`), and forward lookahead planner (`lookahead/`).
 - `rust/crates/fgo-scene`: Explicit FSM (`fsm.rs`), single-pass Vision OCR screen classifier (`ocr_screen.rs`), `SceneRunner` (`loop_runner/`), Support/Formation/Roster OCR, Auto-Raise (`auto_raise.rs`), and manual battle recorder/analyzer (`battle_recorder/`).
-- `rust/crates/fgo-gui`: `eframe`/`egui` native macOS desktop UI (`FGA`, design system in `docs/design/gui-design-system.md`).
+- `rust/crates/fgo-gpui`: `gpui` zero-copy Metal native macOS desktop UI (`FGA`, design system in `docs/design/gui-design-system.md`).
 
 ### Key Directories
 - `assets/cn/`: CN visual templates (cards, classes, CEs, servant faces).
@@ -29,7 +29,7 @@
 ```bash
 cd /Users/makima/program/fgo_autoplay/rust
 cargo test --workspace
-cargo run --release -p fgo-gui
+cargo run --release -p fgo-gpui
 ```
 - Runtime logs: `logs/latest.log`
 - Unknown-screen dumps: `logs/last_unknown.png`

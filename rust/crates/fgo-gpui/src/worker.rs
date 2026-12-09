@@ -1,0 +1,839 @@
+//! Background Scrcpy preview, automation, manual recording & offline replay workers.
+//!
+//! Zero-polling architecture:
+//! - VideoToolbox decodes directly into IOSurface `CVPixelBuffer` (`420f`).
+//! - `ScrcpyFrameStream::set_on_frame` coalesces notifications via an `AtomicBool` and wakes
+//!   the GPUI foreground async loop over `async_channel::Sender<AppEvent>`.
+//! - When idle or away from Dashboard, zero timers spin and CPU/GPU usage stays minimal.
+
+use std::collections::VecDeque;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, mpsc};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use async_channel::Sender;
+use fgo_detect::{Detect, SCREEN_PRIORITY};
+use fgo_device::{AdbDevice, DeviceIo, ScrcpyDevice, ScrcpyFrameStream};
+use fgo_scene::{
+    AutoRaiseConfig, AutoRaiseOp, AutoRaiseStage, CeTemplateBank, EnhanceDb, LiveRecorderEvent,
+    LiveRecordingConfig, OcrRoiConfig, OperationRoundResult, PipelineConfig, PipelineRunner,
+    QuestNavMode, RecordedBattleSession, RegressionMeta, RosterCache, RunRecordStore, SceneConfig,
+    SceneRunner, SupportConfig, TickResult, export_regression_pack, ocr_image,
+    ocr_screen::classify_ocr_boxes_for_mode, reconstruct_and_analyze_session,
+    render_markdown_report, spawn_live_recorder,
+};
+
+const MAX_LATEST_LOG_BYTES: u64 = 5 * 1024 * 1024;
+
+#[derive(Debug, Clone)]
+pub struct AutoRaiseLiveState {
+    pub stage: AutoRaiseStage,
+    pub active_servant_label: String,
+    pub current_level: u8,
+    pub current_skills: [u8; 3],
+    pub pure_prisms_spent: u32,
+    pub reports: Vec<String>,
+    pub last_detail: String,
+}
+
+impl Default for AutoRaiseLiveState {
+    fn default() -> Self {
+        Self {
+            stage: AutoRaiseStage::LevelUp,
+            active_servant_label: String::new(),
+            current_level: 1,
+            current_skills: [1, 1, 1],
+            pure_prisms_spent: 0,
+            reports: Vec::new(),
+            last_detail: String::new(),
+        }
+    }
+}
+
+pub enum AppEvent {
+    /// A new video frame was published into the attached `ScrcpyFrameStream`.
+    FrameReady,
+    /// Idle preview connected via Scrcpy.
+    PreviewConnected {
+        stream: ScrcpyFrameStream,
+        transport: String,
+    },
+    /// Idle preview failed or disconnected.
+    PreviewError(String),
+    PreviewDisconnected,
+    /// Active automation or recording worker attached a Scrcpy live stream.
+    WorkerStream {
+        stream: ScrcpyFrameStream,
+        transport: String,
+    },
+    Transport(String),
+    Tick(TickResult),
+    AutoRaiseUpdate(AutoRaiseLiveState),
+    /// Manual recording live counters update.
+    RecorderProgress {
+        taps: usize,
+        keyframes: usize,
+        touch_device: Option<String>,
+    },
+    /// Manual recording stopped (optionally with a saved session directory).
+    RecorderStopped {
+        session_dir: Option<PathBuf>,
+        reason: String,
+        taps: usize,
+        keyframes: usize,
+    },
+    /// Offline replay analysis finished.
+    ReplayAnalyzed(Result<(PathBuf, RecordedBattleSession, String), String>),
+    Log(String),
+    WorkerStopped(String),
+}
+
+pub struct IdlePreviewHandle {
+    pub cancel: Arc<AtomicBool>,
+    pub join: Option<thread::JoinHandle<()>>,
+    pub tap_tx: mpsc::Sender<(i32, i32)>,
+}
+
+impl IdlePreviewHandle {
+    pub fn cancel_and_take_join(&mut self) -> Option<thread::JoinHandle<()>> {
+        self.cancel.store(false, Ordering::SeqCst);
+        self.join.take()
+    }
+}
+
+fn open_rotating_log(root: &Path) -> (PathBuf, PathBuf, Option<fs::File>) {
+    let log_dir = root.join("logs");
+    let _ = fs::create_dir_all(&log_dir);
+    let log_path = log_dir.join("latest.log");
+    if fs::metadata(&log_path).is_ok_and(|m| m.len() >= MAX_LATEST_LOG_BYTES) {
+        let prev_path = log_dir.join("latest.prev.log");
+        let _ = fs::rename(&log_path, &prev_path);
+    }
+    let file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_path)
+        .ok();
+    (log_dir, log_path, file)
+}
+
+fn emit_log(log_file: &mut Option<fs::File>, tx: &Sender<AppEvent>, msg: String) {
+    if let Some(f) = log_file.as_mut() {
+        let _ = writeln!(f, "{msg}");
+    }
+    let _ = tx.try_send(AppEvent::Log(msg));
+}
+
+fn connect_device_with_fallback(
+    serial: &str,
+    use_scrcpy: bool,
+    root: &Path,
+    emit_live_stream: bool,
+    tx: &Sender<AppEvent>,
+    log_file: &mut Option<fs::File>,
+) -> Option<Box<dyn DeviceIo>> {
+    if use_scrcpy {
+        let mut sc = ScrcpyDevice::new(serial, Some(root));
+        match sc.connect() {
+            Ok(()) => {
+                let label = sc.transport_label();
+                if emit_live_stream {
+                    let _ = tx.try_send(AppEvent::WorkerStream {
+                        stream: sc.frame_stream(),
+                        transport: label.clone(),
+                    });
+                } else {
+                    let _ = tx.try_send(AppEvent::Transport(label.clone()));
+                }
+                emit_log(
+                    log_file,
+                    tx,
+                    format!("[{label}] 高速视频流与控制通道已连接 ({serial})"),
+                );
+                return Some(Box::new(sc));
+            }
+            Err(e) => {
+                emit_log(
+                    log_file,
+                    tx,
+                    format!("[SCRCPY] 启动失败 ({e})，自动回退 ADB 模式"),
+                );
+                let mut adb = AdbDevice::new(serial, Some(root));
+                if let Err(ae) = adb.connect() {
+                    emit_log(log_file, tx, format!("[ADB] 连接失败 ({serial}): {ae}"));
+                    return None;
+                }
+                let _ = tx.try_send(AppEvent::Transport("ADB(回退)".into()));
+                emit_log(log_file, tx, format!("[ADB] 已连接 {serial}"));
+                return Some(Box::new(adb));
+            }
+        }
+    }
+
+    let mut adb = AdbDevice::new(serial, Some(root));
+    if let Err(e) = adb.connect() {
+        emit_log(log_file, tx, format!("[ADB] 连接失败 ({serial}): {e}"));
+        return None;
+    }
+    let _ = tx.try_send(AppEvent::Transport("ADB".into()));
+    emit_log(log_file, tx, format!("[ADB] 已连接 {serial}"));
+    Some(Box::new(adb))
+}
+
+/// Spawn the background idle Scrcpy live preview thread (with tap passthrough).
+pub fn spawn_idle_preview(
+    serial: String,
+    use_scrcpy: bool,
+    root: PathBuf,
+    tx: Sender<AppEvent>,
+) -> IdlePreviewHandle {
+    let cancel = Arc::new(AtomicBool::new(true));
+    let cancel_bg = Arc::clone(&cancel);
+    let (tap_tx, tap_rx) = mpsc::channel::<(i32, i32)>();
+    let serial_bg = serial.clone();
+
+    let join = thread::spawn(move || {
+        if !use_scrcpy {
+            let _ = tx.try_send(AppEvent::PreviewError(
+                "已关闭 Scrcpy，零拷贝实时预览仅在 Scrcpy 模式下启用".into(),
+            ));
+            return;
+        }
+        let mut sc = ScrcpyDevice::new(&serial_bg, Some(&root));
+        match sc.connect() {
+            Ok(()) => {
+                let stream = sc.frame_stream();
+                let transport = sc.transport_label();
+                let _ = tx.try_send(AppEvent::PreviewConnected {
+                    stream: stream.clone(),
+                    transport,
+                });
+                while cancel_bg.load(Ordering::SeqCst) && stream.is_running() {
+                    while let Ok((lx, ly)) = tap_rx.try_recv() {
+                        let _ = sc.tap(lx, ly);
+                    }
+                    thread::sleep(Duration::from_millis(30));
+                }
+                drop(sc);
+                if cancel_bg.load(Ordering::SeqCst) {
+                    let _ = tx.try_send(AppEvent::PreviewDisconnected);
+                }
+            }
+            Err(err) => {
+                if cancel_bg.load(Ordering::SeqCst) {
+                    let _ = tx.try_send(AppEvent::PreviewError(format!("{err}")));
+                }
+            }
+        }
+    });
+
+    IdlePreviewHandle {
+        cancel,
+        join: Some(join),
+        tap_tx,
+    }
+}
+
+/// Spawn the main automation worker (MainStory / ChaldeaGate / FreeFarm / Pipeline / single-shot).
+#[allow(clippy::too_many_arguments)]
+pub fn spawn_scene_worker(
+    prev_preview_join: Option<thread::JoinHandle<()>>,
+    serial: String,
+    use_scrcpy: bool,
+    root: PathBuf,
+    assets: PathBuf,
+    mut scene_cfg: SceneConfig,
+    mut support_cfg: SupportConfig,
+    ocr_rois: OcrRoiConfig,
+    single_shot: bool,
+    pipeline_cfg: Option<PipelineConfig>,
+    tx: Sender<AppEvent>,
+) -> Arc<AtomicBool> {
+    if single_shot {
+        scene_cfg.dry_run = true;
+    }
+    let farm_support_log = if scene_cfg.nav_mode == QuestNavMode::FreeFarm {
+        scene_cfg.repeat_quest = true;
+        if !scene_cfg.farm_support_servant.trim().is_empty() {
+            support_cfg = support_cfg.with_farm_override(&scene_cfg.farm_support_servant);
+            Some(format!(
+                "[FARM] 目标关卡='{}' | 指定助战='{}' -> 匹配={:?} 职阶页签='{}'",
+                if scene_cfg.farm_quest_keyword.trim().is_empty() {
+                    "<首张关卡>"
+                } else {
+                    scene_cfg.farm_quest_keyword.trim()
+                },
+                scene_cfg.farm_support_servant.trim(),
+                support_cfg.servant_names,
+                support_cfg.class_filter
+            ))
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    let running = Arc::new(AtomicBool::new(true));
+    let running_bg = Arc::clone(&running);
+
+    thread::spawn(move || {
+        if let Some(j) = prev_preview_join {
+            let _ = j.join();
+        }
+        let (log_dir, log_path, mut log_file) = open_rotating_log(&root);
+        if let Some(f) = &mut log_file {
+            let _ = writeln!(
+                f,
+                "\n=== NEW GPUI RUN (serial={serial}, scrcpy={use_scrcpy}, dry_run={}, mode={:?}) ===",
+                scene_cfg.dry_run, scene_cfg.nav_mode
+            );
+        }
+        if let Some(msg) = farm_support_log {
+            emit_log(&mut log_file, &tx, msg);
+        }
+        emit_log(
+            &mut log_file,
+            &tx,
+            format!("[LOG] 诊断日志写入 {}", log_path.display()),
+        );
+
+        let detect = Detect::from_dir(&assets);
+        emit_log(
+            &mut log_file,
+            &tx,
+            format!("[DETECT] 已加载模板 {} 个", detect.template_count()),
+        );
+
+        let Some(mut device) = connect_device_with_fallback(
+            &serial,
+            use_scrcpy,
+            &root,
+            !single_shot,
+            &tx,
+            &mut log_file,
+        ) else {
+            running_bg.store(false, Ordering::SeqCst);
+            let _ = tx.try_send(AppEvent::WorkerStopped("连接失败".into()));
+            return;
+        };
+
+        let mut runner = SceneRunner::new(detect, scene_cfg.clone(), support_cfg)
+            .with_ocr_rois(ocr_rois)
+            .with_quest_intel_path(root.join("config").join("quests.json"))
+            .with_roster_path(root.join("config").join("roster.json"))
+            .with_calibration_path(root.join("config").join("battle_calibration.json"))
+            .with_ce_templates_dir(&assets.join("ce"))
+            .with_static_quests_dir(&root.join("data").join("quests").join("main"))
+            .with_story_progress(
+                &root.join("data").join("quests").join("main"),
+                root.join("config").join("story_progress.json"),
+            );
+
+        let active_account = runner.active_account().to_string();
+        let records_path = root.join("config").join("run_records.json");
+        let mut pipeline_runner = pipeline_cfg.map(|pcfg| {
+            let store = RunRecordStore::load(&records_path);
+            emit_log(
+                &mut log_file,
+                &tx,
+                format!(
+                    "[PIPELINE] 启动一条龙任务队列 (账号={active_account}, 启用={}项)",
+                    pcfg.enabled_count()
+                ),
+            );
+            PipelineRunner::new(pcfg, active_account.clone(), store, Some(records_path))
+        });
+
+        let mut stop_reason = "手动停止".to_string();
+        let mut recent_logs: VecDeque<String> = VecDeque::with_capacity(24);
+
+        while running_bg.load(Ordering::SeqCst) {
+            let (tick, frame, pipe_done) = if let Some(pr) = pipeline_runner.as_mut() {
+                pr.tick(&mut runner, device.as_mut())
+            } else {
+                let (t, f) = runner.tick(device.as_mut());
+                (t, f, None)
+            };
+
+            let detail_suffix = if tick.detail.is_empty() {
+                String::new()
+            } else {
+                format!(" | {}", tick.detail)
+            };
+            let log_line = format!(
+                "[T{:03}] [{:<12}] {:<14} act={:<14} tap={:?} turn={} {:.0}ms{}{}",
+                tick.n,
+                tick.state,
+                tick.screen.as_str(),
+                tick.act,
+                tick.tap,
+                tick.battle_turn,
+                tick.elapsed_ms,
+                tick.stop
+                    .as_deref()
+                    .map(|r| format!(" stop={r}"))
+                    .unwrap_or_default(),
+                detail_suffix
+            );
+            if recent_logs.len() >= 20 {
+                recent_logs.pop_front();
+            }
+            recent_logs.push_back(log_line.clone());
+            emit_log(&mut log_file, &tx, log_line);
+
+            let stopped = tick.stop.clone();
+            if stopped.as_deref() == Some("unknown_limit") {
+                if let Some(image) = frame {
+                    let dump = log_dir.join("last_unknown.png");
+                    let _ = image.save(&dump);
+                    let boxes = ocr_image(&image);
+                    let hit = classify_ocr_boxes_for_mode(
+                        &boxes,
+                        SCREEN_PRIORITY,
+                        scene_cfg.nav_mode,
+                    );
+                    let meta = RegressionMeta::from_live(
+                        active_account.clone(),
+                        tick.state.clone(),
+                        tick.screen,
+                        hit.as_ref(),
+                        tick.act.clone(),
+                        tick.detail.clone(),
+                        stopped.clone(),
+                        recent_logs.iter().cloned().collect(),
+                    );
+                    let pack_root = root.join("artifacts").join("regression");
+                    if let Ok(dir) = export_regression_pack(&pack_root, &image, &boxes, &meta) {
+                        emit_log(
+                            &mut log_file,
+                            &tx,
+                            format!("[DIAG] 已导出回归样本包: {}", dir.display()),
+                        );
+                    }
+                }
+            }
+
+            let _ = tx.try_send(AppEvent::Tick(tick));
+
+            if let Some(summary) = pipe_done {
+                emit_log(
+                    &mut log_file,
+                    &tx,
+                    format!("[PIPELINE] {}", summary.compact_report()),
+                );
+                stop_reason = if summary.failed_tasks.is_empty() {
+                    "一条龙完成".into()
+                } else {
+                    summary.failed_tasks[0].1.clone()
+                };
+                break;
+            }
+            if single_shot {
+                stop_reason = "单帧完成".into();
+                break;
+            }
+            if let Some(reason) = stopped {
+                stop_reason = match reason.as_str() {
+                    "chaldea_gate_done" => "迦勒底之门清本完成".into(),
+                    "farm_runs_completed" => "指定周回完成".into(),
+                    _ => reason,
+                };
+                break;
+            }
+            thread::sleep(Duration::from_millis(scene_cfg.interval_ms));
+        }
+
+        running_bg.store(false, Ordering::SeqCst);
+        let _ = tx.try_send(AppEvent::WorkerStopped(stop_reason));
+    });
+
+    running
+}
+
+/// Spawn the Auto-Raise background worker.
+#[allow(clippy::too_many_arguments)]
+pub fn spawn_auto_raise_worker(
+    prev_preview_join: Option<thread::JoinHandle<()>>,
+    serial: String,
+    use_scrcpy: bool,
+    dry_run: bool,
+    root: PathBuf,
+    assets: PathBuf,
+    cfg: AutoRaiseConfig,
+    db: EnhanceDb,
+    tx: Sender<AppEvent>,
+) -> Arc<AtomicBool> {
+    let running = Arc::new(AtomicBool::new(true));
+    let running_bg = Arc::clone(&running);
+
+    thread::spawn(move || {
+        if let Some(j) = prev_preview_join {
+            let _ = j.join();
+        }
+        let (_log_dir, _log_path, mut log_file) = open_rotating_log(&root);
+        emit_log(
+            &mut log_file,
+            &tx,
+            format!(
+                "[AUTO_RAISE] 启动自动养成 ({}): target_lv={}, skills={:?}, pure_prism={}",
+                cfg.mode_label(),
+                cfg.target_level,
+                cfg.target_skills,
+                cfg.auto_buy_pure_prism
+            ),
+        );
+
+        let Some(mut device) =
+            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &tx, &mut log_file)
+        else {
+            running_bg.store(false, Ordering::SeqCst);
+            let _ = tx.try_send(AppEvent::WorkerStopped("连接失败".into()));
+            return;
+        };
+
+        let dex_faces_dir = root.join("config").join("dex_faces");
+        let mut op = AutoRaiseOp::new(cfg, db).with_face_dirs(Some(dex_faces_dir), Some(assets));
+        let mut stop_reason = "手动停止".to_string();
+        let mut step_n = 0u32;
+
+        while running_bg.load(Ordering::SeqCst) {
+            step_n += 1;
+            let frame = match device.screenshot() {
+                Ok(img) => img,
+                Err(err) => {
+                    let msg = format!("截屏失败: {err}");
+                    emit_log(&mut log_file, &tx, format!("[ERROR] {msg}"));
+                    stop_reason = msg;
+                    break;
+                }
+            };
+            let boxes = if op.in_cooldown() {
+                Vec::new()
+            } else {
+                ocr_image(&frame)
+            };
+            let res = op.step(&frame, &boxes, dry_run, device.as_mut());
+
+            let (wait_ms, detail, finished_summary, completed) = match &res {
+                OperationRoundResult::Success { detail, .. } => {
+                    (0, detail.clone(), Some(detail.clone()), true)
+                }
+                OperationRoundResult::Retry { wait_ms, detail, .. } => {
+                    (*wait_ms, detail.clone(), None, false)
+                }
+                OperationRoundResult::Wait { wait_ms, detail } => {
+                    (*wait_ms, detail.clone(), None, false)
+                }
+                OperationRoundResult::Fail { reason } => {
+                    (0, reason.clone(), Some(reason.clone()), false)
+                }
+            };
+
+            let q_tag = if op.queue_len() > 0 {
+                format!(
+                    "({}/{}) {}",
+                    (op.queue_index() + 1).min(op.queue_len()),
+                    op.queue_len(),
+                    op.active_servant_name()
+                )
+            } else {
+                "当前从者".to_string()
+            };
+            emit_log(
+                &mut log_file,
+                &tx,
+                format!(
+                    "[AR{:03}] [{}] {} Lv.{} S{}-{}-{} 白方块={} | {}",
+                    step_n,
+                    op.stage().label(),
+                    q_tag,
+                    op.current_level(),
+                    op.current_skills()[0],
+                    op.current_skills()[1],
+                    op.current_skills()[2],
+                    op.pure_prisms_spent(),
+                    detail
+                ),
+            );
+            let _ = tx.try_send(AppEvent::AutoRaiseUpdate(AutoRaiseLiveState {
+                stage: op.stage(),
+                active_servant_label: q_tag,
+                current_level: op.current_level(),
+                current_skills: op.current_skills(),
+                pure_prisms_spent: op.pure_prisms_spent(),
+                reports: op.reports().iter().map(|r| r.compact_cn()).collect(),
+                last_detail: detail,
+            }));
+
+            if let Some(summary) = finished_summary {
+                stop_reason = if completed {
+                    "自动养成完成".to_string()
+                } else {
+                    summary
+                };
+                break;
+            }
+            thread::sleep(Duration::from_millis(wait_ms.max(250)));
+        }
+
+        running_bg.store(false, Ordering::SeqCst);
+        let _ = tx.try_send(AppEvent::WorkerStopped(stop_reason));
+    });
+
+    running
+}
+
+/// Spawn manual battle live recorder (`录制手打`) bridging `LiveRecorderEvent` -> `AppEvent`.
+pub fn spawn_manual_recorder(
+    prev_preview_join: Option<thread::JoinHandle<()>>,
+    cfg: LiveRecordingConfig,
+    tx: Sender<AppEvent>,
+) -> Arc<AtomicBool> {
+    let cancel = Arc::new(AtomicBool::new(true));
+    let cancel_bg = Arc::clone(&cancel);
+
+    thread::spawn(move || {
+        if let Some(j) = prev_preview_join {
+            let _ = j.join();
+        }
+        let (rec_flag, rec_rx) = spawn_live_recorder(cfg);
+        let mut last_transport = "SCRCPY · 录制".to_string();
+        let mut taps = 0usize;
+        let mut keyframes = 0usize;
+
+        // Forward cancel signal + events until recorder stops.
+        loop {
+            if !cancel_bg.load(Ordering::SeqCst) {
+                rec_flag.store(false, Ordering::SeqCst);
+            }
+            match rec_rx.recv_timeout(Duration::from_millis(80)) {
+                Ok(LiveRecorderEvent::Transport(t)) => {
+                    last_transport = t.clone();
+                    let _ = tx.try_send(AppEvent::Transport(t));
+                }
+                Ok(LiveRecorderEvent::LiveStream(stream)) => {
+                    let _ = tx.try_send(AppEvent::WorkerStream {
+                        stream,
+                        transport: last_transport.clone(),
+                    });
+                }
+                Ok(LiveRecorderEvent::TouchDevice(desc)) => {
+                    let _ = tx.try_send(AppEvent::RecorderProgress {
+                        taps,
+                        keyframes,
+                        touch_device: Some(desc),
+                    });
+                }
+                Ok(LiveRecorderEvent::TapCaptured {
+                    total_taps,
+                    total_keyframes,
+                    ..
+                }) => {
+                    taps = total_taps;
+                    keyframes = total_keyframes;
+                    let _ = tx.try_send(AppEvent::RecorderProgress {
+                        taps,
+                        keyframes,
+                        touch_device: None,
+                    });
+                }
+                Ok(LiveRecorderEvent::KeyframeCaptured { total_keyframes, .. }) => {
+                    keyframes = total_keyframes;
+                    let _ = tx.try_send(AppEvent::RecorderProgress {
+                        taps,
+                        keyframes,
+                        touch_device: None,
+                    });
+                }
+                Ok(LiveRecorderEvent::Log(msg)) => {
+                    let _ = tx.try_send(AppEvent::Log(msg));
+                }
+                Ok(LiveRecorderEvent::Stopped {
+                    session_dir,
+                    reason,
+                    tap_count,
+                    keyframe_count,
+                }) => {
+                    cancel_bg.store(false, Ordering::SeqCst);
+                    let _ = tx.try_send(AppEvent::RecorderStopped {
+                        session_dir,
+                        reason,
+                        taps: tap_count,
+                        keyframes: keyframe_count,
+                    });
+                    break;
+                }
+                Ok(LiveRecorderEvent::RawFrame(_)) => {}
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+                Err(mpsc::RecvTimeoutError::Disconnected) => {
+                    cancel_bg.store(false, Ordering::SeqCst);
+                    let _ = tx.try_send(AppEvent::RecorderStopped {
+                        session_dir: None,
+                        reason: "录制线程已结束".into(),
+                        taps,
+                        keyframes,
+                    });
+                    break;
+                }
+            }
+        }
+    });
+
+    cancel
+}
+
+/// Spawn offline Human-vs-AI battle replay analysis in a background thread.
+pub fn spawn_replay_analyzer(
+    session_dir: PathBuf,
+    assets: PathBuf,
+    ocr_rois: OcrRoiConfig,
+    roster: RosterCache,
+    run_mcts: bool,
+    tx: Sender<AppEvent>,
+) {
+    thread::spawn(move || {
+        let detect = Detect::from_dir(&assets);
+        let ce_bank = CeTemplateBank::load(&assets.join("ce"));
+        let res = reconstruct_and_analyze_session(
+            &session_dir,
+            &detect,
+            &ocr_rois,
+            Some(&ce_bank),
+            Some(&roster),
+            run_mcts,
+        )
+        .map(|(session, md)| {
+            let report = if md.is_empty() {
+                render_markdown_report(&session)
+            } else {
+                md
+            };
+            (session_dir, session, report)
+        })
+        .map_err(|e| format!("{e}"));
+        let _ = tx.try_send(AppEvent::ReplayAnalyzed(res));
+    });
+}
+
+/// Export a diagnostic regression pack from the current live `ScrcpyFrameStream` (lazy CPU readback).
+pub fn export_stream_regression_pack(
+    root: &Path,
+    stream: &ScrcpyFrameStream,
+    last_tick: Option<&TickResult>,
+    nav_mode: QuestNavMode,
+    recent_logs: Vec<String>,
+) -> Result<PathBuf, String> {
+    let (_, frame) = stream
+        .latest()
+        .ok_or_else(|| "当前尚无已解码画面".to_string())?;
+    let boxes = ocr_image(&frame);
+    let hit = classify_ocr_boxes_for_mode(&boxes, SCREEN_PRIORITY, nav_mode);
+    let (state, screen, act, detail, stop) = match last_tick {
+        Some(t) => (
+            t.state.clone(),
+            t.screen,
+            t.act.clone(),
+            t.detail.clone(),
+            t.stop.clone(),
+        ),
+        None => (
+            "ManualExport".to_string(),
+            hit.as_ref()
+                .map(|h| h.screen)
+                .unwrap_or(fgo_detect::Screen::Unknown),
+            "manual_export".to_string(),
+            String::new(),
+            None,
+        ),
+    };
+    let meta = RegressionMeta::from_live(
+        "default".to_string(),
+        state,
+        screen,
+        hit.as_ref(),
+        act,
+        detail,
+        stop,
+        recent_logs,
+    );
+    let pack_root = root.join("artifacts").join("regression");
+    export_regression_pack(&pack_root, &frame, &boxes, &meta).map_err(|e| format!("{e}"))
+}
+
+/// Open a local directory or file in macOS Finder.
+pub fn open_in_finder(path: &Path) {
+    let _ = fs::create_dir_all(path);
+    #[cfg(target_os = "macos")]
+    {
+        let _ = std::process::Command::new("open").arg(path).spawn();
+    }
+}
+
+/// Format a transport label compactly for the narrow bottom-left device chip.
+pub fn compact_transport_badge(transport: &str) -> String {
+    let trimmed = transport.trim();
+    if let Some(rest) = trimmed.strip_prefix("SCRCPY · ") {
+        rest.to_string()
+    } else if trimmed.starts_with("ADB") {
+        "ADB".to_string()
+    } else {
+        trimmed.to_string()
+    }
+}
+
+/// Helper to attach an event-driven coalesced frame wakeup callback onto `ScrcpyFrameStream`.
+pub fn bind_frame_wakeup(
+    stream: &ScrcpyFrameStream,
+    tx: Sender<AppEvent>,
+    frame_pending: Arc<AtomicBool>,
+    preview_visible: Arc<AtomicBool>,
+) {
+    stream.set_on_frame(move || {
+        if !preview_visible.load(Ordering::Relaxed) {
+            return;
+        }
+        if !frame_pending.swap(true, Ordering::AcqRel) {
+            let _ = tx.try_send(AppEvent::FrameReady);
+        }
+    });
+}
+
+/// Track live preview FPS over a 500ms sliding window.
+pub struct FpsMeter {
+    frames: u32,
+    window_start: Instant,
+    pub fps: f32,
+}
+
+impl Default for FpsMeter {
+    fn default() -> Self {
+        Self {
+            frames: 0,
+            window_start: Instant::now(),
+            fps: 0.0,
+        }
+    }
+}
+
+impl FpsMeter {
+    pub fn tick(&mut self) {
+        self.frames += 1;
+        let elapsed = self.window_start.elapsed().as_secs_f32();
+        if elapsed >= 0.5 {
+            self.fps = self.frames as f32 / elapsed;
+            self.frames = 0;
+            self.window_start = Instant::now();
+        }
+    }
+
+    pub fn reset(&mut self) {
+        self.frames = 0;
+        self.window_start = Instant::now();
+        self.fps = 0.0;
+    }
+}

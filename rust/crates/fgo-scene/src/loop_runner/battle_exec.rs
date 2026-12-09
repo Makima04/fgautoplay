@@ -196,6 +196,7 @@ impl SceneRunner {
         }
         if self.skills_done {
             if self.streak >= ATTACK_RETRY_AFTER {
+                self.cmd_settle.seed_transition(frame);
                 let pos = key_pos("ATTACK").unwrap();
                 device.tap(pos.0, pos.1)?;
                 return Ok(("attack".into(), Some(pos), None, "retry_attack".into()));
@@ -524,6 +525,7 @@ impl SceneRunner {
         self.pre_attack_hougu_ready = Some(pre_vision.is_hougu_ready());
 
         self.skills_done = true;
+        self.cmd_settle.seed_transition(frame);
         self.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
         let pos = key_pos("ATTACK").unwrap();
         device.tap(pos.0, pos.1)?;
@@ -578,10 +580,10 @@ impl SceneRunner {
         if self.streak < 4 && (card_diag.colors.contains(&-1) || card_diag.dense_slots < 5) {
             return Ok(("wait".into(), None, None, "card_flyout_wait".into()));
         }
-        // On live runs (`card_wait_ms > 0`), require visual ROI settlement via `SettleGate` during
-        // `peek_cards` before reading hand colors/crits and tapping `◀返回`, eliminating mid-flyout
-        // `col=[0,0,0,0,0]` dirty reads and swallowed back taps (`peek_cards_back_retry`).
-        if self.peeking_cards && self.config.card_wait_ms > 0 {
+        // On live runs (`card_wait_ms > 0`), require visual ROI settlement via `SettleGate` on BOTH
+        // `peek_cards` and real card selection before reading hand colors/crits, eliminating mid-flyout
+        // `col=[2,2,2,2,2] crit=[0,0,0,0,0]` dirty reads and swallowed taps.
+        if self.config.card_wait_ms > 0 {
             let color_sig = card_diag.colors.iter().fold(1u64, |acc, &c| {
                 acc.wrapping_mul(17).wrapping_add((c + 2) as u64)
             });

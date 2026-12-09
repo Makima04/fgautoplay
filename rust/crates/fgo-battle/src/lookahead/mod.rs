@@ -37,8 +37,8 @@ pub(crate) use self::action_space::{
 };
 use self::action_space::{
     Turn0Probe, canonical_por_key, defense_flags_count, has_cd_reduction_delta,
-    is_uncharged_np_buff_target, np_deficit_to_100, ready_np_count, state_fingerprint,
-    turn0_physics_probe,
+    is_uncharged_np_buff_target, np_deficit_to_100, post_drain_refill_ready,
+    pre_drain_charge_progress, ready_np_count, state_fingerprint, turn0_physics_probe,
 };
 #[cfg(test)]
 use self::rollout::rollout_best_first_turns;
@@ -82,6 +82,8 @@ pub struct LookaheadPolicy {
     path_cache: HashMap<u64, Vec<Vec<SkillAction>>>,
     /// Card-lock owner already activated earlier in the current turn (persists across `replan_skills`).
     active_card_lock_slot: Option<usize>,
+    /// Compact Top-3 Phase-2 card candidate diagnostic (`top=[813:2.0T/58%, ...]`).
+    last_card_eval_summary: String,
 }
 
 impl Default for LookaheadPolicy {
@@ -107,6 +109,7 @@ impl LookaheadPolicy {
             last_snapshot_summary: String::new(),
             path_cache: HashMap::new(),
             active_card_lock_slot: None,
+            last_card_eval_summary: String::new(),
         }
     }
 
@@ -374,10 +377,11 @@ impl LookaheadPolicy {
         keys: &str,
         initial_target: i32,
         seeds: usize,
-    ) -> f64 {
+    ) -> (f64, f64, f64) {
         let k = seeds.max(1).min(CRN_SEEDS.len());
         let mut total_seed_score = 0.0_f64;
         let mut clears = 0usize;
+        let mut total_turns = 0u32;
         let mut total_clear_nps = 0u32;
         let mut total_t0_progress = 0.0_f64;
         let init_wave = base_env.wave_idx;
@@ -412,6 +416,7 @@ impl LookaheadPolicy {
             while !env.is_cleared() && !env.is_defeated() && env.turn < self.max_rollout_turns {
                 step_one_turn(&mut env, true, self.auto_master_skill);
             }
+            total_turns = total_turns.saturating_add(env.turn);
             if env.is_cleared() {
                 clears += 1;
                 total_clear_nps = total_clear_nps
@@ -446,8 +451,10 @@ impl LookaheadPolicy {
         } else {
             0.0
         };
-        let t0_bonus = (total_t0_progress / (k as f64)) * 30.0;
-        total_seed_score / (k as f64) - np_penalty + t0_bonus
+        let avg_t0 = total_t0_progress / (k as f64);
+        let avg_turns = (total_turns as f64) / (k as f64);
+        let t0_bonus = avg_t0 * 30.0;
+        (total_seed_score / (k as f64) - np_penalty + t0_bonus, avg_turns, avg_t0)
     }
 }
 
@@ -626,12 +633,12 @@ impl LookaheadPolicy {
         cache_key: u64,
         t_start: Instant,
     ) -> (Vec<SkillAction>, MacroEval, Vec<MacroEval>) {
-        const MAX_DEPTH: usize = 8;
+        const MAX_DEPTH: usize = 10;
         const W_TERMINAL: usize = 3;
         const W_TURN0: usize = 2;
-        const W_STEPPING: usize = 2;
+        const W_STEPPING: usize = 3;
         const W_TOTAL: usize = W_TERMINAL + W_TURN0 + W_STEPPING;
-        const SEARCH_BUDGET_MS: f64 = 120.0;
+        const SEARCH_BUDGET_MS: f64 = 400.0;
 
         #[derive(Clone)]
         struct BeamNode {
@@ -640,6 +647,9 @@ impl LookaheadPolicy {
             eval: MacroEval,
             prev_comm: Option<(u8, SkillAction)>,
             probe: Turn0Probe,
+            pre_drain_charge_gain: i32,
+            post_drain_refill_ready: bool,
+            np_drained_step: bool,
             structural_step: bool,
             ready_np_delta: usize,
             np_deficit_reduced: i32,
@@ -680,6 +690,9 @@ impl LookaheadPolicy {
             eval: eval0.clone(),
             prev_comm: None,
             probe: probe0,
+            pre_drain_charge_gain: 0,
+            post_drain_refill_ready: false,
+            np_drained_step: false,
             structural_step: false,
             ready_np_delta: 0,
             np_deficit_reduced: 0,
@@ -726,6 +739,9 @@ impl LookaheadPolicy {
                         eval,
                         prev_comm,
                         probe,
+                        pre_drain_charge_gain: 0,
+                        post_drain_refill_ready: false,
+                        np_drained_step: false,
                         structural_step: false,
                         ready_np_delta: 0,
                         np_deficit_reduced: 0,
@@ -779,6 +795,9 @@ impl LookaheadPolicy {
                         por_key: (u8, SkillAction),
                         next_env: BattleSimEnv,
                         fp: u64,
+                        pre_drain_charge_gain: i32,
+                        post_drain_refill_ready: bool,
+                        np_drained_step: bool,
                         order_sens: bool,
                         ready_np_delta: usize,
                         np_deficit_reduced: i32,
@@ -804,6 +823,13 @@ impl LookaheadPolicy {
                         if visited_fps.contains(&fp) {
                             continue;
                         }
+                        let pre_drain_charge_gain = pre_drain_charge_progress(&parent.env, &next_env);
+                        let post_drain_refill_ready = post_drain_refill_ready(&parent.env, &next_env);
+                        let np_drained_step = (0..3).any(|i| {
+                            parent.env.party[i].id > 0
+                                && parent.env.party[i].id == next_env.party[i].id
+                                && next_env.party[i].np < parent.env.party[i].np
+                        });
                         let ready_np_delta = ready_np_count(&next_env).saturating_sub(parent_ready_np);
                         let np_deficit_reduced = (parent_np_def - np_deficit_to_100(&next_env)).max(0);
                         let defense_delta = defense_flags_count(&next_env).saturating_sub(parent_def_flags);
@@ -813,6 +839,9 @@ impl LookaheadPolicy {
                             por_key,
                             next_env,
                             fp,
+                            pre_drain_charge_gain,
+                            post_drain_refill_ready,
+                            np_drained_step,
                             order_sens,
                             ready_np_delta,
                             np_deficit_reduced,
@@ -932,6 +961,9 @@ impl LookaheadPolicy {
                             eval,
                             prev_comm: next_prev_comm,
                             probe,
+                            pre_drain_charge_gain: child.pre_drain_charge_gain,
+                            post_drain_refill_ready: child.post_drain_refill_ready,
+                            np_drained_step: child.np_drained_step,
                             structural_step: child.order_sens,
                             ready_np_delta: child.ready_np_delta,
                             np_deficit_reduced: child.np_deficit_reduced,
@@ -1005,11 +1037,56 @@ impl LookaheadPolicy {
                 }
 
                 // Bucket 3: Discrete Threshold / Non-Monotonic Stepping Stones
+                // Reserve 1 dedicated slot for pre-drain charging (preserving an unused >=100% refill
+                // while building NP toward an np_cost/drains_self_np skill) and 1 for post-drain nodes.
+                let mut stepping_taken = 0usize;
+                if let Some(best_pre_drain) = (0..next_layer.len())
+                    .filter(|&i| !picked[i] && next_layer[i].pre_drain_charge_gain > 0)
+                    .max_by(|&a, &b| {
+                        let na = &next_layer[a];
+                        let nb = &next_layer[b];
+                        na.pre_drain_charge_gain
+                            .cmp(&nb.pre_drain_charge_gain)
+                            .then_with(|| {
+                                na.eval
+                                    .score
+                                    .partial_cmp(&nb.eval.score)
+                                    .unwrap_or(Ordering::Equal)
+                            })
+                    })
+                {
+                    picked[best_pre_drain] = true;
+                    chosen_indices.push(best_pre_drain);
+                    stepping_taken += 1;
+                }
+                if stepping_taken < W_STEPPING {
+                    if let Some(best_drained) = (0..next_layer.len())
+                        .filter(|&i| !picked[i] && next_layer[i].np_drained_step)
+                        .max_by(|&a, &b| {
+                            next_layer[a]
+                                .post_drain_refill_ready
+                                .cmp(&next_layer[b].post_drain_refill_ready)
+                                .then_with(|| {
+                                    next_layer[a]
+                                        .eval
+                                        .score
+                                        .partial_cmp(&next_layer[b].eval.score)
+                                        .unwrap_or(Ordering::Equal)
+                                })
+                        })
+                    {
+                        picked[best_drained] = true;
+                        chosen_indices.push(best_drained);
+                        stepping_taken += 1;
+                    }
+                }
                 let mut by_stepping: Vec<usize> = (0..next_layer.len())
                     .filter(|&i| {
                         !picked[i] && {
                             let n = &next_layer[i];
-                            n.structural_step
+                            n.pre_drain_charge_gain > 0
+                                || n.np_drained_step
+                                || n.structural_step
                                 || n.ready_np_delta > 0
                                 || n.np_deficit_reduced > 0
                                 || n.defense_delta > 0
@@ -1021,6 +1098,8 @@ impl LookaheadPolicy {
                     let na = &next_layer[a];
                     let nb = &next_layer[b];
                     (
+                        nb.np_drained_step,
+                        nb.pre_drain_charge_gain > 0,
                         nb.structural_step,
                         nb.ready_np_delta,
                         nb.np_deficit_reduced > 0,
@@ -1028,6 +1107,8 @@ impl LookaheadPolicy {
                         nb.defense_delta > 0,
                     )
                         .cmp(&(
+                            na.np_drained_step,
+                            na.pre_drain_charge_gain > 0,
                             na.structural_step,
                             na.ready_np_delta,
                             na.np_deficit_reduced > 0,
@@ -1041,7 +1122,7 @@ impl LookaheadPolicy {
                                 .unwrap_or(Ordering::Equal)
                         })
                 });
-                for &i in by_stepping.iter().take(W_STEPPING) {
+                for &i in by_stepping.iter().take(W_STEPPING.saturating_sub(stepping_taken)) {
                     picked[i] = true;
                     chosen_indices.push(i);
                 }
@@ -1154,12 +1235,14 @@ impl BattlePolicy for LookaheadPolicy {
         self.last_elapsed_ms = 0.0;
         self.last_vision_ms = 0.0;
         self.active_card_lock_slot = None;
+        self.last_card_eval_summary.clear();
     }
 
     fn begin_turn(&mut self, vision: &dyn BattleVision, turn: u32) {
         let prev_ids: [i32; 3] = std::array::from_fn(|i| self.turn.servants[i].id);
         self.active_card_lock_slot = None;
         self.chosen_label.clear();
+        self.last_card_eval_summary.clear();
         if turn > 1 {
             self.tick_tracked_buffs();
         } else {
@@ -1255,7 +1338,13 @@ impl BattlePolicy for LookaheadPolicy {
         self.last_evals = evals;
         if !best_actions.is_empty() {
             self.record_cached_path(cache_key, &best_actions);
-            self.chosen_label = format_atomic_actions(&best_actions);
+            let label = format_atomic_actions(&best_actions);
+            if self.chosen_label.is_empty() || self.chosen_label == "SaveAll" {
+                self.chosen_label = label;
+            } else {
+                self.chosen_label.push('+');
+                self.chosen_label.push_str(&label);
+            }
         } else if self.chosen_label.is_empty() {
             self.chosen_label = "SaveAll".to_string();
         }
@@ -1283,7 +1372,10 @@ impl BattlePolicy for LookaheadPolicy {
 
     fn select_cards(&mut self, vision: &dyn BattleVision) -> String {
         self.sync_turn_active_buffs();
-        let mut candidates = self.turn.top_card_candidates(vision, CardPlanHint::Default, 6);
+        self.last_card_eval_summary.clear();
+        // Keep up to 10 candidates (`best_overall` + `best_pure_dmg` + all 8 NP-mask subsets)
+        // so 3-ready-NP turns never drop an NP combo before Phase-2 `BattleSimEnv` rollout.
+        let mut candidates = self.turn.top_card_candidates(vision, CardPlanHint::Default, 10);
 
         let v_cols = vision.get_card_color();
         let has_real_hand = v_cols.iter().all(|&c| (0..=2).contains(&c));
@@ -1328,13 +1420,14 @@ impl BattlePolicy for LookaheadPolicy {
             let n = candidates.len();
             let mut best_idx = 0usize;
             let mut best_score = f64::NEG_INFINITY;
+            let mut scored_diag: Vec<(String, f64, f64, f64)> = Vec::with_capacity(n);
             for (rank, (cand_keys, summary)) in candidates.iter().enumerate() {
                 // Never override a guaranteed 1T wave clear (`<= 1` NP, or any clear on the
                 // final wave) with a non-clearing hand based on noisy guessed future waves.
                 if has_clean_wave_clear && !summary.wave_cleared {
                     continue;
                 }
-                let rollout_score = self.evaluate_card_candidate(
+                let (rollout_score, avg_turns, avg_t0) = self.evaluate_card_candidate(
                     &base_env,
                     cand_keys,
                     self.turn.target,
@@ -1343,10 +1436,25 @@ impl BattlePolicy for LookaheadPolicy {
                 // Microscopic rank tie-breaker preserves `card_eval` preferences (safety margin,
                 // Arts Chain) only when multi-turn outcomes and Turn-0 progress are tied.
                 let score = rollout_score + ((n - rank) as f64) * 0.5;
+                scored_diag.push((
+                    cand_keys.chars().take(3).collect(),
+                    score,
+                    avg_turns,
+                    avg_t0,
+                ));
                 if score > best_score {
                     best_score = score;
                     best_idx = rank;
                 }
+            }
+            if !scored_diag.is_empty() {
+                scored_diag.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(Ordering::Equal));
+                let top_items: Vec<String> = scored_diag
+                    .iter()
+                    .take(3)
+                    .map(|(k, _, t, p)| format!("{k}:{t:.1}T/{:.0}%", p * 100.0))
+                    .collect();
+                self.last_card_eval_summary = format!("top=[{}]", top_items.join(", "));
             }
             candidates.swap_remove(best_idx)
         } else {
@@ -1479,7 +1587,12 @@ impl BattlePolicy for LookaheadPolicy {
 
     fn plan_summary(&self) -> Option<TurnPlanSummary> {
         let mut summary = self.turn.last_plan.clone()?;
-        summary.chain_label = format!("[{}] {}", self.chosen_label, summary.chain_label);
+        let card_part = if self.last_card_eval_summary.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", self.last_card_eval_summary)
+        };
+        summary.chain_label = format!("[{}] {}{card_part}", self.chosen_label, summary.chain_label);
         Some(summary)
     }
 

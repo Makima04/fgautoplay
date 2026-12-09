@@ -1061,3 +1061,31 @@ fn delayed_skill_and_transform_servant_mechanics() {
         env.party[0].np
     );
 }
+
+#[test]
+fn np_gauge_cap_respects_np_level_physics() {
+    let mut np1 = SimServant::new(150, 50).with_runtime(ServantRuntimeStats {
+        np_level: Some(1),
+        ..Default::default()
+    });
+    np1.add_np(100);
+    assert_eq!(np1.np, 100, "NP1 servant must cap at 100%");
+
+    let mut np2 = SimServant::new(150, 50).with_runtime(ServantRuntimeStats {
+        np_level: Some(2),
+        ..Default::default()
+    });
+    np2.add_np(250);
+    assert_eq!(np2.np, 200, "NP2..=4 servant must cap at 200%");
+
+    let mut np5 = SimServant::new(444, 20).with_runtime(ServantRuntimeStats {
+        np_level: Some(5),
+        ..Default::default()
+    });
+    np5.add_np(300);
+    assert_eq!(np5.np, 300, "NP5 servant must cap at 300%");
+
+    let mut unknown_np = SimServant::new(444, 20);
+    unknown_np.add_np(300);
+    assert_eq!(unknown_np.np, 300, "Unknown np_level defaults to 300%");
+}

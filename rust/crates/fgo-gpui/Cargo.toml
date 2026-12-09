@@ -1,17 +1,24 @@
 [package]
-name = "fgo-gui"
+name = "fgo-gpui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-eframe.workspace = true
-egui.workspace = true
+async-channel = "2.3"
 fgo-detect = { path = "../fgo-detect" }
 fgo-device = { path = "../fgo-device" }
 fgo-scene = { path = "../fgo-scene" }
+gpui = "0.2.2"
 image.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "=0.10.0"
+core-video = { version = "0.4.3", features = ["metal"] }
+
+[target.'cfg(target_os = "macos")'.build-dependencies]
+cc = "1"

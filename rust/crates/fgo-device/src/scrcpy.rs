@@ -17,13 +17,13 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use image::RgbImage;
+use image::{RgbImage, RgbaImage};
 use tracing::{info, warn};
 
 use crate::adb::{DeviceError, DeviceIo, resolve_adb_binary};
 use crate::viewport::Viewport;
 #[cfg(target_os = "macos")]
-use crate::vt::VtH264Decoder;
+use crate::vt::{SharedPixelBuffer, VtH264Decoder, pixel_buffer_to_rgb_pair};
 
 const SCRCPY_LOCAL_PORT: u16 = 27183;
 const REMOTE_SERVER_PATH: &str = "/data/local/tmp/scrcpy-server.jar";
@@ -40,8 +40,61 @@ pub enum ScrcpyDecoderKind {
     Ffmpeg,
 }
 
-/// Shared dual-resolution frame pair `(logical_720p, hd_native)`.
-type FrameSlot = Arc<Mutex<Option<(Arc<RgbImage>, Arc<RgbImage>)>>>;
+/// Decoded frame stored in the shared live slot.
+/// On macOS VideoToolbox, stores a zero-copy IOSurface-backed `SharedPixelBuffer` (`420f`);
+/// CPU RGBA / `1280×720` logical RGB readback happens lazily only when requested.
+#[derive(Clone)]
+enum StoredFrame {
+    #[cfg(target_os = "macos")]
+    PixelBuffer(SharedPixelBuffer),
+    LogicalRgb(Arc<RgbImage>),
+}
+
+fn rgb_to_rgba_owned(rgb: &RgbImage) -> RgbaImage {
+    let (w, h) = rgb.dimensions();
+    let src = rgb.as_raw();
+    let mut rgba = Vec::with_capacity((w as usize) * (h as usize) * 4);
+    for px in src.chunks_exact(3) {
+        rgba.extend_from_slice(&[px[0], px[1], px[2], 255]);
+    }
+    RgbaImage::from_raw(w, h, rgba).expect("rgb_to_rgba_owned buffer length")
+}
+
+impl StoredFrame {
+    fn to_rgba(&self) -> Option<Arc<RgbaImage>> {
+        match self {
+            #[cfg(target_os = "macos")]
+            StoredFrame::PixelBuffer(pb) => pb.to_rgba().map(Arc::new),
+            StoredFrame::LogicalRgb(rgb) => Some(Arc::new(rgb_to_rgba_owned(rgb))),
+        }
+    }
+
+    fn to_hd_rgb(&self) -> Option<Arc<RgbImage>> {
+        match self {
+            #[cfg(target_os = "macos")]
+            StoredFrame::PixelBuffer(pb) => pb.to_rgb().map(Arc::new),
+            StoredFrame::LogicalRgb(rgb) => Some(Arc::clone(rgb)),
+        }
+    }
+
+    fn to_logical_rgb(&self) -> Option<Arc<RgbImage>> {
+        match self {
+            #[cfg(target_os = "macos")]
+            StoredFrame::PixelBuffer(pb) => pb.to_logical_rgb().map(Arc::new),
+            StoredFrame::LogicalRgb(rgb) => Some(Arc::clone(rgb)),
+        }
+    }
+
+    fn to_pair(&self) -> Option<(Arc<RgbImage>, Arc<RgbImage>)> {
+        match self {
+            #[cfg(target_os = "macos")]
+            StoredFrame::PixelBuffer(pb) => pixel_buffer_to_rgb_pair(pb),
+            StoredFrame::LogicalRgb(rgb) => Some((Arc::clone(rgb), Arc::clone(rgb))),
+        }
+    }
+}
+
+type FrameSlot = Arc<Mutex<Option<StoredFrame>>>;
 
 /// Build a standard 32-byte scrcpy v2+/v3+ `INJECT_TOUCH_EVENT` binary packet.
 pub fn encode_touch_event(
@@ -180,6 +233,16 @@ fn spawn_stderr_drain(stderr: std::process::ChildStderr, buf: Arc<Mutex<String>>
     });
 }
 
+/// Callback invoked by the decoder thread whenever a new frame is published.
+type FrameWakeSlot = Arc<Mutex<Option<Arc<dyn Fn() + Send + Sync>>>>;
+
+fn notify_frame_wake(slot: &FrameWakeSlot) {
+    let cb = slot.lock().ok().and_then(|g| g.as_ref().map(Arc::clone));
+    if let Some(cb) = cb {
+        cb();
+    }
+}
+
 /// Read-only shared handle to the live decoded Scrcpy frame buffer.
 /// Allows the GUI to render at full stream FPS independently of the AI tick loop.
 #[derive(Clone)]
@@ -187,6 +250,7 @@ pub struct ScrcpyFrameStream {
     latest_frame: FrameSlot,
     frame_seq: Arc<AtomicU64>,
     running: Arc<AtomicBool>,
+    on_frame: FrameWakeSlot,
 }
 
 impl ScrcpyFrameStream {
@@ -195,22 +259,57 @@ impl ScrcpyFrameStream {
         self.frame_seq.load(Ordering::Acquire)
     }
 
-    /// Zero-copy Arc clone of the latest decoded `1280×720` logical frame and its sequence number.
-    pub fn latest(&self) -> Option<(u64, Arc<RgbImage>)> {
+    /// Zero-copy IOSurface-backed `SharedPixelBuffer` (`420f`) for GPUI Metal `surface()` rendering.
+    #[cfg(target_os = "macos")]
+    pub fn latest_pixel_buffer(&self) -> Option<(u64, SharedPixelBuffer)> {
         let seq = self.frame_seq.load(Ordering::Acquire);
-        let guard = self.latest_frame.lock().ok()?;
-        guard.as_ref().map(|(logical, _)| (seq, Arc::clone(logical)))
+        let stored = self.latest_frame.lock().ok()?.clone()?;
+        match stored {
+            StoredFrame::PixelBuffer(pb) => Some((seq, pb)),
+            StoredFrame::LogicalRgb(_) => None,
+        }
     }
 
-    /// Zero-copy Arc clone of the latest native HD frame (e.g. `1920×1080`) and its sequence number.
+    /// Latest native HD RGBA frame (lazily read back from IOSurface on macOS VideoToolbox).
+    pub fn latest_rgba(&self) -> Option<(u64, Arc<RgbaImage>)> {
+        let seq = self.frame_seq.load(Ordering::Acquire);
+        let stored = self.latest_frame.lock().ok()?.clone()?;
+        Some((seq, stored.to_rgba()?))
+    }
+
+    /// Latest decoded `1280×720` logical RGB frame (lazily derived on VideoToolbox).
+    pub fn latest(&self) -> Option<(u64, Arc<RgbImage>)> {
+        let seq = self.frame_seq.load(Ordering::Acquire);
+        let stored = self.latest_frame.lock().ok()?.clone()?;
+        Some((seq, stored.to_logical_rgb()?))
+    }
+
+    /// Latest native HD RGB frame (lazily derived on VideoToolbox).
     pub fn latest_hd(&self) -> Option<(u64, Arc<RgbImage>)> {
         let seq = self.frame_seq.load(Ordering::Acquire);
-        let guard = self.latest_frame.lock().ok()?;
-        guard.as_ref().map(|(_, hd)| (seq, Arc::clone(hd)))
+        let stored = self.latest_frame.lock().ok()?.clone()?;
+        Some((seq, stored.to_hd_rgb()?))
     }
 
     pub fn is_running(&self) -> bool {
         self.running.load(Ordering::Relaxed)
+    }
+
+    /// Register a lightweight wakeup callback invoked whenever a new decoded frame arrives.
+    pub fn set_on_frame<F>(&self, cb: F)
+    where
+        F: Fn() + Send + Sync + 'static,
+    {
+        if let Ok(mut guard) = self.on_frame.lock() {
+            *guard = Some(Arc::new(cb));
+        }
+    }
+
+    /// Remove any previously registered frame wakeup callback.
+    pub fn clear_on_frame(&self) {
+        if let Ok(mut guard) = self.on_frame.lock() {
+            *guard = None;
+        }
     }
 }
 
@@ -225,6 +324,7 @@ pub struct ScrcpyDevice {
     decoder_kind: ScrcpyDecoderKind,
     latest_frame: FrameSlot,
     frame_seq: Arc<AtomicU64>,
+    on_frame: FrameWakeSlot,
     rx_diag: Arc<Mutex<(usize, Vec<u8>)>>,
     ffmpeg_err: Arc<Mutex<String>>,
     running: Arc<AtomicBool>,
@@ -247,6 +347,7 @@ impl ScrcpyDevice {
             decoder_kind: ScrcpyDecoderKind::Ffmpeg,
             latest_frame: Arc::new(Mutex::new(None)),
             frame_seq: Arc::new(AtomicU64::new(0)),
+            on_frame: Arc::new(Mutex::new(None)),
             rx_diag: Arc::new(Mutex::new((0, Vec::new()))),
             ffmpeg_err: Arc::new(Mutex::new(String::new())),
             running: Arc::new(AtomicBool::new(false)),
@@ -262,6 +363,7 @@ impl ScrcpyDevice {
             latest_frame: Arc::clone(&self.latest_frame),
             frame_seq: Arc::clone(&self.frame_seq),
             running: Arc::clone(&self.running),
+            on_frame: Arc::clone(&self.on_frame),
         }
     }
 
@@ -478,6 +580,7 @@ impl ScrcpyDevice {
             self.decoder_kind = ScrcpyDecoderKind::VideoToolbox;
             let latest = Arc::clone(&self.latest_frame);
             let seq = Arc::clone(&self.frame_seq);
+            let on_frame = Arc::clone(&self.on_frame);
             let diag = Arc::clone(&self.rx_diag);
             let flag = Arc::clone(&running);
             thread::spawn(move || {
@@ -496,9 +599,10 @@ impl ScrcpyDevice {
                             let decoded = vt.push_annexb(&chunk[..n]);
                             if let Some(last) = decoded.into_iter().last() {
                                 if let Ok(mut guard) = latest.lock() {
-                                    *guard = Some((last.logical, last.hd));
+                                    *guard = Some(StoredFrame::PixelBuffer(last.pixel_buffer));
                                 }
                                 seq.fetch_add(1, Ordering::Release);
+                                notify_frame_wake(&on_frame);
                             }
                         }
                     }
@@ -565,6 +669,7 @@ impl ScrcpyDevice {
         // Background reader thread: ffmpeg stdout -> latest normalized Arc<RgbImage> (zero extra clone).
         let latest = Arc::clone(&self.latest_frame);
         let seq = Arc::clone(&self.frame_seq);
+        let on_frame = Arc::clone(&self.on_frame);
         let read_flag = Arc::clone(&running);
         let frame_bytes = (sw as usize) * (sh as usize) * 3;
         thread::spawn(move || {
@@ -577,11 +682,11 @@ impl ScrcpyDevice {
                 let owned = std::mem::replace(&mut buf, vec![0u8; frame_bytes]);
                 if let Some(raw_img) = RgbImage::from_raw(sw, sh, owned) {
                     let norm = Arc::new(vp.normalize_owned(raw_img));
-                    let hd = Arc::clone(&norm);
                     if let Ok(mut guard) = latest.lock() {
-                        *guard = Some((norm, hd));
+                        *guard = Some(StoredFrame::LogicalRgb(norm));
                     }
                     seq.fetch_add(1, Ordering::Release);
+                    notify_frame_wake(&on_frame);
                 }
             }
             read_flag.store(false, Ordering::SeqCst);
@@ -632,9 +737,10 @@ impl ScrcpyDevice {
         // Wait up to 3s for the first decoded frame right after startup; subsequent reads are < 1ms.
         let deadline = Instant::now() + Duration::from_secs(3);
         loop {
-            if let Ok(guard) = self.latest_frame.lock() {
-                if let Some((logical, hd)) = guard.as_ref() {
-                    return Ok((Arc::clone(logical), Arc::clone(hd)));
+            let stored = self.latest_frame.lock().ok().and_then(|g| g.clone());
+            if let Some(frame) = stored {
+                if let Some(pair) = frame.to_pair() {
+                    return Ok(pair);
                 }
             }
             if !self.running.load(Ordering::Relaxed) {

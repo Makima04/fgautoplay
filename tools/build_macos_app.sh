@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ICON_SRC="$ROOT/rust/crates/fgo-gui/assets/app_icon.png"
+ICON_SRC="$ROOT/rust/crates/fgo-gpui/assets/app_icon.png"
 APP_DIR="$ROOT/dist/FGA.app"
 CONTENTS="$APP_DIR/Contents"
 ICONSET="$(mktemp -d)/AppIcon.iconset"
@@ -12,8 +12,8 @@ if [[ ! -f "$ICON_SRC" ]]; then
   exit 1
 fi
 
-echo "[1/3] Building release binary (fgo-gui)..."
-(cd "$ROOT/rust" && cargo build --release -p fgo-gui)
+echo "[1/3] Building release binary (fgo-gpui)..."
+(cd "$ROOT/rust" && cargo build --release -p fgo-gpui)
 
 echo "[2/3] Generating macOS AppIcon.icns..."
 mkdir -p "$ICONSET"
@@ -30,8 +30,8 @@ iconutil -c icns "$ICONSET" -o "$CONTENTS/Resources/AppIcon.icns"
 rm -rf "$(dirname "$ICONSET")"
 
 echo "[3/3] Assembling $APP_DIR..."
-cp "$ROOT/rust/target/release/fgo-gui" "$CONTENTS/MacOS/fgo-gui"
-chmod +x "$CONTENTS/MacOS/fgo-gui"
+cp "$ROOT/rust/target/release/fgo-gpui" "$CONTENTS/MacOS/fgo-gpui"
+chmod +x "$CONTENTS/MacOS/fgo-gpui"
 
 # Wrapper launcher so double-clicking FGA.app resolves project root reliably even from /Applications
 cat > "$CONTENTS/MacOS/fga-launcher" <<EOF
@@ -39,7 +39,7 @@ cat > "$CONTENTS/MacOS/fga-launcher" <<EOF
 set -euo pipefail
 export FGO_PROJECT_ROOT="\${FGO_PROJECT_ROOT:-$ROOT}"
 cd "\$FGO_PROJECT_ROOT"
-exec "\$(dirname "\$0")/fgo-gui" "\$@"
+exec "\$(dirname "\$0")/fgo-gpui" "\$@"
 EOF
 chmod +x "$CONTENTS/MacOS/fga-launcher"
 

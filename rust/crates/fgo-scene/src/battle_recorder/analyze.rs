@@ -439,6 +439,16 @@ pub fn analyze_turn_with_buffs(
     }
 
     if let Some(ref keys) = human_cards {
+        // Preserve the real recorded BattleCommand hand (card colors, owners, crit rates) so
+        // mid-turn card-lock skills (e.g. U-Olga S1 / Ciel S3) calling `deal_hand()` in the sim
+        // never overwrite the observed card order with default deck ordering.
+        if let Some(ref obs_hand) = turn.state_before.hand {
+            if obs_hand.colors.iter().all(|&c| (0..=2).contains(&c)) {
+                human_sim.hand_colors = obs_hand.colors;
+                human_sim.hand_groups = obs_hand.groups;
+                human_sim.hand_crit = std::array::from_fn(|i| (obs_hand.crits[i] / 10).clamp(0, 10));
+            }
+        }
         human_sim.execute_cards(keys, human_target);
         let enemy_hp_after: i32 = human_sim
             .current_enemies()

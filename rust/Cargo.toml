@@ -5,7 +5,7 @@ members = [
     "crates/fgo-detect",
     "crates/fgo-battle",
     "crates/fgo-scene",
-    "crates/fgo-gui",
+    "crates/fgo-gpui",
 ]
 
 [workspace.package]
@@ -21,5 +21,3 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["float_roundtrip"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-eframe = "0.31"
-egui = "0.31"

@@ -27,7 +27,9 @@ use crate::formation::{
     CeTemplateBank, RosterCache, read_frontline_stats, read_frontline_stats_with_ce,
 };
 use crate::loop_runner::battle_exec::parse_skill_modal_cooldown;
-use crate::loop_runner::battle_vision::{detect_support_command_cards_hybrid, ocr_enemy_class_slot};
+use crate::loop_runner::battle_vision::{
+    detect_support_command_cards_hybrid, ocr_enemy_class_slot, ocr_enemy_threat_trait,
+};
 use crate::ocr_rois::OcrRoiConfig;
 use crate::ocr_screen::has_command_back_button;
 use crate::vision_ocr::{
@@ -607,7 +609,23 @@ pub fn classify_pre_tap_frame(
     if detect.hit(frame, "defeat").found() {
         return TapScreenKind::BattleDefeat;
     }
+    // 5. OCR fallback for `BattleSkill` when skill buff particles transiently occlude the
+    //    bottom-right `ATTACK` button (right-side `战斗菜单` / `御主技能` only appear on `BattleSkill`).
+    if is_battle_skill_hud_ocr(frame) {
+        return TapScreenKind::BattleSkill;
+    }
     TapScreenKind::Other("OTHER".into())
+}
+
+/// OCR anchor for `BattleSkill`'s right-side `战斗菜单` / `御主技能` buttons (visible even when
+/// bright golden skill-activation sparkles momentarily occlude the bottom-right `ATTACK` button).
+pub fn is_battle_skill_hud_ocr(frame: &RgbImage) -> bool {
+    let boxes = ocr_roi(frame, 1110, 190, 1275, 430, 2);
+    let text: String = boxes.iter().map(|b| b.text.trim()).collect();
+    text.contains("御主")
+        || text.contains("主技能")
+        || text.contains("战斗菜单")
+        || text.contains("斗菜单")
 }
 
 /// Hard OCR anchor for `BattleCommand`'s bottom-right `◀ 返回` button.
@@ -803,7 +821,15 @@ pub fn extract_turn_state_from_frames(
             } else {
                 prev_servants[s]
             };
-            let hp = hud.servant_hp[s].unwrap_or(UNKNOWN);
+            let hp = match hud.servant_hp[s] {
+                Some(v) if (1..=100_000).contains(&v) => v,
+                _ => {
+                    let [hx0, hy0, hx1, hy1] = ocr_rois.servant_hp[s];
+                    // Trim top 4px to exclude dimmed `剩余 N` cooldown digits bleeding from above.
+                    ocr_int_roi(sf, hx0, hy0.saturating_add(4), hx1, hy1, 3, 1, 100_000)
+                        .unwrap_or(UNKNOWN)
+                }
+            };
             let np = hud.servant_np[s].unwrap_or(UNKNOWN);
             let mut ready = [false; 3];
             let mut cd = [0u8; 3];
@@ -853,6 +879,11 @@ pub fn extract_turn_state_from_frames(
             } else {
                 None
             };
+            let traits = if hp > 0 {
+                ocr_enemy_threat_trait(sf, e)
+            } else {
+                0
+            };
             let en_buffs = if hp > 0 {
                 detect.get_enemy_buff_icons(sf, e)
             } else {
@@ -866,7 +897,7 @@ pub fn extract_turn_state_from_frames(
                 break_bars,
                 class_id,
                 attribute: 0,
-                traits: 0,
+                traits,
                 bar_hps: Vec::new(),
                 invul: en_buffs.invincible,
                 evade: en_buffs.evade,
@@ -1308,4 +1339,57 @@ pub fn tap_markers_for_turn(session: &RecordedBattleSession, turn: &RecordedTurn
         .filter(|e| turn.raw_tap_seqs.contains(&e.seq))
         .cloned()
         .collect()
+}
+
+#[cfg(test)]
+mod regression_20261209_tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn recording_20261209_particle_skill_screen_threat_trait_and_hp_sanity() {
+        let base = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/recordings/20261209_094055_manual/frames");
+        if !base.exists() {
+            return;
+        }
+
+        // 1. tap_0029.png: golden buff sparkles occlude ATTACK, right-side HUD OCR must rescue BattleSkill.
+        if let Ok(img29) = image::open(base.join("tap_0029.png")) {
+            let rgb29 = img29.to_rgb8();
+            assert!(
+                is_battle_skill_hud_ocr(&rgb29),
+                "tap_0029.png must be recognized as BattleSkill via right-side HUD OCR"
+            );
+        }
+
+        // 2. tap_0003.png: center enemy (slot 1) displays red `高威胁单位` badge.
+        if let Ok(img03) = image::open(base.join("tap_0003.png")) {
+            let rgb03 = img03.to_rgb8();
+            assert_eq!(
+                ocr_enemy_threat_trait(&rgb03, 1),
+                fgo_battle::TRAIT_THREAT_TO_HUMANITY,
+                "tap_0003.png enemy slot 1 must detect TRAIT_THREAT_TO_HUMANITY"
+            );
+        }
+
+        // 3. tap_0037.png: Merlin (slot 0) HP is 13,559, must not misread as 413,559.
+        if let Ok(img37) = image::open(base.join("tap_0037.png")) {
+            let rgb37 = img37.to_rgb8();
+            let rois = OcrRoiConfig::default();
+            let hud = read_battle_numeric_hud_batched(&rgb37, &rois, NumericOcrMode::Accurate, true);
+            let hp = match hud.servant_hp[0] {
+                Some(v) if (1..=100_000).contains(&v) => v,
+                _ => {
+                    let [hx0, hy0, hx1, hy1] = rois.servant_hp[0];
+                    ocr_int_roi(&rgb37, hx0, hy0.saturating_add(4), hx1, hy1, 3, 1, 100_000)
+                        .unwrap_or(-1)
+                }
+            };
+            assert!(
+                (13_000..=14_000).contains(&hp),
+                "tap_0037.png Merlin HP should read ~13559, got {hp}"
+            );
+        }
+    }
 }

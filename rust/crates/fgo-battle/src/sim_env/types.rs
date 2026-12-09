@@ -392,7 +392,19 @@ impl SimServant {
         self.add_np_exact(delta as f64);
     }
 
-    /// Add fractional NP (in % units, e.g. `49.75`) preserving 0.01% precision + FGO 99% rounding.
+    /// Official FGO NP gauge ceiling in hundredths of a percent (`10_000` = 100%, `20_000` = 200%,
+    /// `30_000` = 300%): NP1 caps at 100%, NP2..=4 cap at 200%, NP5 caps at 300%.
+    /// Unknown `np_level` (`None`) defaults to 300% so uncalibrated offline sims never clip.
+    pub fn np_cap_hundredths(&self) -> i32 {
+        match self.runtime.np_level {
+            Some(1) => 10_000,
+            Some(2..=4) => 20_000,
+            _ => 30_000,
+        }
+    }
+
+    /// Add fractional NP (in % units, e.g. `49.75`) preserving 0.01% precision + FGO 99% rounding,
+    /// bounded by this servant's NP-level gauge ceiling.
     pub fn add_np_exact(&mut self, delta_pct: f64) {
         if delta_pct <= 0.0 {
             return;
@@ -401,10 +413,11 @@ impl SimServant {
         if add_h <= 0 {
             return;
         }
-        let mut total_h = (self.np * 100 + self.np_frac + add_h).clamp(0, 30_000);
+        let cap_h = self.np_cap_hundredths();
+        let mut total_h = (self.np * 100 + self.np_frac + add_h).clamp(0, cap_h);
         if total_h % 10_000 >= 9_900 {
             total_h = ((total_h / 10_000) + 1) * 10_000;
-            total_h = total_h.min(30_000);
+            total_h = total_h.min(cap_h);
         }
         self.np = total_h / 100;
         self.np_frac = total_h % 100;
@@ -685,7 +698,7 @@ impl SimServant {
             self.guts_hp = 0;
             self.guts_turns = 0;
         } else if self.hp > 0 {
-            self.np = (self.np + 5).min(300);
+            self.add_np(5);
         }
     }
 

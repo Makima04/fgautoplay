@@ -1556,10 +1556,38 @@ impl SceneRunner {
             }
             self.battle_turn += 1;
             self.refresh_field_servants(frame);
-            // Sync per-account owned servant profiles (backfill mid-battle starts, or bind Formation stats).
+            // Sync per-account frontline & owned servant profiles (restore cached Formation stats
+            // on mid-battle restarts that skipped `FORMATION`, or bind confirmed servant IDs).
             {
                 let acct = self.story_progress.active_account().to_string();
                 let mut roster_dirty = false;
+                if self.formation_scans == 0 && self.battle_turn == 1 {
+                    if self.roster.restore_last_frontline(
+                        &acct,
+                        self.field_servants,
+                        &mut self.frontline_stats,
+                    ) {
+                        info!(
+                            servants = ?self.field_servants,
+                            front = %format!(
+                                "[{}, {}, {}]",
+                                self.frontline_stats[0].compact_label(),
+                                self.frontline_stats[1].compact_label(),
+                                self.frontline_stats[2].compact_label(),
+                            ),
+                            "restored_last_frontline"
+                        );
+                    }
+                } else if self.formation_scans > 0 && self.battle_turn == 1 {
+                    if self.roster.record_last_frontline(
+                        &acct,
+                        &self.frontline_stats,
+                        self.picked_support_id,
+                        self.field_servants,
+                    ) {
+                        roster_dirty = true;
+                    }
+                }
                 for i in 0..3 {
                     let sid = self.field_servants[i];
                     if sid <= 0 || self.frontline_stats[i].is_support {
@@ -3312,6 +3340,14 @@ impl SceneRunner {
                         if self.roster.record_slot_for(&acct, s) {
                             cache_updated = true;
                         }
+                    }
+                    if self.roster.record_last_frontline(
+                        &acct,
+                        &self.frontline_stats,
+                        self.picked_support_id,
+                        [0; 3],
+                    ) {
+                        cache_updated = true;
                     }
                     if cache_updated {
                         if let Some(path) = &self.roster_path {

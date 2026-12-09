@@ -1,6 +1,6 @@
 # FGA (`fgo_autoplay`)
 
-面向 **macOS + BlueStacks Air** 的国服 FGO 纯 Rust 原生自动化桌面工作台（`eframe` / `egui`），内置 Scrcpy VideoToolbox 高速画面流、macOS Vision 单遍 OCR 界面识别、物理优先前瞻战斗引擎、手打录制复盘与从者自动养成。
+面向 **macOS + BlueStacks Air** 的国服 FGO 纯 Rust 原生自动化桌面工作台（`GPUI` + VideoToolbox 零拷贝 Metal Surface），内置 Scrcpy 高速画面流、macOS Vision 单遍 OCR 界面识别、物理优先前瞻战斗引擎、手打录制复盘与从者自动养成。
 
 ## 目录结构
 
@@ -12,7 +12,7 @@ fgo_autoplay/
 │       ├── fgo-detect/    # 纯图形/像素检测（ATTACK、5 指令卡色条、Break 血条、敌方充能、Buff 图标）
 │       ├── fgo-battle/    # 447 名国服从者技能库、离线物理模拟器 (sim_env)、前瞻搜索 (lookahead)
 │       ├── fgo-scene/     # 显式 FSM、Vision OCR 界面分类、主线/迦勒底之门清本、自动养成、手打录制复盘
-│       └── fgo-gui/       # 原生桌面端（FGA · 愚人节四格漫画风）
+│       └── fgo-gpui/      # 原生桌面端（GPUI 零拷贝 Metal · 愚人节四格漫画风）
 ├── assets/cn/             # 国服视觉模板（指令卡、职阶、礼装、从者头像等）
 ├── data/                  # 离线数据与官方图标（quests、atlas、enhance_materials_cn.json、ui_icons/）
 ├── config/                # 本地账号运行配置（ui_settings / support / roster / story_progress / auto_raise 等）
@@ -40,7 +40,7 @@ cd rust
 cargo test --workspace
 
 # 启动桌面端
-cargo run --release -p fgo-gui
+cargo run --release -p fgo-gpui
 ```
 
 ### 打包为 macOS 应用（`dist/FGA.app`）

@@ -402,9 +402,20 @@ fn match_network(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
 
 fn match_ap_empty(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     let header = joined_text_in(boxes, 260.0, 0.0, 1020.0, 220.0);
-    if contains_any(&header, &["行动力恢复", "补充行动力", "恢复行动力", "AP恢复"])
-        || contains_any(full_text, &["黄金果实", "白银果实", "赤铜果实", "青铜树苗"])
-    {
+    if contains_any(
+        &header,
+        &[
+            "行动力回复",
+            "行动力恢复",
+            "补充行动力",
+            "恢复行动力",
+            "AP回复",
+            "AP恢复",
+        ],
+    ) || contains_any(
+        full_text,
+        &["黄金果实", "白银果实", "赤铜果实", "青铜果实", "青铜树苗"],
+    ) {
         return Some(OcrScreenHit::new(Screen::ApEmpty, None, "ocr_ap_empty"));
     }
     None

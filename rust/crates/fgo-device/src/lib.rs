@@ -19,3 +19,5 @@ pub use touch_monitor::{
     probe_touch_device,
 };
 pub use viewport::Viewport;
+#[cfg(target_os = "macos")]
+pub use vt::SharedPixelBuffer;

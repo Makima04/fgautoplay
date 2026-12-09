@@ -569,7 +569,11 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_enemy_traits(&self, pos: usize) -> u64 {
-        self.enemy_world_intel(pos).map_or(0, |en| en.traits)
+        let mut traits = self.enemy_world_intel(pos).map_or(0, |en| en.traits);
+        if self.get_enemy_hp(pos) > 0 {
+            traits |= ocr_enemy_threat_trait(self.frame, pos);
+        }
+        traits
     }
 
     fn get_enemy_invul_turns(&self, pos: usize) -> u8 {
@@ -658,6 +662,23 @@ pub(crate) fn ocr_enemy_class_slot(frame: &RgbImage, pos: usize) -> Option<u8> {
     let combined: String = boxes.iter().map(|b| b.text.trim()).collect();
     fgo_battle::parse_class_id(&combined)
         .or_else(|| boxes.iter().find_map(|b| fgo_battle::parse_class_id(b.text.trim())))
+}
+
+/// Upscaled OCR check for the red `高威胁单位` (Threat to Humanity) badge printed directly
+/// beneath enemy `pos` (`0..=2`)'s class text (`y ≈ 80..118`).
+pub(crate) fn ocr_enemy_threat_trait(frame: &RgbImage, pos: usize) -> u64 {
+    if pos >= 3 {
+        return 0;
+    }
+    let x0 = (250 * pos) as u32;
+    let x1 = (x0 + 130).min(frame.width());
+    let boxes = ocr_roi(frame, x0, 78, x1, 118, 3);
+    let combined: String = boxes.iter().map(|b| b.text.trim()).collect();
+    if combined.contains("高威胁") || combined.contains("威胁单位") || combined.contains("威胁") {
+        fgo_battle::TRAIT_THREAT_TO_HUMANITY
+    } else {
+        0
+    }
 }
 
 /// Upscaled OCR check for `宝具封印` / `无法行动` on NP card slot `pos` (`0..=2`) during `BattleCommand`.

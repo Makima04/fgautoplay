@@ -1300,8 +1300,8 @@ fn run_hud_strip_ocr(
                     .or_else(|| row_boxes.iter().find_map(|b| parse_stage_pair(&b.text)));
             }
             HudStripField::ServantHp(i) => {
-                out.servant_hp[i] = parse_int_digits(&combined, 0, 9_999_999)
-                    .or_else(|| row_boxes.iter().find_map(|b| parse_int_digits(&b.text, 0, 9_999_999)));
+                out.servant_hp[i] = parse_int_digits(&combined, 0, 200_000)
+                    .or_else(|| row_boxes.iter().find_map(|b| parse_int_digits(&b.text, 0, 200_000)));
             }
             HudStripField::ServantNp(i) => {
                 out.servant_np[i] = parse_np_percent(&combined)
@@ -1346,7 +1346,7 @@ pub fn read_battle_numeric_hud_batched(
         if include_bottom_hud {
             for i in 0..3 {
                 let r = rois.servant_hp[i];
-                out.servant_hp[i] = pixel_int_roi(frame, r[0], r[1], r[2], r[3], 0, 9_999_999);
+                out.servant_hp[i] = pixel_int_roi(frame, r[0], r[1], r[2], r[3], 0, 200_000);
                 if out.servant_hp[i].is_none() {
                     missing.push((HudStripField::ServantHp(i), r, 2));
                 }

@@ -1567,3 +1567,148 @@ fn por_orders_np_charges_before_damage_buffs_and_exempts_uncharged_dps_in_prescr
     assert!(!is_uncharged_np_buff_target(&env, SkillAction::servant(0, 2, 2)));
     assert!(!is_uncharged_np_buff_target(&env, SkillAction::servant(0, 2, 1)));
 }
+
+#[test]
+fn lookahead_discovers_drain_refill_burst_chain_on_high_threat_boss() {
+    use crate::skill_effects::TRAIT_THREAT_TO_HUMANITY;
+
+    // Reproduces 20261209_094055_manual T1: Merlin (NP1) + Castoria (NP1) + Lv.120 NP5 U-Olga (#444)
+    // vs 1,803,370 HP Berserker Boss with Threat to Humanity.
+    let mut boss = SimEnemy::new("魔神的幻影", 7, 1_803_370, 5);
+    boss.traits = TRAIT_THREAT_TO_HUMANITY;
+    let quest = SimQuest {
+        name: "高威胁狂阶Boss验证".into(),
+        waves: vec![vec![boss]],
+    };
+    let merlin = SimServant::new(150, 50).with_runtime(ServantRuntimeStats {
+        real_atk: Some(11_484),
+        np_level: Some(1),
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    });
+    let castoria = SimServant::new(284, 50).with_runtime(ServantRuntimeStats {
+        real_atk: Some(11_860),
+        np_level: Some(1),
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    });
+    let olga = SimServant::new(444, 20).with_runtime(ServantRuntimeStats {
+        real_atk: Some(16_896),
+        np_level: Some(5),
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    });
+    let env = BattleSimEnv::new(quest, [merlin, castoria, olga], 42);
+
+    let mut policy = LookaheadPolicy::new();
+    policy.begin_turn(&env, 1);
+    let mut sim = env.clone();
+    let cast = policy.skill_actions(&sim);
+    for &act in &cast {
+        sim.apply_skill_action(act);
+    }
+    let cards = policy.select_cards(&sim);
+
+    let s3_3_pos = cast
+        .iter()
+        .position(|a| a.kind == SkillKind::Servant && a.servant == 2 && a.skill == 2);
+    let s3_2_pos = cast
+        .iter()
+        .position(|a| a.kind == SkillKind::Servant && a.servant == 2 && a.skill == 1);
+    assert!(
+        matches!((s3_3_pos, s3_2_pos), (Some(p3), Some(p2)) if p3 < p2),
+        "Lookahead must cast S3-3 (NP drain) strictly BEFORE S3-2 (+300% NP refill); got {cast:?}"
+    );
+    assert!(
+        sim.party[2].np >= 100 && cards.chars().take(3).any(|c| c == '8'),
+        "Lookahead must fire U-Olga NP ('8') after S3-3 -> S3-2; np={}, cards={cards}",
+        sim.party[2].np
+    );
+}
+
+#[test]
+fn select_cards_evaluates_all_three_ready_nps_and_logs_top3_and_replan_label() {
+    use crate::skill_effects::TRAIT_THREAT_TO_HUMANITY;
+
+    // Reproduces Dec 9 15:27 [T044]: Merlin + Castoria + Lv120 NP5 ATK 18,531 U-Olga (#444)
+    // vs 1,803,370 HP Threat-to-Humanity Berserker Boss with all 3 NPs ready ([100, 100, 300]),
+    // all 5 facecards locked to U-Olga with 100% crit.
+    let mut boss = SimEnemy::new("魔神的幻影", 7, 1_803_370, 5);
+    boss.traits = TRAIT_THREAT_TO_HUMANITY;
+    let quest = SimQuest {
+        name: "三宝具就绪与重规划标签验证".into(),
+        waves: vec![vec![boss]],
+    };
+    let merlin = SimServant::new(150, 80)
+        .with_skill_cd([0, 7, 0])
+        .with_runtime(ServantRuntimeStats {
+            real_atk: Some(11_484),
+            np_level: Some(1),
+            skill_levels: Some([10, 10, 10]),
+            ..Default::default()
+        });
+    let castoria = SimServant::new(284, 80)
+        .with_skill_cd([5, 5, 5])
+        .with_runtime(ServantRuntimeStats {
+            real_atk: Some(11_860),
+            np_level: Some(1),
+            skill_levels: Some([10, 10, 10]),
+            ..Default::default()
+        });
+    let olga = SimServant::new(444, 300)
+        .with_skill_cd([0, 7, 7])
+        .with_runtime(ServantRuntimeStats {
+            real_atk: Some(18_531),
+            np_level: Some(5),
+            skill_levels: Some([10, 10, 10]),
+            ce_effect: ce_passive_by_name("黑之圣杯", true).unwrap(),
+            ..Default::default()
+        });
+
+    let mut env = BattleSimEnv::new(quest, [merlin, castoria, olga], 11);
+    env.hand_colors = [2, 1, 2, 0, 0];
+    env.hand_groups = [2, 2, 2, 2, 2];
+    env.hand_crit = [10, 10, 10, 10, 10];
+
+    let mut policy = LookaheadPolicy::new().with_rollout_seeds(2);
+    policy.begin_turn(&env, 1);
+
+    // 1. Simulate initial skill cast + same-turn `replan_skills`: chosen_label must append, not overwrite.
+    let acts1 = policy.skill_actions(&env);
+    for &act in &acts1 {
+        env.apply_skill_action(act);
+    }
+    let label_after_first = policy.chosen_label().to_string();
+    // Unlock one additional skill to trigger a second same-turn `skill_actions` (replan_skills).
+    env.party[1].skill_cd[2] = 0;
+    let acts2 = policy.skill_actions(&env);
+    for &act in &acts2 {
+        env.apply_skill_action(act);
+    }
+    if !acts1.is_empty() && !acts2.is_empty() {
+        assert!(
+            policy.chosen_label().starts_with(&label_after_first)
+                && policy.chosen_label().len() > label_after_first.len(),
+            "same-turn replan_skills must append to chosen_label rather than overwriting: first={label_after_first}, now={}",
+            policy.chosen_label()
+        );
+    }
+
+    // 2. Ensure all 3 NPs are ready ([100, 100, 300]) and run Phase-2 select_cards.
+    env.party[0].np = 100;
+    env.party[1].np = 100;
+    env.party[2].np = 300;
+    let keys = policy.select_cards(&env);
+    let top3: String = keys.chars().take(3).collect();
+    assert!(
+        top3.contains('8'),
+        "With real Lv120/NP5/ATK18531 stats and all 3 NPs ready, select_cards must include U-Olga NP ('8'); got top3={top3}, summary={:?}",
+        policy.plan_summary()
+    );
+    let summary = policy.plan_summary().expect("TurnPlanSummary");
+    assert!(
+        summary.chain_label.contains("top=["),
+        "plan_summary().chain_label must include Phase-2 Top-3 card evaluation diagnostics: {}",
+        summary.chain_label
+    );
+}
