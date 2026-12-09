@@ -48,9 +48,9 @@ use crate::theme::{
 };
 use crate::viewport::{VideoViewport, ViewportTapEvent};
 use crate::worker::{
-    AppEvent, AutoRaiseLiveState, IdlePreviewHandle, bind_frame_wakeup, compact_transport_badge,
-    export_stream_regression_pack, open_in_finder, spawn_auto_raise_worker, spawn_idle_preview,
-    spawn_manual_recorder, spawn_replay_analyzer, spawn_scene_worker,
+    AppEvent, AutoRaiseLiveState, EventChannels, IdlePreviewHandle, bind_frame_wakeup,
+    compact_transport_badge, export_stream_regression_pack, open_in_finder, spawn_auto_raise_worker,
+    spawn_idle_preview, spawn_manual_recorder, spawn_replay_analyzer, spawn_scene_worker,
 };
 
 const MAX_LOG_LINES: usize = 500;
@@ -187,8 +187,8 @@ struct FgoGpuiApp {
     rec_touch_device: Option<String>,
     replay_analyzing: bool,
 
-    // Async event channel & zero-copy preview stream
-    event_tx: Sender<AppEvent>,
+    // Async event channels & zero-copy preview stream
+    events: EventChannels,
     frame_pending: Arc<AtomicBool>,
     preview_visible: Arc<AtomicBool>,
     active_stream: Option<ScrcpyFrameStream>,
@@ -279,6 +279,24 @@ fn truncate_chars(s: &str, max_chars: usize) -> String {
     }
 }
 
+/// Drive one event channel into the GPUI foreground loop. Data and control planes each get
+/// their own pump; both serialize through `Entity::update` on the UI thread.
+fn spawn_event_pump(rx: Receiver<AppEvent>, cx: &mut Context<FgoGpuiApp>) {
+    cx.spawn(async move |this: WeakEntity<FgoGpuiApp>, cx: &mut AsyncApp| {
+        while let Ok(ev) = rx.recv().await {
+            if this
+                .update(cx, |view, cx| {
+                    view.handle_event(ev, cx);
+                })
+                .is_err()
+            {
+                break;
+            }
+        }
+    })
+    .detach();
+}
+
 impl FgoGpuiApp {
     fn new(_window: &mut Window, cx: &mut Context<Self>) -> Self {
         let root = find_project_root();
@@ -305,24 +323,21 @@ impl FgoGpuiApp {
             .as_ref()
             .and_then(|d| load_recorded_session(d).ok());
 
-        let (event_tx, event_rx): (Sender<AppEvent>, Receiver<AppEvent>) =
+        let (data_tx, data_rx): (Sender<AppEvent>, Receiver<AppEvent>) =
             async_channel::bounded(256);
+        let (control_tx, control_rx): (Sender<AppEvent>, Receiver<AppEvent>) =
+            async_channel::unbounded();
+        let events = EventChannels {
+            data: data_tx,
+            control: control_tx,
+        };
         let frame_pending = Arc::new(AtomicBool::new(false));
         let preview_visible = Arc::new(AtomicBool::new(true));
 
-        cx.spawn(async move |this: WeakEntity<FgoGpuiApp>, cx: &mut AsyncApp| {
-            while let Ok(ev) = event_rx.recv().await {
-                if this
-                    .update(cx, |view, cx| {
-                        view.handle_event(ev, cx);
-                    })
-                    .is_err()
-                {
-                    break;
-                }
-            }
-        })
-        .detach();
+        // High-frequency data plane: coalesced/droppable updates.
+        spawn_event_pump(data_rx, cx);
+        // Control plane: lifecycle events that must never be dropped under load.
+        spawn_event_pump(control_rx, cx);
 
         let icon_for_vp = app_icon_path.clone();
         let viewport = cx.new(move |_cx| VideoViewport::new(icon_for_vp));
@@ -467,7 +482,7 @@ impl FgoGpuiApp {
             rec_keyframes: 0,
             rec_touch_device: None,
             replay_analyzing: false,
-            event_tx,
+            events,
             frame_pending,
             preview_visible,
             active_stream: None,
@@ -563,7 +578,7 @@ impl FgoGpuiApp {
         self.frame_pending.store(false, Ordering::Release);
         bind_frame_wakeup(
             &stream,
-            self.event_tx.clone(),
+            self.events.clone(),
             Arc::clone(&self.frame_pending),
             Arc::clone(&self.preview_visible),
         );
@@ -591,7 +606,7 @@ impl FgoGpuiApp {
             self.settings.serial.clone(),
             self.settings.use_scrcpy,
             self.root.clone(),
-            self.event_tx.clone(),
+            self.events.clone(),
         ));
     }
 
@@ -640,7 +655,7 @@ impl FgoGpuiApp {
             self.ocr_rois.clone(),
             single_shot,
             pipeline,
-            self.event_tx.clone(),
+            self.events.clone(),
         );
         self.worker_running = Some(running);
         self.active_tab = Tab::Dashboard;
@@ -676,7 +691,7 @@ impl FgoGpuiApp {
             self.assets.clone(),
             self.auto_raise_cfg.clone(),
             self.enhance_db.clone(),
-            self.event_tx.clone(),
+            self.events.clone(),
         );
         self.worker_running = Some(running);
         self.sync_viewport_passthrough(cx);
@@ -710,7 +725,7 @@ impl FgoGpuiApp {
             mystic_code_id: eq_mc.map(|(id, _)| id),
             mystic_code_lv: eq_mc.map(|(_, lv)| lv),
         };
-        let running = spawn_manual_recorder(prev_join, cfg, self.event_tx.clone());
+        let running = spawn_manual_recorder(prev_join, cfg, self.events.clone());
         self.worker_running = Some(running);
         self.sync_viewport_passthrough(cx);
     }
@@ -792,7 +807,7 @@ impl FgoGpuiApp {
             self.ocr_rois.clone(),
             self.roster_cache.clone(),
             self.rec_run_mcts,
-            self.event_tx.clone(),
+            self.events.clone(),
         );
     }
 

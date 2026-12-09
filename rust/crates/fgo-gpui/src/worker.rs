@@ -92,6 +92,15 @@ pub enum AppEvent {
     WorkerStopped(String),
 }
 
+/// Split event planes for the GPUI foreground loop:
+/// - `data` is bounded and carries high-frequency updates that may be coalesced or dropped.
+/// - `control` is unbounded and carries lifecycle events that must never be dropped.
+#[derive(Clone)]
+pub struct EventChannels {
+    pub data: Sender<AppEvent>,
+    pub control: Sender<AppEvent>,
+}
+
 pub struct IdlePreviewHandle {
     pub cancel: Arc<AtomicBool>,
     pub join: Option<thread::JoinHandle<()>>,
@@ -128,12 +137,18 @@ fn emit_log(log_file: &mut Option<fs::File>, tx: &Sender<AppEvent>, msg: String)
     let _ = tx.try_send(AppEvent::Log(msg));
 }
 
+/// Send a lifecycle event on the unbounded control plane. This never blocks, and only fails
+/// when the UI receiver is gone (app shutting down), so dropping the error is safe.
+fn send_control(tx: &Sender<AppEvent>, ev: AppEvent) {
+    let _ = tx.try_send(ev);
+}
+
 fn connect_device_with_fallback(
     serial: &str,
     use_scrcpy: bool,
     root: &Path,
     emit_live_stream: bool,
-    tx: &Sender<AppEvent>,
+    events: &EventChannels,
     log_file: &mut Option<fs::File>,
 ) -> Option<Box<dyn DeviceIo>> {
     if use_scrcpy {
@@ -142,16 +157,19 @@ fn connect_device_with_fallback(
             Ok(()) => {
                 let label = sc.transport_label();
                 if emit_live_stream {
-                    let _ = tx.try_send(AppEvent::WorkerStream {
-                        stream: sc.frame_stream(),
-                        transport: label.clone(),
-                    });
+                    send_control(
+                        &events.control,
+                        AppEvent::WorkerStream {
+                            stream: sc.frame_stream(),
+                            transport: label.clone(),
+                        },
+                    );
                 } else {
-                    let _ = tx.try_send(AppEvent::Transport(label.clone()));
+                    send_control(&events.control, AppEvent::Transport(label.clone()));
                 }
                 emit_log(
                     log_file,
-                    tx,
+                    &events.data,
                     format!("[{label}] 高速视频流与控制通道已连接 ({serial})"),
                 );
                 return Some(Box::new(sc));
@@ -159,16 +177,20 @@ fn connect_device_with_fallback(
             Err(e) => {
                 emit_log(
                     log_file,
-                    tx,
+                    &events.data,
                     format!("[SCRCPY] 启动失败 ({e})，自动回退 ADB 模式"),
                 );
                 let mut adb = AdbDevice::new(serial, Some(root));
                 if let Err(ae) = adb.connect() {
-                    emit_log(log_file, tx, format!("[ADB] 连接失败 ({serial}): {ae}"));
+                    emit_log(
+                        log_file,
+                        &events.data,
+                        format!("[ADB] 连接失败 ({serial}): {ae}"),
+                    );
                     return None;
                 }
-                let _ = tx.try_send(AppEvent::Transport("ADB(回退)".into()));
-                emit_log(log_file, tx, format!("[ADB] 已连接 {serial}"));
+                send_control(&events.control, AppEvent::Transport("ADB(回退)".into()));
+                emit_log(log_file, &events.data, format!("[ADB] 已连接 {serial}"));
                 return Some(Box::new(adb));
             }
         }
@@ -176,11 +198,15 @@ fn connect_device_with_fallback(
 
     let mut adb = AdbDevice::new(serial, Some(root));
     if let Err(e) = adb.connect() {
-        emit_log(log_file, tx, format!("[ADB] 连接失败 ({serial}): {e}"));
+        emit_log(
+            log_file,
+            &events.data,
+            format!("[ADB] 连接失败 ({serial}): {e}"),
+        );
         return None;
     }
-    let _ = tx.try_send(AppEvent::Transport("ADB".into()));
-    emit_log(log_file, tx, format!("[ADB] 已连接 {serial}"));
+    send_control(&events.control, AppEvent::Transport("ADB".into()));
+    emit_log(log_file, &events.data, format!("[ADB] 已连接 {serial}"));
     Some(Box::new(adb))
 }
 
@@ -189,7 +215,7 @@ pub fn spawn_idle_preview(
     serial: String,
     use_scrcpy: bool,
     root: PathBuf,
-    tx: Sender<AppEvent>,
+    events: EventChannels,
 ) -> IdlePreviewHandle {
     let cancel = Arc::new(AtomicBool::new(true));
     let cancel_bg = Arc::clone(&cancel);
@@ -198,9 +224,12 @@ pub fn spawn_idle_preview(
 
     let join = thread::spawn(move || {
         if !use_scrcpy {
-            let _ = tx.try_send(AppEvent::PreviewError(
-                "已关闭 Scrcpy，零拷贝实时预览仅在 Scrcpy 模式下启用".into(),
-            ));
+            send_control(
+                &events.control,
+                AppEvent::PreviewError(
+                    "已关闭 Scrcpy，零拷贝实时预览仅在 Scrcpy 模式下启用".into(),
+                ),
+            );
             return;
         }
         let mut sc = ScrcpyDevice::new(&serial_bg, Some(&root));
@@ -208,10 +237,13 @@ pub fn spawn_idle_preview(
             Ok(()) => {
                 let stream = sc.frame_stream();
                 let transport = sc.transport_label();
-                let _ = tx.try_send(AppEvent::PreviewConnected {
-                    stream: stream.clone(),
-                    transport,
-                });
+                send_control(
+                    &events.control,
+                    AppEvent::PreviewConnected {
+                        stream: stream.clone(),
+                        transport,
+                    },
+                );
                 while cancel_bg.load(Ordering::SeqCst) && stream.is_running() {
                     while let Ok((lx, ly)) = tap_rx.try_recv() {
                         let _ = sc.tap(lx, ly);
@@ -220,12 +252,12 @@ pub fn spawn_idle_preview(
                 }
                 drop(sc);
                 if cancel_bg.load(Ordering::SeqCst) {
-                    let _ = tx.try_send(AppEvent::PreviewDisconnected);
+                    send_control(&events.control, AppEvent::PreviewDisconnected);
                 }
             }
             Err(err) => {
                 if cancel_bg.load(Ordering::SeqCst) {
-                    let _ = tx.try_send(AppEvent::PreviewError(format!("{err}")));
+                    send_control(&events.control, AppEvent::PreviewError(format!("{err}")));
                 }
             }
         }
@@ -251,7 +283,7 @@ pub fn spawn_scene_worker(
     ocr_rois: OcrRoiConfig,
     single_shot: bool,
     pipeline_cfg: Option<PipelineConfig>,
-    tx: Sender<AppEvent>,
+    events: EventChannels,
 ) -> Arc<AtomicBool> {
     if single_shot {
         scene_cfg.dry_run = true;
@@ -294,18 +326,18 @@ pub fn spawn_scene_worker(
             );
         }
         if let Some(msg) = farm_support_log {
-            emit_log(&mut log_file, &tx, msg);
+            emit_log(&mut log_file, &events.data, msg);
         }
         emit_log(
             &mut log_file,
-            &tx,
+            &events.data,
             format!("[LOG] 诊断日志写入 {}", log_path.display()),
         );
 
         let detect = Detect::from_dir(&assets);
         emit_log(
             &mut log_file,
-            &tx,
+            &events.data,
             format!("[DETECT] 已加载模板 {} 个", detect.template_count()),
         );
 
@@ -314,11 +346,11 @@ pub fn spawn_scene_worker(
             use_scrcpy,
             &root,
             !single_shot,
-            &tx,
+            &events,
             &mut log_file,
         ) else {
             running_bg.store(false, Ordering::SeqCst);
-            let _ = tx.try_send(AppEvent::WorkerStopped("连接失败".into()));
+            send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
             return;
         };
 
@@ -340,7 +372,7 @@ pub fn spawn_scene_worker(
             let store = RunRecordStore::load(&records_path);
             emit_log(
                 &mut log_file,
-                &tx,
+                &events.data,
                 format!(
                     "[PIPELINE] 启动一条龙任务队列 (账号={active_account}, 启用={}项)",
                     pcfg.enabled_count()
@@ -384,7 +416,7 @@ pub fn spawn_scene_worker(
                 recent_logs.pop_front();
             }
             recent_logs.push_back(log_line.clone());
-            emit_log(&mut log_file, &tx, log_line);
+            emit_log(&mut log_file, &events.data, log_line);
 
             let stopped = tick.stop.clone();
             if stopped.as_deref() == Some("unknown_limit") {
@@ -411,19 +443,19 @@ pub fn spawn_scene_worker(
                     if let Ok(dir) = export_regression_pack(&pack_root, &image, &boxes, &meta) {
                         emit_log(
                             &mut log_file,
-                            &tx,
+                            &events.data,
                             format!("[DIAG] 已导出回归样本包: {}", dir.display()),
                         );
                     }
                 }
             }
 
-            let _ = tx.try_send(AppEvent::Tick(tick));
+            let _ = events.data.try_send(AppEvent::Tick(tick));
 
             if let Some(summary) = pipe_done {
                 emit_log(
                     &mut log_file,
-                    &tx,
+                    &events.data,
                     format!("[PIPELINE] {}", summary.compact_report()),
                 );
                 stop_reason = if summary.failed_tasks.is_empty() {
@@ -449,7 +481,7 @@ pub fn spawn_scene_worker(
         }
 
         running_bg.store(false, Ordering::SeqCst);
-        let _ = tx.try_send(AppEvent::WorkerStopped(stop_reason));
+        send_control(&events.control, AppEvent::WorkerStopped(stop_reason));
     });
 
     running
@@ -466,7 +498,7 @@ pub fn spawn_auto_raise_worker(
     assets: PathBuf,
     cfg: AutoRaiseConfig,
     db: EnhanceDb,
-    tx: Sender<AppEvent>,
+    events: EventChannels,
 ) -> Arc<AtomicBool> {
     let running = Arc::new(AtomicBool::new(true));
     let running_bg = Arc::clone(&running);
@@ -478,7 +510,7 @@ pub fn spawn_auto_raise_worker(
         let (_log_dir, _log_path, mut log_file) = open_rotating_log(&root);
         emit_log(
             &mut log_file,
-            &tx,
+            &events.data,
             format!(
                 "[AUTO_RAISE] 启动自动养成 ({}): target_lv={}, skills={:?}, pure_prism={}",
                 cfg.mode_label(),
@@ -489,10 +521,10 @@ pub fn spawn_auto_raise_worker(
         );
 
         let Some(mut device) =
-            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &tx, &mut log_file)
+            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
         else {
             running_bg.store(false, Ordering::SeqCst);
-            let _ = tx.try_send(AppEvent::WorkerStopped("连接失败".into()));
+            send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
             return;
         };
 
@@ -507,7 +539,7 @@ pub fn spawn_auto_raise_worker(
                 Ok(img) => img,
                 Err(err) => {
                     let msg = format!("截屏失败: {err}");
-                    emit_log(&mut log_file, &tx, format!("[ERROR] {msg}"));
+                    emit_log(&mut log_file, &events.data, format!("[ERROR] {msg}"));
                     stop_reason = msg;
                     break;
                 }
@@ -546,7 +578,7 @@ pub fn spawn_auto_raise_worker(
             };
             emit_log(
                 &mut log_file,
-                &tx,
+                &events.data,
                 format!(
                     "[AR{:03}] [{}] {} Lv.{} S{}-{}-{} 白方块={} | {}",
                     step_n,
@@ -560,15 +592,17 @@ pub fn spawn_auto_raise_worker(
                     detail
                 ),
             );
-            let _ = tx.try_send(AppEvent::AutoRaiseUpdate(AutoRaiseLiveState {
-                stage: op.stage(),
-                active_servant_label: q_tag,
-                current_level: op.current_level(),
-                current_skills: op.current_skills(),
-                pure_prisms_spent: op.pure_prisms_spent(),
-                reports: op.reports().iter().map(|r| r.compact_cn()).collect(),
-                last_detail: detail,
-            }));
+            let _ = events
+                .data
+                .try_send(AppEvent::AutoRaiseUpdate(AutoRaiseLiveState {
+                    stage: op.stage(),
+                    active_servant_label: q_tag,
+                    current_level: op.current_level(),
+                    current_skills: op.current_skills(),
+                    pure_prisms_spent: op.pure_prisms_spent(),
+                    reports: op.reports().iter().map(|r| r.compact_cn()).collect(),
+                    last_detail: detail,
+                }));
 
             if let Some(summary) = finished_summary {
                 stop_reason = if completed {
@@ -582,7 +616,7 @@ pub fn spawn_auto_raise_worker(
         }
 
         running_bg.store(false, Ordering::SeqCst);
-        let _ = tx.try_send(AppEvent::WorkerStopped(stop_reason));
+        send_control(&events.control, AppEvent::WorkerStopped(stop_reason));
     });
 
     running
@@ -592,7 +626,7 @@ pub fn spawn_auto_raise_worker(
 pub fn spawn_manual_recorder(
     prev_preview_join: Option<thread::JoinHandle<()>>,
     cfg: LiveRecordingConfig,
-    tx: Sender<AppEvent>,
+    events: EventChannels,
 ) -> Arc<AtomicBool> {
     let cancel = Arc::new(AtomicBool::new(true));
     let cancel_bg = Arc::clone(&cancel);
@@ -614,16 +648,19 @@ pub fn spawn_manual_recorder(
             match rec_rx.recv_timeout(Duration::from_millis(80)) {
                 Ok(LiveRecorderEvent::Transport(t)) => {
                     last_transport = t.clone();
-                    let _ = tx.try_send(AppEvent::Transport(t));
+                    send_control(&events.control, AppEvent::Transport(t));
                 }
                 Ok(LiveRecorderEvent::LiveStream(stream)) => {
-                    let _ = tx.try_send(AppEvent::WorkerStream {
-                        stream,
-                        transport: last_transport.clone(),
-                    });
+                    send_control(
+                        &events.control,
+                        AppEvent::WorkerStream {
+                            stream,
+                            transport: last_transport.clone(),
+                        },
+                    );
                 }
                 Ok(LiveRecorderEvent::TouchDevice(desc)) => {
-                    let _ = tx.try_send(AppEvent::RecorderProgress {
+                    let _ = events.data.try_send(AppEvent::RecorderProgress {
                         taps,
                         keyframes,
                         touch_device: Some(desc),
@@ -636,7 +673,7 @@ pub fn spawn_manual_recorder(
                 }) => {
                     taps = total_taps;
                     keyframes = total_keyframes;
-                    let _ = tx.try_send(AppEvent::RecorderProgress {
+                    let _ = events.data.try_send(AppEvent::RecorderProgress {
                         taps,
                         keyframes,
                         touch_device: None,
@@ -644,14 +681,14 @@ pub fn spawn_manual_recorder(
                 }
                 Ok(LiveRecorderEvent::KeyframeCaptured { total_keyframes, .. }) => {
                     keyframes = total_keyframes;
-                    let _ = tx.try_send(AppEvent::RecorderProgress {
+                    let _ = events.data.try_send(AppEvent::RecorderProgress {
                         taps,
                         keyframes,
                         touch_device: None,
                     });
                 }
                 Ok(LiveRecorderEvent::Log(msg)) => {
-                    let _ = tx.try_send(AppEvent::Log(msg));
+                    let _ = events.data.try_send(AppEvent::Log(msg));
                 }
                 Ok(LiveRecorderEvent::Stopped {
                     session_dir,
@@ -660,24 +697,30 @@ pub fn spawn_manual_recorder(
                     keyframe_count,
                 }) => {
                     cancel_bg.store(false, Ordering::SeqCst);
-                    let _ = tx.try_send(AppEvent::RecorderStopped {
-                        session_dir,
-                        reason,
-                        taps: tap_count,
-                        keyframes: keyframe_count,
-                    });
+                    send_control(
+                        &events.control,
+                        AppEvent::RecorderStopped {
+                            session_dir,
+                            reason,
+                            taps: tap_count,
+                            keyframes: keyframe_count,
+                        },
+                    );
                     break;
                 }
                 Ok(LiveRecorderEvent::RawFrame(_)) => {}
                 Err(mpsc::RecvTimeoutError::Timeout) => {}
                 Err(mpsc::RecvTimeoutError::Disconnected) => {
                     cancel_bg.store(false, Ordering::SeqCst);
-                    let _ = tx.try_send(AppEvent::RecorderStopped {
-                        session_dir: None,
-                        reason: "录制线程已结束".into(),
-                        taps,
-                        keyframes,
-                    });
+                    send_control(
+                        &events.control,
+                        AppEvent::RecorderStopped {
+                            session_dir: None,
+                            reason: "录制线程已结束".into(),
+                            taps,
+                            keyframes,
+                        },
+                    );
                     break;
                 }
             }
@@ -694,7 +737,7 @@ pub fn spawn_replay_analyzer(
     ocr_rois: OcrRoiConfig,
     roster: RosterCache,
     run_mcts: bool,
-    tx: Sender<AppEvent>,
+    events: EventChannels,
 ) {
     thread::spawn(move || {
         let detect = Detect::from_dir(&assets);
@@ -716,7 +759,7 @@ pub fn spawn_replay_analyzer(
             (session_dir, session, report)
         })
         .map_err(|e| format!("{e}"));
-        let _ = tx.try_send(AppEvent::ReplayAnalyzed(res));
+        send_control(&events.control, AppEvent::ReplayAnalyzed(res));
     });
 }
 
@@ -786,10 +829,20 @@ pub fn compact_transport_badge(transport: &str) -> String {
     }
 }
 
+/// Coalesce frame wakeups: notify once per pending window, and roll the flag back if the
+/// bounded data channel is full so the next frame can retry instead of freezing forever.
+fn notify_frame(tx: &Sender<AppEvent>, pending: &AtomicBool) {
+    if !pending.swap(true, Ordering::AcqRel) {
+        if tx.try_send(AppEvent::FrameReady).is_err() {
+            pending.store(false, Ordering::Release);
+        }
+    }
+}
+
 /// Helper to attach an event-driven coalesced frame wakeup callback onto `ScrcpyFrameStream`.
 pub fn bind_frame_wakeup(
     stream: &ScrcpyFrameStream,
-    tx: Sender<AppEvent>,
+    events: EventChannels,
     frame_pending: Arc<AtomicBool>,
     preview_visible: Arc<AtomicBool>,
 ) {
@@ -797,9 +850,7 @@ pub fn bind_frame_wakeup(
         if !preview_visible.load(Ordering::Relaxed) {
             return;
         }
-        if !frame_pending.swap(true, Ordering::AcqRel) {
-            let _ = tx.try_send(AppEvent::FrameReady);
-        }
+        notify_frame(&events.data, &frame_pending);
     });
 }
 
@@ -835,5 +886,70 @@ impl FpsMeter {
         self.frames = 0;
         self.window_start = Instant::now();
         self.fps = 0.0;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use async_channel::{bounded, unbounded};
+
+    #[test]
+    fn notify_frame_rolls_back_pending_when_data_channel_full() {
+        let (data_tx, data_rx) = bounded(1);
+        assert!(data_tx.try_send(AppEvent::Log("fill".into())).is_ok());
+        let pending = AtomicBool::new(false);
+
+        notify_frame(&data_tx, &pending);
+        assert!(
+            !pending.load(Ordering::Acquire),
+            "pending must roll back when the bounded data channel is full"
+        );
+
+        let _ = data_rx.try_recv();
+        notify_frame(&data_tx, &pending);
+        assert!(pending.load(Ordering::Acquire));
+        assert!(matches!(
+            data_rx.try_recv().expect("FrameReady"),
+            AppEvent::FrameReady
+        ));
+    }
+
+    #[test]
+    fn notify_frame_coalesces_burst_into_single_event() {
+        let (data_tx, data_rx) = bounded(8);
+        let pending = AtomicBool::new(false);
+        for _ in 0..10 {
+            notify_frame(&data_tx, &pending);
+        }
+        assert!(matches!(
+            data_rx.try_recv().expect("first FrameReady"),
+            AppEvent::FrameReady
+        ));
+        assert!(
+            data_rx.try_recv().is_err(),
+            "burst must coalesce to one wakeup until the UI consumes it"
+        );
+
+        // Simulate the UI FrameReady handler clearing the flag before the next frame.
+        pending.store(false, Ordering::Release);
+        notify_frame(&data_tx, &pending);
+        assert!(matches!(
+            data_rx.try_recv().expect("FrameReady after consume"),
+            AppEvent::FrameReady
+        ));
+    }
+
+    #[test]
+    fn control_event_is_delivered_while_data_channel_is_full() {
+        let (data_tx, _data_rx) = bounded(1);
+        assert!(data_tx.try_send(AppEvent::Log("fill".into())).is_ok());
+
+        let (control_tx, control_rx) = unbounded();
+        send_control(&control_tx, AppEvent::WorkerStopped("done".into()));
+        assert!(matches!(
+            control_rx.try_recv().expect("control event"),
+            AppEvent::WorkerStopped(_)
+        ));
     }
 }
