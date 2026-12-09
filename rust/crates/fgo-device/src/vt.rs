@@ -350,6 +350,17 @@ mod tests {
     use crate::scrcpy::resolve_ffmpeg_binary;
     use std::process::Command;
 
+    /// Link-regression guard: the ObjC `vt_decoder.m` object file references Foundation
+    /// (`NSConstantIntegerNumber` etc.) through ObjC literals. Any test in this crate links the
+    /// static library, so this smoke test fails at link time if the framework is not declared.
+    #[test]
+    fn ffi_null_pixel_buffer_retain_release_is_noop() {
+        unsafe {
+            fgo_vt_pixel_buffer_retain(std::ptr::null_mut());
+            fgo_vt_pixel_buffer_release(std::ptr::null_mut());
+        }
+    }
+
     #[test]
     fn decodes_1080p_h264_into_zero_copy_pixel_buffer_and_lazy_720p() {
         let Some(ffmpeg_bin) = resolve_ffmpeg_binary() else {
