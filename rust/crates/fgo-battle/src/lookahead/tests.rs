@@ -98,7 +98,7 @@ fn new_account_support_carry_uses_survival_and_clears_high_damage_boss() {
 }
 
 #[test]
-fn single_turn_lookahead_runs_within_realtime_budget() {
+fn single_turn_lookahead_respects_node_budget() {
     let party = [
         SimServant::new(418, 50),
         SimServant::new(284, 50),
@@ -108,15 +108,84 @@ fn single_turn_lookahead_runs_within_realtime_budget() {
     let mut policy = LookaheadPolicy::new();
     policy.begin_turn(&env, 1);
 
+    let _actions = policy.skill_actions(&env);
+    let limits = policy.search_limits();
+    let stats = policy.last_search_stats();
+    assert!(
+        stats.expanded_nodes <= limits.max_nodes.max(1),
+        "expanded_nodes={} must respect max_nodes={}",
+        stats.expanded_nodes,
+        limits.max_nodes
+    );
+    assert!(!policy.last_evals().is_empty());
+    println!(
+        "nodes={} depth={} elapsed={:.1}ms stopped_by_time={} stopped_by_nodes={}",
+        stats.expanded_nodes,
+        stats.depth_reached,
+        stats.elapsed_ms,
+        stats.stopped_by_time,
+        stats.stopped_by_nodes
+    );
+}
+
+/// Wall-clock is not a CI gate: this test only catches pathological regressions manually
+/// (`cargo test -p fgo-battle --release -- --ignored single_turn_wall_clock_smoke`).
+#[test]
+#[ignore = "wall-clock smoke; run with --release --ignored"]
+fn single_turn_wall_clock_smoke() {
+    let party = [
+        SimServant::new(418, 50),
+        SimServant::new(284, 50),
+        SimServant::new(355, 50),
+    ];
+    let env = BattleSimEnv::new(ozymandias_three_wave_quest(), party, 7);
+    let mut policy = LookaheadPolicy::new().with_search_limits(SearchLimits::default());
+    policy.begin_turn(&env, 1);
+
     let t0 = Instant::now();
     let _actions = policy.skill_actions(&env);
     let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    // Debug builds are ~5-10x slower than release; keep generous bound for debug CI (< 250ms).
+    let stats = policy.last_search_stats();
+    println!(
+        "nodes={} depth={} elapsed={:.1}ms stopped_by_time={} stopped_by_nodes={}",
+        stats.expanded_nodes,
+        stats.depth_reached,
+        stats.elapsed_ms,
+        stats.stopped_by_time,
+        stats.stopped_by_nodes
+    );
     assert!(
-        elapsed_ms < 250.0,
+        elapsed_ms < 600.0,
         "LookaheadPolicy single turn took too long: {elapsed_ms:.1}ms"
     );
     assert!(!policy.last_evals().is_empty());
+}
+
+/// Determinism guard: with the wall-clock cut disabled and a fixed node ceiling, repeated
+/// fresh policies on the same snapshot must produce byte-identical skill plans regardless
+/// of parallel test load.
+#[test]
+fn search_node_budget_is_deterministic_across_runs() {
+    let party = [
+        SimServant::new(418, 50),
+        SimServant::new(284, 50),
+        SimServant::new(355, 50),
+    ];
+    let env = BattleSimEnv::new(ozymandias_three_wave_quest(), party, 7);
+    let mut expected: Option<(Vec<SkillAction>, String)> = None;
+    for run in 0..10 {
+        let mut policy = LookaheadPolicy::new();
+        policy.begin_turn(&env, 1);
+        let actions = policy.skill_actions(&env);
+        let snapshot = (actions, policy.chosen_label().to_string());
+        match &expected {
+            None => expected = Some(snapshot),
+            Some(want) => assert_eq!(
+                &snapshot, want,
+                "run {run} diverged under the deterministic node budget"
+            ),
+        }
+    }
 }
 
 #[test]

@@ -64,6 +64,55 @@ struct TrackedDefense {
     guts_hp: i32,
 }
 
+/// Deterministic search budget controls.
+///
+/// The node ceiling is the reproducibility boundary: tests disable the wall-clock cut
+/// (`time_budget_ms = f64::INFINITY`) and rely on `max_nodes`, so results do not change
+/// with CPU load. Production keeps the 400ms wall-clock budget as the primary limiter and
+/// uses `max_nodes` only as a hard safety valve.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SearchLimits {
+    /// Wall-clock upper bound; `f64::INFINITY` disables time-based truncation.
+    pub time_budget_ms: f64,
+    /// Hard ceiling on expensive child-rollout evaluations; `0` is treated as `1`.
+    pub max_nodes: usize,
+}
+
+impl Default for SearchLimits {
+    fn default() -> Self {
+        Self {
+            time_budget_ms: 400.0,
+            max_nodes: 4096,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct SearchStats {
+    /// Expensive child-rollout evaluations performed in the beam search.
+    pub expanded_nodes: usize,
+    /// Deepest depth entered (0 when the initial `SaveAll` evaluation was already optimal).
+    pub depth_reached: usize,
+    /// Total pure-search wall time, including the finalist verification pass.
+    pub elapsed_ms: f64,
+    pub stopped_by_time: bool,
+    pub stopped_by_nodes: bool,
+}
+
+fn default_search_limits() -> SearchLimits {
+    if cfg!(test) {
+        // Unit tests must be load-independent. The beam is 8 wide × 10 deep and the natural
+        // maximum is well under 2048 child rollouts, so this ceiling doubles as "run to
+        // completion" while still bounding pathological cases.
+        SearchLimits {
+            time_budget_ms: f64::INFINITY,
+            max_nodes: 2048,
+        }
+    } else {
+        SearchLimits::default()
+    }
+}
+
 pub struct LookaheadPolicy {
     turn: Turn,
     tracked_buffs: [Vec<TimedBuff>; 3],
@@ -72,6 +121,8 @@ pub struct LookaheadPolicy {
     verify_min_roll: bool,
     rollout_seeds: usize,
     max_rollout_turns: u32,
+    search_limits: SearchLimits,
+    last_search_stats: SearchStats,
     chosen_label: String,
     last_evals: Vec<MacroEval>,
     last_elapsed_ms: f64,
@@ -102,6 +153,8 @@ impl LookaheadPolicy {
             verify_min_roll: false,
             rollout_seeds: CRN_SEEDS.len(),
             max_rollout_turns: DEFAULT_MAX_ROLLOUT_TURNS,
+            search_limits: default_search_limits(),
+            last_search_stats: SearchStats::default(),
             chosen_label: "SaveAll".to_string(),
             last_evals: Vec::new(),
             last_elapsed_ms: 0.0,
@@ -127,6 +180,21 @@ impl LookaheadPolicy {
     pub fn with_rollout_seeds(mut self, seeds: usize) -> Self {
         self.rollout_seeds = seeds.clamp(1, CRN_SEEDS.len());
         self
+    }
+
+    /// Override search budgets. Production callers normally keep the default; tests pass
+    /// `SearchLimits { time_budget_ms: f64::INFINITY, max_nodes: N }` for reproducibility.
+    pub fn with_search_limits(mut self, limits: SearchLimits) -> Self {
+        self.search_limits = limits;
+        self
+    }
+
+    pub fn search_limits(&self) -> SearchLimits {
+        self.search_limits
+    }
+
+    pub fn last_search_stats(&self) -> SearchStats {
+        self.last_search_stats
     }
 
     pub fn chosen_label(&self) -> &str {
@@ -632,13 +700,18 @@ impl LookaheadPolicy {
         keep_initial_hand: bool,
         cache_key: u64,
         t_start: Instant,
-    ) -> (Vec<SkillAction>, MacroEval, Vec<MacroEval>) {
+    ) -> (Vec<SkillAction>, MacroEval, Vec<MacroEval>, SearchStats) {
         const MAX_DEPTH: usize = 10;
         const W_TERMINAL: usize = 3;
         const W_TURN0: usize = 2;
         const W_STEPPING: usize = 3;
         const W_TOTAL: usize = W_TERMINAL + W_TURN0 + W_STEPPING;
-        const SEARCH_BUDGET_MS: f64 = 400.0;
+        let limits = self.search_limits;
+        let max_nodes = limits.max_nodes.max(1);
+        let mut expanded_nodes = 0usize;
+        let mut depth_reached = 0usize;
+        let mut stopped_by_time = false;
+        let mut stopped_by_nodes = false;
 
         #[derive(Clone)]
         struct BeamNode {
@@ -781,9 +854,18 @@ impl LookaheadPolicy {
 
         if !already_optimal {
             for depth in 1..=MAX_DEPTH {
-                if depth > 1 && t_start.elapsed().as_secs_f64() * 1000.0 >= SEARCH_BUDGET_MS {
+                if depth > 1
+                    && limits.time_budget_ms.is_finite()
+                    && t_start.elapsed().as_secs_f64() * 1000.0 >= limits.time_budget_ms
+                {
+                    stopped_by_time = true;
                     break;
                 }
+                if expanded_nodes >= max_nodes {
+                    stopped_by_nodes = true;
+                    break;
+                }
+                depth_reached = depth;
                 let mut next_layer: Vec<BeamNode> = Vec::new();
                 'layer: for parent in &frontier {
                     let parent_ready_np = ready_np_count(&parent.env);
@@ -920,13 +1002,21 @@ impl LookaheadPolicy {
                         if !keep_mask[idx] {
                             continue;
                         }
-                        if depth > 1 && t_start.elapsed().as_secs_f64() * 1000.0 >= SEARCH_BUDGET_MS
+                        if depth > 1
+                            && limits.time_budget_ms.is_finite()
+                            && t_start.elapsed().as_secs_f64() * 1000.0 >= limits.time_budget_ms
                         {
+                            stopped_by_time = true;
+                            break 'layer;
+                        }
+                        if expanded_nodes >= max_nodes {
+                            stopped_by_nodes = true;
                             break 'layer;
                         }
                         if !visited_fps.insert(child.fp) {
                             continue;
                         }
+                        expanded_nodes += 1;
                         let mut next_seq = parent.seq.clone();
                         next_seq.push(child.act);
                         let (eval, rollout_probe) = self.evaluate_atomic_sequence_with_probe(
@@ -1220,7 +1310,14 @@ impl LookaheadPolicy {
             )
             .0
         });
-        (best_seq, best_eval, summary_evals)
+        let stats = SearchStats {
+            expanded_nodes,
+            depth_reached,
+            elapsed_ms: t_start.elapsed().as_secs_f64() * 1000.0,
+            stopped_by_time,
+            stopped_by_nodes,
+        };
+        (best_seq, best_eval, summary_evals, stats)
     }
 }
 
@@ -1234,6 +1331,7 @@ impl BattlePolicy for LookaheadPolicy {
         self.last_evals.clear();
         self.last_elapsed_ms = 0.0;
         self.last_vision_ms = 0.0;
+        self.last_search_stats = SearchStats::default();
         self.active_card_lock_slot = None;
         self.last_card_eval_summary.clear();
     }
@@ -1267,6 +1365,7 @@ impl BattlePolicy for LookaheadPolicy {
             self.chosen_label = "SaveAll".to_string();
             self.last_elapsed_ms = 0.0;
             self.last_vision_ms = 0.0;
+            self.last_search_stats = SearchStats::default();
             return Vec::new();
         }
 
@@ -1333,9 +1432,10 @@ impl BattlePolicy for LookaheadPolicy {
         // latency never consumes the pure-Rust Beam Search budget.
         let search_t0 = Instant::now();
         let cache_key = self.strategy_cache_key(&base_env);
-        let (best_actions, _best_eval, evals) =
+        let (best_actions, _best_eval, evals, stats) =
             self.search_atomic_skill_plan(&base_env, keep_initial_hand, cache_key, search_t0);
         self.last_evals = evals;
+        self.last_search_stats = stats;
         if !best_actions.is_empty() {
             self.record_cached_path(cache_key, &best_actions);
             let label = format_atomic_actions(&best_actions);

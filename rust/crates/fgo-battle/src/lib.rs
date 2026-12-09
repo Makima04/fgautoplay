@@ -12,8 +12,8 @@ pub mod turn;
 pub use calibration::BattleCalibration;
 pub use ce_data::{CE_PROFILES, CeProfile, lookup_ce_passive};
 pub use lookahead::{
-    LookaheadPolicy, MacroEval, MysticCodeScore, SupportSimCandidate, SupportSimScore,
-    evaluate_mystic_codes, evaluate_support_candidates,
+    LookaheadPolicy, MacroEval, MysticCodeScore, SearchLimits, SearchStats, SupportSimCandidate,
+    SupportSimScore, evaluate_mystic_codes, evaluate_support_candidates,
 };
 pub use mystic_codes::{
     MasterSkillEffect, MasterSkillSpec, MysticCodeDef, all_mystic_codes, find_mystic_code,
