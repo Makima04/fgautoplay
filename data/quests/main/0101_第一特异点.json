@@ -26,6 +26,30 @@
             853,
             0
           ],
+          "enemies": [
+            {
+              "name": "フランス兵Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                853
+              ],
+              "atk": 577,
+              "charge_turn": 4
+            },
+            {
+              "name": "フランス兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                853
+              ],
+              "atk": 577,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -37,6 +61,41 @@
             949,
             949
           ],
+          "enemies": [
+            {
+              "name": "フランス兵Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                949
+              ],
+              "atk": 666,
+              "charge_turn": 4
+            },
+            {
+              "name": "フランス兵Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                949
+              ],
+              "atk": 666,
+              "charge_turn": 4
+            },
+            {
+              "name": "フランス兵Ｃ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                2317
+              ],
+              "atk": 1114,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -44,6 +103,92 @@
         "1": [
           2,
           3
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 853,
+            "enemy_hp": [
+              853,
+              853,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "フランス兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  853
+                ],
+                "atk": 577,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  853
+                ],
+                "atk": 577,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2317,
+            "enemy_hp": [
+              2317,
+              949,
+              949
+            ],
+            "enemies": [
+              {
+                "name": "フランス兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  949
+                ],
+                "atk": 666,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  949
+                ],
+                "atk": 666,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2317
+                ],
+                "atk": 1114,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -69,6 +214,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ワイバーン",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                11447
+              ],
+              "atk": 2399,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -79,6 +237,129 @@
         ],
         "2": [
           1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 2607,
+            "enemy_hp": [
+              2607,
+              2207,
+              2207
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2607
+                ],
+                "atk": 1393,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3714,
+            "enemy_hp": [
+              3714,
+              2607,
+              2607
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2607
+                ],
+                "atk": 1393,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2607
+                ],
+                "atk": 1393,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3714
+                ],
+                "atk": 2003,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 11447,
+            "enemy_hp": [
+              11447,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11447
+                ],
+                "atk": 2399,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -104,6 +385,41 @@
             2633,
             2633
           ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                2633
+              ],
+              "atk": 1407,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                2633
+              ],
+              "atk": 1407,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＣ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3427
+              ],
+              "atk": 1844,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -114,6 +430,30 @@
             11447,
             7855,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                7855
+              ],
+              "atk": 1749,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                11447
+              ],
+              "atk": 2399,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -126,6 +466,153 @@
         "2": [
           3,
           2
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3027,
+            "enemy_hp": [
+              3027,
+              3027,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3027
+                ],
+                "atk": 1624,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3027
+                ],
+                "atk": 1624,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 11447,
+            "enemy_hp": [
+              11447,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11447
+                ],
+                "atk": 2399,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3427,
+            "enemy_hp": [
+              3427,
+              2633,
+              2633
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2633
+                ],
+                "atk": 1407,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2633
+                ],
+                "atk": 1407,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 11447,
+            "enemy_hp": [
+              11447,
+              7855,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7855
+                ],
+                "atk": 1749,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11447
+                ],
+                "atk": 2399,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -151,6 +638,41 @@
             2737,
             2737
           ],
+          "enemies": [
+            {
+              "name": "ゾンビＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                2737
+              ],
+              "atk": 1323,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゾンビＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                2737
+              ],
+              "atk": 1323,
+              "charge_turn": 4
+            },
+            {
+              "name": "ワイバーン",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -162,6 +684,30 @@
             5400,
             0
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -172,6 +718,19 @@
             11172,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッド",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                11172
+              ],
+              "atk": 2915,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -186,6 +745,245 @@
           3,
           2,
           1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2737,
+            "enemy_hp": [
+              2737,
+              2317,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2317
+                ],
+                "atk": 1114,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2737
+                ],
+                "atk": 1323,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3598,
+            "enemy_hp": [
+              3598,
+              2552,
+              2552
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2552
+                ],
+                "atk": 1231,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2552
+                ],
+                "atk": 1231,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 9524,
+            "enemy_hp": [
+              9524,
+              2737,
+              2737
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2737
+                ],
+                "atk": 1323,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2737
+                ],
+                "atk": 1323,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  9524
+                ],
+                "atk": 2068,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              2737,
+              2737
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2737
+                ],
+                "atk": 1323,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2737
+                ],
+                "atk": 1323,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              5400,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 11172,
+            "enemy_hp": [
+              11172,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11172
+                ],
+                "atk": 2915,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -213,6 +1011,20 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "バーサーク・ランサー",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666082,
+              "bar_hps": [
+                37126
+              ],
+              "atk": 3283,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
           "estimated": false
         }
       ],
@@ -232,6 +1044,332 @@
           3,
           2,
           3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 37126,
+            "enemy_hp": [
+              37126,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バーサーク・ランサー",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666082,
+                "bar_hps": [
+                  37126
+                ],
+                "atk": 3283,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 25780,
+            "enemy_hp": [
+              25780,
+              6597,
+              6597
+            ],
+            "enemies": [
+              {
+                "name": "バーサーク・アサシン",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665986,
+                "bar_hps": [
+                  25780
+                ],
+                "atk": 2971,
+                "charge_turn": 3,
+                "can_charge_np": true
+              },
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              5400,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              4202,
+              4202
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  4202
+                ],
+                "atk": 1088,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  4202
+                ],
+                "atk": 1088,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 9804,
+            "enemy_hp": [
+              9804,
+              5400,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2636,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              2764,
+              2764
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2764
+                ],
+                "atk": 1336,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2764
+                ],
+                "atk": 1336,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              5400,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 9804,
+            "enemy_hp": [
+              9804,
+              5400,
+              5400
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2636,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -260,6 +1398,41 @@
             5400,
             5400
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＣ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -270,6 +1443,41 @@
             34125,
             7068,
             7068
+          ],
+          "enemies": [
+            {
+              "name": "バーサーク・ライダー",
+              "class_id": 4,
+              "attribute": 3,
+              "traits": 9175627,
+              "bar_hps": [
+                34125
+              ],
+              "atk": 3104,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                7068
+              ],
+              "atk": 2063,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                7068
+              ],
+              "atk": 2063,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -298,6 +1506,586 @@
         "5": [
           3,
           3
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5140,
+            "enemy_hp": [
+              5140,
+              5140,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5140
+                ],
+                "atk": 1517,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5140
+                ],
+                "atk": 1517,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5191,
+            "enemy_hp": [
+              5191,
+              5140,
+              1613
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5140
+                ],
+                "atk": 1517,
+                "charge_turn": 4
+              },
+              {
+                "name": "黎明の手",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1613
+                ],
+                "atk": 1423,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 8702,
+            "enemy_hp": [
+              8702,
+              5191,
+              5191
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  8702
+                ],
+                "atk": 2308,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5191,
+            "enemy_hp": [
+              5191,
+              5191,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 1613,
+            "enemy_hp": [
+              1613,
+              1613,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黎明の手Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1613
+                ],
+                "atk": 1423,
+                "charge_turn": 3
+              },
+              {
+                "name": "黎明の手Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1613
+                ],
+                "atk": 1423,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 10249,
+            "enemy_hp": [
+              10249,
+              8617,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  8617
+                ],
+                "atk": 2286,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  10249
+                ],
+                "atk": 2624,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 4000,
+            "enemy_hp": [
+              4000,
+              4000,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  4000
+                ],
+                "atk": 1265,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  4000
+                ],
+                "atk": 1265,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5191,
+            "enemy_hp": [
+              5191,
+              5191,
+              4835
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  4835
+                ],
+                "atk": 1427,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 5907,
+            "enemy_hp": [
+              5907,
+              5907,
+              5123
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 3
+              },
+              {
+                "name": "黎明の腕",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5123
+                ],
+                "atk": 2780,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3827,
+            "enemy_hp": [
+              3827,
+              2633,
+              2633
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2633
+                ],
+                "atk": 1407,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2633
+                ],
+                "atk": 1407,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 7855,
+            "enemy_hp": [
+              7855,
+              2607,
+              2530
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2530
+                ],
+                "atk": 1352,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2607
+                ],
+                "atk": 1393,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7855
+                ],
+                "atk": 1749,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 12540,
+            "enemy_hp": [
+              12540,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  12540
+                ],
+                "atk": 3195,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              5400,
+              5400
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 34125,
+            "enemy_hp": [
+              34125,
+              7068,
+              7068
+            ],
+            "enemies": [
+              {
+                "name": "バーサーク・ライダー",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 9175627,
+                "bar_hps": [
+                  34125
+                ],
+                "atk": 3104,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7068
+                ],
+                "atk": 2063,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7068
+                ],
+                "atk": 2063,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -326,6 +2114,30 @@
             3178,
             0
           ],
+          "enemies": [
+            {
+              "name": "ゾンビＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                3178
+              ],
+              "atk": 1542,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゾンビＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                3178
+              ],
+              "atk": 1542,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -337,6 +2149,41 @@
             3209,
             3209
           ],
+          "enemies": [
+            {
+              "name": "ゾンビＡ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                3209
+              ],
+              "atk": 1558,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゾンビＢ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                3209
+              ],
+              "atk": 1558,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゾンビＣ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                4438
+              ],
+              "atk": 2169,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -347,6 +2194,41 @@
             40150,
             8264,
             8264
+          ],
+          "enemies": [
+            {
+              "name": "ゾンビＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                8264
+              ],
+              "atk": 1840,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゾンビＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                8264
+              ],
+              "atk": 1840,
+              "charge_turn": 4
+            },
+            {
+              "name": "ファントム",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 11665954,
+              "bar_hps": [
+                40150
+              ],
+              "atk": 2598,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
@@ -376,6 +2258,643 @@
           2,
           3,
           3
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1264,
+            "enemy_hp": [
+              1264,
+              1264,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "フランス兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  1264
+                ],
+                "atk": 951,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  1264
+                ],
+                "atk": 951,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 1489,
+            "enemy_hp": [
+              1489,
+              1489,
+              1383
+            ],
+            "enemies": [
+              {
+                "name": "フランス兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  1489
+                ],
+                "atk": 1153,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  1383
+                ],
+                "atk": 1057,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  1489
+                ],
+                "atk": 1153,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 3598,
+            "enemy_hp": [
+              3598,
+              1695,
+              1590
+            ],
+            "enemies": [
+              {
+                "name": "フランス兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  1695
+                ],
+                "atk": 1341,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  1590
+                ],
+                "atk": 1246,
+                "charge_turn": 4
+              },
+              {
+                "name": "フランス兵Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3209,
+            "enemy_hp": [
+              3209,
+              2997,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3209
+                ],
+                "atk": 1558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2997
+                ],
+                "atk": 1452,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 3598,
+            "enemy_hp": [
+              3598,
+              3388,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3388
+                ],
+                "atk": 1647,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 10154,
+            "enemy_hp": [
+              10154,
+              3846,
+              3846
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3846
+                ],
+                "atk": 1874,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3846
+                ],
+                "atk": 1874,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  10154
+                ],
+                "atk": 2182,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2968,
+            "enemy_hp": [
+              2968,
+              2764,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2968
+                ],
+                "atk": 1438,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2764
+                ],
+                "atk": 1336,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5681,
+            "enemy_hp": [
+              5681,
+              3209,
+              3178
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3209
+                ],
+                "atk": 1558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5681
+                ],
+                "atk": 1372,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 9524,
+            "enemy_hp": [
+              9524,
+              5681,
+              5681
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5681
+                ],
+                "atk": 1372,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5681
+                ],
+                "atk": 1372,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  9524
+                ],
+                "atk": 2068,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              3209,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3209
+                ],
+                "atk": 1558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              3388,
+              3178
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3388
+                ],
+                "atk": 1647,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 12540,
+            "enemy_hp": [
+              12540,
+              6597,
+              6597
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  12540
+                ],
+                "atk": 3195,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3178,
+            "enemy_hp": [
+              3178,
+              3178,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 4438,
+            "enemy_hp": [
+              4438,
+              3209,
+              3209
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3209
+                ],
+                "atk": 1558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3209
+                ],
+                "atk": 1558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4438
+                ],
+                "atk": 2169,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 40150,
+            "enemy_hp": [
+              40150,
+              8264,
+              8264
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8264
+                ],
+                "atk": 1840,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8264
+                ],
+                "atk": 1840,
+                "charge_turn": 4
+              },
+              {
+                "name": "ファントム",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665954,
+                "bar_hps": [
+                  40150
+                ],
+                "atk": 2598,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -403,6 +2922,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ランスロット",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 9044514,
+              "bar_hps": [
+                48114
+              ],
+              "atk": 3876,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -424,6 +2956,433 @@
         ],
         "4": [
           1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4202,
+            "enemy_hp": [
+              4202,
+              4202,
+              3005
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  4202
+                ],
+                "atk": 1088,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  3005
+                ],
+                "atk": 872,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  4202
+                ],
+                "atk": 1088,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 7068,
+            "enemy_hp": [
+              7068,
+              5400,
+              5400
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7068
+                ],
+                "atk": 2063,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 11172,
+            "enemy_hp": [
+              11172,
+              5700,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5700
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11172
+                ],
+                "atk": 3195,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3178,
+            "enemy_hp": [
+              3178,
+              2764,
+              2737
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2737
+                ],
+                "atk": 1323,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  2764
+                ],
+                "atk": 1336,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 10250,
+            "enemy_hp": [
+              10250,
+              3209,
+              3209
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3209
+                ],
+                "atk": 1558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3209
+                ],
+                "atk": 1558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10250
+                ],
+                "atk": 2182,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 12540,
+            "enemy_hp": [
+              12540,
+              6941,
+              6941
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6941
+                ],
+                "atk": 1600,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6941
+                ],
+                "atk": 1600,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  12540
+                ],
+                "atk": 4047,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4202,
+            "enemy_hp": [
+              4202,
+              4202,
+              4202
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  4202
+                ],
+                "atk": 1088,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  4202
+                ],
+                "atk": 1088,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  4202
+                ],
+                "atk": 1088,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 7068,
+            "enemy_hp": [
+              7068,
+              5400,
+              5400
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7068
+                ],
+                "atk": 2063,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 28114,
+            "enemy_hp": [
+              28114,
+              28010,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 9044514,
+                "bar_hps": [
+                  28114
+                ],
+                "atk": 3876,
+                "charge_turn": 5
+              },
+              {
+                "name": "サンソン",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 11272738,
+                "bar_hps": [
+                  28010
+                ],
+                "atk": 2350,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 48114,
+            "enemy_hp": [
+              48114,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ランスロット",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 9044514,
+                "bar_hps": [
+                  48114
+                ],
+                "atk": 3876,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -449,6 +3408,30 @@
             4835,
             0
           ],
+          "enemies": [
+            {
+              "name": "ウェアウルフＡ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                4835
+              ],
+              "atk": 1427,
+              "charge_turn": 3
+            },
+            {
+              "name": "ウェアウルフＢ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                4835
+              ],
+              "atk": 1427,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -460,6 +3443,41 @@
             7033,
             7033
           ],
+          "enemies": [
+            {
+              "name": "ウェアウルフＡ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                7033
+              ],
+              "atk": 1913,
+              "charge_turn": 3
+            },
+            {
+              "name": "ウェアウルフＢ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                7033
+              ],
+              "atk": 1913,
+              "charge_turn": 3
+            },
+            {
+              "name": "ウェアウルフＣ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                7033
+              ],
+              "atk": 1913,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -470,6 +3488,19 @@
             14056,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ウェアウルフ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                14056
+              ],
+              "atk": 3465,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
@@ -484,6 +3515,234 @@
           2,
           3,
           1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5191,
+            "enemy_hp": [
+              5191,
+              5191,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 6280,
+            "enemy_hp": [
+              6280,
+              6280,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  6280
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  6280
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 12036,
+            "enemy_hp": [
+              12036,
+              7551,
+              7477
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  12036
+                ],
+                "atk": 3042,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  7477
+                ],
+                "atk": 2034,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  7551
+                ],
+                "atk": 2054,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 4835,
+            "enemy_hp": [
+              4835,
+              4835,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  4835
+                ],
+                "atk": 1427,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  4835
+                ],
+                "atk": 1427,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 7033,
+            "enemy_hp": [
+              7033,
+              7033,
+              7033
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 14056,
+            "enemy_hp": [
+              14056,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  14056
+                ],
+                "atk": 3465,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -501,16 +3760,122 @@
         5
       ],
       "phases_with_enemies": [],
-      "total_waves": 1,
+      "total_waves": 3,
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 38658,
+          "enemy_count": 3,
+          "max_hp": 4269,
           "enemy_hp": [
-            38658,
-            32121,
+            4269,
+            3663,
+            3663
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3663
+              ],
+              "atk": 1974,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                4269
+              ],
+              "atk": 2307,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＣ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3663
+              ],
+              "atk": 1974,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 9804,
+          "enemy_hp": [
+            9804,
+            9804,
+            3663
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッドＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                9804
+              ],
+              "atk": 2636,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                9804
+              ],
+              "atk": 2636,
+              "charge_turn": 5
+            },
+            {
+              "name": "スケルトン",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3663
+              ],
+              "atk": 1974,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 18662,
+          "enemy_hp": [
+            18662,
+            0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンエビル",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                18662
+              ],
+              "atk": 3581,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
@@ -532,12 +3897,455 @@
           1
         ],
         "4": [
-          2
+          0
         ],
         "5": [
-          3,
-          3,
-          3
+          0,
+          0,
+          0
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4058,
+            "enemy_hp": [
+              4058,
+              3057,
+              3057
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4058
+                ],
+                "atk": 1980,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 4438,
+            "enemy_hp": [
+              4438,
+              3627,
+              3627
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3627
+                ],
+                "atk": 1954,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3627
+                ],
+                "atk": 1954,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4438
+                ],
+                "atk": 2169,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 15256,
+            "enemy_hp": [
+              15256,
+              3519,
+              3519
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3519
+                ],
+                "atk": 1896,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゾンビ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  15256
+                ],
+                "atk": 3105,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3519
+                ],
+                "atk": 1896,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 6597,
+            "enemy_hp": [
+              6597,
+              6597,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 6597,
+            "enemy_hp": [
+              6597,
+              2937,
+              2937
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 13908,
+            "enemy_hp": [
+              13908,
+              6597,
+              6597
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4269,
+            "enemy_hp": [
+              4269,
+              3663,
+              3663
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3663
+                ],
+                "atk": 1974,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4269
+                ],
+                "atk": 2307,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3663
+                ],
+                "atk": 1974,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 9804,
+            "enemy_hp": [
+              9804,
+              9804,
+              3663
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2636,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2636,
+                "charge_turn": 5
+              },
+              {
+                "name": "スケルトン",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3663
+                ],
+                "atk": 1974,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 18662,
+            "enemy_hp": [
+              18662,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18662
+                ],
+                "atk": 3581,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
         ]
       }
     },
@@ -565,6 +4373,41 @@
             5140,
             5140
           ],
+          "enemies": [
+            {
+              "name": "ウェアウルフＡ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                5140
+              ],
+              "atk": 1517,
+              "charge_turn": 4
+            },
+            {
+              "name": "ウェアウルフＢ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                5140
+              ],
+              "atk": 1517,
+              "charge_turn": 4
+            },
+            {
+              "name": "ウェアウルフＣ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                5140
+              ],
+              "atk": 1517,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -576,6 +4419,30 @@
             5907,
             0
           ],
+          "enemies": [
+            {
+              "name": "ウェアウルフＡ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                5907
+              ],
+              "atk": 1664,
+              "charge_turn": 3
+            },
+            {
+              "name": "ウェアウルフＢ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                5907
+              ],
+              "atk": 1664,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -586,6 +4453,41 @@
             14373,
             8702,
             8702
+          ],
+          "enemies": [
+            {
+              "name": "ウェアウルフＡ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                8702
+              ],
+              "atk": 2308,
+              "charge_turn": 4
+            },
+            {
+              "name": "ウェアウルフＢ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                8702
+              ],
+              "atk": 2308,
+              "charge_turn": 4
+            },
+            {
+              "name": "ウェアウルフＣ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 133170,
+              "bar_hps": [
+                14373
+              ],
+              "atk": 3558,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -610,6 +4512,514 @@
           3,
           2,
           3
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              5400,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 6597,
+            "enemy_hp": [
+              6597,
+              6597,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 13908,
+            "enemy_hp": [
+              13908,
+              9052,
+              9052
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9052
+                ],
+                "atk": 1966,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9052
+                ],
+                "atk": 1966,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3178,
+            "enemy_hp": [
+              3178,
+              3178,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 4438,
+            "enemy_hp": [
+              4438,
+              3827,
+              3827
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4438
+                ],
+                "atk": 2169,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 5775,
+            "enemy_hp": [
+              5775,
+              4058,
+              3461
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4058
+                ],
+                "atk": 1980,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5775
+                ],
+                "atk": 2835,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトン",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3461
+                ],
+                "atk": 1863,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5140,
+            "enemy_hp": [
+              5140,
+              5140,
+              5140
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5140
+                ],
+                "atk": 1517,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5140
+                ],
+                "atk": 1517,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5140
+                ],
+                "atk": 1517,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 5907,
+            "enemy_hp": [
+              5907,
+              5907,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 14373,
+            "enemy_hp": [
+              14373,
+              8702,
+              8702
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  8702
+                ],
+                "atk": 2308,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  8702
+                ],
+                "atk": 2308,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  14373
+                ],
+                "atk": 3558,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5191,
+            "enemy_hp": [
+              5191,
+              5191,
+              5191
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  5191
+                ],
+                "atk": 1532,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 6342,
+            "enemy_hp": [
+              6342,
+              6280,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  6280
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  6342
+                ],
+                "atk": 1787,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 13520,
+            "enemy_hp": [
+              13520,
+              7033,
+              7033
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  13520
+                ],
+                "atk": 3347,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -636,6 +5046,30 @@
             3259,
             0
           ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3461
+              ],
+              "atk": 1863,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3259
+              ],
+              "atk": 1751,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -646,6 +5080,41 @@
             5400,
             5400,
             5400
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＣ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         },
@@ -658,6 +5127,30 @@
             8436,
             0
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッドＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                8436
+              ],
+              "atk": 2356,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                8436
+              ],
+              "atk": 2356,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -669,6 +5162,41 @@
             3427,
             3027
           ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3427
+              ],
+              "atk": 1844,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3027
+              ],
+              "atk": 1624,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＣ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3427
+              ],
+              "atk": 1844,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -679,6 +5207,43 @@
             38121,
             8294,
             8294
+          ],
+          "enemies": [
+            {
+              "name": "バーサーク・アーチャー",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 10617410,
+              "bar_hps": [
+                38121
+              ],
+              "atk": 4452,
+              "charge_turn": 3
+            },
+            {
+              "name": "ワイバーンエビルＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                8294
+              ],
+              "atk": 2226,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "ワイバーンエビルＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                8294
+              ],
+              "atk": 2226,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
@@ -698,6 +5263,475 @@
           2,
           3,
           3
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              5400,
+              5400
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＤ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 13908,
+            "enemy_hp": [
+              13908,
+              9052,
+              9052
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9052
+                ],
+                "atk": 1966,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9052
+                ],
+                "atk": 1966,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 9804,
+            "enemy_hp": [
+              9804,
+              6597,
+              6597
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3461
+                ],
+                "atk": 1863,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3227
+                ],
+                "atk": 1734,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  6597
+                ],
+                "atk": 1522,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2636,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 13908,
+            "enemy_hp": [
+              13908,
+              9804,
+              9804
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2636,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2636,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3461,
+            "enemy_hp": [
+              3461,
+              3259,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3461
+                ],
+                "atk": 1863,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3259
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5400,
+            "enemy_hp": [
+              5400,
+              5400,
+              5400
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 8436,
+            "enemy_hp": [
+              8436,
+              8436,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  8436
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  8436
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 4,
+            "enemy_count": 3,
+            "max_hp": 3427,
+            "enemy_hp": [
+              3427,
+              3427,
+              3027
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3027
+                ],
+                "atk": 1624,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 5,
+            "enemy_count": 3,
+            "max_hp": 38121,
+            "enemy_hp": [
+              38121,
+              8294,
+              8294
+            ],
+            "enemies": [
+              {
+                "name": "バーサーク・アーチャー",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 10617410,
+                "bar_hps": [
+                  38121
+                ],
+                "atk": 4452,
+                "charge_turn": 3
+              },
+              {
+                "name": "ワイバーンエビルＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  8294
+                ],
+                "atk": 2226,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ワイバーンエビルＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  8294
+                ],
+                "atk": 2226,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -725,6 +5759,41 @@
             5400,
             5400
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5400
+              ],
+              "atk": 1305,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッド",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                5700
+              ],
+              "atk": 1783,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -736,6 +5805,42 @@
             7068,
             7068
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッドＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                7068
+              ],
+              "atk": 2063,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                7068
+              ],
+              "atk": 2063,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンエビル",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                14515
+              ],
+              "atk": 3247,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
           "estimated": false
         },
         {
@@ -746,6 +5851,19 @@
             52473,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ファヴニール",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 4325380,
+              "bar_hps": [
+                52473
+              ],
+              "atk": 3035,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -770,6 +5888,531 @@
           3,
           3,
           1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3827,
+            "enemy_hp": [
+              3827,
+              3057,
+              2937
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 3057,
+            "enemy_hp": [
+              3057,
+              3057,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 35412,
+            "enemy_hp": [
+              35412,
+              35185,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バーサーク・セイバー",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 8651274,
+                "bar_hps": [
+                  35185
+                ],
+                "atk": 4520,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "バーサーク・ランサー",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666082,
+                "bar_hps": [
+                  35412
+                ],
+                "atk": 3682,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3461,
+            "enemy_hp": [
+              3461,
+              3427,
+              3427
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3461
+                ],
+                "atk": 1863,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2937,
+            "enemy_hp": [
+              2937,
+              2937,
+              2937
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 41422,
+            "enemy_hp": [
+              41422,
+              6842,
+              6534
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6534
+                ],
+                "atk": 2307,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6842
+                ],
+                "atk": 2307,
+                "charge_turn": 4
+              },
+              {
+                "name": "サンソン",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 11272738,
+                "bar_hps": [
+                  41422
+                ],
+                "atk": 2664,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3057,
+            "enemy_hp": [
+              3057,
+              3057,
+              3027
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3027
+                ],
+                "atk": 1624,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3865,
+            "enemy_hp": [
+              3865,
+              3714,
+              3714
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3714
+                ],
+                "atk": 2003,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3865
+                ],
+                "atk": 2085,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3714
+                ],
+                "atk": 2003,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 41422,
+            "enemy_hp": [
+              41422,
+              10368,
+              10368
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンエビルＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10368
+                ],
+                "atk": 2561,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ワイバーンエビルＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10368
+                ],
+                "atk": 2561,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "カーミラ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665986,
+                "bar_hps": [
+                  41422
+                ],
+                "atk": 3614,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5700,
+            "enemy_hp": [
+              5700,
+              5400,
+              5400
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5400
+                ],
+                "atk": 1305,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  5700
+                ],
+                "atk": 1783,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 14515,
+            "enemy_hp": [
+              14515,
+              7068,
+              7068
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7068
+                ],
+                "atk": 2063,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7068
+                ],
+                "atk": 2063,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  14515
+                ],
+                "atk": 3247,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 52473,
+            "enemy_hp": [
+              52473,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ファヴニール",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  52473
+                ],
+                "atk": 3035,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -797,6 +6440,41 @@
             2937,
             2937
           ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                2937
+              ],
+              "atk": 1576,
+              "charge_turn": 3
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3325
+              ],
+              "atk": 1790,
+              "charge_turn": 3
+            },
+            {
+              "name": "スケルトンＣ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                2937
+              ],
+              "atk": 1576,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -808,6 +6486,30 @@
             8436,
             0
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッドＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                8436
+              ],
+              "atk": 2356,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                8436
+              ],
+              "atk": 2356,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -818,6 +6520,19 @@
             48432,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ジル",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                48432
+              ],
+              "atk": 3086,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -842,6 +6557,515 @@
           3,
           2,
           1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3598,
+            "enemy_hp": [
+              3598,
+              3598,
+              3598
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 4906,
+            "enemy_hp": [
+              4906,
+              3633,
+              3633
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3633
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3633
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4906
+                ],
+                "atk": 2402,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 13303,
+            "enemy_hp": [
+              13303,
+              4058,
+              4058
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4058
+                ],
+                "atk": 1980,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4058
+                ],
+                "atk": 1980,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  13303
+                ],
+                "atk": 2752,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3598,
+            "enemy_hp": [
+              3598,
+              3598,
+              3178
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3598
+                ],
+                "atk": 1751,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 8264,
+            "enemy_hp": [
+              8264,
+              3178,
+              3178
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8264
+                ],
+                "atk": 1840,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  3178
+                ],
+                "atk": 1542,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 14626,
+            "enemy_hp": [
+              14626,
+              8264,
+              8264
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8264
+                ],
+                "atk": 1840,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  14626
+                ],
+                "atk": 2991,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8264
+                ],
+                "atk": 1840,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 9052,
+            "enemy_hp": [
+              9052,
+              9052,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9052
+                ],
+                "atk": 1966,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9052
+                ],
+                "atk": 1966,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 13908,
+            "enemy_hp": [
+              13908,
+              7855,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  7855
+                ],
+                "atk": 1749,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 15552,
+            "enemy_hp": [
+              15552,
+              10488,
+              10488
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10488
+                ],
+                "atk": 2775,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10488
+                ],
+                "atk": 2775,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15552
+                ],
+                "atk": 3414,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3325,
+            "enemy_hp": [
+              3325,
+              2937,
+              2937
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3325
+                ],
+                "atk": 1790,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 8436,
+            "enemy_hp": [
+              8436,
+              8436,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  8436
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  8436
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 48432,
+            "enemy_hp": [
+              48432,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジル",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  48432
+                ],
+                "atk": 3086,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -868,6 +7092,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ジル",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                63312
+              ],
+              "atk": 4280,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -882,6 +7119,182 @@
         ],
         "3": [
           1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 10294,
+            "enemy_hp": [
+              10294,
+              8057,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウサーヴァントＡ",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 9175627,
+                "bar_hps": [
+                  10294
+                ],
+                "atk": 3191,
+                "charge_turn": 5
+              },
+              {
+                "name": "シャドウサーヴァントＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665954,
+                "bar_hps": [
+                  8057
+                ],
+                "atk": 2672,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 9829,
+            "enemy_hp": [
+              9829,
+              8575,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウサーヴァントＡ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 10617410,
+                "bar_hps": [
+                  9829
+                ],
+                "atk": 4193,
+                "charge_turn": 3
+              },
+              {
+                "name": "シャドウサーヴァントＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 9044514,
+                "bar_hps": [
+                  8575
+                ],
+                "atk": 3727,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 14509,
+            "enemy_hp": [
+              14509,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウサーヴァント",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  14509
+                ],
+                "atk": 5833,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 50212,
+            "enemy_hp": [
+              50212,
+              10368,
+              10368
+            ],
+            "enemies": [
+              {
+                "name": "ジャンヌ・オルタ",
+                "class_id": 8,
+                "attribute": 3,
+                "traits": 11797058,
+                "bar_hps": [
+                  50212
+                ],
+                "atk": 5482,
+                "charge_turn": 4
+              },
+              {
+                "name": "ワイバーンエビルＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10368
+                ],
+                "atk": 2561,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ワイバーンエビルＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10368
+                ],
+                "atk": 2561,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 63312,
+            "enemy_hp": [
+              63312,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジル",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  63312
+                ],
+                "atk": 4280,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     }

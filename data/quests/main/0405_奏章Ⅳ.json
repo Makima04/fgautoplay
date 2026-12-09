@@ -69,28 +69,322 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 366300,
+          "enemy_count": 1,
+          "max_hp": 329670,
           "enemy_hp": [
-            366300,
             329670,
+            0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "アイリーン",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666003,
+              "bar_hps": [
+                329670,
+                366300
+              ],
+              "atk": 7200,
+              "charge_turn": 5,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          7
+          6
         ],
         "2": [
-          10
+          9
         ],
         "3": [
-          4
+          3
         ],
         "4": [
-          2
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 116523,
+            "enemy_hp": [
+              116523,
+              59001,
+              57757
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  116523,
+                  150352
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              },
+              {
+                "name": "？？？ ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  57757
+                ],
+                "atk": 6044,
+                "charge_turn": 4
+              },
+              {
+                "name": "？？？  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  33823
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "？？？   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  59001
+                ],
+                "atk": 6166,
+                "charge_turn": 4
+              },
+              {
+                "name": "？？？    ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  34521
+                ],
+                "atk": 6106,
+                "charge_turn": 4
+              },
+              {
+                "name": "？？？     ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  35220
+                ],
+                "atk": 6222,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 130305,
+            "enemy_hp": [
+              130305,
+              24067,
+              24067
+            ],
+            "enemies": [
+              {
+                "name": "天使・第九階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  23589
+                ],
+                "atk": 6106,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  23112
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｃ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  24067
+                ],
+                "atk": 6222,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｄ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  22635
+                ],
+                "atk": 5873,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｅ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  23589
+                ],
+                "atk": 6106,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｆ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  22635
+                ],
+                "atk": 5873,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｇ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  23112
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  130305,
+                  162882
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｈ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  24067
+                ],
+                "atk": 6222,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 130305,
+            "enemy_hp": [
+              130305,
+              30817,
+              30206
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  130305,
+                  162882
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  30817
+                ],
+                "atk": 6222,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  30206
+                ],
+                "atk": 6106,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 329670,
+            "enemy_hp": [
+              329670,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アイリーン",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666003,
+                "bar_hps": [
+                  329670,
+                  366300
+                ],
+                "atk": 7200,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -117,12 +411,164 @@
             70786,
             36858
           ],
+          "enemies": [
+            {
+              "name": "異教の魔獣Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                34116
+              ],
+              "atk": 4745,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                35030
+              ],
+              "atk": 4863,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｃ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                70786
+              ],
+              "atk": 6886,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｄ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                35944
+              ],
+              "atk": 4980,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｅ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                36858
+              ],
+              "atk": 5098,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｆ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                72064
+              ],
+              "atk": 7003,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
           6
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 72064,
+            "enemy_hp": [
+              72064,
+              70786,
+              36858
+            ],
+            "enemies": [
+              {
+                "name": "異教の魔獣Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  34116
+                ],
+                "atk": 4745,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  35030
+                ],
+                "atk": 4863,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  70786
+                ],
+                "atk": 6886,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  35944
+                ],
+                "atk": 4980,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  36858
+                ],
+                "atk": 5098,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  72064
+                ],
+                "atk": 7003,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -141,12 +587,36 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 385565,
+          "enemy_count": 2,
+          "max_hp": 240758,
           "enemy_hp": [
-            385565,
-            60706,
-            56721
+            240758,
+            230700,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ソウルイーターＡ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                240758
+              ],
+              "atk": 9301,
+              "charge_turn": 3
+            },
+            {
+              "name": "ソウルイーターＢ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                230700
+              ],
+              "atk": 9000,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
@@ -156,7 +626,61 @@
           2
         ],
         "2": [
-          3
+          0
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 240758,
+            "enemy_hp": [
+              240758,
+              230700,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ソウルイーターＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  240758
+                ],
+                "atk": 9301,
+                "charge_turn": 3
+              },
+              {
+                "name": "ソウルイーターＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  230700
+                ],
+                "atk": 9000,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
         ]
       }
     },
@@ -230,6 +754,42 @@
             42955,
             41872
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッドＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                42955
+              ],
+              "atk": 6156,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンエビル",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                72270
+              ],
+              "atk": 9151,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "ワイバーンドレッドＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                41872
+              ],
+              "atk": 6017,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -240,6 +800,32 @@
             105300,
             90684,
             0
+          ],
+          "enemies": [
+            {
+              "name": "イフリータＡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131152,
+              "bar_hps": [
+                90684
+              ],
+              "atk": 8865,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "イフリータＢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131152,
+              "bar_hps": [
+                105300
+              ],
+              "atk": 9201,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         },
@@ -252,6 +838,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "クリスタルゴーレム",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                130434
+              ],
+              "atk": 7148,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -260,6 +859,119 @@
           3,
           2,
           1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 72270,
+            "enemy_hp": [
+              72270,
+              42955,
+              41872
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  42955
+                ],
+                "atk": 6156,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  72270
+                ],
+                "atk": 9151,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  41872
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 105300,
+            "enemy_hp": [
+              105300,
+              90684,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イフリータＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131152,
+                "bar_hps": [
+                  90684
+                ],
+                "atk": 8865,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "イフリータＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131152,
+                "bar_hps": [
+                  105300
+                ],
+                "atk": 9201,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 130434,
+            "enemy_hp": [
+              130434,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "クリスタルゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  130434
+                ],
+                "atk": 7148,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -325,12 +1037,28 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 284858,
+          "enemy_count": 1,
+          "max_hp": 202534,
           "enemy_hp": [
-            284858,
-            242129,
-            202534
+            202534,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "変質型天使・第七階梯？",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                202534,
+                242129,
+                284858
+              ],
+              "atk": 9259,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
@@ -340,7 +1068,252 @@
           18
         ],
         "2": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 18,
+            "max_hp": 54583,
+            "enemy_hp": [
+              54583,
+              54583,
+              53742
+            ],
+            "enemies": [
+              {
+                "name": "天使・第九階梯A",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  5034
+                ],
+                "atk": 6106,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯B",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  4728
+                ],
+                "atk": 5757,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯C",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  4830
+                ],
+                "atk": 5873,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯A",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  15471
+                ],
+                "atk": 6166,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯D",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  4932
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯B",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  14166
+                ],
+                "atk": 5677,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯E",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  5136
+                ],
+                "atk": 6222,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯C",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  14492
+                ],
+                "atk": 5799,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯A",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  52902
+                ],
+                "atk": 8692,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯F",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  5034
+                ],
+                "atk": 6106,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯D",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  14819
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯B",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  53742
+                ],
+                "atk": 8821,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯G",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  5136
+                ],
+                "atk": 6222,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯E",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  15145
+                ],
+                "atk": 6044,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯C",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  54583
+                ],
+                "atk": 8950,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯H",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  5136
+                ],
+                "atk": 6222,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯F",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  15471
+                ],
+                "atk": 6166,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯D",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  54583
+                ],
+                "atk": 8950,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 202534,
+            "enemy_hp": [
+              202534,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "変質型天使・第七階梯？",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  202534,
+                  242129,
+                  284858
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -358,19 +1331,67 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 605880,
+          "enemy_count": 1,
+          "max_hp": 495720,
           "enemy_hp": [
-            605880,
             495720,
+            0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "メタトロン・ジャンヌ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 13173315,
+              "bar_hps": [
+                495720,
+                605880
+              ],
+              "atk": 9500,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          2
+          1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 495720,
+            "enemy_hp": [
+              495720,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "メタトロン・ジャンヌ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 13173315,
+                "bar_hps": [
+                  495720,
+                  605880
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -395,12 +1416,146 @@
             213643,
             156832
           ],
+          "enemies": [
+            {
+              "name": "天使・第五階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                213643
+              ],
+              "atk": 9259,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第六階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                153592
+              ],
+              "atk": 9276,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第六階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                156832
+              ],
+              "atk": 9452,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第五階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                213643
+              ],
+              "atk": 9259,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第六階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                153592
+              ],
+              "atk": 9276,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
           5
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 5,
+            "max_hp": 213643,
+            "enemy_hp": [
+              213643,
+              213643,
+              156832
+            ],
+            "enemies": [
+              {
+                "name": "天使・第五階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  213643
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第六階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  153592
+                ],
+                "atk": 9276,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  156832
+                ],
+                "atk": 9452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  213643
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  153592
+                ],
+                "atk": 9276,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -428,6 +1583,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "黒髭カロン",
+              "class_id": 4,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                430649
+              ],
+              "atk": 9000,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -444,6 +1612,217 @@
         ],
         "4": [
           3
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 256441,
+            "enemy_hp": [
+              256441,
+              108913,
+              106631
+            ],
+            "enemies": [
+              {
+                "name": "ケルピー",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  256441
+                ],
+                "atk": 9095,
+                "charge_turn": 5
+              },
+              {
+                "name": "マーマンＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131090,
+                "bar_hps": [
+                  106631
+                ],
+                "atk": 5837,
+                "charge_turn": 3,
+                "can_evade": true
+              },
+              {
+                "name": "マーマンＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131090,
+                "bar_hps": [
+                  108913
+                ],
+                "atk": 5955,
+                "charge_turn": 3,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 430649,
+            "enemy_hp": [
+              430649,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黒髭カロン",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  430649
+                ],
+                "atk": 9000,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 43473,
+            "enemy_hp": [
+              43473,
+              41985,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アケローン・フィッシュＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  43473
+                ],
+                "atk": 5773,
+                "charge_turn": 5
+              },
+              {
+                "name": "アケローン・フィッシュＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  41985
+                ],
+                "atk": 5605,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 109492,
+            "enemy_hp": [
+              109492,
+              46599,
+              44962
+            ],
+            "enemies": [
+              {
+                "name": "アケローン・フィッシュＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  46599
+                ],
+                "atk": 6124,
+                "charge_turn": 5
+              },
+              {
+                "name": "アケローン・フィッシュＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  109492
+                ],
+                "atk": 8817,
+                "charge_turn": 5
+              },
+              {
+                "name": "アケローン・フィッシュＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  44962
+                ],
+                "atk": 5940,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 327586,
+            "enemy_hp": [
+              327586,
+              226754,
+              222069
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  226754
+                ],
+                "atk": 9452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  222069
+                ],
+                "atk": 9276,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  327586
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -464,26 +1843,241 @@
         {
           "stage": 1,
           "enemy_count": 1,
-          "max_hp": 557095,
+          "max_hp": 324544,
           "enemy_hp": [
-            557095,
+            324544,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "『神曲』ケルベロス",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 4360208,
+              "bar_hps": [
+                324544,
+                402883
+              ],
+              "atk": 9013,
+              "charge_turn": 3,
+              "can_clear_buffs": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          0,
-          0,
-          0
+          3,
+          3,
+          3
         ],
         "2": [
-          2
+          1
         ],
         "3": [
           1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 78076,
+            "enemy_hp": [
+              78076,
+              76429,
+              74782
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  74782
+                ],
+                "atk": 8924,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  76429
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯Ｃ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  78076
+                ],
+                "atk": 9276,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 91154,
+            "enemy_hp": [
+              91154,
+              78076,
+              76429
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  76429
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  78076
+                ],
+                "atk": 9276,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  91154
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 203781,
+            "enemy_hp": [
+              203781,
+              92578,
+              90601
+            ],
+            "enemies": [
+              {
+                "name": "天使・第五階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  92578
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第五階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  90601
+                ],
+                "atk": 9080,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  203781
+                ],
+                "atk": 9420,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 324544,
+            "enemy_hp": [
+              324544,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "『神曲』ケルベロス",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 4360208,
+                "bar_hps": [
+                  324544,
+                  402883
+                ],
+                "atk": 9013,
+                "charge_turn": 3,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 557095,
+            "enemy_hp": [
+              557095,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "プルート",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  557095
+                ],
+                "atk": 7393,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -502,22 +2096,119 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 451220,
+          "enemy_count": 2,
+          "max_hp": 360976,
           "enemy_hp": [
-            451220,
             360976,
-            12892
+            12892,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "図書館管理者",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 9175714,
+              "bar_hps": [
+                360976,
+                451220
+              ],
+              "atk": 11101,
+              "charge_turn": 3,
+              "can_charge_np": true
+            },
+            {
+              "name": "プトレマイオス",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 9175714,
+              "bar_hps": [
+                12892
+              ],
+              "atk": 11101,
+              "charge_turn": 3,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          3
+          2
         ],
         "2": [
-          2
+          1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 360976,
+            "enemy_hp": [
+              360976,
+              12892,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "図書館管理者",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 9175714,
+                "bar_hps": [
+                  360976,
+                  451220
+                ],
+                "atk": 11101,
+                "charge_turn": 3,
+                "can_charge_np": true
+              },
+              {
+                "name": "プトレマイオス",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 9175714,
+                "bar_hps": [
+                  12892
+                ],
+                "atk": 11101,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 326370,
+            "enemy_hp": [
+              326370,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "強欲の貴公子",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 8655531,
+                "bar_hps": [
+                  326370,
+                  385710
+                ],
+                "atk": 9261,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -536,19 +2227,69 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 534108,
+          "enemy_count": 1,
+          "max_hp": 249066,
           "enemy_hp": [
-            534108,
-            354227,
-            249066
+            249066,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "【強欲】カレン",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 8983107,
+              "bar_hps": [
+                249066,
+                354227,
+                534108
+              ],
+              "atk": 9500,
+              "charge_turn": 4,
+              "can_invul": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 249066,
+            "enemy_hp": [
+              249066,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "【強欲】カレン",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 8983107,
+                "bar_hps": [
+                  249066,
+                  354227,
+                  534108
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -576,6 +2317,41 @@
             202834,
             192624
           ],
+          "enemies": [
+            {
+              "name": "色欲のハヤ・ラア",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 132112,
+              "bar_hps": [
+                202834
+              ],
+              "atk": 8890,
+              "charge_turn": 4
+            },
+            {
+              "name": "色欲のハヤ・ラア ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 132112,
+              "bar_hps": [
+                192624
+              ],
+              "atk": 8725,
+              "charge_turn": 3
+            },
+            {
+              "name": "色欲のハヤ・ラア  ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 132112,
+              "bar_hps": [
+                225844
+              ],
+              "atk": 9056,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -586,6 +2362,141 @@
         ],
         "3": [
           3
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 53456,
+            "enemy_hp": [
+              53456,
+              52337,
+              51319
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  51319
+                ],
+                "atk": 5790,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  52337
+                ],
+                "atk": 5898,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  53456
+                ],
+                "atk": 6018,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 138420,
+            "enemy_hp": [
+              138420,
+              120450,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ソウルイーター",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  138420
+                ],
+                "atk": 9000,
+                "charge_turn": 3
+              },
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  120450
+                ],
+                "atk": 9151,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 225844,
+            "enemy_hp": [
+              225844,
+              202834,
+              192624
+            ],
+            "enemies": [
+              {
+                "name": "色欲のハヤ・ラア",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 132112,
+                "bar_hps": [
+                  202834
+                ],
+                "atk": 8890,
+                "charge_turn": 4
+              },
+              {
+                "name": "色欲のハヤ・ラア ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 132112,
+                "bar_hps": [
+                  192624
+                ],
+                "atk": 8725,
+                "charge_turn": 3
+              },
+              {
+                "name": "色欲のハヤ・ラア  ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 132112,
+                "bar_hps": [
+                  225844
+                ],
+                "atk": 9056,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -602,46 +2513,39 @@
         4
       ],
       "phases_with_enemies": [],
-      "total_waves": 3,
+      "total_waves": 1,
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 56301,
+          "enemy_count": 1,
+          "max_hp": 253174,
           "enemy_hp": [
-            56301,
-            22850,
-            22431
+            253174,
+            0,
+            0
           ],
-          "estimated": false
-        },
-        {
-          "stage": 2,
-          "enemy_count": 3,
-          "max_hp": 120053,
-          "enemy_hp": [
-            120053,
-            75232,
-            73688
-          ],
-          "estimated": false
-        },
-        {
-          "stage": 3,
-          "enemy_count": 3,
-          "max_hp": 386891,
-          "enemy_hp": [
-            386891,
-            184041,
-            147959
+          "enemies": [
+            {
+              "name": "『神曲』ケルベロス",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 4360208,
+              "bar_hps": [
+                253174,
+                348862
+              ],
+              "atk": 9546,
+              "charge_turn": 3,
+              "can_clear_buffs": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          4,
-          2
+          2,
+          1
         ],
         "2": [
           3,
@@ -649,10 +2553,273 @@
           3
         ],
         "3": [
-          2
+          1
         ],
         "4": [
           1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 103579,
+            "enemy_hp": [
+              103579,
+              82750,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ラドン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  103579,
+                  150189
+                ],
+                "atk": 4750,
+                "charge_turn": 5
+              },
+              {
+                "name": "『神曲』ケルベロス",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 4360208,
+                "bar_hps": [
+                  82750,
+                  137917
+                ],
+                "atk": 10079,
+                "charge_turn": 3,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 201571,
+            "enemy_hp": [
+              201571,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  201571,
+                  275835
+                ],
+                "atk": 10079,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 56301,
+            "enemy_hp": [
+              56301,
+              22850,
+              22431
+            ],
+            "enemies": [
+              {
+                "name": "天使・第八階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  56301
+                ],
+                "atk": 6655,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  22431
+                ],
+                "atk": 6583,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  22850
+                ],
+                "atk": 6700,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 120053,
+            "enemy_hp": [
+              120053,
+              75232,
+              73688
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  120053
+                ],
+                "atk": 9628,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  75232
+                ],
+                "atk": 6860,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  73688
+                ],
+                "atk": 6731,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 386891,
+            "enemy_hp": [
+              386891,
+              184041,
+              147959
+            ],
+            "enemies": [
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  147959
+                ],
+                "atk": 9585,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  184041
+                ],
+                "atk": 9740,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  386891
+                ],
+                "atk": 9724,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 253174,
+            "enemy_hp": [
+              253174,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "『神曲』ケルベロス",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 4360208,
+                "bar_hps": [
+                  253174,
+                  348862
+                ],
+                "atk": 9546,
+                "charge_turn": 3,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 188203,
+            "enemy_hp": [
+              188203,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "セリエナ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 132112,
+                "bar_hps": [
+                  188203
+                ],
+                "atk": 9056,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -678,6 +2845,41 @@
             27484,
             16550
           ],
+          "enemies": [
+            {
+              "name": "小魔Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                27484
+              ],
+              "atk": 4581,
+              "charge_turn": 5
+            },
+            {
+              "name": "魔蛸",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                16550
+              ],
+              "atk": 4515,
+              "charge_turn": 5
+            },
+            {
+              "name": "小魔Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                28241
+              ],
+              "atk": 4697,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -688,6 +2890,41 @@
             42231,
             40849,
             16906
+          ],
+          "enemies": [
+            {
+              "name": "海魔Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                40849
+              ],
+              "atk": 4614,
+              "charge_turn": 5
+            },
+            {
+              "name": "魔蛸",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                16906
+              ],
+              "atk": 4613,
+              "charge_turn": 5
+            },
+            {
+              "name": "海魔Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                42231
+              ],
+              "atk": 4749,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         },
@@ -700,6 +2937,74 @@
             42231,
             28241
           ],
+          "enemies": [
+            {
+              "name": "魔蛸 ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                16550
+              ],
+              "atk": 4515,
+              "charge_turn": 5
+            },
+            {
+              "name": "憤怒のハヤ・ラア",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 132112,
+              "bar_hps": [
+                189699
+              ],
+              "atk": 7218,
+              "charge_turn": 5
+            },
+            {
+              "name": "小魔",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                28241
+              ],
+              "atk": 4697,
+              "charge_turn": 5
+            },
+            {
+              "name": "小魔 ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                27484
+              ],
+              "atk": 4581,
+              "charge_turn": 5
+            },
+            {
+              "name": "海魔 ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                42231
+              ],
+              "atk": 4749,
+              "charge_turn": 5
+            },
+            {
+              "name": "魔蛸",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                16906
+              ],
+              "atk": 4613,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -711,6 +3016,222 @@
           3,
           3,
           6
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 97382,
+            "enemy_hp": [
+              97382,
+              78901,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "モリアーティ",
+                "class_id": 8,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  78901
+                ],
+                "atk": 7000,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "ダンテ・アリギエーリ",
+                "class_id": 13,
+                "attribute": 4,
+                "traits": 546,
+                "bar_hps": [
+                  97382
+                ],
+                "atk": 7000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 28241,
+            "enemy_hp": [
+              28241,
+              27484,
+              16550
+            ],
+            "enemies": [
+              {
+                "name": "小魔Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  27484
+                ],
+                "atk": 4581,
+                "charge_turn": 5
+              },
+              {
+                "name": "魔蛸",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  16550
+                ],
+                "atk": 4515,
+                "charge_turn": 5
+              },
+              {
+                "name": "小魔Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  28241
+                ],
+                "atk": 4697,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 42231,
+            "enemy_hp": [
+              42231,
+              40849,
+              16906
+            ],
+            "enemies": [
+              {
+                "name": "海魔Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  40849
+                ],
+                "atk": 4614,
+                "charge_turn": 5
+              },
+              {
+                "name": "魔蛸",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  16906
+                ],
+                "atk": 4613,
+                "charge_turn": 5
+              },
+              {
+                "name": "海魔Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  42231
+                ],
+                "atk": 4749,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 6,
+            "max_hp": 189699,
+            "enemy_hp": [
+              189699,
+              42231,
+              28241
+            ],
+            "enemies": [
+              {
+                "name": "魔蛸 ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  16550
+                ],
+                "atk": 4515,
+                "charge_turn": 5
+              },
+              {
+                "name": "憤怒のハヤ・ラア",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 132112,
+                "bar_hps": [
+                  189699
+                ],
+                "atk": 7218,
+                "charge_turn": 5
+              },
+              {
+                "name": "小魔",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  28241
+                ],
+                "atk": 4697,
+                "charge_turn": 5
+              },
+              {
+                "name": "小魔 ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  27484
+                ],
+                "atk": 4581,
+                "charge_turn": 5
+              },
+              {
+                "name": "海魔 ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  42231
+                ],
+                "atk": 4749,
+                "charge_turn": 5
+              },
+              {
+                "name": "魔蛸",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  16906
+                ],
+                "atk": 4613,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -733,25 +3254,395 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 14,
-          "max_hp": 544753,
+          "enemy_count": 12,
+          "max_hp": 203044,
           "enemy_hp": [
-            544753,
-            406088,
-            203044
+            203044,
+            137056,
+            83632
+          ],
+          "enemies": [
+            {
+              "name": "天使・第八階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                32794
+              ],
+              "atk": 6411,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                15897
+              ],
+              "atk": 6467,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第一階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                203044,
+                406088,
+                544753
+              ],
+              "atk": 10120,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                55716
+              ],
+              "atk": 6602,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                33458
+              ],
+              "atk": 6533,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                16200
+              ],
+              "atk": 6583,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                56908
+              ],
+              "atk": 6731,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯   ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                34122
+              ],
+              "atk": 6655,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯   ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                16503
+              ],
+              "atk": 6700,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第六階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                37588
+              ],
+              "atk": 9100,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第五階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                83632
+              ],
+              "atk": 9080,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第四階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                137056
+              ],
+              "atk": 9580,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          6
+          3
         ],
         "4": [
-          14
+          12
         ],
         "5": [
           1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 262938,
+            "enemy_hp": [
+              262938,
+              178318,
+              174018
+            ],
+            "enemies": [
+              {
+                "name": "メドゥーサ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 9568843,
+                "bar_hps": [
+                  262938,
+                  405919
+                ],
+                "atk": 9500,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ステンノ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 9503299,
+                "bar_hps": [
+                  178318,
+                  254740
+                ],
+                "atk": 9500,
+                "charge_turn": 3,
+                "can_charge_np": true
+              },
+              {
+                "name": "エウリュアレ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 9503299,
+                "bar_hps": [
+                  174018,
+                  252797
+                ],
+                "atk": 9500,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 12,
+            "max_hp": 203044,
+            "enemy_hp": [
+              203044,
+              137056,
+              83632
+            ],
+            "enemies": [
+              {
+                "name": "天使・第八階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  32794
+                ],
+                "atk": 6411,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  15897
+                ],
+                "atk": 6467,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第一階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  203044,
+                  406088,
+                  544753
+                ],
+                "atk": 10120,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  55716
+                ],
+                "atk": 6602,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  33458
+                ],
+                "atk": 6533,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  16200
+                ],
+                "atk": 6583,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  56908
+                ],
+                "atk": 6731,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  34122
+                ],
+                "atk": 6655,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  16503
+                ],
+                "atk": 6700,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  37588
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  83632
+                ],
+                "atk": 9080,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  137056
+                ],
+                "atk": 9580,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 308451,
+            "enemy_hp": [
+              308451,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "天使・第一階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  308451
+                ],
+                "atk": 3500,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -778,6 +3669,42 @@
             225037,
             206496
           ],
+          "enemies": [
+            {
+              "name": "天使・第六階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                206496
+              ],
+              "atk": 9452,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第五階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                225037
+              ],
+              "atk": 9259,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第四階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                324011
+              ],
+              "atk": 9420,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -787,6 +3714,139 @@
         ],
         "3": [
           3
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 215402,
+            "enemy_hp": [
+              215402,
+              57460,
+              55038
+            ],
+            "enemies": [
+              {
+                "name": "マンティコア",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  215402
+                ],
+                "atk": 9070,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ａ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  55038
+                ],
+                "atk": 5870,
+                "charge_turn": 3
+              },
+              {
+                "name": "ハイイロオオカミＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  31060
+                ],
+                "atk": 5758,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  57460
+                ],
+                "atk": 6113,
+                "charge_turn": 3
+              },
+              {
+                "name": "ハイイロオオカミＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30445
+                ],
+                "atk": 5643,
+                "charge_turn": 4
+              },
+              {
+                "name": "ハイイロオオカミＣ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  31676
+                ],
+                "atk": 5873,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 324011,
+            "enemy_hp": [
+              324011,
+              225037,
+              206496
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  206496
+                ],
+                "atk": 9452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  225037
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  324011
+                ],
+                "atk": 9420,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -807,30 +3867,280 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 4,
-          "max_hp": 1514700,
+          "enemy_count": 1,
+          "max_hp": 302940,
           "enemy_hp": [
-            1514700,
-            1005210,
-            702270
+            302940,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "裁判長",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 13173315,
+              "bar_hps": [
+                302940,
+                702270,
+                1005210,
+                1514700
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          2
+          1
         ],
         "2": [
           4
         ],
         "3": [
-          4
+          1
         ],
         "4": [
           3,
           2,
-          2
+          1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 386640,
+            "enemy_hp": [
+              386640,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "叛逆の騎士",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 9568846,
+                "bar_hps": [
+                  386640,
+                  451080
+                ],
+                "atk": 10305,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 4,
+            "max_hp": 271303,
+            "enemy_hp": [
+              271303,
+              118197,
+              115432
+            ],
+            "enemies": [
+              {
+                "name": "民法書",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  118197
+                ],
+                "atk": 6406,
+                "charge_turn": 3
+              },
+              {
+                "name": "刑法書",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  115432
+                ],
+                "atk": 6271,
+                "charge_turn": 4
+              },
+              {
+                "name": "判例集",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  112390
+                ],
+                "atk": 6121,
+                "charge_turn": 4
+              },
+              {
+                "name": "特異点法律書",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  271303
+                ],
+                "atk": 9284,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 302940,
+            "enemy_hp": [
+              302940,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "裁判長",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 13173315,
+                "bar_hps": [
+                  302940,
+                  702270,
+                  1005210,
+                  1514700
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 68579,
+            "enemy_hp": [
+              68579,
+              67321,
+              66063
+            ],
+            "enemies": [
+              {
+                "name": "天使・第五階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  67321
+                ],
+                "atk": 9585,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第五階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  66063
+                ],
+                "atk": 9422,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第五階梯Ｃ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  68579
+                ],
+                "atk": 9748,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 96940,
+            "enemy_hp": [
+              96940,
+              95193,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "天使・第四階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  95193
+                ],
+                "atk": 9740,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第四階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  96940
+                ],
+                "atk": 9900,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 135137,
+            "enemy_hp": [
+              135137,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  135137,
+                  228694
+                ],
+                "atk": 9901,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -850,12 +4160,39 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 476384,
+          "enemy_count": 2,
+          "max_hp": 416836,
           "enemy_hp": [
-            476384,
             416836,
-            308739
+            308739,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "重圧",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133140,
+              "bar_hps": [
+                308739
+              ],
+              "atk": 9883,
+              "charge_turn": 3
+            },
+            {
+              "name": "モリアーティ",
+              "class_id": 8,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                416836,
+                476384
+              ],
+              "atk": 9500,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
@@ -864,10 +4201,202 @@
         "2": [
           3,
           3,
-          7
+          3
         ],
         "3": [
-          3
+          2
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 186173,
+            "enemy_hp": [
+              186173,
+              46176,
+              45144
+            ],
+            "enemies": [
+              {
+                "name": "ダンテ・アリギエーリ",
+                "class_id": 13,
+                "attribute": 4,
+                "traits": 546,
+                "bar_hps": [
+                  186173
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "コーヒー派",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  45144
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "コーヒー派 ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  46176
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 257778,
+            "enemy_hp": [
+              257778,
+              91945,
+              90468
+            ],
+            "enemies": [
+              {
+                "name": "ダンテ・アリギエーリ",
+                "class_id": 13,
+                "attribute": 4,
+                "traits": 546,
+                "bar_hps": [
+                  257778
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "執行官",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  91945
+                ],
+                "atk": 6528,
+                "charge_turn": 3
+              },
+              {
+                "name": "囚人",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  90468
+                ],
+                "atk": 5201,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 386667,
+            "enemy_hp": [
+              386667,
+              344250,
+              200865
+            ],
+            "enemies": [
+              {
+                "name": "ダンテ・アリギエーリ",
+                "class_id": 13,
+                "attribute": 4,
+                "traits": 546,
+                "bar_hps": [
+                  386667,
+                  429630
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "裁判長",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 13173315,
+                "bar_hps": [
+                  344250,
+                  406215
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "法律書",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  200865,
+                  251082,
+                  351514
+                ],
+                "atk": 9750,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 416836,
+            "enemy_hp": [
+              416836,
+              308739,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "重圧",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133140,
+                "bar_hps": [
+                  308739
+                ],
+                "atk": 9883,
+                "charge_turn": 3
+              },
+              {
+                "name": "モリアーティ",
+                "class_id": 8,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  416836,
+                  476384
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -887,25 +4416,258 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 6,
-          "max_hp": 403486,
+          "enemy_count": 3,
+          "max_hp": 393297,
           "enemy_hp": [
-            403486,
             393297,
-            350375
+            343253,
+            312358
+          ],
+          "enemies": [
+            {
+              "name": "天使・第六階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                312358,
+                318893
+              ],
+              "atk": 9452,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第五階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                343253,
+                350375
+              ],
+              "atk": 9259,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第四階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                393297,
+                403486
+              ],
+              "atk": 9420,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          9
+          6
         ],
         "2": [
-          6
+          3
         ],
         "3": [
-          6
+          3
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 75116,
+            "enemy_hp": [
+              75116,
+              37926,
+              37675
+            ],
+            "enemies": [
+              {
+                "name": "天使・第七階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  75116,
+                  78382
+                ],
+                "atk": 6086,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  25367,
+                  27058
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  37675,
+                  39182
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  25649,
+                  27058
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  37926,
+                  39182
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  25085,
+                  27058
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 209894,
+            "enemy_hp": [
+              209894,
+              206522,
+              202575
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  202575,
+                  209110
+                ],
+                "atk": 7650,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  206522,
+                  213643
+                ],
+                "atk": 7650,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  209894,
+                  220083
+                ],
+                "atk": 7650,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 393297,
+            "enemy_hp": [
+              393297,
+              343253,
+              312358
+            ],
+            "enemies": [
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  312358,
+                  318893
+                ],
+                "atk": 9452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  343253,
+                  350375
+                ],
+                "atk": 9259,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  393297,
+                  403486
+                ],
+                "atk": 9420,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -925,25 +4687,197 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 6,
-          "max_hp": 910350,
+          "enemy_count": 3,
+          "max_hp": 260100,
           "enemy_hp": [
-            910350,
-            708772,
-            403155
+            260100,
+            62592,
+            61281
+          ],
+          "enemies": [
+            {
+              "name": "法廷衛兵",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                61281
+              ],
+              "atk": 6519,
+              "charge_turn": 4
+            },
+            {
+              "name": "アショカ王",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9175715,
+              "bar_hps": [
+                260100,
+                403155,
+                708772,
+                910350
+              ],
+              "atk": 10666,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "法廷衛兵 ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                62592
+              ],
+              "atk": 6651,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          2
+          1
         ],
         "2": [
-          4
+          3
         ],
         "3": [
-          6
+          3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 207570,
+            "enemy_hp": [
+              207570,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "リリス",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666003,
+                "bar_hps": [
+                  207570,
+                  354090
+                ],
+                "atk": 6080,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 70201,
+            "enemy_hp": [
+              70201,
+              46506,
+              45546
+            ],
+            "enemies": [
+              {
+                "name": "天使・第九階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  45546
+                ],
+                "atk": 5873,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  70201,
+                  91072
+                ],
+                "atk": 8758,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  46506
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 260100,
+            "enemy_hp": [
+              260100,
+              62592,
+              61281
+            ],
+            "enemies": [
+              {
+                "name": "法廷衛兵",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  61281
+                ],
+                "atk": 6519,
+                "charge_turn": 4
+              },
+              {
+                "name": "アショカ王",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175715,
+                "bar_hps": [
+                  260100,
+                  403155,
+                  708772,
+                  910350
+                ],
+                "atk": 10666,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "法廷衛兵 ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  62592
+                ],
+                "atk": 6651,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -966,12 +4900,87 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 9,
-          "max_hp": 1514700,
+          "enemy_count": 6,
+          "max_hp": 502605,
           "enemy_hp": [
-            1514700,
-            1259955,
-            853740
+            502605,
+            368386,
+            301653
+          ],
+          "enemies": [
+            {
+              "name": "裁判長",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 13173315,
+              "bar_hps": [
+                502605,
+                853740,
+                1259955,
+                1514700
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第二階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                301653
+              ],
+              "atk": 10377,
+              "charge_turn": 4,
+              "can_evade": true
+            },
+            {
+              "name": "天使・第三階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                201257
+              ],
+              "atk": 10452,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第二階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                301653
+              ],
+              "atk": 10377,
+              "charge_turn": 4,
+              "can_evade": true
+            },
+            {
+              "name": "天使・第三階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                201257
+              ],
+              "atk": 10452,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第一階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                368386
+              ],
+              "atk": 10666,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -986,13 +4995,416 @@
           4
         ],
         "3": [
-          2
+          1
         ],
         "4": [
-          5
+          3
         ],
         "6": [
-          9
+          6
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 4,
+            "max_hp": 221085,
+            "enemy_hp": [
+              221085,
+              213060,
+              208605
+            ],
+            "enemies": [
+              {
+                "name": "邪竜百年戦争",
+                "class_id": 8,
+                "attribute": 3,
+                "traits": 11797058,
+                "bar_hps": [
+                  203197
+                ],
+                "atk": 9500,
+                "charge_turn": 4
+              },
+              {
+                "name": "永続狂気帝国",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9700043,
+                "bar_hps": [
+                  208605
+                ],
+                "atk": 9500,
+                "charge_turn": 4
+              },
+              {
+                "name": "封鎖終局四海",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 9044522,
+                "bar_hps": [
+                  213060
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "死界魔霧都市",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8987342,
+                "bar_hps": [
+                  221085
+                ],
+                "atk": 9500,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 249696,
+            "enemy_hp": [
+              249696,
+              243360,
+              231990
+            ],
+            "enemies": [
+              {
+                "name": "北米神話大戦",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11665955,
+                "bar_hps": [
+                  231990
+                ],
+                "atk": 7600,
+                "charge_turn": 5,
+                "can_evade": true
+              },
+              {
+                "name": "神聖円卓領域",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8987342,
+                "bar_hps": [
+                  249696
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "絶対魔獣戦線",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 3145793,
+                "bar_hps": [
+                  243360
+                ],
+                "atk": 9500,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 4,
+            "max_hp": 227065,
+            "enemy_hp": [
+              227065,
+              223174,
+              221708
+            ],
+            "enemies": [
+              {
+                "name": "永久凍土帝国",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 8651330,
+                "bar_hps": [
+                  219446
+                ],
+                "atk": 9500,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "無間氷焔世紀",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 9503427,
+                "bar_hps": [
+                  221708
+                ],
+                "atk": 9500,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "人智統合真国",
+                "class_id": 8,
+                "attribute": 3,
+                "traits": 9175682,
+                "bar_hps": [
+                  223174
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "創生滅亡輪廻",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 11076131,
+                "bar_hps": [
+                  227065
+                ],
+                "atk": 7600,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 4,
+            "max_hp": 248548,
+            "enemy_hp": [
+              248548,
+              244570,
+              233999
+            ],
+            "enemies": [
+              {
+                "name": "神代巨神海洋",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 8978979,
+                "bar_hps": [
+                  231636
+                ],
+                "atk": 9500,
+                "charge_turn": 3,
+                "can_evade": true
+              },
+              {
+                "name": "星間都市山脈",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 10617475,
+                "bar_hps": [
+                  233999
+                ],
+                "atk": 9500,
+                "charge_turn": 4
+              },
+              {
+                "name": "妖精円卓領域",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11158210,
+                "bar_hps": [
+                  244570
+                ],
+                "atk": 7600,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "黄金樹海紀行",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  248548
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 352675,
+            "enemy_hp": [
+              352675,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "審理準備　言峰綺礼",
+                "class_id": 10,
+                "attribute": 2,
+                "traits": 11141670,
+                "bar_hps": [
+                  352675,
+                  409103
+                ],
+                "atk": 9500,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 260979,
+            "enemy_hp": [
+              260979,
+              183725,
+              91198
+            ],
+            "enemies": [
+              {
+                "name": "明白な真実",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  183725
+                ],
+                "atk": 9804,
+                "charge_turn": 4
+              },
+              {
+                "name": "言峰検事",
+                "class_id": 10,
+                "attribute": 2,
+                "traits": 11141670,
+                "bar_hps": [
+                  260979,
+                  366782,
+                  507852
+                ],
+                "atk": 9500,
+                "charge_turn": 3,
+                "can_charge_np": true
+              },
+              {
+                "name": "有罪認定",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  91198
+                ],
+                "atk": 6731,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 502605,
+            "enemy_hp": [
+              502605,
+              368386,
+              301653
+            ],
+            "enemies": [
+              {
+                "name": "裁判長",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 13173315,
+                "bar_hps": [
+                  502605,
+                  853740,
+                  1259955,
+                  1514700
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第二階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  301653
+                ],
+                "atk": 10377,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  201257
+                ],
+                "atk": 10452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第二階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  301653
+                ],
+                "atk": 10377,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  201257
+                ],
+                "atk": 10452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第一階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  368386
+                ],
+                "atk": 10666,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1011,19 +5423,71 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 4,
-          "max_hp": 1514700,
+          "enemy_count": 1,
+          "max_hp": 302940,
           "enemy_hp": [
-            1514700,
-            1005210,
-            702270
+            302940,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "裁判長",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 13173315,
+              "bar_hps": [
+                302940,
+                702270,
+                1005210,
+                1514700
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          4
+          1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 302940,
+            "enemy_hp": [
+              302940,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "裁判長",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 13173315,
+                "bar_hps": [
+                  302940,
+                  702270,
+                  1005210,
+                  1514700
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1143,31 +5607,238 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 4,
-          "max_hp": 1514700,
+          "enemy_count": 1,
+          "max_hp": 302940,
           "enemy_hp": [
-            1514700,
-            1005210,
-            702270
+            302940,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "裁判長",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 13173315,
+              "bar_hps": [
+                302940,
+                702270,
+                1005210,
+                1514700
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          4
+          1
         ],
         "2": [
-          5
+          3
         ],
         "4": [
-          2
+          1
         ],
         "5": [
           3
         ],
         "6": [
           1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 302940,
+            "enemy_hp": [
+              302940,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "裁判長",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 13173315,
+                "bar_hps": [
+                  302940,
+                  702270,
+                  1005210,
+                  1514700
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 243176,
+            "enemy_hp": [
+              243176,
+              239220,
+              211605
+            ],
+            "enemies": [
+              {
+                "name": "秩序",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  239220
+                ],
+                "atk": 9546,
+                "charge_turn": 4
+              },
+              {
+                "name": "言峰検事",
+                "class_id": 10,
+                "attribute": 2,
+                "traits": 11141670,
+                "bar_hps": [
+                  211605,
+                  352675,
+                  507852
+                ],
+                "atk": 9500,
+                "charge_turn": 3,
+                "can_charge_np": true
+              },
+              {
+                "name": "混沌",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133140,
+                "bar_hps": [
+                  243176
+                ],
+                "atk": 9403,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 366300,
+            "enemy_hp": [
+              366300,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "リリス",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666003,
+                "bar_hps": [
+                  366300,
+                  451770
+                ],
+                "atk": 7600,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 629489,
+            "enemy_hp": [
+              629489,
+              500268,
+              401476
+            ],
+            "enemies": [
+              {
+                "name": "統制なき天使",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  401476
+                ],
+                "atk": 7600,
+                "charge_turn": 5
+              },
+              {
+                "name": "統制なき天使 ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  500268
+                ],
+                "atk": 7595,
+                "charge_turn": 5,
+                "can_evade": true
+              },
+              {
+                "name": "統制なき天使  ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  629489
+                ],
+                "atk": 7782,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 550417,
+            "enemy_hp": [
+              550417,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "統制なき天使",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  550417
+                ],
+                "atk": 7946,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1185,19 +5856,155 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 17,
-          "max_hp": 1616140,
+          "enemy_count": 4,
+          "max_hp": 1021570,
           "enemy_hp": [
-            1616140,
             1021570,
-            408180
+            202963,
+            123687
+          ],
+          "enemies": [
+            {
+              "name": "リリス",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666003,
+              "bar_hps": [
+                123687,
+                202963,
+                304395,
+                408180,
+                305250
+              ],
+              "atk": 10000,
+              "charge_turn": 5,
+              "can_evade": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "リリン",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666003,
+              "bar_hps": [
+                202963
+              ],
+              "atk": 9000,
+              "charge_turn": 5
+            },
+            {
+              "name": "ギャラハッド",
+              "class_id": 0,
+              "attribute": 2,
+              "traits": 9044522,
+              "bar_hps": [
+                1021570,
+                1616140
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "リリス",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666003,
+              "bar_hps": [
+                123687,
+                202963,
+                304395,
+                408180,
+                305250
+              ],
+              "atk": 10000,
+              "charge_turn": 5,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          17
+          4
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 4,
+            "max_hp": 1021570,
+            "enemy_hp": [
+              1021570,
+              202963,
+              123687
+            ],
+            "enemies": [
+              {
+                "name": "リリス",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666003,
+                "bar_hps": [
+                  123687,
+                  202963,
+                  304395,
+                  408180,
+                  305250
+                ],
+                "atk": 10000,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "リリン",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666003,
+                "bar_hps": [
+                  202963
+                ],
+                "atk": 9000,
+                "charge_turn": 5
+              },
+              {
+                "name": "ギャラハッド",
+                "class_id": 0,
+                "attribute": 2,
+                "traits": 9044522,
+                "bar_hps": [
+                  1021570,
+                  1616140
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "リリス",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666003,
+                "bar_hps": [
+                  123687,
+                  202963,
+                  304395,
+                  408180,
+                  305250
+                ],
+                "atk": 10000,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1270,12 +6077,252 @@
             45688,
             27628
           ],
+          "enemies": [
+            {
+              "name": "天使・第九階梯Ａ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                13247
+              ],
+              "atk": 5989,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯Ａ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                26412
+              ],
+              "atk": 5677,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯Ｂ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                12973
+              ],
+              "atk": 5873,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯Ｃ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                13388
+              ],
+              "atk": 5989,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯Ａ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                45688
+              ],
+              "atk": 8692,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯Ｄ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                12700
+              ],
+              "atk": 5757,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯Ｂ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                27020
+              ],
+              "atk": 5799,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯Ｅ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                13247
+              ],
+              "atk": 5989,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯Ｃ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                27628
+              ],
+              "atk": 5922,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯Ｂ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                46414
+              ],
+              "atk": 8821,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
           10
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 10,
+            "max_hp": 46414,
+            "enemy_hp": [
+              46414,
+              45688,
+              27628
+            ],
+            "enemies": [
+              {
+                "name": "天使・第九階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  13247
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  26412
+                ],
+                "atk": 5677,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  12973
+                ],
+                "atk": 5873,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｃ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  13388
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯Ａ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  45688
+                ],
+                "atk": 8692,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｄ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  12700
+                ],
+                "atk": 5757,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  27020
+                ],
+                "atk": 5799,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯Ｅ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  13247
+                ],
+                "atk": 5989,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯Ｃ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  27628
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯Ｂ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  46414
+                ],
+                "atk": 8821,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1300,12 +6347,76 @@
             214276,
             0
           ],
+          "enemies": [
+            {
+              "name": "キメラＡ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                247283
+              ],
+              "atk": 7152,
+              "charge_turn": 5
+            },
+            {
+              "name": "キメラＢ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                214276
+              ],
+              "atk": 6839,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
           2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 247283,
+            "enemy_hp": [
+              247283,
+              214276,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キメラＡ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  247283
+                ],
+                "atk": 7152,
+                "charge_turn": 5
+              },
+              {
+                "name": "キメラＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  214276
+                ],
+                "atk": 6839,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1330,12 +6441,164 @@
             70786,
             36858
           ],
+          "enemies": [
+            {
+              "name": "異教の魔獣Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                34116
+              ],
+              "atk": 4745,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                35030
+              ],
+              "atk": 4863,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｃ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                70786
+              ],
+              "atk": 6886,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｄ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                35944
+              ],
+              "atk": 4980,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｅ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                36858
+              ],
+              "atk": 5098,
+              "charge_turn": 5
+            },
+            {
+              "name": "異教の魔獣Ｆ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 2230288,
+              "bar_hps": [
+                72064
+              ],
+              "atk": 7003,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
           6
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 72064,
+            "enemy_hp": [
+              72064,
+              70786,
+              36858
+            ],
+            "enemies": [
+              {
+                "name": "異教の魔獣Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  34116
+                ],
+                "atk": 4745,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  35030
+                ],
+                "atk": 4863,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  70786
+                ],
+                "atk": 6886,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  35944
+                ],
+                "atk": 4980,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  36858
+                ],
+                "atk": 5098,
+                "charge_turn": 5
+              },
+              {
+                "name": "異教の魔獣Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 2230288,
+                "bar_hps": [
+                  72064
+                ],
+                "atk": 7003,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1360,6 +6623,41 @@
             52337,
             51319
           ],
+          "enemies": [
+            {
+              "name": "ワイバーンＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                51319
+              ],
+              "atk": 5790,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                52337
+              ],
+              "atk": 5898,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＣ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                53456
+              ],
+              "atk": 6018,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -1371,6 +6669,31 @@
             120450,
             0
           ],
+          "enemies": [
+            {
+              "name": "ソウルイーター",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                138420
+              ],
+              "atk": 9000,
+              "charge_turn": 3
+            },
+            {
+              "name": "ワイバーンエビル",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                120450
+              ],
+              "atk": 9151,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
           "estimated": false
         }
       ],
@@ -1378,6 +6701,93 @@
         "2": [
           3,
           2
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 53456,
+            "enemy_hp": [
+              53456,
+              52337,
+              51319
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  51319
+                ],
+                "atk": 5790,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  52337
+                ],
+                "atk": 5898,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  53456
+                ],
+                "atk": 6018,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 138420,
+            "enemy_hp": [
+              138420,
+              120450,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ソウルイーター",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  138420
+                ],
+                "atk": 9000,
+                "charge_turn": 3
+              },
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  120450
+                ],
+                "atk": 9151,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1395,19 +6805,309 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 14,
-          "max_hp": 544753,
+          "enemy_count": 12,
+          "max_hp": 203044,
           "enemy_hp": [
-            544753,
-            406088,
-            203044
+            203044,
+            137056,
+            83632
+          ],
+          "enemies": [
+            {
+              "name": "天使・第八階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                32794
+              ],
+              "atk": 6411,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                15897
+              ],
+              "atk": 6467,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第一階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                203044,
+                406088,
+                544753
+              ],
+              "atk": 10120,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                55716
+              ],
+              "atk": 6602,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                33458
+              ],
+              "atk": 6533,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                16200
+              ],
+              "atk": 6583,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                56908
+              ],
+              "atk": 6731,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯   ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                34122
+              ],
+              "atk": 6655,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯   ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                16503
+              ],
+              "atk": 6700,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第六階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                37588
+              ],
+              "atk": 9100,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第五階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                83632
+              ],
+              "atk": 9080,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第四階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                137056
+              ],
+              "atk": 9580,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "4": [
-          14
+          12
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 12,
+            "max_hp": 203044,
+            "enemy_hp": [
+              203044,
+              137056,
+              83632
+            ],
+            "enemies": [
+              {
+                "name": "天使・第八階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  32794
+                ],
+                "atk": 6411,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  15897
+                ],
+                "atk": 6467,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第一階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  203044,
+                  406088,
+                  544753
+                ],
+                "atk": 10120,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  55716
+                ],
+                "atk": 6602,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  33458
+                ],
+                "atk": 6533,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  16200
+                ],
+                "atk": 6583,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  56908
+                ],
+                "atk": 6731,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  34122
+                ],
+                "atk": 6655,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  16503
+                ],
+                "atk": 6700,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第六階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  37588
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第五階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  83632
+                ],
+                "atk": 9080,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  137056
+                ],
+                "atk": 9580,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1425,19 +7125,309 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 14,
-          "max_hp": 396184,
+          "enemy_count": 12,
+          "max_hp": 203044,
           "enemy_hp": [
-            396184,
-            272376,
-            203044
+            203044,
+            189164,
+            137056
+          ],
+          "enemies": [
+            {
+              "name": "天使・第八階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                46459
+              ],
+              "atk": 6411,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                33018
+              ],
+              "atk": 6467,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第一階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                203044,
+                272376,
+                396184
+              ],
+              "atk": 10120,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯 ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                80717
+              ],
+              "atk": 6602,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                47399
+              ],
+              "atk": 6533,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                33647
+              ],
+              "atk": 6583,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第七階梯  ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                82443
+              ],
+              "atk": 6731,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第八階梯   ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                48339
+              ],
+              "atk": 6655,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第九階梯   ",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                34275
+              ],
+              "atk": 6700,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第四階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 98305,
+              "bar_hps": [
+                137056
+              ],
+              "atk": 9580,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第三階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                129874
+              ],
+              "atk": 10257,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第二階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                189164
+              ],
+              "atk": 9027,
+              "charge_turn": 4,
+              "can_evade": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "4": [
-          14
+          12
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 12,
+            "max_hp": 203044,
+            "enemy_hp": [
+              203044,
+              189164,
+              137056
+            ],
+            "enemies": [
+              {
+                "name": "天使・第八階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  46459
+                ],
+                "atk": 6411,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  33018
+                ],
+                "atk": 6467,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第一階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  203044,
+                  272376,
+                  396184
+                ],
+                "atk": 10120,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯 ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  80717
+                ],
+                "atk": 6602,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  47399
+                ],
+                "atk": 6533,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  33647
+                ],
+                "atk": 6583,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第七階梯  ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  82443
+                ],
+                "atk": 6731,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第八階梯   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  48339
+                ],
+                "atk": 6655,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第九階梯   ",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  34275
+                ],
+                "atk": 6700,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第四階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 98305,
+                "bar_hps": [
+                  137056
+                ],
+                "atk": 9580,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  129874
+                ],
+                "atk": 10257,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第二階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  189164
+                ],
+                "atk": 9027,
+                "charge_turn": 4,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1455,19 +7445,185 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 9,
-          "max_hp": 1514700,
+          "enemy_count": 6,
+          "max_hp": 502605,
           "enemy_hp": [
-            1514700,
-            1259955,
-            853740
+            502605,
+            368386,
+            301653
+          ],
+          "enemies": [
+            {
+              "name": "裁判長",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 13173315,
+              "bar_hps": [
+                502605,
+                853740,
+                1259955,
+                1514700
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "天使・第二階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                301653
+              ],
+              "atk": 10377,
+              "charge_turn": 4,
+              "can_evade": true
+            },
+            {
+              "name": "天使・第三階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                201257
+              ],
+              "atk": 10452,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第二階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                301653
+              ],
+              "atk": 10377,
+              "charge_turn": 4,
+              "can_evade": true
+            },
+            {
+              "name": "天使・第三階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                201257
+              ],
+              "atk": 10452,
+              "charge_turn": 4
+            },
+            {
+              "name": "天使・第一階梯",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 4292609,
+              "bar_hps": [
+                368386
+              ],
+              "atk": 10666,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "6": [
-          9
+          6
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 502605,
+            "enemy_hp": [
+              502605,
+              368386,
+              301653
+            ],
+            "enemies": [
+              {
+                "name": "裁判長",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 13173315,
+                "bar_hps": [
+                  502605,
+                  853740,
+                  1259955,
+                  1514700
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "天使・第二階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  301653
+                ],
+                "atk": 10377,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  201257
+                ],
+                "atk": 10452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第二階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  301653
+                ],
+                "atk": 10377,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "天使・第三階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  201257
+                ],
+                "atk": 10452,
+                "charge_turn": 4
+              },
+              {
+                "name": "天使・第一階梯",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 4292609,
+                "bar_hps": [
+                  368386
+                ],
+                "atk": 10666,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },

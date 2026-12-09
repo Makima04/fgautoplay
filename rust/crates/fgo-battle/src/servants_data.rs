@@ -53,7 +53,7 @@ mod tests {
     fn lookup_covers_all_exact_profiles_including_newer_servants() {
         let olga = servant_spec(444);
         assert_eq!(olga.id, 444);
-        assert_eq!(olga.class_id, 14);
+        assert_eq!(olga.class_id, crate::skill_effects::CLASS_UNBEAST);
         assert_eq!(olga.np_type, 1);
         assert_eq!(olga.np_color, 2);
         for p in crate::skill_effects::EXACT_PROFILES {

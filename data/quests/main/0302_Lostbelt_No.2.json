@@ -122,6 +122,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "霜の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                433463
+              ],
+              "atk": 9663,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -132,6 +145,118 @@
         "3": [
           3,
           2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 433463,
+            "enemy_hp": [
+              433463,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  433463
+                ],
+                "atk": 9663,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 37337,
+            "enemy_hp": [
+              37337,
+              36521,
+              21402
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  36521
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  21402
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  37337
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 286981,
+            "enemy_hp": [
+              286981,
+              51895,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  51895
+                ],
+                "atk": 7212,
+                "charge_turn": 3
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  286981
+                ],
+                "atk": 8142,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -151,22 +276,93 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 978250,
+          "enemy_count": 1,
+          "max_hp": 614900,
           "enemy_hp": [
-            978250,
             614900,
+            0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "シグルド",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 11665967,
+              "bar_hps": [
+                614900,
+                978250
+              ],
+              "atk": 12000,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          2
+          1
         ],
         "2": [
-          2
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 614900,
+            "enemy_hp": [
+              614900,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "仮面の英霊",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 11665967,
+                "bar_hps": [
+                  614900,
+                  978250
+                ],
+                "atk": 14000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 614900,
+            "enemy_hp": [
+              614900,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シグルド",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 11665967,
+                "bar_hps": [
+                  614900,
+                  978250
+                ],
+                "atk": 12000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -197,6 +393,41 @@
             24347,
             15574
           ],
+          "enemies": [
+            {
+              "name": "イースウルヴルＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                24347
+              ],
+              "atk": 6798,
+              "charge_turn": 3
+            },
+            {
+              "name": "イースウルヴルＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                15574
+              ],
+              "atk": 5539,
+              "charge_turn": 3
+            },
+            {
+              "name": "霜の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                104062
+              ],
+              "atk": 4362,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -207,6 +438,30 @@
             212559,
             29137,
             0
+          ],
+          "enemies": [
+            {
+              "name": "霜の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                212559
+              ],
+              "atk": 10412,
+              "charge_turn": 5
+            },
+            {
+              "name": "イースウルヴル",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                29137
+              ],
+              "atk": 7351,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
@@ -227,6 +482,341 @@
         ],
         "7": [
           6
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 104062,
+            "enemy_hp": [
+              104062,
+              24347,
+              15574
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  24347
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  15574
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  104062
+                ],
+                "atk": 4362,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 212559,
+            "enemy_hp": [
+              212559,
+              29137,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  212559
+                ],
+                "atk": 10412,
+                "charge_turn": 5
+              },
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  29137
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 104062,
+            "enemy_hp": [
+              104062,
+              15574,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  15574
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  104062
+                ],
+                "atk": 4362,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 115493,
+            "enemy_hp": [
+              115493,
+              30248,
+              29857
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  29857
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  30248
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  115493
+                ],
+                "atk": 4624,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 160213,
+            "enemy_hp": [
+              160213,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  160213
+                ],
+                "atk": 10010,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 95466,
+            "enemy_hp": [
+              95466,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  95466
+                ],
+                "atk": 4624,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 160213,
+            "enemy_hp": [
+              160213,
+              122615,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  122615
+                ],
+                "atk": 5248,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  160213
+                ],
+                "atk": 10010,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "7": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 135916,
+            "enemy_hp": [
+              135916,
+              68070,
+              54074
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  37458
+                ],
+                "atk": 4749,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  52358
+                ],
+                "atk": 5771,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  47424
+                ],
+                "atk": 5622,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  54074
+                ],
+                "atk": 6632,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  68070
+                ],
+                "atk": 7274,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  135916
+                ],
+                "atk": 7965,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -255,6 +845,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ワルキューレ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65603,
+              "bar_hps": [
+                447943
+              ],
+              "atk": 11543,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -263,10 +866,223 @@
           1
         ],
         "4": [
-          0
+          7
         ],
         "5": [
           7
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 447943,
+            "enemy_hp": [
+              447943,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  447943
+                ],
+                "atk": 11543,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 7,
+            "max_hp": 172332,
+            "enemy_hp": [
+              172332,
+              95369,
+              86524
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  55627
+                ],
+                "atk": 6935,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  55627
+                ],
+                "atk": 6935,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  95369
+                ],
+                "atk": 8791,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＤ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  55627
+                ],
+                "atk": 6935,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＥ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  86524
+                ],
+                "atk": 8471,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＦ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  58443
+                ],
+                "atk": 7103,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＧ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  172332
+                ],
+                "atk": 11543,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 7,
+            "max_hp": 212908,
+            "enemy_hp": [
+              212908,
+              94321,
+              87962
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  45439
+                ],
+                "atk": 6631,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  87962
+                ],
+                "atk": 8471,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  94321
+                ],
+                "atk": 8791,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＤ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  48530
+                ],
+                "atk": 6783,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＥ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  212908
+                ],
+                "atk": 11862,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＦ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  48530
+                ],
+                "atk": 6783,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＧ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  61277
+                ],
+                "atk": 7103,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -292,6 +1108,41 @@
             22095,
             15574
           ],
+          "enemies": [
+            {
+              "name": "イースウルヴルＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                15574
+              ],
+              "atk": 5539,
+              "charge_turn": 3
+            },
+            {
+              "name": "イースウルヴルＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                22095
+              ],
+              "atk": 5263,
+              "charge_turn": 3
+            },
+            {
+              "name": "霜の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                110114
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -302,6 +1153,30 @@
             193719,
             39720,
             0
+          ],
+          "enemies": [
+            {
+              "name": "イースウルヴル",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                39720
+              ],
+              "atk": 7351,
+              "charge_turn": 3
+            },
+            {
+              "name": "山の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                193719
+              ],
+              "atk": 9603,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -314,6 +1189,175 @@
         "2": [
           2,
           3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 110114,
+            "enemy_hp": [
+              110114,
+              22095,
+              15574
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  15574
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  22095
+                ],
+                "atk": 5263,
+                "charge_turn": 3
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  110114
+                ],
+                "atk": 5622,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 193719,
+            "enemy_hp": [
+              193719,
+              39720,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  39720
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  193719
+                ],
+                "atk": 9603,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 107403,
+            "enemy_hp": [
+              107403,
+              24576,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  24576
+                ],
+                "atk": 6631,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  107403
+                ],
+                "atk": 5759,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 173439,
+            "enemy_hp": [
+              173439,
+              44668,
+              34875
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  34875
+                ],
+                "atk": 8015,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  44668
+                ],
+                "atk": 7711,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  173439
+                ],
+                "atk": 9197,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -334,12 +1378,26 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 405275,
+          "enemy_count": 1,
+          "max_hp": 307450,
           "enemy_hp": [
-            405275,
             307450,
+            0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "シグルド",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 11665967,
+              "bar_hps": [
+                307450,
+                405275
+              ],
+              "atk": 11000,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -354,10 +1412,201 @@
           2
         ],
         "3": [
-          2
+          1
         ],
         "4": [
-          2
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 22171,
+            "enemy_hp": [
+              22171,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  22171
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 34062,
+            "enemy_hp": [
+              34062,
+              30248,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  30248
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  34062
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 160189,
+            "enemy_hp": [
+              160189,
+              42399,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  42399
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースガルム",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  160189
+                ],
+                "atk": 11164,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 384508,
+            "enemy_hp": [
+              384508,
+              372216,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スルーズ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  372216
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "火の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  384508
+                ],
+                "atk": 12664,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 279500,
+            "enemy_hp": [
+              279500,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シグルド",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 11665967,
+                "bar_hps": [
+                  279500,
+                  391300
+                ],
+                "atk": 12000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 307450,
+            "enemy_hp": [
+              307450,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シグルド",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 11665967,
+                "bar_hps": [
+                  307450,
+                  405275
+                ],
+                "atk": 11000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -374,38 +1623,30 @@
         4
       ],
       "phases_with_enemies": [],
-      "total_waves": 3,
+      "total_waves": 1,
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 17334,
+          "enemy_count": 1,
+          "max_hp": 394450,
           "enemy_hp": [
-            17334,
-            16872,
+            394450,
+            0,
             0
           ],
-          "estimated": false
-        },
-        {
-          "stage": 2,
-          "enemy_count": 3,
-          "max_hp": 34668,
-          "enemy_hp": [
-            34668,
-            30377,
-            12150
-          ],
-          "estimated": false
-        },
-        {
-          "stage": 3,
-          "enemy_count": 2,
-          "max_hp": 236838,
-          "enemy_hp": [
-            236838,
-            31104,
-            0
+          "enemies": [
+            {
+              "name": "巨いなる番人",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 9503267,
+              "bar_hps": [
+                394450
+              ],
+              "atk": 8159,
+              "charge_turn": 5,
+              "can_evade": true
+            }
           ],
           "estimated": false
         }
@@ -421,7 +1662,251 @@
           2
         ],
         "4": [
-          0
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 25157,
+            "enemy_hp": [
+              25157,
+              19225,
+              6036
+            ],
+            "enemies": [
+              {
+                "name": "邪鬼",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131122,
+                "bar_hps": [
+                  6036
+                ],
+                "atk": 4113,
+                "charge_turn": 5
+              },
+              {
+                "name": "魔猪",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  25157
+                ],
+                "atk": 5248,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "雀蜂",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  19225
+                ],
+                "atk": 4683,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 81321,
+            "enemy_hp": [
+              81321,
+              25255,
+              23757
+            ],
+            "enemies": [
+              {
+                "name": "邪鬼",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131122,
+                "bar_hps": [
+                  23757
+                ],
+                "atk": 4319,
+                "charge_turn": 5
+              },
+              {
+                "name": "雀蜂",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  25255
+                ],
+                "atk": 4904,
+                "charge_turn": 3
+              },
+              {
+                "name": "魔猪",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  81321
+                ],
+                "atk": 8142,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 17334,
+            "enemy_hp": [
+              17334,
+              16872,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海魔",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  16872
+                ],
+                "atk": 5850,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトン",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  17334
+                ],
+                "atk": 4726,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 34668,
+            "enemy_hp": [
+              34668,
+              30377,
+              12150
+            ],
+            "enemies": [
+              {
+                "name": "海魔",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  30377
+                ],
+                "atk": 6271,
+                "charge_turn": 3
+              },
+              {
+                "name": "ファイアブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12150
+                ],
+                "atk": 6271,
+                "charge_turn": 5
+              },
+              {
+                "name": "スケルトン",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  34668
+                ],
+                "atk": 4726,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 236838,
+            "enemy_hp": [
+              236838,
+              31104,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ファイアブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  31104
+                ],
+                "atk": 6406,
+                "charge_turn": 5
+              },
+              {
+                "name": "グール・グルトン",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 132146,
+                "bar_hps": [
+                  236838
+                ],
+                "atk": 7818,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 394450,
+            "enemy_hp": [
+              394450,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "巨いなる番人",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  394450
+                ],
+                "atk": 8159,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -448,12 +1933,802 @@
             78007,
             76658
           ],
+          "enemies": [
+            {
+              "name": "霜の巨人Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                41641
+              ],
+              "atk": 4362,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                70858
+              ],
+              "atk": 8506,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                65029
+              ],
+              "atk": 9546,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                74035
+              ],
+              "atk": 7393,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｃ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                72685
+              ],
+              "atk": 7268,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                66080
+              ],
+              "atk": 7965,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                62686
+              ],
+              "atk": 9237,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｄ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                78007
+              ],
+              "atk": 7767,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｃ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                66080
+              ],
+              "atk": 7965,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｃ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                62686
+              ],
+              "atk": 9237,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｅ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                75385
+              ],
+              "atk": 7518,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｆ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                74035
+              ],
+              "atk": 7393,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｄ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                68550
+              ],
+              "atk": 8235,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｅ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                67315
+              ],
+              "atk": 8100,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｇ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                76658
+              ],
+              "atk": 7643,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｆ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                67315
+              ],
+              "atk": 8100,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｄ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                67372
+              ],
+              "atk": 9855,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｈ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                75385
+              ],
+              "atk": 7518,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｉ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                75385
+              ],
+              "atk": 7518,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｇ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                67315
+              ],
+              "atk": 8100,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｅ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                63857
+              ],
+              "atk": 9392,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｈ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                69627
+              ],
+              "atk": 8371,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｆ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                68543
+              ],
+              "atk": 10009,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｉ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                68550
+              ],
+              "atk": 8235,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｊ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                70858
+              ],
+              "atk": 8506,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｊ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                79355
+              ],
+              "atk": 7892,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｋ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                72091
+              ],
+              "atk": 8642,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｇ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                66200
+              ],
+              "atk": 9700,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｈ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                66200
+              ],
+              "atk": 9700,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｉ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                66200
+              ],
+              "atk": 9700,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｊ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                66200
+              ],
+              "atk": 9700,
+              "charge_turn": 5
+            },
+            {
+              "name": "霜の巨人Ｋ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                75385
+              ],
+              "atk": 7518,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｋ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                65029
+              ],
+              "atk": 9546,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人Ｌ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                67315
+              ],
+              "atk": 8100,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｌ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                65029
+              ],
+              "atk": 9546,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "3": [
           35
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 35,
+            "max_hp": 79355,
+            "enemy_hp": [
+              79355,
+              78007,
+              76658
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  41641
+                ],
+                "atk": 4362,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  70858
+                ],
+                "atk": 8506,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  65029
+                ],
+                "atk": 9546,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  74035
+                ],
+                "atk": 7393,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  72685
+                ],
+                "atk": 7268,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  66080
+                ],
+                "atk": 7965,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  62686
+                ],
+                "atk": 9237,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  78007
+                ],
+                "atk": 7767,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  66080
+                ],
+                "atk": 7965,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  62686
+                ],
+                "atk": 9237,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  75385
+                ],
+                "atk": 7518,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  74035
+                ],
+                "atk": 7393,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  68550
+                ],
+                "atk": 8235,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  67315
+                ],
+                "atk": 8100,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｇ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  76658
+                ],
+                "atk": 7643,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  67315
+                ],
+                "atk": 8100,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  67372
+                ],
+                "atk": 9855,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｈ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  75385
+                ],
+                "atk": 7518,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｉ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  75385
+                ],
+                "atk": 7518,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｇ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  67315
+                ],
+                "atk": 8100,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  63857
+                ],
+                "atk": 9392,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｈ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  69627
+                ],
+                "atk": 8371,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  68543
+                ],
+                "atk": 10009,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｉ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  68550
+                ],
+                "atk": 8235,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｊ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  70858
+                ],
+                "atk": 8506,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｊ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  79355
+                ],
+                "atk": 7892,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｋ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  72091
+                ],
+                "atk": 8642,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｇ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  66200
+                ],
+                "atk": 9700,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｈ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  66200
+                ],
+                "atk": 9700,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｉ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  66200
+                ],
+                "atk": 9700,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｊ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  66200
+                ],
+                "atk": 9700,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人Ｋ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  75385
+                ],
+                "atk": 7518,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｋ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  65029
+                ],
+                "atk": 9546,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｌ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  67315
+                ],
+                "atk": 8100,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｌ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  65029
+                ],
+                "atk": 9546,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -481,6 +2756,30 @@
             100514,
             0
           ],
+          "enemies": [
+            {
+              "name": "火の巨人Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                100514
+              ],
+              "atk": 7524,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                122999
+              ],
+              "atk": 7987,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -491,6 +2790,19 @@
             386733,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "？？？",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65792,
+              "bar_hps": [
+                386733
+              ],
+              "atk": 13833,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -508,6 +2820,238 @@
         "4": [
           2,
           1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 14307,
+            "enemy_hp": [
+              14307,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  14307
+                ],
+                "atk": 5125,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 29857,
+            "enemy_hp": [
+              29857,
+              27957,
+              23361
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  23361
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  27957
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  29857
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 154018,
+            "enemy_hp": [
+              154018,
+              39720,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  39720
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースガルム",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  154018
+                ],
+                "atk": 11164,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 99940,
+            "enemy_hp": [
+              99940,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "火の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  99940
+                ],
+                "atk": 7524,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 177012,
+            "enemy_hp": [
+              177012,
+              106855,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "火の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  177012
+                ],
+                "atk": 10318,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  106855
+                ],
+                "atk": 7987,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 122999,
+            "enemy_hp": [
+              122999,
+              100514,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "火の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  100514
+                ],
+                "atk": 7524,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  122999
+                ],
+                "atk": 7987,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 386733,
+            "enemy_hp": [
+              386733,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  386733
+                ],
+                "atk": 13833,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -534,6 +3078,30 @@
             24350,
             0
           ],
+          "enemies": [
+            {
+              "name": "イースウルヴルＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                36521
+              ],
+              "atk": 6798,
+              "charge_turn": 3
+            },
+            {
+              "name": "イースウルヴルＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                24350
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -545,6 +3113,30 @@
             119073,
             0
           ],
+          "enemies": [
+            {
+              "name": "霜の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                119073
+              ],
+              "atk": 7892,
+              "charge_turn": 5
+            },
+            {
+              "name": "山の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                204984
+              ],
+              "atk": 8913,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -552,6 +3144,81 @@
         "3": [
           2,
           2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 36521,
+            "enemy_hp": [
+              36521,
+              24350,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  36521
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  24350
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 204984,
+            "enemy_hp": [
+              204984,
+              119073,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  119073
+                ],
+                "atk": 7892,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  204984
+                ],
+                "atk": 8913,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -573,12 +3240,73 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 7,
-          "max_hp": 186108,
+          "enemy_count": 5,
+          "max_hp": 131826,
           "enemy_hp": [
-            186108,
-            170599,
-            131826
+            131826,
+            111664,
+            29552
+          ],
+          "enemies": [
+            {
+              "name": "スルーズ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 8979011,
+              "bar_hps": [
+                131826,
+                186108
+              ],
+              "atk": 9500,
+              "charge_turn": 4,
+              "can_evade": true
+            },
+            {
+              "name": "ワルキューレＡ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65603,
+              "bar_hps": [
+                22907
+              ],
+              "atk": 5096,
+              "charge_turn": 5
+            },
+            {
+              "name": "ヒルド",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 8979011,
+              "bar_hps": [
+                111664,
+                170599
+              ],
+              "atk": 9500,
+              "charge_turn": 4,
+              "can_evade": true
+            },
+            {
+              "name": "ワルキューレＢ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65603,
+              "bar_hps": [
+                26047
+              ],
+              "atk": 5400,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワルキューレＣ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65603,
+              "bar_hps": [
+                29552
+              ],
+              "atk": 5719,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -600,10 +3328,517 @@
           3
         ],
         "4": [
-          6
+          3
         ],
         "5": [
-          7
+          5
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 31664,
+            "enemy_hp": [
+              31664,
+              23803,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  31664
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  23803
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 47632,
+            "enemy_hp": [
+              47632,
+              47631,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  47632
+                ],
+                "atk": 5906,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  47631
+                ],
+                "atk": 7200,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 147977,
+            "enemy_hp": [
+              147977,
+              78916,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "火の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  147977
+                ],
+                "atk": 8759,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  78916
+                ],
+                "atk": 6461,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 21314,
+            "enemy_hp": [
+              21314,
+              14501,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  21314
+                ],
+                "atk": 5096,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  14501
+                ],
+                "atk": 4183,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 51095,
+            "enemy_hp": [
+              51095,
+              42007,
+              39277
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  51095
+                ],
+                "atk": 5871,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  42007
+                ],
+                "atk": 5719,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  39277
+                ],
+                "atk": 5400,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 158270,
+            "enemy_hp": [
+              158270,
+              62922,
+              62922
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  62922
+                ],
+                "atk": 6175,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  158270
+                ],
+                "atk": 9247,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  62922
+                ],
+                "atk": 6175,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 23687,
+            "enemy_hp": [
+              23687,
+              21487,
+              14497
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  14497
+                ],
+                "atk": 4791,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  21487
+                ],
+                "atk": 5248,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  23687
+                ],
+                "atk": 5400,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 47311,
+            "enemy_hp": [
+              47311,
+              44705,
+              42007
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  47311
+                ],
+                "atk": 6327,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  44705
+                ],
+                "atk": 6023,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  42007
+                ],
+                "atk": 5719,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 178501,
+            "enemy_hp": [
+              178501,
+              65739,
+              65739
+            ],
+            "enemies": [
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  65739
+                ],
+                "atk": 6327,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  65739
+                ],
+                "atk": 6327,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  178501
+                ],
+                "atk": 9703,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 100808,
+            "enemy_hp": [
+              100808,
+              93054,
+              77545
+            ],
+            "enemies": [
+              {
+                "name": "スルーズ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  100808,
+                  116317
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "ヒルド",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  93054,
+                  103910
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "オルトリンデ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  77545,
+                  93054
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 5,
+            "max_hp": 131826,
+            "enemy_hp": [
+              131826,
+              111664,
+              29552
+            ],
+            "enemies": [
+              {
+                "name": "スルーズ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  131826,
+                  186108
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "ワルキューレＡ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  22907
+                ],
+                "atk": 5096,
+                "charge_turn": 5
+              },
+              {
+                "name": "ヒルド",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  111664,
+                  170599
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "ワルキューレＢ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  26047
+                ],
+                "atk": 5400,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワルキューレＣ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65603,
+                "bar_hps": [
+                  29552
+                ],
+                "atk": 5719,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -625,32 +3860,387 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 307450,
+          "enemy_count": 1,
+          "max_hp": 237575,
           "enemy_hp": [
-            307450,
-            265525,
-            237575
+            237575,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "シグルド",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 11665967,
+              "bar_hps": [
+                237575,
+                265525,
+                307450
+              ],
+              "atk": 11000,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          0,
-          0,
-          0
+          3,
+          3,
+          2
         ],
         "3": [
-          0,
-          0,
-          0
+          3,
+          3,
+          3
         ],
         "4": [
-          4
+          2
         ],
         "5": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 23259,
+            "enemy_hp": [
+              23259,
+              17704,
+              16884
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  16884
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  17704
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  23259
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 71166,
+            "enemy_hp": [
+              71166,
+              28552,
+              28552
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  28552
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  71166
+                ],
+                "atk": 6258,
+                "charge_turn": 5
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  28552
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 140235,
+            "enemy_hp": [
+              140235,
+              82201,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  140235
+                ],
+                "atk": 9062,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  82201
+                ],
+                "atk": 6882,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 28552,
+            "enemy_hp": [
+              28552,
+              17704,
+              13615
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  13615
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  17704
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  28552
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 66727,
+            "enemy_hp": [
+              66727,
+              28552,
+              28552
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  28552
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "火の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  66727
+                ],
+                "atk": 7987,
+                "charge_turn": 5
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  28552
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 137049,
+            "enemy_hp": [
+              137049,
+              65028,
+              28552
+            ],
+            "enemies": [
+              {
+                "name": "火の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  137049
+                ],
+                "atk": 10488,
+                "charge_turn": 5
+              },
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  28552
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "火の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  65028
+                ],
+                "atk": 8759,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 167700,
+            "enemy_hp": [
+              167700,
+              124072,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オルトリンデ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  124072,
+                  193862
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "シグルド",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 11665967,
+                "bar_hps": [
+                  167700,
+                  223600
+                ],
+                "atk": 10780,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 237575,
+            "enemy_hp": [
+              237575,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シグルド",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 11665967,
+                "bar_hps": [
+                  237575,
+                  265525,
+                  307450
+                ],
+                "atk": 11000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -669,19 +4259,65 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 641466,
+          "enemy_count": 1,
+          "max_hp": 514980,
           "enemy_hp": [
-            641466,
-            623397,
-            514980
+            514980,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スルト",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 7471138,
+              "bar_hps": [
+                514980,
+                623397,
+                641466
+              ],
+              "atk": 10000,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 514980,
+            "enemy_hp": [
+              514980,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スルト",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 7471138,
+                "bar_hps": [
+                  514980,
+                  623397,
+                  641466
+                ],
+                "atk": 10000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -709,6 +4345,41 @@
             26690,
             21402
           ],
+          "enemies": [
+            {
+              "name": "イースウルヴルＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                21402
+              ],
+              "atk": 5539,
+              "charge_turn": 3
+            },
+            {
+              "name": "イースウルヴルＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                44288
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            },
+            {
+              "name": "イースウルヴルＣ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                26690
+              ],
+              "atk": 5816,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -719,6 +4390,30 @@
             221893,
             118450,
             0
+          ],
+          "enemies": [
+            {
+              "name": "火の巨人Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                221893
+              ],
+              "atk": 13436,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                118450
+              ],
+              "atk": 8759,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -735,6 +4430,258 @@
         "4": [
           3,
           2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 27957,
+            "enemy_hp": [
+              27957,
+              21080,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  27957
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  21080
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 181664,
+            "enemy_hp": [
+              181664,
+              101369,
+              34889
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  101369
+                ],
+                "atk": 7788,
+                "charge_turn": 5
+              },
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  34889
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "？？？",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  181664
+                ],
+                "atk": 12108,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 44288,
+            "enemy_hp": [
+              44288,
+              26690,
+              21402
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  21402
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  44288
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  26690
+                ],
+                "atk": 5816,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 221893,
+            "enemy_hp": [
+              221893,
+              118450,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "火の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  221893
+                ],
+                "atk": 13436,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  118450
+                ],
+                "atk": 8759,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 66523,
+            "enemy_hp": [
+              66523,
+              66523,
+              23410
+            ],
+            "enemies": [
+              {
+                "name": "空想樹の種子Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  66523
+                ],
+                "atk": 7788,
+                "charge_turn": 5
+              },
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  23410
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "空想樹の種子Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  66523
+                ],
+                "atk": 7788,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 169893,
+            "enemy_hp": [
+              169893,
+              104356,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  104356
+                ],
+                "atk": 5622,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  169893
+                ],
+                "atk": 11648,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -763,6 +4710,41 @@
             64226,
             17704
           ],
+          "enemies": [
+            {
+              "name": "空想樹の種子Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65792,
+              "bar_hps": [
+                70747
+              ],
+              "atk": 7788,
+              "charge_turn": 5
+            },
+            {
+              "name": "イースウルヴル",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                17704
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            },
+            {
+              "name": "空想樹の種子Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65792,
+              "bar_hps": [
+                64226
+              ],
+              "atk": 7446,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -774,6 +4756,41 @@
             101037,
             24350
           ],
+          "enemies": [
+            {
+              "name": "イースウルヴル",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 67584,
+              "bar_hps": [
+                24350
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            },
+            {
+              "name": "空想樹の種子",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65792,
+              "bar_hps": [
+                134256
+              ],
+              "atk": 11237,
+              "charge_turn": 5
+            },
+            {
+              "name": "火の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                101037
+              ],
+              "atk": 8141,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -781,6 +4798,103 @@
         "2": [
           3,
           3
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 70747,
+            "enemy_hp": [
+              70747,
+              64226,
+              17704
+            ],
+            "enemies": [
+              {
+                "name": "空想樹の種子Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  70747
+                ],
+                "atk": 7788,
+                "charge_turn": 5
+              },
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  17704
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "空想樹の種子Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  64226
+                ],
+                "atk": 7446,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 134256,
+            "enemy_hp": [
+              134256,
+              101037,
+              24350
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  24350
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "空想樹の種子",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65792,
+                "bar_hps": [
+                  134256
+                ],
+                "atk": 11237,
+                "charge_turn": 5
+              },
+              {
+                "name": "火の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  101037
+                ],
+                "atk": 8141,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -800,19 +4914,65 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 311698,
+          "enemy_count": 1,
+          "max_hp": 216833,
           "enemy_hp": [
-            311698,
-            239420,
-            216833
+            216833,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スルト・フェンリル",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 7471142,
+              "bar_hps": [
+                216833,
+                239420,
+                311698
+              ],
+              "atk": 10000,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 216833,
+            "enemy_hp": [
+              216833,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スルト・フェンリル",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 7471142,
+                "bar_hps": [
+                  216833,
+                  239420,
+                  311698
+                ],
+                "atk": 10000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -832,22 +4992,111 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 323869,
+          "enemy_count": 1,
+          "max_hp": 185068,
           "enemy_hp": [
-            323869,
-            231335,
-            185068
+            185068,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "北欧の空想樹",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 4260096,
+              "bar_hps": [
+                185068,
+                231335,
+                323869
+              ],
+              "atk": 9000,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          5
+          2
         ],
         "2": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 115248,
+            "enemy_hp": [
+              115248,
+              108563,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オルトリンデ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  108563,
+                  170599
+                ],
+                "atk": 11520,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "スカサハ＝スカディ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 9503427,
+                "bar_hps": [
+                  115248,
+                  129654,
+                  201684
+                ],
+                "atk": 10753,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 185068,
+            "enemy_hp": [
+              185068,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "北欧の空想樹",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 4260096,
+                "bar_hps": [
+                  185068,
+                  231335,
+                  323869
+                ],
+                "atk": 9000,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     }

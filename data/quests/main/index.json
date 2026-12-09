@@ -1,7 +1,7 @@
 {
   "category": "main_story",
-  "chapter_count": 29,
-  "total_quests": 567,
+  "chapter_count": 30,
+  "total_quests": 590,
   "total_battle_phases": 1751,
   "chapters": [
     {
@@ -59,6 +59,13 @@
       "long_name": "第七特异点 绝对魔兽战线 巴比伦尼亚",
       "quest_count": 22,
       "file": "0107_第七特异点.json"
+    },
+    {
+      "war_id": 108,
+      "name": "终局特异点",
+      "long_name": "终局特异点 冠位时间神殿 所罗门",
+      "quest_count": 23,
+      "file": "0108_终局特异点.json"
     },
     {
       "war_id": 201,

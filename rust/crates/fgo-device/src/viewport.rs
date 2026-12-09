@@ -61,10 +61,38 @@ impl Viewport {
         resize(&cropped, LOGIC_WIDTH, LOGIC_HEIGHT, FilterType::Triangle)
     }
 
+    /// Zero-copy normalization when `raw` is already `1280×720` with no pillarbox/letterbox.
+    pub fn normalize_owned(&self, raw: RgbImage) -> RgbImage {
+        let (w, h) = raw.dimensions();
+        if w == LOGIC_WIDTH && h == LOGIC_HEIGHT && self.border_x == 0 && self.border_y == 0 {
+            return raw;
+        }
+        let cropped = if self.border_x > 0 || self.border_y > 0 {
+            crop_imm(&raw, self.border_x, self.border_y, self.render_w, self.render_h).to_image()
+        } else {
+            raw
+        };
+        if cropped.width() == LOGIC_WIDTH && cropped.height() == LOGIC_HEIGHT {
+            return cropped;
+        }
+        resize(&cropped, LOGIC_WIDTH, LOGIC_HEIGHT, FilterType::Triangle)
+    }
+
     pub fn to_device(&self, lx: f64, ly: f64) -> (i32, i32) {
         let dx = self.border_x as f64 + lx / self.scale;
         let dy = self.border_y as f64 + ly / self.scale;
         (dx.round() as i32, dy.round() as i32)
+    }
+
+    /// Inverse of [`Self::to_device`]: convert physical device pixel coordinates back into
+    /// normalized `1280×720` logical space, stripping any letterbox/pillarbox borders.
+    pub fn to_logic(&self, dx: f64, dy: f64) -> (i32, i32) {
+        let lx = (dx - self.border_x as f64) * self.scale;
+        let ly = (dy - self.border_y as f64) * self.scale;
+        (
+            lx.round().clamp(0.0, (LOGIC_WIDTH - 1) as f64) as i32,
+            ly.round().clamp(0.0, (LOGIC_HEIGHT - 1) as f64) as i32,
+        )
     }
 }
 
@@ -96,5 +124,20 @@ mod tests {
         assert_eq!(vp.render_w, 1920);
         assert_eq!(vp.border_x, 240);
         assert_eq!(vp.to_device(0.0, 0.0), (240, 0));
+    }
+
+    #[test]
+    fn to_logic_inverts_to_device_across_resolutions() {
+        for (w, h) in [(1280, 720), (1920, 1080), (2400, 1080), (1280, 960)] {
+            let vp = Viewport::from_frame(w, h);
+            for (lx, ly) in [(0, 0), (73, 573), (640, 360), (1130, 600), (1279, 719)] {
+                let (dx, dy) = vp.to_device(lx as f64, ly as f64);
+                let (rx, ry) = vp.to_logic(dx as f64, dy as f64);
+                assert!(
+                    (rx - lx).abs() <= 1 && (ry - ly).abs() <= 1,
+                    "{w}x{h}: ({lx},{ly}) -> ({dx},{dy}) -> ({rx},{ry})"
+                );
+            }
+        }
     }
 }

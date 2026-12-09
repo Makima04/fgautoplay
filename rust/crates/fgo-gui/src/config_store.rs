@@ -4,7 +4,10 @@
 use std::fs;
 use std::path::Path;
 
-use fgo_scene::{DEFAULT_INTERVAL_MS, DEFAULT_MAX_TURNS, DEFAULT_UNKNOWN_LIMIT, SceneConfig};
+use fgo_scene::{
+    ApplePolicy, ChaldeaGateScope, DEFAULT_INTERVAL_MS, DEFAULT_MAX_TURNS, DEFAULT_UNKNOWN_LIMIT,
+    QuestNavMode, SceneConfig,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -20,6 +23,12 @@ pub struct UiSettings {
     pub unknown_limit: u32,
     pub show_log_drawer: bool,
     pub tap_passthrough: bool,
+    pub nav_mode: QuestNavMode,
+    pub chaldea_gate_scope: ChaldeaGateScope,
+    pub apple_policy: ApplePolicy,
+    pub farm_quest_keyword: String,
+    pub farm_support_servant: String,
+    pub farm_max_runs: u32,
 }
 
 impl Default for UiSettings {
@@ -35,6 +44,12 @@ impl Default for UiSettings {
             unknown_limit: DEFAULT_UNKNOWN_LIMIT,
             show_log_drawer: true,
             tap_passthrough: false,
+            nav_mode: QuestNavMode::MainStory,
+            chaldea_gate_scope: ChaldeaGateScope::Both,
+            apple_policy: ApplePolicy::Stop,
+            farm_quest_keyword: String::new(),
+            farm_support_servant: String::new(),
+            farm_max_runs: 0,
         }
     }
 }
@@ -63,6 +78,12 @@ impl UiSettings {
         cfg.interval_ms = self.interval_ms;
         cfg.max_turns = self.max_turns;
         cfg.unknown_limit = self.unknown_limit;
+        cfg.nav_mode = self.nav_mode;
+        cfg.chaldea_gate_scope = self.chaldea_gate_scope;
+        cfg.apple_policy = self.apple_policy;
+        cfg.farm_quest_keyword = self.farm_quest_keyword.clone();
+        cfg.farm_support_servant = self.farm_support_servant.clone();
+        cfg.farm_max_runs = self.farm_max_runs;
     }
 
     pub fn sync_from_scene(&mut self, cfg: &SceneConfig) {
@@ -72,6 +93,12 @@ impl UiSettings {
         self.interval_ms = cfg.interval_ms;
         self.max_turns = cfg.max_turns;
         self.unknown_limit = cfg.unknown_limit;
+        self.nav_mode = cfg.nav_mode;
+        self.chaldea_gate_scope = cfg.chaldea_gate_scope;
+        self.apple_policy = cfg.apple_policy;
+        self.farm_quest_keyword = cfg.farm_quest_keyword.clone();
+        self.farm_support_servant = cfg.farm_support_servant.clone();
+        self.farm_max_runs = cfg.farm_max_runs;
     }
 }
 
@@ -98,6 +125,12 @@ mod tests {
             unknown_limit: 40,
             show_log_drawer: false,
             tap_passthrough: true,
+            nav_mode: QuestNavMode::FreeFarm,
+            chaldea_gate_scope: ChaldeaGateScope::InterludeOnly,
+            apple_policy: ApplePolicy::PreferSmall,
+            farm_quest_keyword: "90++".to_string(),
+            farm_support_servant: "C呆".to_string(),
+            farm_max_runs: 10,
         };
         let tmp = std::env::temp_dir().join("fgo_autoplay_test_ui_settings.json");
         custom.save(&tmp).expect("save settings");
@@ -112,6 +145,21 @@ mod tests {
         assert_eq!(scene.interval_ms, 300);
         assert_eq!(scene.max_turns, 15);
         assert_eq!(scene.unknown_limit, 40);
+        assert_eq!(scene.nav_mode, QuestNavMode::FreeFarm);
+        assert_eq!(scene.chaldea_gate_scope, ChaldeaGateScope::InterludeOnly);
+        assert_eq!(scene.apple_policy, ApplePolicy::PreferSmall);
+        assert_eq!(scene.farm_quest_keyword, "90++");
+        assert_eq!(scene.farm_support_servant, "C呆");
+        assert_eq!(scene.farm_max_runs, 10);
+
+        // Legacy JSON without `nav_mode` / `chaldea_gate_scope` / farm fields defaults safely.
+        let legacy: UiSettings = serde_json::from_str(r#"{"serial":"127.0.0.1:5555"}"#).unwrap();
+        assert_eq!(legacy.nav_mode, QuestNavMode::MainStory);
+        assert_eq!(legacy.chaldea_gate_scope, ChaldeaGateScope::Both);
+        assert_eq!(legacy.apple_policy, ApplePolicy::Stop);
+        assert!(legacy.farm_quest_keyword.is_empty());
+        assert!(legacy.farm_support_servant.is_empty());
+        assert_eq!(legacy.farm_max_runs, 0);
 
         let _ = fs::remove_file(&tmp);
     }

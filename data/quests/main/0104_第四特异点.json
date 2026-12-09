@@ -26,12 +26,98 @@
             6729,
             6729
           ],
+          "enemies": [
+            {
+              "name": "オートマタＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                6729
+              ],
+              "atk": 3821,
+              "charge_turn": 3
+            },
+            {
+              "name": "オートマタＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                6729
+              ],
+              "atk": 3821,
+              "charge_turn": 3
+            },
+            {
+              "name": "オートマタＣ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                6729
+              ],
+              "atk": 3821,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
           3
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6729,
+            "enemy_hp": [
+              6729,
+              6729,
+              6729
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6729
+                ],
+                "atk": 3821,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6729
+                ],
+                "atk": 3821,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6729
+                ],
+                "atk": 3821,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -60,6 +146,20 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ジャック",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 11665986,
+              "bar_hps": [
+                159637
+              ],
+              "atk": 6749,
+              "charge_turn": 3,
+              "can_evade": true
+            }
+          ],
           "estimated": false
         }
       ],
@@ -82,6 +182,368 @@
         ],
         "5": [
           1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6729,
+            "enemy_hp": [
+              6729,
+              6729,
+              6729
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6729
+                ],
+                "atk": 3821,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6729
+                ],
+                "atk": 3821,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6729
+                ],
+                "atk": 3821,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 15337,
+            "enemy_hp": [
+              15337,
+              9534,
+              9534
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9534
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15337
+                ],
+                "atk": 4781,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9534
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12132,
+            "enemy_hp": [
+              12132,
+              12132,
+              12132
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12132
+                ],
+                "atk": 3848,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12132
+                ],
+                "atk": 3848,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12132
+                ],
+                "atk": 3848,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 17128,
+            "enemy_hp": [
+              17128,
+              17128,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  17128
+                ],
+                "atk": 4102,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  17128
+                ],
+                "atk": 4102,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6886,
+            "enemy_hp": [
+              6886,
+              6886,
+              6886
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6886
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6886
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6886
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 11227,
+            "enemy_hp": [
+              11227,
+              11227,
+              11227
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  11227
+                ],
+                "atk": 4102,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  11227
+                ],
+                "atk": 4102,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  11227
+                ],
+                "atk": 4102,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 17361,
+            "enemy_hp": [
+              17361,
+              12955,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オートマタ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  17361
+                ],
+                "atk": 4544,
+                "charge_turn": 3
+              },
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12955
+                ],
+                "atk": 4357,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 119151,
+            "enemy_hp": [
+              119151,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "機械式ゴーレム",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  119151
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 159637,
+            "enemy_hp": [
+              159637,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジャック",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665986,
+                "bar_hps": [
+                  159637
+                ],
+                "atk": 6749,
+                "charge_turn": 3,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -109,6 +571,41 @@
             6032,
             6032
           ],
+          "enemies": [
+            {
+              "name": "ホムンクルスＡ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6032
+              ],
+              "atk": 4497,
+              "charge_turn": 4
+            },
+            {
+              "name": "ホムンクルスＢ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6032
+              ],
+              "atk": 4497,
+              "charge_turn": 4
+            },
+            {
+              "name": "ホムンクルスＣ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6032
+              ],
+              "atk": 4497,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -119,6 +616,41 @@
             175443,
             10090,
             10090
+          ],
+          "enemies": [
+            {
+              "name": "ホムンクルスＡ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                10090
+              ],
+              "atk": 5388,
+              "charge_turn": 4
+            },
+            {
+              "name": "メフィストフェレス",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 11665954,
+              "bar_hps": [
+                175443
+              ],
+              "atk": 5496,
+              "charge_turn": 5
+            },
+            {
+              "name": "ホムンクルスＢ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                10090
+              ],
+              "atk": 5388,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -141,6 +673,433 @@
         "4": [
           3,
           3
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12205,
+            "enemy_hp": [
+              12205,
+              6486,
+              6486
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6486
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6486
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              },
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12205
+                ],
+                "atk": 4230,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 12205,
+            "enemy_hp": [
+              12205,
+              6486,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12205
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              },
+              {
+                "name": "オートマタ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6486
+                ],
+                "atk": 3939,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 13906,
+            "enemy_hp": [
+              13906,
+              12205,
+              10135
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12205
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              },
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10135
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  13906
+                ],
+                "atk": 4781,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 7327,
+            "enemy_hp": [
+              7327,
+              7327,
+              7327
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  7327
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  7327
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  7327
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 16910,
+            "enemy_hp": [
+              16910,
+              16910,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16910
+                ],
+                "atk": 4751,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16910
+                ],
+                "atk": 4751,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11877,
+            "enemy_hp": [
+              11877,
+              9108,
+              9108
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9108
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9108
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11877
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 12791,
+            "enemy_hp": [
+              12791,
+              12791,
+              10929
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12791
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12791
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10929
+                ],
+                "atk": 4188,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 22951,
+            "enemy_hp": [
+              22951,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キリングドール",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  22951
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6032,
+            "enemy_hp": [
+              6032,
+              6032,
+              6032
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6032
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6032
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6032
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 175443,
+            "enemy_hp": [
+              175443,
+              10090,
+              10090
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10090
+                ],
+                "atk": 5388,
+                "charge_turn": 4
+              },
+              {
+                "name": "メフィストフェレス",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 11665954,
+                "bar_hps": [
+                  175443
+                ],
+                "atk": 5496,
+                "charge_turn": 5
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10090
+                ],
+                "atk": 5388,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -169,6 +1128,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ナーサリー・ライム",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 8651330,
+              "bar_hps": [
+                201960
+              ],
+              "atk": 6989,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -191,6 +1163,321 @@
         "5": [
           1
         ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12955,
+            "enemy_hp": [
+              12955,
+              6542,
+              6542
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12955
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              },
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6542
+                ],
+                "atk": 4425,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  6542
+                ],
+                "atk": 4425,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 8608,
+            "enemy_hp": [
+              8608,
+              8608,
+              8608
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  8608
+                ],
+                "atk": 4662,
+                "charge_turn": 3
+              },
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  8608
+                ],
+                "atk": 4497,
+                "charge_turn": 4
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  8608
+                ],
+                "atk": 4662,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 15624,
+            "enemy_hp": [
+              15624,
+              8608,
+              8608
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  8608
+                ],
+                "atk": 4662,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  8608
+                ],
+                "atk": 4662,
+                "charge_turn": 3
+              },
+              {
+                "name": "キリングドール",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15624
+                ],
+                "atk": 5125,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 149982,
+            "enemy_hp": [
+              149982,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "モードレッド",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 9568846,
+                "bar_hps": [
+                  149982
+                ],
+                "atk": 7044,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 13746,
+            "enemy_hp": [
+              13746,
+              9129,
+              9129
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9129
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  13746
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9129
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 14509,
+            "enemy_hp": [
+              14509,
+              10651,
+              10651
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10651
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10651
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  14509
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 121960,
+            "enemy_hp": [
+              121960,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔本",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 8651330,
+                "bar_hps": [
+                  121960
+                ],
+                "atk": 6622,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 201960,
+            "enemy_hp": [
+              201960,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ナーサリー・ライム",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 8651330,
+                "bar_hps": [
+                  201960
+                ],
+                "atk": 6989,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
       }
     },
     {
@@ -206,38 +1493,86 @@
         4
       ],
       "phases_with_enemies": [],
-      "total_waves": 3,
+      "total_waves": 2,
       "waves": [
         {
           "stage": 1,
           "enemy_count": 3,
-          "max_hp": 6499,
+          "max_hp": 10273,
           "enemy_hp": [
-            6499,
-            6499,
-            6499
+            10273,
+            5947,
+            5947
+          ],
+          "enemies": [
+            {
+              "name": "ホムンクルスＡ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                5947
+              ],
+              "atk": 5006,
+              "charge_turn": 4
+            },
+            {
+              "name": "キリングドール",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                10273
+              ],
+              "atk": 5125,
+              "charge_turn": 3
+            },
+            {
+              "name": "ホムンクルスＢ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                5947
+              ],
+              "atk": 5006,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         },
         {
           "stage": 2,
-          "enemy_count": 3,
-          "max_hp": 98862,
+          "enemy_count": 2,
+          "max_hp": 16215,
           "enemy_hp": [
-            98862,
-            10130,
-            10130
+            16215,
+            10273,
+            0
           ],
-          "estimated": false
-        },
-        {
-          "stage": 3,
-          "enemy_count": 3,
-          "max_hp": 120855,
-          "enemy_hp": [
-            120855,
-            12719,
-            12719
+          "enemies": [
+            {
+              "name": "キリングドールＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                10273
+              ],
+              "atk": 5125,
+              "charge_turn": 3
+            },
+            {
+              "name": "キリングドールＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                16215
+              ],
+              "atk": 5678,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
@@ -257,9 +1592,367 @@
           3
         ],
         "4": [
-          3,
-          3,
-          3
+          0,
+          0,
+          0
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4956,
+            "enemy_hp": [
+              4956,
+              4956,
+              4956
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  4956
+                ],
+                "atk": 4879,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  4956
+                ],
+                "atk": 4879,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  4956
+                ],
+                "atk": 4879,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5947,
+            "enemy_hp": [
+              5947,
+              5947,
+              5947
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5947
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5947
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5947
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 12955,
+            "enemy_hp": [
+              12955,
+              5947,
+              5947
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5947
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12955
+                ],
+                "atk": 7217,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5947
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 10273,
+            "enemy_hp": [
+              10273,
+              5947,
+              5947
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5947
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              },
+              {
+                "name": "キリングドール",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10273
+                ],
+                "atk": 5125,
+                "charge_turn": 3
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5947
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 16215,
+            "enemy_hp": [
+              16215,
+              10273,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キリングドールＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10273
+                ],
+                "atk": 5125,
+                "charge_turn": 3
+              },
+              {
+                "name": "キリングドールＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  16215
+                ],
+                "atk": 5678,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11124,
+            "enemy_hp": [
+              11124,
+              7329,
+              7329
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7329
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              },
+              {
+                "name": "キリングドール",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11124
+                ],
+                "atk": 5263,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7329
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 12361,
+            "enemy_hp": [
+              12361,
+              11124,
+              11124
+            ],
+            "enemies": [
+              {
+                "name": "キリングドールＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11124
+                ],
+                "atk": 5263,
+                "charge_turn": 3
+              },
+              {
+                "name": "キリングドールＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11124
+                ],
+                "atk": 5263,
+                "charge_turn": 3
+              },
+              {
+                "name": "キリングドールＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12361
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
         ]
       }
     },
@@ -287,6 +1980,41 @@
             6221,
             6221
           ],
+          "enemies": [
+            {
+              "name": "ホムンクルスＡ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6221
+              ],
+              "atk": 5006,
+              "charge_turn": 4
+            },
+            {
+              "name": "プロトホムンクルス",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9354
+              ],
+              "atk": 7217,
+              "charge_turn": 4
+            },
+            {
+              "name": "ホムンクルスＢ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6221
+              ],
+              "atk": 5006,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -297,6 +2025,31 @@
             185990,
             62823,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ヘルタースケルター",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                62823
+              ],
+              "atk": 5993,
+              "charge_turn": 4
+            },
+            {
+              "name": "パラケルスス",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 9699874,
+              "bar_hps": [
+                185990
+              ],
+              "atk": 6470,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
@@ -318,6 +2071,410 @@
         "4": [
           3,
           2
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5675,
+            "enemy_hp": [
+              5675,
+              5675,
+              5675
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5675
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5675
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5675
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 10634,
+            "enemy_hp": [
+              10634,
+              5675,
+              5675
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5675
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5675
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10634
+                ],
+                "atk": 6862,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 13347,
+            "enemy_hp": [
+              13347,
+              13088,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "プロトホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  13088
+                ],
+                "atk": 6862,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  13347
+                ],
+                "atk": 7217,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12564,
+            "enemy_hp": [
+              12564,
+              8564,
+              8564
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  8564
+                ],
+                "atk": 4751,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12564
+                ],
+                "atk": 6506,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  8564
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 23526,
+            "enemy_hp": [
+              23526,
+              15273,
+              12564
+            ],
+            "enemies": [
+              {
+                "name": "プロトホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  23526
+                ],
+                "atk": 6862,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  15273
+                ],
+                "atk": 4879,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12564
+                ],
+                "atk": 6506,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12564,
+            "enemy_hp": [
+              12564,
+              8564,
+              8564
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  8564
+                ],
+                "atk": 4751,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12564
+                ],
+                "atk": 6506,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  8564
+                ],
+                "atk": 4624,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 22349,
+            "enemy_hp": [
+              22349,
+              12564,
+              12564
+            ],
+            "enemies": [
+              {
+                "name": "プロトホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  22349
+                ],
+                "atk": 6862,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12564
+                ],
+                "atk": 6506,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12564
+                ],
+                "atk": 6506,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 9354,
+            "enemy_hp": [
+              9354,
+              6221,
+              6221
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6221
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9354
+                ],
+                "atk": 7217,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6221
+                ],
+                "atk": 5006,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 185990,
+            "enemy_hp": [
+              185990,
+              62823,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  62823
+                ],
+                "atk": 5993,
+                "charge_turn": 4
+              },
+              {
+                "name": "パラケルスス",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 9699874,
+                "bar_hps": [
+                  185990
+                ],
+                "atk": 6470,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -344,6 +2501,41 @@
             7286,
             7286
           ],
+          "enemies": [
+            {
+              "name": "オートマタＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                7286
+              ],
+              "atk": 4544,
+              "charge_turn": 3
+            },
+            {
+              "name": "ヘルタースケルター",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                34822
+              ],
+              "atk": 5328,
+              "charge_turn": 4
+            },
+            {
+              "name": "オートマタＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                7286
+              ],
+              "atk": 4544,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         }
       ],
@@ -360,6 +2552,282 @@
           3,
           2,
           2
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 34822,
+            "enemy_hp": [
+              34822,
+              7286,
+              7286
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7286
+                ],
+                "atk": 4544,
+                "charge_turn": 3
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  34822
+                ],
+                "atk": 5328,
+                "charge_turn": 4
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7286
+                ],
+                "atk": 4544,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 7686,
+            "enemy_hp": [
+              7686,
+              7686,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7686
+                ],
+                "atk": 4544,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7686
+                ],
+                "atk": 4544,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 14574,
+            "enemy_hp": [
+              14574,
+              7686,
+              7686
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7686
+                ],
+                "atk": 4662,
+                "charge_turn": 3
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  14574
+                ],
+                "atk": 4370,
+                "charge_turn": 4
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7686
+                ],
+                "atk": 4662,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 24779,
+            "enemy_hp": [
+              24779,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  24779
+                ],
+                "atk": 5328,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11659,
+            "enemy_hp": [
+              11659,
+              7686,
+              7686
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7686
+                ],
+                "atk": 4544,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7686
+                ],
+                "atk": 4544,
+                "charge_turn": 3
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11659
+                ],
+                "atk": 4826,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 11659,
+            "enemy_hp": [
+              11659,
+              11659,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11659
+                ],
+                "atk": 4826,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11659
+                ],
+                "atk": 4826,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 24878,
+            "enemy_hp": [
+              24878,
+              10648,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キリングドール",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10648
+                ],
+                "atk": 5263,
+                "charge_turn": 3
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  24878
+                ],
+                "atk": 5328,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -388,6 +2856,74 @@
             15731,
             15731
           ],
+          "enemies": [
+            {
+              "name": "スペルブックＡ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                7731
+              ],
+              "atk": 4581,
+              "charge_turn": 4
+            },
+            {
+              "name": "サンダーブックＡ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                15731
+              ],
+              "atk": 5442,
+              "charge_turn": 5
+            },
+            {
+              "name": "スペルブックＢ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                7731
+              ],
+              "atk": 4581,
+              "charge_turn": 4
+            },
+            {
+              "name": "サンダーブックＢ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                15731
+              ],
+              "atk": 5442,
+              "charge_turn": 5
+            },
+            {
+              "name": "サンダーブックＣ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                15731
+              ],
+              "atk": 5442,
+              "charge_turn": 5
+            },
+            {
+              "name": "ヘルタースケルター",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                57440
+              ],
+              "atk": 6538,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -413,6 +2949,580 @@
         "5": [
           6
         ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 10216,
+            "enemy_hp": [
+              10216,
+              10216,
+              10216
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10216
+                ],
+                "atk": 5180,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10216
+                ],
+                "atk": 5180,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＣ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10216
+                ],
+                "atk": 5180,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 13014,
+            "enemy_hp": [
+              13014,
+              10216,
+              10216
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10216
+                ],
+                "atk": 5180,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10216
+                ],
+                "atk": 5180,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＣ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  13014
+                ],
+                "atk": 4650,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 20823,
+            "enemy_hp": [
+              20823,
+              15617,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15617
+                ],
+                "atk": 4650,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  20823
+                ],
+                "atk": 5727,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6494,
+            "enemy_hp": [
+              6494,
+              6494,
+              6494
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6494
+                ],
+                "atk": 4581,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6494
+                ],
+                "atk": 4581,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＣ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6494
+                ],
+                "atk": 4581,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 10245,
+            "enemy_hp": [
+              10245,
+              6899,
+              6899
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6899
+                ],
+                "atk": 4697,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6899
+                ],
+                "atk": 4697,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＣ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10245
+                ],
+                "atk": 4115,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 21149,
+            "enemy_hp": [
+              21149,
+              15408,
+              6899
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  15408
+                ],
+                "atk": 4231,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  21149
+                ],
+                "atk": 4348,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＣ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  6899
+                ],
+                "atk": 4697,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 10946,
+            "enemy_hp": [
+              10946,
+              9964,
+              9964
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9964
+                ],
+                "atk": 4930,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10946
+                ],
+                "atk": 4826,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9964
+                ],
+                "atk": 4930,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 14071,
+            "enemy_hp": [
+              14071,
+              12022,
+              11744
+            ],
+            "enemies": [
+              {
+                "name": "スペルブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  11744
+                ],
+                "atk": 5046,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12022
+                ],
+                "atk": 5054,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  14071
+                ],
+                "atk": 5294,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 16845,
+            "enemy_hp": [
+              16845,
+              16845,
+              16845
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10372
+                ],
+                "atk": 4464,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  16845
+                ],
+                "atk": 4598,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10372
+                ],
+                "atk": 4464,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＣ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10372
+                ],
+                "atk": 4464,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  16845
+                ],
+                "atk": 4598,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＣ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  16845
+                ],
+                "atk": 4598,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 38529,
+            "enemy_hp": [
+              38529,
+              18352,
+              18352
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18352
+                ],
+                "atk": 4464,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18352
+                ],
+                "atk": 4464,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  38529
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 57440,
+            "enemy_hp": [
+              57440,
+              15731,
+              15731
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  7731
+                ],
+                "atk": 4581,
+                "charge_turn": 4
+              },
+              {
+                "name": "サンダーブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  15731
+                ],
+                "atk": 5442,
+                "charge_turn": 5
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  7731
+                ],
+                "atk": 4581,
+                "charge_turn": 4
+              },
+              {
+                "name": "サンダーブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  15731
+                ],
+                "atk": 5442,
+                "charge_turn": 5
+              },
+              {
+                "name": "サンダーブックＣ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  15731
+                ],
+                "atk": 5442,
+                "charge_turn": 5
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  57440
+                ],
+                "atk": 6538,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
       }
     },
     {
@@ -437,6 +3547,41 @@
             11502,
             11502
           ],
+          "enemies": [
+            {
+              "name": "ヘルタースケルターＡ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                11502
+              ],
+              "atk": 4712,
+              "charge_turn": 4
+            },
+            {
+              "name": "ヘルタースケルターＢ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                11502
+              ],
+              "atk": 4712,
+              "charge_turn": 4
+            },
+            {
+              "name": "ヘルタースケルターＣ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                18352
+              ],
+              "atk": 5461,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -447,6 +3592,30 @@
             25234,
             18352,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ヘルタースケルターＡ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                18352
+              ],
+              "atk": 5461,
+              "charge_turn": 4
+            },
+            {
+              "name": "ヘルタースケルターＢ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                25234
+              ],
+              "atk": 5727,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -459,6 +3628,186 @@
         "2": [
           3,
           2
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 9380,
+            "enemy_hp": [
+              9380,
+              9380,
+              9380
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9380
+                ],
+                "atk": 4598,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9380
+                ],
+                "atk": 4598,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＣ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9380
+                ],
+                "atk": 4598,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 13710,
+            "enemy_hp": [
+              13710,
+              13710,
+              13710
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  13710
+                ],
+                "atk": 5054,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  13710
+                ],
+                "atk": 5054,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＣ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  13710
+                ],
+                "atk": 5054,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 18352,
+            "enemy_hp": [
+              18352,
+              11502,
+              11502
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11502
+                ],
+                "atk": 4712,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11502
+                ],
+                "atk": 4712,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＣ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  18352
+                ],
+                "atk": 5461,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 25234,
+            "enemy_hp": [
+              25234,
+              18352,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  18352
+                ],
+                "atk": 5461,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  25234
+                ],
+                "atk": 5727,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -487,6 +3836,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ヘルタースケルター",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                106940
+              ],
+              "atk": 6279,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -497,6 +3859,32 @@
             207550,
             35411,
             0
+          ],
+          "enemies": [
+            {
+              "name": "バベッジ",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 9732642,
+              "bar_hps": [
+                207550
+              ],
+              "atk": 5976,
+              "charge_turn": 5,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "ヘルタースケルター",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                35411
+              ],
+              "atk": 6671,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -524,6 +3912,463 @@
           1,
           2
         ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 10663,
+            "enemy_hp": [
+              10663,
+              10663,
+              10663
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10663
+                ],
+                "atk": 4826,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10663
+                ],
+                "atk": 4826,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＣ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10663
+                ],
+                "atk": 4826,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 181174,
+            "enemy_hp": [
+              181174,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  181174
+                ],
+                "atk": 6869,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 19152,
+            "enemy_hp": [
+              19152,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  19152
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 12259,
+            "enemy_hp": [
+              12259,
+              7075,
+              7075
+            ],
+            "enemies": [
+              {
+                "name": "オートマタＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7075
+                ],
+                "atk": 5255,
+                "charge_turn": 3
+              },
+              {
+                "name": "オートマタＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7075
+                ],
+                "atk": 5255,
+                "charge_turn": 3
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12259
+                ],
+                "atk": 5294,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 22259,
+            "enemy_hp": [
+              22259,
+              18615,
+              12164
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12164
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              },
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18615
+                ],
+                "atk": 7217,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  22259
+                ],
+                "atk": 6671,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 20193,
+            "enemy_hp": [
+              20193,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  20193
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 12259,
+            "enemy_hp": [
+              12259,
+              12259,
+              12164
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12164
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12259
+                ],
+                "atk": 5294,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12259
+                ],
+                "atk": 5294,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 27259,
+            "enemy_hp": [
+              27259,
+              13234,
+              7075
+            ],
+            "enemies": [
+              {
+                "name": "オートマタ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  7075
+                ],
+                "atk": 5255,
+                "charge_turn": 3
+              },
+              {
+                "name": "キリングドール",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  13234
+                ],
+                "atk": 5678,
+                "charge_turn": 3
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27259
+                ],
+                "atk": 6671,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 27234,
+            "enemy_hp": [
+              27234,
+              27234,
+              15834
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルターＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27234
+                ],
+                "atk": 5993,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘルタースケルターＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27234
+                ],
+                "atk": 5993,
+                "charge_turn": 4
+              },
+              {
+                "name": "キリングドール",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15834
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 43324,
+            "enemy_hp": [
+              43324,
+              9686,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オートマタ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  9686
+                ],
+                "atk": 5255,
+                "charge_turn": 3
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  43324
+                ],
+                "atk": 6671,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 106940,
+            "enemy_hp": [
+              106940,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  106940
+                ],
+                "atk": 6279,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 207550,
+            "enemy_hp": [
+              207550,
+              35411,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バベッジ",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 9732642,
+                "bar_hps": [
+                  207550
+                ],
+                "atk": 5976,
+                "charge_turn": 5,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "ヘルタースケルター",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  35411
+                ],
+                "atk": 6671,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
       }
     },
     {
@@ -550,6 +4395,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "魔神バルバトス",
+              "class_id": 0,
+              "attribute": 1,
+              "traits": 7405568,
+              "bar_hps": [
+                202128
+              ],
+              "atk": 4109,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -560,9 +4418,9 @@
           3
         ],
         "2": [
-          0,
-          0,
-          0
+          3,
+          3,
+          2
         ],
         "3": [
           3,
@@ -571,6 +4429,422 @@
         ],
         "4": [
           1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5472,
+            "enemy_hp": [
+              5472,
+              5472,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5472
+                ],
+                "atk": 3956,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5472
+                ],
+                "atk": 3956,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 8513,
+            "enemy_hp": [
+              8513,
+              8513,
+              5472
+            ],
+            "enemies": [
+              {
+                "name": "スケルトン",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5472
+                ],
+                "atk": 3956,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8513
+                ],
+                "atk": 3956,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8513
+                ],
+                "atk": 3956,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 9784,
+            "enemy_hp": [
+              9784,
+              8513,
+              8513
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8513
+                ],
+                "atk": 3956,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8513
+                ],
+                "atk": 3956,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトン",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  9784
+                ],
+                "atk": 5177,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 5959,
+            "enemy_hp": [
+              5959,
+              5959,
+              5959
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5959
+                ],
+                "atk": 4106,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5959
+                ],
+                "atk": 4106,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5959
+                ],
+                "atk": 4106,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 8580,
+            "enemy_hp": [
+              8580,
+              8580,
+              8580
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8580
+                ],
+                "atk": 4112,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8580
+                ],
+                "atk": 4112,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8580
+                ],
+                "atk": 4112,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 8580,
+            "enemy_hp": [
+              8580,
+              5959,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトン",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5959
+                ],
+                "atk": 4550,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゾンビ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8580
+                ],
+                "atk": 4534,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 8494,
+            "enemy_hp": [
+              8494,
+              5662,
+              5662
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8494
+                ],
+                "atk": 4372,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5662
+                ],
+                "atk": 4159,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5662
+                ],
+                "atk": 4159,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 8494,
+            "enemy_hp": [
+              8494,
+              8494,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゾンビＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8494
+                ],
+                "atk": 4372,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゾンビＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  8494
+                ],
+                "atk": 4372,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 11378,
+            "enemy_hp": [
+              11378,
+              11378,
+              11378
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  11378
+                ],
+                "atk": 4703,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  11378
+                ],
+                "atk": 4703,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  11378
+                ],
+                "atk": 4703,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 202128,
+            "enemy_hp": [
+              202128,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔神バルバトス",
+                "class_id": 0,
+                "attribute": 1,
+                "traits": 7405568,
+                "bar_hps": [
+                  202128
+                ],
+                "atk": 4109,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -598,6 +4872,20 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "ニコラ・テスラ",
+              "class_id": 2,
+              "attribute": 4,
+              "traits": 1049122,
+              "bar_hps": [
+                226891
+              ],
+              "atk": 6830,
+              "charge_turn": 3,
+              "can_charge_np": true
+            }
+          ],
           "estimated": false
         }
       ],
@@ -617,6 +4905,364 @@
         ],
         "4": [
           1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 16964,
+            "enemy_hp": [
+              16964,
+              16964,
+              16964
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16964
+                ],
+                "atk": 5782,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16964
+                ],
+                "atk": 5782,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16964
+                ],
+                "atk": 5782,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 43026,
+            "enemy_hp": [
+              43026,
+              21205,
+              21205
+            ],
+            "enemies": [
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  43026
+                ],
+                "atk": 6684,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  21205
+                ],
+                "atk": 5909,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  21205
+                ],
+                "atk": 5909,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 32273,
+            "enemy_hp": [
+              32273,
+              32273,
+              12894
+            ],
+            "enemies": [
+              {
+                "name": "スペルブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12894
+                ],
+                "atk": 5163,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  32273
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  32273
+                ],
+                "atk": 5642,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 48588,
+            "enemy_hp": [
+              48588,
+              12894,
+              12894
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12894
+                ],
+                "atk": 5291,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12894
+                ],
+                "atk": 5291,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウィンドブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  48588
+                ],
+                "atk": 5578,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 18136,
+            "enemy_hp": [
+              18136,
+              10870,
+              10870
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10870
+                ],
+                "atk": 5163,
+                "charge_turn": 4
+              },
+              {
+                "name": "ホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18136
+                ],
+                "atk": 5782,
+                "charge_turn": 4
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10870
+                ],
+                "atk": 5163,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 18136,
+            "enemy_hp": [
+              18136,
+              18136,
+              18136
+            ],
+            "enemies": [
+              {
+                "name": "ホムンクルスＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18136
+                ],
+                "atk": 5782,
+                "charge_turn": 4
+              },
+              {
+                "name": "アイスブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18136
+                ],
+                "atk": 6271,
+                "charge_turn": 5
+              },
+              {
+                "name": "ホムンクルスＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18136
+                ],
+                "atk": 5782,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 51357,
+            "enemy_hp": [
+              51357,
+              20948,
+              20948
+            ],
+            "enemies": [
+              {
+                "name": "サンダーブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  20948
+                ],
+                "atk": 5578,
+                "charge_turn": 5
+              },
+              {
+                "name": "プロトホムンクルス",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  51357
+                ],
+                "atk": 6862,
+                "charge_turn": 4
+              },
+              {
+                "name": "サンダーブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  20948
+                ],
+                "atk": 5578,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 226891,
+            "enemy_hp": [
+              226891,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ニコラ・テスラ",
+                "class_id": 2,
+                "attribute": 4,
+                "traits": 1049122,
+                "bar_hps": [
+                  226891
+                ],
+                "atk": 6830,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -645,6 +5291,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "御使いの四柱",
+              "class_id": 0,
+              "attribute": 5,
+              "traits": 5242880,
+              "bar_hps": [
+                257216
+              ],
+              "atk": 4637,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -666,6 +5325,322 @@
         ],
         "5": [
           1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 14255,
+            "enemy_hp": [
+              14255,
+              10864,
+              10864
+            ],
+            "enemies": [
+              {
+                "name": "スペルブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10864
+                ],
+                "atk": 5163,
+                "charge_turn": 4
+              },
+              {
+                "name": "ファイアブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  14255
+                ],
+                "atk": 6406,
+                "charge_turn": 5
+              },
+              {
+                "name": "スペルブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10864
+                ],
+                "atk": 5163,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 14255,
+            "enemy_hp": [
+              14255,
+              14255,
+              10864
+            ],
+            "enemies": [
+              {
+                "name": "スペルブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10864
+                ],
+                "atk": 5163,
+                "charge_turn": 4
+              },
+              {
+                "name": "ファイアブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  14255
+                ],
+                "atk": 6406,
+                "charge_turn": 5
+              },
+              {
+                "name": "ファイアブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  14255
+                ],
+                "atk": 6406,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 25846,
+            "enemy_hp": [
+              25846,
+              18484,
+              18484
+            ],
+            "enemies": [
+              {
+                "name": "ウィンドブックＡ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18484
+                ],
+                "atk": 5850,
+                "charge_turn": 5
+              },
+              {
+                "name": "ファイアブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  25846
+                ],
+                "atk": 6678,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウィンドブックＢ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  18484
+                ],
+                "atk": 5850,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12861,
+            "enemy_hp": [
+              12861,
+              12861,
+              10864
+            ],
+            "enemies": [
+              {
+                "name": "スペルブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  10864
+                ],
+                "atk": 5163,
+                "charge_turn": 4
+              },
+              {
+                "name": "サンダーブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12861
+                ],
+                "atk": 5306,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウィンドブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12861
+                ],
+                "atk": 5306,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 52861,
+            "enemy_hp": [
+              52861,
+              12861,
+              12861
+            ],
+            "enemies": [
+              {
+                "name": "ファイアブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12861
+                ],
+                "atk": 5306,
+                "charge_turn": 5
+              },
+              {
+                "name": "アイスブック",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12861
+                ],
+                "atk": 5306,
+                "charge_turn": 5
+              },
+              {
+                "name": "グリモア",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  52861
+                ],
+                "atk": 6149,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 182134,
+            "enemy_hp": [
+              182134,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ニコラ・テスラ",
+                "class_id": 2,
+                "attribute": 4,
+                "traits": 1049122,
+                "bar_hps": [
+                  182134
+                ],
+                "atk": 7268,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 253881,
+            "enemy_hp": [
+              253881,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アルトリア",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8987342,
+                "bar_hps": [
+                  253881
+                ],
+                "atk": 8613,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 257216,
+            "enemy_hp": [
+              257216,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "御使いの四柱",
+                "class_id": 0,
+                "attribute": 5,
+                "traits": 5242880,
+                "bar_hps": [
+                  257216
+                ],
+                "atk": 4637,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     }

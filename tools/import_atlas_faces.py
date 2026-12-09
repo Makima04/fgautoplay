@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download Atlas Academy Face icons into fgo/assets/cn/servants/<id>/.
+"""Download Atlas Academy Face icons into assets/cn/servants/<id>/.
 
 Old main used these 128×128 faces for formation SIFT. We store them as
 ``face_atlas_ascN.png`` so the portrait bank picks them up as ``face*.png``.
@@ -19,9 +19,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "fgo" / "assets" / "cn" / "servants"
-sys.path.insert(0, str(ROOT))
-from fgo.data.servants import SERVANT_DATA  # noqa: E402
+DEST = ROOT / "assets" / "cn" / "servants"
 
 UA = "fgo-autoplay-atlas-faces"
 BASIC_URLS = (
@@ -119,17 +117,17 @@ def _one(col: int, atlas_id: int, folder: Path, ascs: range) -> tuple[int, str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ids", help="comma-separated collection ids (default: all SERVANT_DATA)")
+    parser.add_argument("--ids", help="comma-separated collection ids (default: all CN servants)")
     parser.add_argument("--ascs", type=int, default=4, help="ascension faces 0..N-1 (default 4)")
     parser.add_argument("--workers", type=int, default=16)
     args = parser.parse_args(argv)
 
+    atlas = _atlas_ids()
     if args.ids:
         want = [int(x) for x in args.ids.split(",") if x.strip()]
     else:
-        want = sorted(SERVANT_DATA)
+        want = sorted(atlas)
     folders = _folders()
-    atlas = _atlas_ids()
     jobs: list[tuple[int, int, Path]] = []
     skipped: list[int] = []
     for col in want:

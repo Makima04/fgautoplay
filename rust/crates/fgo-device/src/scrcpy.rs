@@ -2,10 +2,10 @@
 //!
 //! Architecture:
 //! - Pushes local `scrcpy-server` to `/data/local/tmp/scrcpy-server.jar` via ADB once.
-//! - Starts `scrcpy-server` with `tunnel_forward=true audio=false control=true
-//!   max_size=1280 video_bit_rate=8000000 send_device_meta=false send_codec_meta=true send_frame_meta=false`.
-//! - Streams raw Annex-B H.264 directly into `ffmpeg` (`-f h264 -> rgb24`) on background threads,
-//!   keeping the latest `1280×720` `RgbImage` in memory so `screenshot()` completes in < 2ms.
+//! - On macOS, decodes raw Annex-B H.264 in-process using Apple VideoToolbox hardware
+//!   acceleration (`1920×1080` native HD frame + hardware-downscaled `1280×720` logical frame).
+//! - On non-macOS (or if VideoToolbox initialization fails), seamlessly falls back to `ffmpeg`
+//!   (`-f h264 -> rgb24`) at `1280×720`.
 //! - Sends native 32-byte `INJECT_TOUCH_EVENT` packets over the scrcpy control socket for 3-8ms taps/swipes.
 
 use std::io::{Read, Write};
@@ -22,6 +22,8 @@ use tracing::{info, warn};
 
 use crate::adb::{DeviceError, DeviceIo, resolve_adb_binary};
 use crate::viewport::Viewport;
+#[cfg(target_os = "macos")]
+use crate::vt::VtH264Decoder;
 
 const SCRCPY_LOCAL_PORT: u16 = 27183;
 const REMOTE_SERVER_PATH: &str = "/data/local/tmp/scrcpy-server.jar";
@@ -30,6 +32,16 @@ const SC_CONTROL_MSG_TYPE_INJECT_TOUCH_EVENT: u8 = 2;
 const AMOTION_EVENT_ACTION_DOWN: u8 = 0;
 const AMOTION_EVENT_ACTION_UP: u8 = 1;
 const AMOTION_EVENT_ACTION_MOVE: u8 = 2;
+
+/// Active H.264 decoder backend used by `ScrcpyDevice`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScrcpyDecoderKind {
+    VideoToolbox,
+    Ffmpeg,
+}
+
+/// Shared dual-resolution frame pair `(logical_720p, hd_native)`.
+type FrameSlot = Arc<Mutex<Option<(Arc<RgbImage>, Arc<RgbImage>)>>>;
 
 /// Build a standard 32-byte scrcpy v2+/v3+ `INJECT_TOUCH_EVENT` binary packet.
 pub fn encode_touch_event(
@@ -169,10 +181,10 @@ fn spawn_stderr_drain(stderr: std::process::ChildStderr, buf: Arc<Mutex<String>>
 }
 
 /// Read-only shared handle to the live decoded Scrcpy frame buffer.
-/// Allows the GUI to render at full 30 FPS independently of the AI tick loop.
+/// Allows the GUI to render at full stream FPS independently of the AI tick loop.
 #[derive(Clone)]
 pub struct ScrcpyFrameStream {
-    latest_frame: Arc<Mutex<Option<Arc<RgbImage>>>>,
+    latest_frame: FrameSlot,
     frame_seq: Arc<AtomicU64>,
     running: Arc<AtomicBool>,
 }
@@ -183,11 +195,18 @@ impl ScrcpyFrameStream {
         self.frame_seq.load(Ordering::Acquire)
     }
 
-    /// Zero-copy Arc clone of the latest decoded 1280x720 frame and its sequence number.
+    /// Zero-copy Arc clone of the latest decoded `1280×720` logical frame and its sequence number.
     pub fn latest(&self) -> Option<(u64, Arc<RgbImage>)> {
         let seq = self.frame_seq.load(Ordering::Acquire);
         let guard = self.latest_frame.lock().ok()?;
-        guard.as_ref().map(|img| (seq, Arc::clone(img)))
+        guard.as_ref().map(|(logical, _)| (seq, Arc::clone(logical)))
+    }
+
+    /// Zero-copy Arc clone of the latest native HD frame (e.g. `1920×1080`) and its sequence number.
+    pub fn latest_hd(&self) -> Option<(u64, Arc<RgbImage>)> {
+        let seq = self.frame_seq.load(Ordering::Acquire);
+        let guard = self.latest_frame.lock().ok()?;
+        guard.as_ref().map(|(_, hd)| (seq, Arc::clone(hd)))
     }
 
     pub fn is_running(&self) -> bool {
@@ -203,7 +222,8 @@ pub struct ScrcpyDevice {
     viewport: Option<Viewport>,
     stream_w: u32,
     stream_h: u32,
-    latest_frame: Arc<Mutex<Option<Arc<RgbImage>>>>,
+    decoder_kind: ScrcpyDecoderKind,
+    latest_frame: FrameSlot,
     frame_seq: Arc<AtomicU64>,
     rx_diag: Arc<Mutex<(usize, Vec<u8>)>>,
     ffmpeg_err: Arc<Mutex<String>>,
@@ -224,6 +244,7 @@ impl ScrcpyDevice {
             viewport: None,
             stream_w: 1280,
             stream_h: 720,
+            decoder_kind: ScrcpyDecoderKind::Ffmpeg,
             latest_frame: Arc::new(Mutex::new(None)),
             frame_seq: Arc::new(AtomicU64::new(0)),
             rx_diag: Arc::new(Mutex::new((0, Vec::new()))),
@@ -244,20 +265,50 @@ impl ScrcpyDevice {
         }
     }
 
+    pub fn decoder_kind(&self) -> ScrcpyDecoderKind {
+        self.decoder_kind
+    }
+
+    /// Human-readable transport badge for GUI display (e.g. `"SCRCPY · VT 1080p"`).
+    pub fn transport_label(&self) -> String {
+        match self.decoder_kind {
+            ScrcpyDecoderKind::VideoToolbox => format!("SCRCPY · VT {}p", self.stream_h),
+            ScrcpyDecoderKind::Ffmpeg => format!("SCRCPY · FFmpeg {}p", self.stream_h),
+        }
+    }
+
     pub fn connect(&mut self) -> Result<(), DeviceError> {
         self.stop_streams();
 
         let server_path = resolve_scrcpy_server(self.project_root.as_deref()).ok_or_else(|| {
             DeviceError::Connection(
-                "未找到 scrcpy-server（请执行 `brew install scrcpy ffmpeg`）".into(),
-            )
-        })?;
-        let ffmpeg_bin = resolve_ffmpeg_binary().ok_or_else(|| {
-            DeviceError::Connection(
-                "未找到 ffmpeg（请执行 `brew install scrcpy ffmpeg`）".into(),
+                "未找到 scrcpy-server（请执行 `brew install scrcpy`）".into(),
             )
         })?;
         let version = resolve_scrcpy_version(&server_path);
+
+        // Prefer in-process VideoToolbox hardware decoding on macOS (1920x1080); fall back to ffmpeg.
+        #[cfg(target_os = "macos")]
+        let vt_decoder = match VtH264Decoder::new() {
+            Ok(dec) => Some(dec),
+            Err(e) => {
+                warn!(error = %e, "VideoToolbox init failed, falling back to ffmpeg");
+                None
+            }
+        };
+        #[cfg(not(target_os = "macos"))]
+        let vt_decoder: Option<()> = None;
+
+        let use_vt = vt_decoder.is_some();
+        let ffmpeg_bin = if !use_vt {
+            Some(resolve_ffmpeg_binary().ok_or_else(|| {
+                DeviceError::Connection(
+                    "未找到 ffmpeg（请执行 `brew install scrcpy ffmpeg`）".into(),
+                )
+            })?)
+        } else {
+            None
+        };
 
         if self.serial.contains(':') && !self.serial.starts_with("emulator-") {
             let _ = Command::new(&self.adb_bin)
@@ -304,13 +355,18 @@ impl ScrcpyDevice {
             ])
             .output();
 
-        // 3. Launch scrcpy-server on device (raw Annex-B H.264, 1280 max_size, control enabled).
-        // `repeat-previous-frame-after:long=100000` (must use `:long`, not `:i`, per scrcpy
-        // CodecOption parser) forces MediaCodec to emit a frame every 100ms even on static menus.
+        // 3. Launch scrcpy-server on device (raw Annex-B H.264, control enabled).
+        //    VideoToolbox hardware decode runs at native 1920x1080 @ 60fps (16Mbps);
+        //    FFmpeg CPU fallback stays at 1280x720 @ 30fps (8Mbps).
+        let (max_size, bit_rate, max_fps) = if use_vt {
+            (1920u32, 16_000_000u32, 60u32)
+        } else {
+            (1280u32, 8_000_000u32, 30u32)
+        };
         let server_cmd = format!(
             "CLASSPATH={REMOTE_SERVER_PATH} app_process / com.genymobile.scrcpy.Server {version} \
-             tunnel_forward=true audio=false control=true video_codec=h264 max_size=1280 \
-             video_bit_rate=8000000 max_fps=30 send_device_meta=false \
+             tunnel_forward=true audio=false control=true video_codec=h264 max_size={max_size} \
+             video_bit_rate={bit_rate} max_fps={max_fps} send_device_meta=false \
              send_frame_meta=false video_codec_options=repeat-previous-frame-after:long=100000"
         );
         let mut server_child = Command::new(&self.adb_bin)
@@ -329,7 +385,6 @@ impl ScrcpyDevice {
         let addr = format!("127.0.0.1:{}", self.port);
         let mut video_stream = None;
         for _ in 0..30 {
-            // Fail fast if scrcpy-server already exited with an error.
             if let Some(child) = self.server_child.as_mut() {
                 if let Ok(Some(status)) = child.try_wait() {
                     thread::sleep(Duration::from_millis(50));
@@ -404,7 +459,66 @@ impl ScrcpyDevice {
         self.viewport = Some(Viewport::from_frame(sw, sh));
         let _ = video_stream.set_read_timeout(None);
 
-        // 6. Spawn low-latency ffmpeg H.264 -> raw RGB24 decoder pipeline.
+        if let Ok(mut g) = self.latest_frame.lock() {
+            *g = None;
+        }
+        if let Ok(mut d) = self.rx_diag.lock() {
+            *d = (0, Vec::new());
+        }
+        if let Ok(mut e) = self.ffmpeg_err.lock() {
+            e.clear();
+        }
+
+        let running = Arc::clone(&self.running);
+        running.store(true, Ordering::SeqCst);
+
+        // 6. Start active decoder pipeline (VideoToolbox in-process or FFmpeg fallback).
+        #[cfg(target_os = "macos")]
+        if let Some(mut vt) = vt_decoder {
+            self.decoder_kind = ScrcpyDecoderKind::VideoToolbox;
+            let latest = Arc::clone(&self.latest_frame);
+            let seq = Arc::clone(&self.frame_seq);
+            let diag = Arc::clone(&self.rx_diag);
+            let flag = Arc::clone(&running);
+            thread::spawn(move || {
+                let mut chunk = [0u8; 32 * 1024];
+                while flag.load(Ordering::Relaxed) {
+                    match video_stream.read(&mut chunk) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => {
+                            if let Ok(mut d) = diag.lock() {
+                                d.0 += n;
+                                if d.1.len() < 16 {
+                                    let need = 16 - d.1.len();
+                                    d.1.extend_from_slice(&chunk[..n.min(need)]);
+                                }
+                            }
+                            let decoded = vt.push_annexb(&chunk[..n]);
+                            if let Some(last) = decoded.into_iter().last() {
+                                if let Ok(mut guard) = latest.lock() {
+                                    *guard = Some((last.logical, last.hd));
+                                }
+                                seq.fetch_add(1, Ordering::Release);
+                            }
+                        }
+                    }
+                }
+                flag.store(false, Ordering::SeqCst);
+            });
+
+            info!(
+                serial = %self.serial,
+                version = %version,
+                stream = format!("{sw}x{sh}"),
+                decoder = "videotoolbox",
+                "scrcpy-server connected"
+            );
+            return Ok(());
+        }
+
+        // FFmpeg fallback path (non-macOS or VideoToolbox unavailable).
+        self.decoder_kind = ScrcpyDecoderKind::Ffmpeg;
+        let ffmpeg_bin = ffmpeg_bin.expect("ffmpeg_bin checked above");
         let mut ffmpeg = Command::new(&ffmpeg_bin)
             .args(ffmpeg_decoder_args())
             .stdin(Stdio::piped())
@@ -412,25 +526,16 @@ impl ScrcpyDevice {
             .stderr(Stdio::piped())
             .spawn()?;
 
-        let mut ff_in = ffmpeg.stdin.take().unwrap();
-        let mut ff_out = ffmpeg.stdout.take().unwrap();
-        if let Ok(mut e) = self.ffmpeg_err.lock() {
-            e.clear();
-        }
+        let mut ff_in = ffmpeg.stdin.take().ok_or_else(|| {
+            DeviceError::Connection("ffmpeg stdin pipe unavailable".into())
+        })?;
+        let mut ff_out = ffmpeg.stdout.take().ok_or_else(|| {
+            DeviceError::Connection("ffmpeg stdout pipe unavailable".into())
+        })?;
         if let Some(ff_stderr) = ffmpeg.stderr.take() {
             spawn_stderr_drain(ff_stderr, Arc::clone(&self.ffmpeg_err));
         }
         self.ffmpeg_child = Some(ffmpeg);
-
-        if let Ok(mut g) = self.latest_frame.lock() {
-            *g = None;
-        }
-        if let Ok(mut d) = self.rx_diag.lock() {
-            *d = (0, Vec::new());
-        }
-
-        let running = Arc::clone(&self.running);
-        running.store(true, Ordering::SeqCst);
 
         // Background feeder thread: scrcpy video socket -> ffmpeg stdin.
         let feed_flag = Arc::clone(&running);
@@ -457,7 +562,7 @@ impl ScrcpyDevice {
             feed_flag.store(false, Ordering::SeqCst);
         });
 
-        // Background reader thread: ffmpeg stdout -> latest normalized Arc<RgbImage>.
+        // Background reader thread: ffmpeg stdout -> latest normalized Arc<RgbImage> (zero extra clone).
         let latest = Arc::clone(&self.latest_frame);
         let seq = Arc::clone(&self.frame_seq);
         let read_flag = Arc::clone(&running);
@@ -469,10 +574,12 @@ impl ScrcpyDevice {
                 if ff_out.read_exact(&mut buf).is_err() {
                     break;
                 }
-                if let Some(raw_img) = RgbImage::from_raw(sw, sh, buf.clone()) {
-                    let norm = Arc::new(vp.normalize(&raw_img));
+                let owned = std::mem::replace(&mut buf, vec![0u8; frame_bytes]);
+                if let Some(raw_img) = RgbImage::from_raw(sw, sh, owned) {
+                    let norm = Arc::new(vp.normalize_owned(raw_img));
+                    let hd = Arc::clone(&norm);
                     if let Ok(mut guard) = latest.lock() {
-                        *guard = Some(norm);
+                        *guard = Some((norm, hd));
                     }
                     seq.fetch_add(1, Ordering::Release);
                 }
@@ -484,6 +591,7 @@ impl ScrcpyDevice {
             serial = %self.serial,
             version = %version,
             stream = format!("{sw}x{sh}"),
+            decoder = "ffmpeg",
             "scrcpy-server connected"
         );
         Ok(())
@@ -519,22 +627,14 @@ impl ScrcpyDevice {
         ctrl.write_all(&pkt)?;
         Ok(())
     }
-}
 
-impl Drop for ScrcpyDevice {
-    fn drop(&mut self) {
-        self.stop_streams();
-    }
-}
-
-impl DeviceIo for ScrcpyDevice {
-    fn screenshot(&mut self) -> Result<RgbImage, DeviceError> {
+    fn wait_latest_pair(&self) -> Result<(Arc<RgbImage>, Arc<RgbImage>), DeviceError> {
         // Wait up to 3s for the first decoded frame right after startup; subsequent reads are < 1ms.
         let deadline = Instant::now() + Duration::from_secs(3);
         loop {
             if let Ok(guard) = self.latest_frame.lock() {
-                if let Some(img) = guard.as_ref() {
-                    return Ok((**img).clone());
+                if let Some((logical, hd)) = guard.as_ref() {
+                    return Ok((Arc::clone(logical), Arc::clone(hd)));
                 }
             }
             if !self.running.load(Ordering::Relaxed) {
@@ -546,7 +646,7 @@ impl DeviceIo for ScrcpyDevice {
                 let msg = if err_detail.is_empty() {
                     "scrcpy 视频流已断开".to_string()
                 } else {
-                    format!("scrcpy 视频流已断开 (ffmpeg={err_detail})")
+                    format!("scrcpy 视频流已断开 (decoder={err_detail})")
                 };
                 return Err(DeviceError::Screenshot(msg));
             }
@@ -564,15 +664,38 @@ impl DeviceIo for ScrcpyDevice {
                 let suffix = if err_detail.is_empty() {
                     String::new()
                 } else {
-                    format!(" ffmpeg={err_detail}")
+                    format!(" decoder={err_detail}")
                 };
                 return Err(DeviceError::Screenshot(format!(
-                    "等待 scrcpy 首帧超时 (stream={}x{} rx={}B head={head:02x?}{suffix})",
-                    self.stream_w, self.stream_h, rx_bytes
+                    "等待 scrcpy 首帧超时 (stream={}x{} decoder={:?} rx={}B head={head:02x?}{suffix})",
+                    self.stream_w, self.stream_h, self.decoder_kind, rx_bytes
                 )));
             }
             thread::sleep(Duration::from_millis(15));
         }
+    }
+}
+
+impl Drop for ScrcpyDevice {
+    fn drop(&mut self) {
+        self.stop_streams();
+    }
+}
+
+impl DeviceIo for ScrcpyDevice {
+    fn screenshot(&mut self) -> Result<RgbImage, DeviceError> {
+        let (logical, _) = self.wait_latest_pair()?;
+        Ok((*logical).clone())
+    }
+
+    fn screenshot_pair(&mut self) -> Result<(RgbImage, Option<RgbImage>), DeviceError> {
+        let (logical, hd) = self.wait_latest_pair()?;
+        let hd_opt = if hd.dimensions() != logical.dimensions() {
+            Some((*hd).clone())
+        } else {
+            None
+        };
+        Ok(((*logical).clone(), hd_opt))
     }
 
     fn tap(&mut self, lx: i32, ly: i32) -> Result<(), DeviceError> {
@@ -700,7 +823,6 @@ mod tests {
         let mut dec_in = dec.stdin.take().unwrap();
         let mut dec_out = dec.stdout.take().unwrap();
 
-        // Keep stdin open (simulate live scrcpy socket) and verify frame 1 decodes promptly.
         dec_in.write_all(&enc.stdout).unwrap();
         dec_in.flush().unwrap();
 
@@ -735,15 +857,17 @@ mod tests {
 
         for i in 1..=3 {
             let ts = Instant::now();
-            let img = dev.screenshot().expect("scrcpy screenshot failed");
+            let (img, hd) = dev.screenshot_pair().expect("scrcpy screenshot_pair failed");
             let ms = ts.elapsed().as_millis();
             assert_eq!((img.width(), img.height()), (1280, 720));
             let non_zero = img.as_raw().iter().any(|&b| b != 0);
             assert!(non_zero, "decoded frame #{i} is all black");
             println!(
-                "shot #{i}: {}x{} in {ms}ms (connect={conn_ms}ms)",
+                "shot #{i}: logical={}x{} hd={:?} in {ms}ms (decoder={:?}, connect={conn_ms}ms)",
                 img.width(),
-                img.height()
+                img.height(),
+                hd.as_ref().map(|h| h.dimensions()),
+                dev.decoder_kind()
             );
             thread::sleep(Duration::from_millis(50));
         }

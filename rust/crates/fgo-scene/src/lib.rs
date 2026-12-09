@@ -1,21 +1,51 @@
+pub mod auto_raise;
+pub mod battle_recorder;
 pub mod formation;
 pub mod fsm;
+pub mod liveness;
 pub mod loop_runner;
 pub mod mystic_code;
 pub mod ocr_rois;
 pub mod ocr_screen;
+pub mod operation;
+pub mod ops;
+pub mod pipeline;
 pub mod pixel_digits;
 pub mod quest_intel;
+pub mod quest_planner;
+pub mod regression_pack;
+pub mod roster_scanner;
+pub mod run_record;
+pub mod screen_graph;
 pub mod story_progress;
 pub mod support;
 pub mod vision_ocr;
 
-pub use fgo_battle::TurnPlanSummary;
-pub use formation::{
-    CeTemplateBank, FormationSlotStats, OwnedMysticCode, RosterCache, RosterEntry,
-    read_frontline_stats, read_frontline_stats_with_ce,
+pub use auto_raise::{
+    AutoRaiseConfig, AutoRaiseOp, AutoRaiseStage, AutoRaiseStopReason, AutoRaiseTarget, EnhanceDb,
+    EnhanceItemCost, EnhanceStageCost, MaterialGap, MaterialPreviewRow, ServantEnhanceRecord,
+    ServantRaiseOutcome, ServantRaiseReport,
 };
-pub use fsm::{BattlePhase, FlowState};
+pub use battle_recorder::{
+    KeyframeKind, LiveRecorderEvent, LiveRecordingConfig, RawRecordingManifest, RawTapEvent,
+    RecordedBattleSession, RecordedEnemyState, RecordedHand, RecordedServantState, RecordedTurn,
+    RecordedTurnOutcome, RecordedTurnState, RecordingSessionSummary, SemanticAction,
+    SessionSource, ShadowAiComparison, TurnKeyframeMeta, analyze_and_export_session,
+    delete_recorded_session, export_session_to_fga, format_cst_pretty, import_external_strategy,
+    list_recorded_sessions, load_recorded_session, reconstruct_and_analyze_session,
+    recordings_root, render_markdown_report, script_to_recorded_session,
+    session_to_external_script, spawn_live_recorder, tap_markers_for_turn,
+};
+pub use fgo_battle::{TurnPlanSummary, find_exact_profile, grants_solemn_defense_np};
+pub use formation::{
+    AccountServantProfile, CeTemplateBank, FormationSlotStats, OwnedMysticCode, RosterCache,
+    RosterEntry, SoloAnchorFormationAction, read_frontline_stats, read_frontline_stats_with_ce,
+};
+pub use fsm::{BattlePhase, ChaldeaGateScope, FlowState, QuestNavMode};
+pub use liveness::{
+    LivenessReport, LivenessTracker, MAX_ACTIVE_CUTSCENE_TICKS, has_bottom_subtitle,
+    has_cinema_letterbox, has_menu_or_button_ui, is_structured_ui,
+};
 pub use loop_runner::{
     DEFAULT_DEVICE_ERROR_LIMIT, DEFAULT_INTERVAL_MS, DEFAULT_MAX_TURNS, DEFAULT_UNKNOWN_LIMIT,
     SceneConfig, SceneRunner, TickResult,
@@ -25,11 +55,37 @@ pub use mystic_code::{
     is_master_equip_screen, read_master_equip_panel, scan_owned_mystic_codes,
 };
 pub use ocr_rois::{OcrRoiConfig, RoiTarget};
-pub use quest_intel::{QuestIntelBank, QuestRecord, WaveIntel};
+pub use operation::{
+    ApRecoveryOp, ApplePolicy, GotoScreenOp, OperationGuard, OperationRoundResult,
+};
+pub use ops::{
+    ScrollDecision, ScrollDir, ScrollListConfig, ScrollListOp, SettleGate, SettleStatus,
+    roi_has_visual_content, roi_mean_abs_diff,
+};
+pub use pipeline::{
+    PipelineConfig, PipelineRunner, PipelineSummary, PipelineTaskKind, PipelineTaskSpec,
+};
+pub use quest_intel::{QuestIntelBank, QuestRecord, QuestTactic, WaveIntel};
+pub use quest_planner::{BattlePlan, MIN_READY_SERVANT_LEVEL, QuestPhysics, plan_quest_strategy};
+pub use roster_scanner::{
+    DexCellObservation, DexCellState, DexScanResult, FormationSubstituteOutcome, RosterScanResult,
+    ensure_required_servants_in_formation, is_formation_screen, is_servant_list_screen,
+    scan_account_servants, scan_servant_dex,
+};
+pub use regression_pack::{
+    RegressionMeta, RegressionSample, export_regression_pack, load_regression_pack,
+};
+pub use run_record::{
+    RunRecordStore, TaskRunRecord, TaskRunStatus, fgo_cn_game_day, now_unix_secs,
+};
+pub use screen_graph::{NavAction, NavEdge, NavScreen, NavStep, ScreenGraph, classify_nav_screen};
 pub use story_progress::{AccountProgress, MainChapter, MainQuestEntry, StoryProgressTracker};
 pub use support::{
-    SupportConfig, SupportOcr, SupportRow, normalize_servant_name, servant_name_matches,
+    SupportConfig, SupportOcr, SupportRow, class_id_to_support_tab, normalize_servant_name,
+    resolve_support_alias_and_class, servant_name_matches,
 };
 pub use vision_ocr::{
-    NativeSupportOcr, NumericOcrMode, OcrBox, benchmark_numeric_ocr, ocr_image, ocr_roi,
+    BattleNumericHudOcr, NativeSupportOcr, NumericOcrMode, OcrBox, benchmark_numeric_ocr,
+    ocr_image, ocr_image_accurate_en, ocr_image_logical, ocr_roi, ocr_roi_logical,
+    read_battle_numeric_hud_batched,
 };

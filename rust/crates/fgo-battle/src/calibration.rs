@@ -25,12 +25,18 @@ const NP_REFUND_MIN: f64 = 0.40;
 const NP_REFUND_MAX: f64 = 2.50;
 const NP_REFUND_ALPHA: f64 = 0.25;
 
+/// Bump whenever simulator physics or calibration denominator changes so stale cached
+/// multipliers from older models reset cleanly to `1.0` instead of double-counting buffs.
+pub const CALIBRATION_SCHEMA_VERSION: u32 = 2;
+
 fn default_one() -> f64 {
     1.0
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct BattleCalibration {
+    #[serde(default)]
+    pub schema_version: u32,
     #[serde(default = "default_one")]
     pub facecard_dmg_scale: f64,
     #[serde(default)]
@@ -52,6 +58,7 @@ pub struct BattleCalibration {
 impl Default for BattleCalibration {
     fn default() -> Self {
         Self {
+            schema_version: CALIBRATION_SCHEMA_VERSION,
             facecard_dmg_scale: 1.0,
             facecard_samples: 0,
             facecard_scale_by_servant: BTreeMap::new(),
@@ -70,6 +77,9 @@ impl BattleCalibration {
             return Self::default();
         };
         let mut cal = serde_json::from_str::<Self>(&raw).unwrap_or_default();
+        if cal.schema_version < CALIBRATION_SCHEMA_VERSION {
+            return Self::default();
+        }
         cal.sanitize();
         cal
     }
@@ -78,7 +88,9 @@ impl BattleCalibration {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let body = serde_json::to_string_pretty(self)
+        let mut stamped = self.clone();
+        stamped.schema_version = CALIBRATION_SCHEMA_VERSION;
+        let body = serde_json::to_string_pretty(&stamped)
             .map_err(|e| io::Error::new(io::ErrorKind::Other, e))?;
         fs::write(path, body)
     }
@@ -361,5 +373,28 @@ mod tests {
         let legacy: BattleCalibration = serde_json::from_str(legacy_json).unwrap();
         assert!((legacy.facecard_scale_for(444) - 1.25).abs() < 1e-6);
         assert!((legacy.facecard_scale_for(284) - 1.25).abs() < 1e-6);
+    }
+
+    #[test]
+    fn stale_schema_version_file_resets_cleanly_on_load_and_persists_v2() {
+        let dir = std::env::temp_dir().join("fgo_cal_schema_test");
+        let _ = fs::create_dir_all(&dir);
+        let path = dir.join("cal_v1.json");
+        // Write pre-v2 poisoned calibration file (no `schema_version`, inflated #444 1.62x & fc 0.51x).
+        let stale = r#"{"facecard_dmg_scale":0.51,"facecard_samples":100,"np_dmg_scale":{"444":1.62},"np_dmg_samples":{"444":48}}"#;
+        fs::write(&path, stale).unwrap();
+
+        let loaded = BattleCalibration::load(&path);
+        assert_eq!(loaded.schema_version, CALIBRATION_SCHEMA_VERSION);
+        assert!((loaded.facecard_scale() - 1.0).abs() < 1e-6, "stale v1 file must reset facecard_scale to 1.0");
+        assert!((loaded.np_dmg_scale(444) - 1.0).abs() < 1e-6, "stale v1 file must reset #444 np_dmg_scale to 1.0");
+
+        let mut fresh = loaded;
+        assert!(fresh.observe_np_damage(444, 120_000, 100_000));
+        fresh.save(&path).unwrap();
+        let reloaded = BattleCalibration::load(&path);
+        assert_eq!(reloaded.schema_version, CALIBRATION_SCHEMA_VERSION);
+        assert!(reloaded.np_dmg_scale(444) > 1.04, "saved v2 calibration must reload cleanly");
+        let _ = fs::remove_file(&path);
     }
 }

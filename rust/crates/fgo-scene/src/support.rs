@@ -4,8 +4,9 @@ use std::fs;
 use std::path::Path;
 
 use fgo_battle::{
-    ALIGNMENT_EVIL, ALIGNMENT_GOOD, class_advantage_mul, find_exact_profile,
-    lookup_servant_id_by_ocr,
+    ALIGNMENT_EVIL, ALIGNMENT_GOOD, CLASS_ARCHER, CLASS_ASSASSIN, CLASS_BERSERKER, CLASS_CASTER,
+    CLASS_LANCER, CLASS_RIDER, CLASS_SABER, class_advantage_mul, defensive_class_mul,
+    find_exact_profile, lookup_servant_id_by_ocr,
 };
 use image::RgbImage;
 use serde::{Deserialize, Serialize};
@@ -56,11 +57,11 @@ impl Default for SupportConfig {
             require_stats: true,
             fallback: "first".to_string(),
             first_click: (120, 240),
-            scroll_start: (467, 547),
-            scroll_end: (467, 280),
-            scroll_duration_ms: 950,
-            max_scrolls_per_refresh: 8,
-            max_list_refresh: 3,
+            scroll_start: (467, 575),
+            scroll_end: (467, 305),
+            scroll_duration_ms: 800,
+            max_scrolls_per_refresh: 24,
+            max_list_refresh: 5,
         }
     }
 }
@@ -80,6 +81,52 @@ impl SupportConfig {
         let body = serde_json::to_string_pretty(self)
             .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
         fs::write(path, body)
+    }
+
+    /// Build a strict, class-tab-auto-resolved `SupportConfig` for targeted Free/Event farming.
+    /// Accepts CN names or common community nicknames (e.g. `"C呆"`, `"杀狐"`, `"奥伯龙"`, `"水伊吹"`),
+    /// separated by commas/slashes. Automatically switches `class_filter` to the resolved servant's
+    /// class tab, disables `smart_selection` (so meta supports like Castoria/Oberon/Koyanskaya are
+    /// never filtered out), and relaxes `min_level` to `<= 90` / `min_np_level = 0` for pure supports.
+    pub fn with_farm_override(&self, support_query: &str) -> Self {
+        let tokens: Vec<&str> = support_query
+            .split([',', '，', '/', '|', '、'])
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .collect();
+        if tokens.is_empty() {
+            return self.clone();
+        }
+        let mut resolved_names: Vec<String> = Vec::with_capacity(tokens.len());
+        let mut resolved_tab: Option<&'static str> = None;
+        let mut primary_is_support = false;
+        for (idx, tok) in tokens.iter().enumerate() {
+            let (name, tab) = resolve_support_alias_and_class(tok);
+            if resolved_tab.is_none() {
+                resolved_tab = tab;
+            }
+            if idx == 0 {
+                if let Some(sid) = lookup_servant_id_by_ocr(&name, tab.unwrap_or(""))
+                    .or_else(|| lookup_servant_id_by_ocr(&name, ""))
+                {
+                    if let Some(p) = find_exact_profile(sid) {
+                        primary_is_support = p.np_type == 2 || is_support_servant(p);
+                    }
+                }
+            }
+            resolved_names.push(name);
+        }
+        let mut out = self.clone();
+        out.enabled = true;
+        out.smart_selection = false;
+        out.class_filter = resolved_tab.unwrap_or("all").to_string();
+        out.servant_name = resolved_names[0].clone();
+        out.servant_names = resolved_names;
+        if primary_is_support {
+            out.min_level = out.min_level.min(90);
+            out.min_np_level = 0;
+        }
+        out
     }
 
     pub fn target_names(&self) -> Vec<&str> {
@@ -139,7 +186,32 @@ impl SupportConfig {
         if row.servant_name.trim().is_empty() {
             return None;
         }
-        if !self.stats_ok(row.level, row.np_level, row.skills) {
+        let matches_tactic_pref = ctx
+            .prefer_servants
+            .iter()
+            .any(|want| servant_name_matches(&row.servant_name, want));
+        if matches_tactic_pref {
+            // For explicit tactic-preferred servants (e.g. `SoloAnchor` Heracles), tolerate a
+            // missing skill/level read on partially edge-clipped rows as long as at least one stat
+            // is read and no read stat explicitly fails minimums.
+            let any_stat = row.level.is_some() || row.np_level.is_some() || row.skills.is_some();
+            if self.require_stats && !any_stat {
+                return None;
+            }
+            if self.min_level > 0 && row.level.is_some_and(|lv| lv < self.min_level) {
+                return None;
+            }
+            if self.min_np_level > 0 && row.np_level.is_some_and(|np| np < self.min_np_level) {
+                return None;
+            }
+            if let Some(sk) = row.skills {
+                for i in 0..3 {
+                    if self.skill_min[i] > 0 && sk[i] < self.skill_min[i] {
+                        return None;
+                    }
+                }
+            }
+        } else if !self.stats_ok(row.level, row.np_level, row.skills) {
             return None;
         }
         let matches_target = self
@@ -153,10 +225,11 @@ impl SupportConfig {
         if ctx.avoid_good && profile.is_some_and(|p| p.alignment == ALIGNMENT_GOOD) {
             return None;
         }
-        if !self.smart_selection && !matches_target {
+        if !self.smart_selection && !matches_target && !matches_tactic_pref {
             return None;
         }
         if !matches_target
+            && !matches_tactic_pref
             && profile.is_some_and(|p| p.np_type == 2 || is_support_servant(p))
         {
             return None;
@@ -165,15 +238,30 @@ impl SupportConfig {
         let mut score = 0i32;
         if let Some(p) = profile {
             if let Some(ec) = ctx.enemy_class {
-                let mul = class_advantage_mul(p.class_id, ec);
-                if mul >= 1.99 {
+                let off_mul = class_advantage_mul(p.class_id, ec);
+                if off_mul >= 1.99 {
                     score += 55;
-                } else if mul >= 1.49 {
+                } else if off_mul >= 1.49 {
                     score += 35;
-                } else if mul <= 0.51 {
-                    score -= 50;
+                } else if off_mul >= 1.19 {
+                    score += 15;
+                } else if off_mul <= 0.51 {
+                    score -= 65;
                 }
-            } else if p.class_id == 7 {
+
+                // Defensive affinity check: penalize servants who take weakness damage from
+                // the boss (excluding Berserkers whose universal 2.0x incoming damage is inherent).
+                let def_mul = defensive_class_mul(p.class_id, ec);
+                if p.class_id != CLASS_BERSERKER {
+                    if def_mul >= 1.99 {
+                        score -= 45;
+                    } else if def_mul >= 1.49 {
+                        score -= 35;
+                    } else if def_mul <= 0.51 {
+                        score += 20;
+                    }
+                }
+            } else if p.class_id == CLASS_BERSERKER {
                 score += 20;
             }
 
@@ -210,6 +298,9 @@ impl SupportConfig {
         if matches_target {
             score += 25;
         }
+        if matches_tactic_pref {
+            score += 120;
+        }
 
         score += (row.np_level.unwrap_or(1) as i32).min(5) * 8;
         score += (row.level.unwrap_or(100).saturating_sub(80) as i32) / 2;
@@ -227,6 +318,8 @@ pub struct SupportEvalContext {
     pub enemy_class: Option<u8>,
     pub avoid_good: bool,
     pub active_tab: String,
+    /// Optional quest-tactic preferred servant names (e.g. `["赫拉克勒斯"]` for `SoloAnchor`).
+    pub prefer_servants: Vec<String>,
 }
 
 /// Minimum score to immediately pick a support row without scrolling further.
@@ -238,12 +331,140 @@ pub const SMART_PICK_THRESHOLD: i32 = 175;
 /// (measured live on CN 1920×1080 at `(1256, 845)` -> `(837, 563)`).
 pub const SUPPORT_REFRESH_CONFIRM_POS: (i32, i32) = (837, 563);
 
-/// Whether a qualifying support row satisfies the top-tier fast-stop bar (Lv.120 + NP5 +
-/// suitable DPS score), allowing immediate selection without scrolling further.
+/// Whether a qualifying support row satisfies the top-tier fast-stop bar (Plan A: Lv.115+ & NP5
+/// & suitable DPS score, so Lv.118 NP5 carries like U-Olga Marie pick immediately without wasting
+/// a full list refresh).
 pub fn is_instant_pick_carry(row: &SupportRow, score: i32) -> bool {
-    row.level.unwrap_or(0) >= 120
+    row.level.unwrap_or(0) >= 115
         && row.np_level.unwrap_or(0) >= 5
         && score >= SMART_PICK_THRESHOLD
+}
+
+/// Evaluate whether a support row satisfies a quest-tactic strict servant search (e.g.
+/// `SoloAnchor` Heracles) at the given minimum level/NP/skill tier:
+/// - Servant MUST match `prefer_servants` (never swaps to a different servant).
+/// - `level` and `np_level` MUST be explicitly read and meet `min_level` / `min_np_level`.
+/// - `skills`, when read, MUST meet `skill_min`; `None` on bottom-clipped edge rows is tolerated.
+pub fn strict_tactic_row_qualifies(
+    row: &SupportRow,
+    prefer_servants: &[String],
+    min_level: u32,
+    min_np_level: u32,
+    skill_min: [u32; 3],
+) -> bool {
+    if prefer_servants.is_empty()
+        || !prefer_servants
+            .iter()
+            .any(|want| servant_name_matches(&row.servant_name, want))
+    {
+        return false;
+    }
+    if min_level > 0 && !row.level.is_some_and(|lv| lv >= min_level) {
+        return false;
+    }
+    if min_np_level > 0 && !row.np_level.is_some_and(|np| np >= min_np_level) {
+        return false;
+    }
+    if let Some(sk) = row.skills {
+        for i in 0..3 {
+            if skill_min[i] > 0 && sk[i] < skill_min[i] {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Detect whether the FGO Support screen's right-edge vertical scrollbar thumb has reached the
+/// bottom of its track (verified on CN 1280×720 & 1920×1080: track `x∈[1245..1264], y∈[175..705]`,
+/// white/cream thumb `rgb≥(180,180,170)`).
+///
+/// Returns:
+/// - `Some(true)` when a visible scrollbar thumb reaches the true bottom (`max_thumb_ly >= 696`),
+/// - `Some(false)` when a visible scrollbar thumb is still above the bottom,
+/// - `None` when no scrollbar thumb is rendered (e.g. <=3 supports or synthetic blank test frames).
+pub fn support_scrollbar_at_bottom(frame: &RgbImage) -> Option<bool> {
+    let (w, h) = frame.dimensions();
+    if w < 320 || h < 180 {
+        return None;
+    }
+    let sx = w as f64 / 1280.0;
+    let sy = h as f64 / 720.0;
+    let mut thumb_rows = 0u32;
+    let mut max_thumb_ly = 0u32;
+
+    for ly in 175..=705u32 {
+        let py = ((ly as f64 * sy).round() as u32).min(h - 1);
+        let mut bright_px = 0u32;
+        for lx in 1247..=1262u32 {
+            let px = ((lx as f64 * sx).round() as u32).min(w - 1);
+            let [r, g, b] = frame.get_pixel(px, py).0;
+            if r >= 180 && g >= 180 && b >= 170 {
+                bright_px += 1;
+            }
+        }
+        if bright_px >= 8 {
+            thumb_rows += 1;
+            max_thumb_ly = ly;
+        }
+    }
+
+    if thumb_rows < 10 {
+        return None;
+    }
+    Some(max_thumb_ly >= 696)
+}
+
+/// Mean absolute RGB difference across the static left half of Support cards (`x∈[60..680],
+/// y∈[200..690]`) between consecutive scroll frames. Returns `None` on flat synthetic test frames
+/// so unit tests never false-trigger bottom stagnation.
+pub fn support_list_card_diff(prev: &RgbImage, cur: &RgbImage) -> Option<f64> {
+    let (pw, ph) = prev.dimensions();
+    let (cw, ch) = cur.dimensions();
+    if pw < 320 || ph < 180 || cw < 320 || ch < 180 {
+        return None;
+    }
+    let psx = pw as f64 / 1280.0;
+    let psy = ph as f64 / 720.0;
+    let csx = cw as f64 / 1280.0;
+    let csy = ch as f64 / 720.0;
+
+    let mut sum_luma = 0.0f64;
+    let mut samples = Vec::new();
+    let mut diff_sum = 0.0f64;
+    let mut count = 0u64;
+
+    for ly in (200..690u32).step_by(8) {
+        let ppy = ((ly as f64 * psy).round() as u32).min(ph - 1);
+        let cpy = ((ly as f64 * csy).round() as u32).min(ch - 1);
+        for lx in (60..680u32).step_by(8) {
+            let ppx = ((lx as f64 * psx).round() as u32).min(pw - 1);
+            let cpx = ((lx as f64 * csx).round() as u32).min(cw - 1);
+            let p = prev.get_pixel(ppx, ppy).0;
+            let c = cur.get_pixel(cpx, cpy).0;
+            let luma = (p[0] as f64 + p[1] as f64 + p[2] as f64) / 3.0;
+            sum_luma += luma;
+            samples.push(luma);
+            diff_sum += ((p[0] as i32 - c[0] as i32).abs()
+                + (p[1] as i32 - c[1] as i32).abs()
+                + (p[2] as i32 - c[2] as i32).abs()) as f64
+                / 3.0;
+            count += 1;
+        }
+    }
+    if count == 0 {
+        return None;
+    }
+    let mean_luma = sum_luma / (count as f64);
+    let mad = samples
+        .iter()
+        .map(|&v| (v - mean_luma).abs())
+        .sum::<f64>()
+        / (count as f64);
+    if mad < 6.0 {
+        return None;
+    }
+    Some(diff_sum / (count as f64))
 }
 
 /// Identifies pure/meta support servants whose NP deals damage (`np_type != 2`) so they are not
@@ -330,9 +551,104 @@ pub struct SupportRow {
     pub click: (i32, i32),
 }
 
+impl SupportRow {
+    /// Returns `"clipped_top"` when the portrait level badge is cut off by the class-filter bar
+    /// (`anchor_y < 270`), or `"clipped_bot"` when the 3 skill icons are cut off by the bottom
+    /// viewport edge (`anchor_y > 650` at 1280×720).
+    pub fn edge_clip_tag(&self) -> Option<&'static str> {
+        if self.anchor_y < 270 && self.level.is_none() {
+            Some("clipped_top")
+        } else if self.anchor_y > 650 && self.skills.is_none() {
+            Some("clipped_bot")
+        } else {
+            None
+        }
+    }
+
+    pub fn is_edge_clipped(&self) -> bool {
+        self.edge_clip_tag().is_some()
+    }
+}
+
 /// Pluggable OCR backend (macOS Vision or ONNX PaddleOCR) for support rows.
 pub trait SupportOcr: Send {
     fn read_rows(&mut self, frame: &RgbImage) -> Vec<SupportRow>;
+
+    /// Resolution-aware entry point that reuses already-computed full-frame `OcrBox`es and
+    /// reads crisp skill/level badges directly from the `1920×1080` HD frame when available.
+    fn read_rows_with_context(
+        &mut self,
+        frame: &RgbImage,
+        _hd_frame: Option<&RgbImage>,
+        _full_ocr: &[crate::vision_ocr::OcrBox],
+    ) -> Vec<SupportRow> {
+        self.read_rows(frame)
+    }
+}
+
+/// Map an Atlas Academy `class_id` to FGO CN's Support screen class-filter tab key.
+pub fn class_id_to_support_tab(class_id: u8) -> &'static str {
+    match class_id {
+        CLASS_SABER => "saber",
+        CLASS_ARCHER => "archer",
+        CLASS_LANCER => "lancer",
+        CLASS_RIDER => "rider",
+        CLASS_CASTER => "caster",
+        CLASS_ASSASSIN => "assassin",
+        CLASS_BERSERKER => "berserker",
+        _ => "extra",
+    }
+}
+
+/// Resolve a user-entered CN servant name or common community nickname into
+/// `(canonical_match_name, inferred_support_class_tab)`.
+pub fn resolve_support_alias_and_class(input: &str) -> (String, Option<&'static str>) {
+    let trimmed = input.trim();
+    if trimmed.is_empty() {
+        return (String::new(), None);
+    }
+    let key = normalize_servant_name(trimmed);
+    let alias: Option<(&'static str, &'static str)> = match key.as_str() {
+        "c呆" | "术呆" | "术傻" | "c傻" | "卡斯特呆" => Some(("阿尔托莉雅·卡斯特", "caster")),
+        "汇呆" | "狂呆" | "泳装c呆" | "水c呆" | "狂卡斯特" => {
+            Some(("阿尔托莉雅·卡斯特", "berserker"))
+        }
+        "杀狐" | "光狐" | "光高扬" | "光之高扬斯卡娅" => Some(("光之高扬斯卡娅", "assassin")),
+        "暗狐" | "暗高扬" | "暗之高扬斯卡娅" => Some(("暗之高扬斯卡娅", "extra")),
+        "奥伯龙" | "奥宝" | "蛾子" => Some(("奥伯龙", "extra")),
+        "cba" | "斯卡蒂" | "术cba" | "术斯卡蒂" => Some(("斯卡哈·斯卡蒂", "caster")),
+        "水cba" | "泳装cba" | "尺cba" | "泳装斯卡蒂" | "水斯卡蒂" => {
+            Some(("斯卡哈·斯卡蒂", "extra"))
+        }
+        "孔明" | "诸葛孔明" | "韦伯" => Some(("诸葛孔明", "caster")),
+        "梅林" | "旧梅" => Some(("梅林", "caster")),
+        "旧剑梅林" | "女梅林" | "阿瓦隆女士" | "阿瓦隆" => Some(("阿瓦隆女士", "extra")),
+        "水伊吹" | "狂伊吹" | "泳装伊吹" => Some(("伊吹童子", "berserker")),
+        "剑伊吹" => Some(("伊吹童子", "saber")),
+        "摩根" => Some(("摩根", "berserker")),
+        "所长" | "奥尔加玛丽" | "u奥尔加玛丽" => Some(("Ｕ－奥尔加玛丽", "extra")),
+        "公主" | "爱尔奎特" | "月姬" => Some(("爱尔奎特", "extra")),
+        "库库尔坎" | "库库" => Some(("库库尔坎", "extra")),
+        "希耶尔" | "学姐" | "ciel" => Some(("希耶尔", "extra")),
+        "b叔" | "海叔" | "赫拉克勒斯" => Some(("赫拉克勒斯", "berserker")),
+        "狂娜" | "阿周那alter" => Some(("阿周那〔Alter〕", "berserker")),
+        "烟雾镜" | "特斯卡特利波卡" => Some(("特斯卡特利波卡", "assassin")),
+        "妖兰" | "美露莘" => Some(("美露莘", "lancer")),
+        "水妖兰" | "泳装妖兰" => Some(("美露莘", "extra")),
+        "道满" | "芦屋道满" => Some(("芦屋道满", "extra")),
+        "太公望" => Some(("太公望", "rider")),
+        "梣" | "水妃" | "雨之魔女" | "雨之魔女梣" => Some(("雨之魔女梣", "caster")),
+        _ => None,
+    };
+    if let Some((canon, tab)) = alias {
+        return (canon.to_string(), Some(tab));
+    }
+    if let Some(sid) = lookup_servant_id_by_ocr(trimmed, "") {
+        if let Some(p) = find_exact_profile(sid) {
+            return (trimmed.to_string(), Some(class_id_to_support_tab(p.class_id)));
+        }
+    }
+    (trimmed.to_string(), None)
 }
 
 /// Verified 1280×720 logical position of the "列表更新" (Refresh List) button on FGO CN Support screen.
@@ -406,11 +722,13 @@ pub fn detect_support_skill_form(frame: &RgbImage, servant_id: i32, anchor_y: i3
         return 0;
     }
     let (w, h) = frame.dimensions();
-    // Sample only the inner servant portrait core to exclude FGO's blue-tinted support card frame.
+    // Sample only the inner servant portrait core (`card_top+55..card_top+125`) to exclude both
+    // FGO's blue-tinted support card frame and the bottom Craft Essence icon even on Friend cards
+    // with Master comments where `anchor_y` shifts down by +14px.
     let x0 = 84u32.min(w);
     let x1 = 176u32.min(w);
-    let y0 = (anchor_y - 34).max(0) as u32;
-    let y1 = ((anchor_y + 34).max(0) as u32).min(h);
+    let y0 = (anchor_y - 44).max(0) as u32;
+    let y1 = ((anchor_y + 18).max(0) as u32).min(h);
     if x1 <= x0 || y1 <= y0 {
         return 0;
     }
@@ -438,11 +756,41 @@ pub fn normalize_servant_name(text: &str) -> String {
             !c.is_whitespace()
                 && !matches!(
                     c,
-                    '·' | '・' | '。' | '.' | '-' | '—' | '_' | '\'' | '"' | '“' | '”'
+                    '·' | '・' | '。' | '.' | '-' | '—' | '_' | '\'' | '"' | '“' | '”' | '/' | '／' | ':' | '：'
                 )
         })
         .flat_map(|c| c.to_lowercase())
         .collect()
+}
+
+fn within_one_edit(a: &str, b: &str) -> bool {
+    let ac: Vec<char> = a.chars().collect();
+    let bc: Vec<char> = b.chars().collect();
+    if ac.len() < 3 || bc.len() < 3 || ac.len().abs_diff(bc.len()) > 1 {
+        return false;
+    }
+    if ac.len() == bc.len() {
+        return ac.iter().zip(&bc).filter(|(x, y)| x != y).count() <= 1;
+    }
+    let (short, long) = if ac.len() < bc.len() {
+        (&ac, &bc)
+    } else {
+        (&bc, &ac)
+    };
+    let (mut i, mut j, mut edits) = (0usize, 0usize, 0usize);
+    while i < short.len() && j < long.len() {
+        if short[i] == long[j] {
+            i += 1;
+            j += 1;
+        } else {
+            edits += 1;
+            if edits > 1 {
+                return false;
+            }
+            j += 1;
+        }
+    }
+    true
 }
 
 pub fn servant_name_matches(got: &str, want: &str) -> bool {
@@ -451,7 +799,10 @@ pub fn servant_name_matches(got: &str, want: &str) -> bool {
     if a.is_empty() || b.is_empty() {
         return false;
     }
-    a == b || a.contains(&b) || (b.contains(&a) && a.chars().count() + 1 >= b.chars().count())
+    a == b
+        || a.contains(&b)
+        || (b.contains(&a) && a.chars().count() + 1 >= b.chars().count())
+        || within_one_edit(&a, &b)
 }
 
 #[cfg(test)]
@@ -519,6 +870,7 @@ mod tests {
             enemy_class: Some(4),
             avoid_good: true,
             active_tab: "berserker".into(),
+            ..Default::default()
         };
         assert_eq!(
             cfg.score_row(&make_row("阿尔托莉雅·卡斯特", 120, 5), &quetz_ctx),
@@ -599,5 +951,216 @@ mod tests {
             kama_score > morgan_score,
             "2.0x class-counter ST Kama ({kama_score}) should beat 1.5x AoE Morgan ({morgan_score}) vs single Rider Boss"
         );
+    }
+
+    #[test]
+    fn beast_i_penalizes_unbeast_and_knights_while_solo_anchor_prefers_heracles() {
+        let cfg = SupportConfig::default();
+        let make_row = |name: &str, lv: u32, np: u32| SupportRow {
+            anchor_y: 240,
+            servant_name: name.to_string(),
+            level: Some(lv),
+            np_level: Some(np),
+            skills: Some([10, 10, 10]),
+            click: (300, 240),
+        };
+
+        let goetia_ctx = SupportEvalContext {
+            single_enemy_quest: Some(true),
+            enemy_class: Some(fgo_battle::CLASS_BEAST_I),
+            avoid_good: false,
+            active_tab: "extra".into(),
+            ..Default::default()
+        };
+        let olga_row = make_row("Ｕ－奥尔加玛丽", 120, 5);
+        let (olga_sc, olga_id) = cfg.score_row(&olga_row, &goetia_ctx).unwrap();
+        assert_eq!(olga_id, 444);
+        assert!(
+            olga_sc < SMART_PICK_THRESHOLD && !is_instant_pick_carry(&olga_row, olga_sc),
+            "Lv.120 NP5 UnBeast U-Olga Marie ({olga_sc}) must NOT instant-pick vs Beast I Goetia"
+        );
+
+        let saber_ctx = SupportEvalContext {
+            active_tab: "saber".into(),
+            ..goetia_ctx.clone()
+        };
+        let artoria_row = make_row("阿尔托莉雅·潘德拉贡", 120, 5);
+        let (saber_sc, _) = cfg.score_row(&artoria_row, &saber_ctx).unwrap();
+        assert!(
+            saber_sc < SMART_PICK_THRESHOLD,
+            "Knight class taking 2.0x from Beast I ({saber_sc}) must be penalized below threshold"
+        );
+
+        let rider_ctx = SupportEvalContext {
+            active_tab: "rider".into(),
+            ..goetia_ctx.clone()
+        };
+        let (ozy_sc, ozy_id) = cfg
+            .score_row(&make_row("奥斯曼狄斯", 100, 2), &rider_ctx)
+            .unwrap();
+        assert_eq!(ozy_id, 118);
+        assert!(
+            ozy_sc >= SMART_PICK_THRESHOLD && ozy_sc > olga_sc,
+            "2.0x Cavalry ST Ozymandias ({ozy_sc}) should easily beat UnBeast ({olga_sc}) vs Beast I"
+        );
+
+        // SoloAnchor tactic preferring Heracles on Berserker tab.
+        let solo_ctx = SupportEvalContext {
+            active_tab: "berserker".into(),
+            prefer_servants: vec!["赫拉克勒斯".into()],
+            ..goetia_ctx
+        };
+        let herc_row = make_row("赫拉克勒斯", 120, 5);
+        let ibuki_row = make_row("伊吹童子", 120, 5);
+        let (herc_sc, herc_id) = cfg.score_row(&herc_row, &solo_ctx).unwrap();
+        let (ibuki_sc, _) = cfg.score_row(&ibuki_row, &solo_ctx).unwrap();
+        assert_eq!(herc_id, 47);
+        assert!(
+            herc_sc > ibuki_sc && is_instant_pick_carry(&herc_row, herc_sc),
+            "SoloAnchor preferred Heracles ({herc_sc}) must beat non-preferred Berserker ({ibuki_sc})"
+        );
+
+        // Live regression: bottom-clipped edge rows can leave `skills: None` on the exact frame
+        // of `赫拉克勒斯(lv120/np5/sk?)`; tactic-preferred servant must still qualify instead of
+        // being discarded!
+        let mut clipped_herc = make_row("赫拉克勒斯", 120, 5);
+        clipped_herc.skills = None;
+        let (rot_sc, rot_id) = cfg
+            .score_row(&clipped_herc, &solo_ctx)
+            .expect("Tactic-preferred Lv.120 NP5 Heracles must tolerate edge-clipped skills=None frame");
+        assert_eq!(rot_id, 47);
+        assert!(rot_sc >= SMART_PICK_THRESHOLD, "rot_sc={rot_sc}");
+
+        // Still reject explicitly underleveled Heracles (e.g. Lv.80 < min_level 100).
+        let mut low_herc = make_row("赫拉克勒斯", 80, 5);
+        low_herc.skills = None;
+        assert_eq!(cfg.score_row(&low_herc, &solo_ctx), None);
+    }
+
+    #[test]
+    fn scrollbar_bottom_detection_handles_real_support_screenshot_and_synthetic_bottom() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([20, 30, 50]));
+        assert_eq!(support_scrollbar_at_bottom(&blank), None);
+
+        // Synthetic scrollbar thumb at top (`y=180..240`).
+        let mut top_bar = blank.clone();
+        for y in 180..=240u32 {
+            for x in 1246..=1263u32 {
+                top_bar.put_pixel(x, y, Rgb([245, 245, 248]));
+            }
+        }
+        assert_eq!(support_scrollbar_at_bottom(&top_bar), Some(false));
+
+        // Synthetic scrollbar thumb at bottom (`y=640..700`).
+        let mut bot_bar = blank.clone();
+        for y in 640..=700u32 {
+            for x in 1246..=1263u32 {
+                bot_bar.put_pixel(x, y, Rgb([245, 245, 248]));
+            }
+        }
+        assert_eq!(support_scrollbar_at_bottom(&bot_bar), Some(true));
+
+        // Real CN Support screenshot regression (`artifacts/raw/08_support.png` has scrollbar at top).
+        let sample_path =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../artifacts/raw/08_support.png");
+        if let Ok(img) = image::open(&sample_path) {
+            let rgb = img.to_rgb8();
+            assert_eq!(
+                support_scrollbar_at_bottom(&rgb),
+                Some(false),
+                "08_support.png scrollbar at top must NOT be reported as bottom"
+            );
+        }
+    }
+
+    #[test]
+    fn strict_tactic_row_qualifies_enforces_same_servant_and_tiered_level_bar() {
+        let prefs = vec!["赫拉克勒斯".to_string()];
+        let mk = |name: &str, lv: Option<u32>, np: Option<u32>, skills: Option<[u32; 3]>| SupportRow {
+            anchor_y: 240,
+            servant_name: name.into(),
+            level: lv,
+            np_level: np,
+            skills,
+            click: (480, 240),
+        };
+
+        let herc_120 = mk("赫拉克勒斯", Some(120), Some(5), Some([10, 10, 10]));
+        let herc_100 = mk("赫拉克勒斯", Some(100), Some(5), Some([10, 10, 10]));
+        let herc_100_rot = mk("赫拉克勒斯", Some(100), Some(5), None);
+        let herc_100_np4 = mk("赫拉克勒斯", Some(100), Some(4), Some([10, 10, 10]));
+        let herc_100_sk9 = mk("赫拉克勒斯", Some(100), Some(5), Some([10, 9, 10]));
+        let ibuki_120 = mk("伊吹童子", Some(120), Some(5), Some([10, 10, 10]));
+
+        // Pass 0 (strict Lv.120 NP5 10/10/10)
+        assert!(strict_tactic_row_qualifies(&herc_120, &prefs, 120, 5, [10, 10, 10]));
+        assert!(!strict_tactic_row_qualifies(&herc_100, &prefs, 120, 5, [10, 10, 10]));
+        assert!(!strict_tactic_row_qualifies(&ibuki_120, &prefs, 120, 5, [10, 10, 10]));
+
+        // Refresh >= 1 (relaxed Lv.100 NP5 10/10/10, STILL same servant only!)
+        assert!(strict_tactic_row_qualifies(&herc_100, &prefs, 100, 5, [10, 10, 10]));
+        assert!(strict_tactic_row_qualifies(&herc_100_rot, &prefs, 100, 5, [10, 10, 10]));
+        assert!(!strict_tactic_row_qualifies(&herc_100_np4, &prefs, 100, 5, [10, 10, 10]));
+        assert!(!strict_tactic_row_qualifies(&herc_100_sk9, &prefs, 100, 5, [10, 10, 10]));
+        assert!(!strict_tactic_row_qualifies(&ibuki_120, &prefs, 100, 5, [10, 10, 10]));
+    }
+
+    #[test]
+    fn plan_a_instant_pick_edge_clipping_and_single_char_ocr_typo_tolerance() {
+        assert!(servant_name_matches("伊吹童于", "伊吹童子"));
+        assert!(!servant_name_matches("梅芙", "梅林"));
+
+        let mk = |ay: i32, lv: Option<u32>, np: Option<u32>, sk: Option<[u32; 3]>| SupportRow {
+            anchor_y: ay,
+            servant_name: "U-奥尔加玛丽".into(),
+            level: lv,
+            np_level: np,
+            skills: sk,
+            click: (480, ay),
+        };
+        // Plan A fast-stop bar accepts Lv.118 NP5 carry immediately, rejects Lv.110 NP5 or NP2.
+        assert!(is_instant_pick_carry(&mk(300, Some(118), Some(5), Some([10, 10, 10])), 232));
+        assert!(!is_instant_pick_carry(&mk(300, Some(110), Some(5), Some([10, 10, 10])), 228));
+        assert!(!is_instant_pick_carry(&mk(300, Some(120), Some(2), Some([10, 10, 10])), 246));
+
+        // Edge clipping detection triggers only when the corresponding stat is missing at edge.
+        assert_eq!(mk(230, None, Some(5), Some([10, 10, 10])).edge_clip_tag(), Some("clipped_top"));
+        assert_eq!(mk(230, Some(120), Some(5), Some([10, 10, 10])).edge_clip_tag(), None);
+        assert_eq!(mk(693, Some(64), None, None).edge_clip_tag(), Some("clipped_bot"));
+        assert_eq!(mk(499, Some(55), Some(3), Some([6, 5, 3])).edge_clip_tag(), None);
+    }
+
+    #[test]
+    fn farm_support_override_resolves_aliases_and_auto_selects_class_tab() {
+        assert_eq!(
+            resolve_support_alias_and_class("C呆"),
+            ("阿尔托莉雅·卡斯特".to_string(), Some("caster"))
+        );
+        assert_eq!(
+            resolve_support_alias_and_class("杀狐"),
+            ("光之高扬斯卡娅".to_string(), Some("assassin"))
+        );
+        assert_eq!(
+            resolve_support_alias_and_class("奥伯龙"),
+            ("奥伯龙".to_string(), Some("extra"))
+        );
+        assert_eq!(
+            resolve_support_alias_and_class("水伊吹"),
+            ("伊吹童子".to_string(), Some("berserker"))
+        );
+
+        let base = SupportConfig {
+            min_level: 100,
+            min_np_level: 3,
+            skill_min: [10, 10, 10],
+            ..Default::default()
+        };
+        let castoria_cfg = base.with_farm_override("C呆");
+        assert!(!castoria_cfg.smart_selection);
+        assert_eq!(castoria_cfg.class_filter, "caster");
+        assert_eq!(castoria_cfg.servant_names, vec!["阿尔托莉雅·卡斯特"]);
+        assert_eq!(castoria_cfg.min_level, 90);
+        assert_eq!(castoria_cfg.min_np_level, 0);
+        assert!(castoria_cfg.stats_ok(Some(90), Some(1), Some([10, 10, 10])));
     }
 }

@@ -70,25 +70,133 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 243483,
+          "enemy_count": 1,
+          "max_hp": 199577,
           "enemy_hp": [
-            243483,
             199577,
+            0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "オリュンポス兵",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                199577,
+                243483
+              ],
+              "atk": 9287,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          2
+          1
         ],
         "2": [
-          2
+          1
         ],
         "3": [
-          0
+          2
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 199577,
+            "enemy_hp": [
+              199577,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オリュンポス兵",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  199577,
+                  239492
+                ],
+                "atk": 9287,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 199577,
+            "enemy_hp": [
+              199577,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オリュンポス兵",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  199577,
+                  243483
+                ],
+                "atk": 9287,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 272659,
+            "enemy_hp": [
+              272659,
+              185476,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オリュンポス兵",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  185476
+                ],
+                "atk": 6089,
+                "charge_turn": 4
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  272659
+                ],
+                "atk": 8877,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -110,11 +218,25 @@
         {
           "stage": 1,
           "enemy_count": 1,
-          "max_hp": 845170,
+          "max_hp": 388152,
           "enemy_hp": [
-            845170,
+            388152,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "タロス",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 4292608,
+              "bar_hps": [
+                388152,
+                469539
+              ],
+              "atk": 7500,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -124,10 +246,107 @@
           1
         ],
         "2": [
-          2
+          1
         ],
         "3": [
-          4
+          2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 845170,
+            "enemy_hp": [
+              845170,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "タロス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292608,
+                "bar_hps": [
+                  845170
+                ],
+                "atk": 7500,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 388152,
+            "enemy_hp": [
+              388152,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "タロス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292608,
+                "bar_hps": [
+                  388152,
+                  469539
+                ],
+                "atk": 7500,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 183207,
+            "enemy_hp": [
+              183207,
+              166947,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ディオスクロイ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 9503243,
+                "bar_hps": [
+                  183207,
+                  262808
+                ],
+                "atk": 14031,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "タロス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292608,
+                "bar_hps": [
+                  166947,
+                  250420
+                ],
+                "atk": 7500,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -197,22 +416,116 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 313605,
+          "enemy_count": 1,
+          "max_hp": 231795,
           "enemy_hp": [
-            313605,
             231795,
+            0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699906,
+              "bar_hps": [
+                231795,
+                313605
+              ],
+              "atk": 10121,
+              "charge_turn": 4,
+              "can_invul": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          2
+          1
         ],
         "5": [
-          0
+          3
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 231795,
+            "enemy_hp": [
+              231795,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "宮本武蔵",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9699906,
+                "bar_hps": [
+                  231795,
+                  313605
+                ],
+                "atk": 10121,
+                "charge_turn": 4,
+                "can_invul": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 146284,
+            "enemy_hp": [
+              146284,
+              140702,
+              135121
+            ],
+            "enemies": [
+              {
+                "name": "ネメアＡ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  135121
+                ],
+                "atk": 4939,
+                "charge_turn": 5
+              },
+              {
+                "name": "ネメアＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  146284
+                ],
+                "atk": 4939,
+                "charge_turn": 5
+              },
+              {
+                "name": "ネメアＣ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  140702
+                ],
+                "atk": 4939,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -235,11 +548,46 @@
         {
           "stage": 1,
           "enemy_count": 3,
-          "max_hp": 803584,
+          "max_hp": 221535,
           "enemy_hp": [
-            803584,
-            750012,
-            696439
+            221535,
+            124212,
+            98188
+          ],
+          "enemies": [
+            {
+              "name": "対人殲滅装置",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                124212
+              ],
+              "atk": 5539,
+              "charge_turn": 3
+            },
+            {
+              "name": "広域殲滅兵器",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                221535
+              ],
+              "atk": 8877,
+              "charge_turn": 4
+            },
+            {
+              "name": "オリジン・キメラ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                98188
+              ],
+              "atk": 5424,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -253,7 +601,155 @@
           3
         ],
         "5": [
-          3
+          0
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 221535,
+            "enemy_hp": [
+              221535,
+              124212,
+              98188
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  124212
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  221535
+                ],
+                "atk": 8877,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  98188
+                ],
+                "atk": 5424,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 62646,
+            "enemy_hp": [
+              62646,
+              52551,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  52551
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  62646
+                ],
+                "atk": 5868,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 168399,
+            "enemy_hp": [
+              168399,
+              88294,
+              85949
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  85949
+                ],
+                "atk": 5678,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリジン・ヒュドラ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  168399
+                ],
+                "atk": 8735,
+                "charge_turn": 3
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  88294
+                ],
+                "atk": 5816,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
         ]
       }
     },
@@ -274,12 +770,28 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 321433,
+          "enemy_count": 1,
+          "max_hp": 230360,
           "enemy_hp": [
-            321433,
-            270540,
-            230360
+            230360,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "デメテル",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 4816897,
+              "bar_hps": [
+                230360,
+                270540,
+                321433
+              ],
+              "atk": 9000,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
@@ -289,7 +801,109 @@
           5
         ],
         "2": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 5,
+            "max_hp": 95178,
+            "enemy_hp": [
+              95178,
+              92028,
+              88877
+            ],
+            "enemies": [
+              {
+                "name": "オリュンポス兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  82576
+                ],
+                "atk": 5422,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリュンポス兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  88877
+                ],
+                "atk": 5755,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリュンポス兵Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  85727
+                ],
+                "atk": 5589,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリュンポス兵Ｄ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  92028
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリュンポス兵Ｅ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  95178
+                ],
+                "atk": 6089,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 230360,
+            "enemy_hp": [
+              230360,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "デメテル",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 4816897,
+                "bar_hps": [
+                  230360,
+                  270540,
+                  321433
+                ],
+                "atk": 9000,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -459,6 +1073,41 @@
             108592,
             104997
           ],
+          "enemies": [
+            {
+              "name": "オリジン・ラミアＡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                104997
+              ],
+              "atk": 5625,
+              "charge_turn": 5
+            },
+            {
+              "name": "広域殲滅兵器",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                218211
+              ],
+              "atk": 8702,
+              "charge_turn": 4
+            },
+            {
+              "name": "オリジン・ラミアＢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                108592
+              ],
+              "atk": 5788,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -468,6 +1117,105 @@
         ],
         "2": [
           3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 218211,
+            "enemy_hp": [
+              218211,
+              108592,
+              104997
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  104997
+                ],
+                "atk": 5625,
+                "charge_turn": 5
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  218211
+                ],
+                "atk": 8702,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  108592
+                ],
+                "atk": 5788,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 195973,
+            "enemy_hp": [
+              195973,
+              139113,
+              134226
+            ],
+            "enemies": [
+              {
+                "name": "オリュンポス兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  134226
+                ],
+                "atk": 6089,
+                "charge_turn": 4
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  195973
+                ],
+                "atk": 8877,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリュンポス兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  139113
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -488,12 +1236,29 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 4,
-          "max_hp": 236155,
+          "enemy_count": 1,
+          "max_hp": 166382,
           "enemy_hp": [
-            236155,
-            214686,
-            193218
+            166382,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "『愛玩の獣』",
+              "class_id": 14,
+              "attribute": 5,
+              "traits": 7342161,
+              "bar_hps": [
+                166382,
+                193218,
+                214686,
+                236155
+              ],
+              "atk": 7000,
+              "charge_turn": 5,
+              "can_evade": true
+            }
           ],
           "estimated": false
         }
@@ -508,7 +1273,206 @@
           2
         ],
         "3": [
-          4
+          1
+        ]
+      },
+      "enemy_class": 14,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 71003,
+            "enemy_hp": [
+              71003,
+              68651,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  68651
+                ],
+                "atk": 5625,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  71003
+                ],
+                "atk": 5788,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 112253,
+            "enemy_hp": [
+              112253,
+              104404,
+              101173
+            ],
+            "enemies": [
+              {
+                "name": "オリュンポス兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  101173
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  112253
+                ],
+                "atk": 6572,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリュンポス兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  104404
+                ],
+                "atk": 6438,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 72511,
+            "enemy_hp": [
+              72511,
+              70124,
+              67661
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  67661
+                ],
+                "atk": 5788,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  70124
+                ],
+                "atk": 5967,
+                "charge_turn": 5
+              },
+              {
+                "name": "対人殲滅装置",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  72511
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 127418,
+            "enemy_hp": [
+              127418,
+              95113,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  95113
+                ],
+                "atk": 6383,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  127418
+                ],
+                "atk": 6734,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 166382,
+            "enemy_hp": [
+              166382,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "『愛玩の獣』",
+                "class_id": 14,
+                "attribute": 5,
+                "traits": 7342161,
+                "bar_hps": [
+                  166382,
+                  193218,
+                  214686,
+                  236155
+                ],
+                "atk": 7000,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -527,19 +1491,91 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 4,
-          "max_hp": 190890,
+          "enemy_count": 2,
+          "max_hp": 163620,
           "enemy_hp": [
-            190890,
             163620,
-            134975
+            107980,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699906,
+              "bar_hps": [
+                163620,
+                190890
+              ],
+              "atk": 9521,
+              "charge_turn": 4,
+              "can_invul": true
+            },
+            {
+              "name": "シャーロック・ホームズ",
+              "class_id": 8,
+              "attribute": 4,
+              "traits": 546,
+              "bar_hps": [
+                107980,
+                134975
+              ],
+              "atk": 9021,
+              "charge_turn": 4,
+              "can_evade": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          4
+          2
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 163620,
+            "enemy_hp": [
+              163620,
+              107980,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "宮本武蔵",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9699906,
+                "bar_hps": [
+                  163620,
+                  190890
+                ],
+                "atk": 9521,
+                "charge_turn": 4,
+                "can_invul": true
+              },
+              {
+                "name": "シャーロック・ホームズ",
+                "class_id": 8,
+                "attribute": 4,
+                "traits": 546,
+                "bar_hps": [
+                  107980,
+                  134975
+                ],
+                "atk": 9021,
+                "charge_turn": 4,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -559,19 +1595,65 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 0,
-          "max_hp": 0,
+          "enemy_count": 1,
+          "max_hp": 220948,
           "enemy_hp": [
-            0,
+            220948,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "アフロディーテ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 6914049,
+              "bar_hps": [
+                220948,
+                276185,
+                344169
+              ],
+              "atk": 10000,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          0
+          1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 220948,
+            "enemy_hp": [
+              220948,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アフロディーテ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 6914049,
+                "bar_hps": [
+                  220948,
+                  276185,
+                  344169
+                ],
+                "atk": 10000,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -591,19 +1673,243 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 10,
-          "max_hp": 221112,
+          "enemy_count": 9,
+          "max_hp": 189525,
           "enemy_hp": [
-            221112,
             189525,
-            48916
+            48916,
+            44875
+          ],
+          "enemies": [
+            {
+              "name": "オリジン・ラミアＡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                36361
+              ],
+              "atk": 5967,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・キメラＡ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                43527
+              ],
+              "atk": 6249,
+              "charge_turn": 5
+            },
+            {
+              "name": "ディオスクロイ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 9503243,
+              "bar_hps": [
+                189525,
+                221112
+              ],
+              "atk": 13072,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "オリジン・ラミアＢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                37522
+              ],
+              "atk": 6130,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・ラミアＣ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                38683
+              ],
+              "atk": 6293,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・キメラＢ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                44875
+              ],
+              "atk": 6411,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・ラミアＤ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                39844
+              ],
+              "atk": 6456,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・ラミアＥ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                41006
+              ],
+              "atk": 6619,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・キメラＣ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                48916
+              ],
+              "atk": 6896,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          10
+          9
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 189525,
+            "enemy_hp": [
+              189525,
+              48916,
+              44875
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  36361
+                ],
+                "atk": 5967,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・キメラＡ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  43527
+                ],
+                "atk": 6249,
+                "charge_turn": 5
+              },
+              {
+                "name": "ディオスクロイ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 9503243,
+                "bar_hps": [
+                  189525,
+                  221112
+                ],
+                "atk": 13072,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  37522
+                ],
+                "atk": 6130,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＣ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  38683
+                ],
+                "atk": 6293,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・キメラＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  44875
+                ],
+                "atk": 6411,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＤ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  39844
+                ],
+                "atk": 6456,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＥ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  41006
+                ],
+                "atk": 6619,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・キメラＣ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  48916
+                ],
+                "atk": 6896,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -619,16 +1925,110 @@
         3
       ],
       "phases_with_enemies": [],
-      "total_waves": 1,
+      "total_waves": 3,
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 238576,
+          "enemy_count": 2,
+          "max_hp": 86306,
           "enemy_hp": [
-            238576,
-            103588,
-            100908
+            86306,
+            62152,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "対人殲滅装置",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                62152
+              ],
+              "atk": 5954,
+              "charge_turn": 3
+            },
+            {
+              "name": "広域殲滅兵器",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                86306
+              ],
+              "atk": 6218,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 89856,
+          "enemy_hp": [
+            89856,
+            70817,
+            69075
+          ],
+          "enemies": [
+            {
+              "name": "対人殲滅装置Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                69075
+              ],
+              "atk": 6092,
+              "charge_turn": 3
+            },
+            {
+              "name": "オリジン・ヒュドラ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 4327440,
+              "bar_hps": [
+                89856
+              ],
+              "atk": 6324,
+              "charge_turn": 3
+            },
+            {
+              "name": "対人殲滅装置Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                70817
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 164650,
+          "enemy_hp": [
+            164650,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                164650
+              ],
+              "atk": 8839,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -639,12 +2039,230 @@
           3
         ],
         "2": [
-          3
+          0
         ],
         "3": [
           2,
           3,
           1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 61764,
+            "enemy_hp": [
+              61764,
+              54921,
+              53041
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  53041
+                ],
+                "atk": 5462,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  61764
+                ],
+                "atk": 6087,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  54921
+                ],
+                "atk": 5625,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 133259,
+            "enemy_hp": [
+              133259,
+              67527,
+              65155
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  65155
+                ],
+                "atk": 5788,
+                "charge_turn": 5
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  133259
+                ],
+                "atk": 8702,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  67527
+                ],
+                "atk": 5967,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 86306,
+            "enemy_hp": [
+              86306,
+              62152,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  62152
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  86306
+                ],
+                "atk": 6218,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 89856,
+            "enemy_hp": [
+              89856,
+              70817,
+              69075
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  69075
+                ],
+                "atk": 6092,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリジン・ヒュドラ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  89856
+                ],
+                "atk": 6324,
+                "charge_turn": 3
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  70817
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 164650,
+            "enemy_hp": [
+              164650,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黎明の炎腕",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65537,
+                "bar_hps": [
+                  164650
+                ],
+                "atk": 8839,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -712,22 +2330,112 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 429590,
+          "enemy_count": 1,
+          "max_hp": 277970,
           "enemy_hp": [
-            429590,
-            341145,
-            277970
+            277970,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ディオスクロイ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 9503243,
+              "bar_hps": [
+                277970,
+                341145,
+                429590
+              ],
+              "atk": 11072,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          3
+          2
         ],
         "3": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 214795,
+            "enemy_hp": [
+              214795,
+              186275,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ディオスクロイ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 9503243,
+                "bar_hps": [
+                  214795,
+                  277970
+                ],
+                "atk": 11072,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "オリジン・ヒュドラ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  186275
+                ],
+                "atk": 7744,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 277970,
+            "enemy_hp": [
+              277970,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ディオスクロイ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 9503243,
+                "bar_hps": [
+                  277970,
+                  341145,
+                  429590
+                ],
+                "atk": 11072,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -756,6 +2464,41 @@
             60143,
             58152
           ],
+          "enemies": [
+            {
+              "name": "オリジン・ラミアＡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                58152
+              ],
+              "atk": 5625,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・ラミアＢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                60143
+              ],
+              "atk": 5788,
+              "charge_turn": 5
+            },
+            {
+              "name": "オリジン・キメラ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                75322
+              ],
+              "atk": 6087,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -767,12 +2510,47 @@
             63762,
             62152
           ],
+          "enemies": [
+            {
+              "name": "対人殲滅装置Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                62152
+              ],
+              "atk": 5954,
+              "charge_turn": 3
+            },
+            {
+              "name": "広域殲滅兵器",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                148111
+              ],
+              "atk": 9052,
+              "charge_turn": 4
+            },
+            {
+              "name": "対人殲滅装置Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                63762
+              ],
+              "atk": 6092,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          0
+          7
         ],
         "4": [
           3,
@@ -781,6 +2559,289 @@
         "5": [
           3,
           3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 7,
+            "max_hp": 93273,
+            "enemy_hp": [
+              93273,
+              75880,
+              73214
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  48151
+                ],
+                "atk": 5299,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリュンポス兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  73214
+                ],
+                "atk": 6089,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  49921
+                ],
+                "atk": 5462,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＣ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  51690
+                ],
+                "atk": 5625,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリュンポス兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  75880
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリジン・ラミアＤ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  53461
+                ],
+                "atk": 5788,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  93273
+                ],
+                "atk": 6249,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 75322,
+            "enemy_hp": [
+              75322,
+              60143,
+              58152
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  58152
+                ],
+                "atk": 5625,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  60143
+                ],
+                "atk": 5788,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  75322
+                ],
+                "atk": 6087,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 148111,
+            "enemy_hp": [
+              148111,
+              63762,
+              62152
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  62152
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  148111
+                ],
+                "atk": 9052,
+                "charge_turn": 4
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  63762
+                ],
+                "atk": 6092,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 72676,
+            "enemy_hp": [
+              72676,
+              56536,
+              54601
+            ],
+            "enemies": [
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  72676
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  54601
+                ],
+                "atk": 5462,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリジン・ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  56536
+                ],
+                "atk": 5625,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 90387,
+            "enemy_hp": [
+              90387,
+              88526,
+              85416
+            ],
+            "enemies": [
+              {
+                "name": "オリュンポス兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  85416
+                ],
+                "atk": 6089,
+                "charge_turn": 4
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  90387
+                ],
+                "atk": 6087,
+                "charge_turn": 5
+              },
+              {
+                "name": "オリュンポス兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  88526
+                ],
+                "atk": 6272,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -806,6 +2867,30 @@
             33441,
             0
           ],
+          "enemies": [
+            {
+              "name": "対人殲滅装置",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                33441
+              ],
+              "atk": 5539,
+              "charge_turn": 3
+            },
+            {
+              "name": "オリジン・キメラ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                47966
+              ],
+              "atk": 5909,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -816,6 +2901,41 @@
             61012,
             40363,
             39291
+          ],
+          "enemies": [
+            {
+              "name": "対人殲滅装置Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                39291
+              ],
+              "atk": 5678,
+              "charge_turn": 3
+            },
+            {
+              "name": "オリュンポス兵",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                61012
+              ],
+              "atk": 6089,
+              "charge_turn": 4
+            },
+            {
+              "name": "対人殲滅装置Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                40363
+              ],
+              "atk": 5816,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         },
@@ -828,6 +2948,63 @@
             78303,
             51751
           ],
+          "enemies": [
+            {
+              "name": "対人殲滅装置Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                49204
+              ],
+              "atk": 5954,
+              "charge_turn": 3
+            },
+            {
+              "name": "対人殲滅装置Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                50478
+              ],
+              "atk": 6092,
+              "charge_turn": 3
+            },
+            {
+              "name": "広域殲滅兵器",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                113261
+              ],
+              "atk": 9052,
+              "charge_turn": 4
+            },
+            {
+              "name": "対人殲滅装置Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                51751
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            },
+            {
+              "name": "オリュンポス兵",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                78303
+              ],
+              "atk": 6438,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -836,6 +3013,160 @@
           2,
           3,
           5
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 47966,
+            "enemy_hp": [
+              47966,
+              33441,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  33441
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリジン・キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  47966
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 61012,
+            "enemy_hp": [
+              61012,
+              40363,
+              39291
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  39291
+                ],
+                "atk": 5678,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリュンポス兵",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  61012
+                ],
+                "atk": 6089,
+                "charge_turn": 4
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  40363
+                ],
+                "atk": 5816,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 5,
+            "max_hp": 113261,
+            "enemy_hp": [
+              113261,
+              78303,
+              51751
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  49204
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  50478
+                ],
+                "atk": 6092,
+                "charge_turn": 3
+              },
+              {
+                "name": "広域殲滅兵器",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  113261
+                ],
+                "atk": 9052,
+                "charge_turn": 4
+              },
+              {
+                "name": "対人殲滅装置Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  51751
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリュンポス兵",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  78303
+                ],
+                "atk": 6438,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -857,11 +3188,39 @@
         {
           "stage": 1,
           "enemy_count": 2,
-          "max_hp": 355164,
+          "max_hp": 218909,
           "enemy_hp": [
-            355164,
-            216895,
+            218909,
+            164691,
             0
+          ],
+          "enemies": [
+            {
+              "name": "エウロペ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 8454731,
+              "bar_hps": [
+                164691,
+                204444
+              ],
+              "atk": 10500,
+              "charge_turn": 5,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "タロス",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 4292608,
+              "bar_hps": [
+                218909,
+                273637
+              ],
+              "atk": 9000,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -878,7 +3237,252 @@
           3
         ],
         "4": [
-          4
+          2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 355164,
+            "enemy_hp": [
+              355164,
+              216895,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "プロトタイプ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4360208,
+                "bar_hps": [
+                  216895
+                ],
+                "atk": 10000,
+                "charge_turn": 5
+              },
+              {
+                "name": "リンボ",
+                "class_id": 10,
+                "attribute": 2,
+                "traits": 7472128,
+                "bar_hps": [
+                  355164
+                ],
+                "atk": 10000,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 90387,
+            "enemy_hp": [
+              90387,
+              87211,
+              67332
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  62106
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリジン・キメラＡ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  87211
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  63848
+                ],
+                "atk": 5678,
+                "charge_turn": 3
+              },
+              {
+                "name": "対人殲滅装置Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  65590
+                ],
+                "atk": 5816,
+                "charge_turn": 3
+              },
+              {
+                "name": "対人殲滅装置Ｄ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  67332
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリジン・キメラＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  90387
+                ],
+                "atk": 6087,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 51794,
+            "enemy_hp": [
+              51794,
+              50454,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  50454
+                ],
+                "atk": 5816,
+                "charge_turn": 3
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  51794
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 233888,
+            "enemy_hp": [
+              233888,
+              76265,
+              74389
+            ],
+            "enemies": [
+              {
+                "name": "対人殲滅装置Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  74389
+                ],
+                "atk": 6092,
+                "charge_turn": 3
+              },
+              {
+                "name": "対人殲滅装置Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  76265
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "オリジン・ヒュドラ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  233888
+                ],
+                "atk": 9011,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 218909,
+            "enemy_hp": [
+              218909,
+              164691,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "エウロペ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 8454731,
+                "bar_hps": [
+                  164691,
+                  204444
+                ],
+                "atk": 10500,
+                "charge_turn": 5,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "タロス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 4292608,
+                "bar_hps": [
+                  218909,
+                  273637
+                ],
+                "atk": 9000,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -898,22 +3502,168 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 5,
-          "max_hp": 652094,
+          "enemy_count": 3,
+          "max_hp": 543412,
           "enemy_hp": [
-            652094,
-            597753,
-            543412
+            543412,
+            156542,
+            141633
+          ],
+          "enemies": [
+            {
+              "name": "ゼウス・ウーラノス",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 6914049,
+              "bar_hps": [
+                141633
+              ],
+              "atk": 10810,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "ゼウス",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 6914049,
+              "bar_hps": [
+                543412,
+                597753,
+                652094
+              ],
+              "atk": 14000,
+              "charge_turn": 4,
+              "can_evade": true
+            },
+            {
+              "name": "ゼウス・ガイア",
+              "class_id": 8,
+              "attribute": 1,
+              "traits": 6914049,
+              "bar_hps": [
+                156542
+              ],
+              "atk": 10792,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          5
+          3
         ],
         "3": [
-          5
+          3
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 543412,
+            "enemy_hp": [
+              543412,
+              156542,
+              141633
+            ],
+            "enemies": [
+              {
+                "name": "ゼウス・ウーラノス",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 6914049,
+                "bar_hps": [
+                  141633
+                ],
+                "atk": 10810,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "ゼウス",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 6914049,
+                "bar_hps": [
+                  543412,
+                  597753,
+                  652094
+                ],
+                "atk": 14000,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "ゼウス・ガイア",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 6914049,
+                "bar_hps": [
+                  156542
+                ],
+                "atk": 10792,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 184760,
+            "enemy_hp": [
+              184760,
+              62617,
+              56653
+            ],
+            "enemies": [
+              {
+                "name": "ゼウス・ウーラノス",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 6914049,
+                "bar_hps": [
+                  56653
+                ],
+                "atk": 9000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "ゼウス",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 6914049,
+                "bar_hps": [
+                  184760,
+                  195628,
+                  211930
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "ゼウス・ガイア",
+                "class_id": 8,
+                "attribute": 1,
+                "traits": 6914049,
+                "bar_hps": [
+                  62617
+                ],
+                "atk": 8957,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -982,22 +3732,84 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 338100,
+          "enemy_count": 1,
+          "max_hp": 205800,
           "enemy_hp": [
-            338100,
-            271950,
-            205800
+            205800,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "キリシュタリア",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                205800,
+                271950,
+                338100
+              ],
+              "atk": 11300,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          6
+          0
         ],
         "3": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 205800,
+            "enemy_hp": [
+              205800,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キリシュタリア",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  205800,
+                  271950,
+                  338100
+                ],
+                "atk": 11300,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -1111,19 +3923,65 @@
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 293296,
+          "enemy_count": 1,
+          "max_hp": 178528,
           "enemy_hp": [
-            293296,
-            235912,
-            178528
+            178528,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黄金のカイニス",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 10617475,
+              "bar_hps": [
+                178528,
+                235912,
+                293296
+              ],
+              "atk": 12000,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "2": [
-          3
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 178528,
+            "enemy_hp": [
+              178528,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黄金のカイニス",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 10617475,
+                "bar_hps": [
+                  178528,
+                  235912,
+                  293296
+                ],
+                "atk": 12000,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },

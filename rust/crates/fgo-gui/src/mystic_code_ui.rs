@@ -10,8 +10,8 @@ use fgo_device::AdbDevice;
 use fgo_scene::{RosterCache, scan_owned_mystic_codes};
 
 use crate::theme::{
-    ACCENT_CYAN, ACCENT_GOLD, ACCENT_GREEN, ACCENT_RED, BG_ELEVATED, BORDER_SUBTLE, TEXT_MUTED,
-    TEXT_PRIMARY, TEXT_SECONDARY, alpha,
+    ACCENT_AMBER, ACCENT_CYAN, ACCENT_GREEN, ACCENT_RED, AMBER_BG, BG_ELEVATED, BG_SURFACE,
+    BLUE_BG, BORDER_SUBTLE, INK_OUTLINE, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY,
 };
 use crate::widgets::{card_frame, pill_badge};
 
@@ -127,7 +127,10 @@ impl MysticCodeUiState {
         let owned = self.roster.owned_mystic_codes(account);
         let equipped_id = self.roster.equipped_mystic_code(account).map(|(id, _)| id);
 
+        let card_inner_w = (ui.available_width() - 24.0).max(180.0);
         card_frame().show(ui, |ui| {
+            ui.set_width(card_inner_w);
+            ui.set_max_width(card_inner_w);
             ui.horizontal(|ui| {
                 ui.label(
                     RichText::new("御主魔术礼装")
@@ -146,7 +149,7 @@ impl MysticCodeUiState {
                     if owned.is_empty() {
                         BG_ELEVATED
                     } else {
-                        alpha(ACCENT_CYAN, 24)
+                        BLUE_BG
                     },
                     if owned.is_empty() {
                         TEXT_MUTED
@@ -163,12 +166,12 @@ impl MysticCodeUiState {
                             .strong()
                             .color(if busy { TEXT_MUTED } else { ACCENT_CYAN }),
                     )
-                    .fill(BG_ELEVATED)
+                    .fill(BG_SURFACE)
                     .stroke(Stroke::new(
-                        1.0_f32,
-                        if busy { BORDER_SUBTLE } else { ACCENT_CYAN },
+                        1.4_f32,
+                        if busy { BORDER_SUBTLE } else { INK_OUTLINE },
                     ))
-                    .corner_radius(CornerRadius::same(5));
+                    .corner_radius(CornerRadius::same(6));
                     if ui.add_enabled(!busy, btn).clicked() {
                         scan_clicked = true;
                     }
@@ -198,7 +201,7 @@ impl MysticCodeUiState {
                             format!("{short} Lv.{}", mc.level)
                         };
                         let (bg, fg) = if is_eq {
-                            (alpha(ACCENT_GOLD, 28), ACCENT_GOLD)
+                            (AMBER_BG, ACCENT_AMBER)
                         } else {
                             (BG_ELEVATED, TEXT_SECONDARY)
                         };

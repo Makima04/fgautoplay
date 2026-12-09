@@ -1,74 +1,68 @@
-# fgo_autoplay
+# FGA (`fgo_autoplay`)
 
-当前版本：**v0.1.1**
+面向 **macOS + BlueStacks Air** 的国服 FGO 纯 Rust 原生自动化桌面工作台（`eframe` / `egui`），内置 Scrcpy VideoToolbox 高速画面流、macOS Vision 单遍 OCR 界面识别、物理优先前瞻战斗引擎、手打录制复盘与从者自动养成。
 
-`redesign` 是本仓库的当前分支：Device / Detect / SceneLoop 三层已落地，主线走路 + FGO-py 战斗内核可跑，单测在 `tests/`。
+## 目录结构
 
-旧实现在 `main`（`1ada7bc`），只作对照保留。
+```text
+fgo_autoplay/
+├── rust/                  # Rust Workspace 主工程（核心代码）
+│   └── crates/
+│       ├── fgo-device/    # ADB 与 Scrcpy (1080p VideoToolbox -> 1280×720 逻辑坐标)
+│       ├── fgo-detect/    # 纯图形/像素检测（ATTACK、5 指令卡色条、Break 血条、敌方充能、Buff 图标）
+│       ├── fgo-battle/    # 447 名国服从者技能库、离线物理模拟器 (sim_env)、前瞻搜索 (lookahead)
+│       ├── fgo-scene/     # 显式 FSM、Vision OCR 界面分类、主线/迦勒底之门清本、自动养成、手打录制复盘
+│       └── fgo-gui/       # 原生桌面端（FGA · 愚人节四格漫画风）
+├── assets/cn/             # 国服视觉模板（指令卡、职阶、礼装、从者头像等）
+├── data/                  # 离线数据与官方图标（quests、atlas、enhance_materials_cn.json、ui_icons/）
+├── config/                # 本地账号运行配置（ui_settings / support / roster / story_progress / auto_raise 等）
+├── tools/                 # macOS .app 打包脚本与 Atlas Academy 数据同步脚本
+├── docs/                  # 架构设计文档 (docs/design/) 与变更 Spec 归档 (docs/specs/)
+├── artifacts/             # 回归测试真机帧 (raw/)、手打录制样本 (recordings/) 与报告 (reports/)
+├── logs/                  # 运行时日志 (latest.log) 与未知界面快照 (last_unknown.png)
+└── dist/                  # 打包产物 (FGA.app)
+```
 
-## 方案
+## 快速开始
 
-- [主线自动 + FGO-py 战斗内核](docs/design/story-and-battle.md)
-- [纯 Rust + egui 原生桌面架构（含 scrcpy 高速流与助战闭环校验）](docs/design/rust-egui-architecture.md)
+### 环境要求
+- macOS 13+（依赖 Apple Vision 框架进行本地中文 OCR）
+- Rust Toolchain（`rustup` / `cargo`）
+- BlueStacks Air（16:9 分辨率如 1920×1080，默认 ADB 端口 `127.0.0.1:5555`，逻辑坐标统一映射为 `1280×720`）
+- 可选高速视频流：`brew install scrcpy ffmpeg`
 
-## Rust 原生桌面端（推荐）
-
-在 `rust/` 目录下构建和运行：
+### 构建、测试与运行
 
 ```bash
 cd rust
-cargo test
+
+# 运行全量单测与真机帧回归测试
+cargo test --workspace
+
+# 启动桌面端
 cargo run --release -p fgo-gui
 ```
 
-- **高速视频流（可选）**：勾选 scrcpy 高速流需本机安装 `brew install scrcpy ffmpeg`；兼容 scrcpy v2/v3/v5+（使用 `repeat-previous-frame-after:long=100000` 强制静态画面出帧），启动失败会自动输出服务端 `stderr` 并回退至 ADB 模式。
-- **助战职阶选择**：点击配置职阶后会检测菱形下缘的青蓝色高亮边框，若过渡动画吞掉点击会自动补点（最多 3 次），避免停留在游戏默认高亮的职阶。
-
-## Device
-
-逻辑坐标固定 **1280×720**。模拟器保持 16:9（例如 1920×1080），不要改 `wm size`。
+### 打包为 macOS 应用（`dist/FGA.app`）
 
 ```bash
-source .venv/bin/activate
-pip install -r requirements.txt
-
-python -m fgo device list
-python -m fgo device info
-python -m fgo device screenshot
-python -m fgo device keys
-python -m fgo device press ATTACK
+./tools/build_macos_app.sh
 ```
 
-多开时加 `--serial 127.0.0.1:16384`。验收：截图是 1280×720；`press ATTACK` 点到攻击钮。
+生成的 `dist/FGA.app` 内置启动器会自动定位项目根目录，可直接双击或拖入 `/Applications` 运行。
 
-## Detect
+## 数据同步工具（`tools/`）
 
-国服 CN 模板在 `fgo/assets/cn/`。对一张 1280×720 图跑 20 个探针（含 `chapter_next` / `next_node` 两个定位器），按界面表优先级给出 `screen`。
+仅在国服实装新从者、新主线/强化本或新礼装时按需运行（依赖 Python 3，缓存保存在 `tools/.cache/`）：
 
-```bash
-python -m fgo detect
-python -m fgo detect artifacts/raw/03_map.png
-```
+- `tools/gen_servant_db.py`：同步国服从者与技能数据
+- `tools/gen_ce_db.py` / `tools/gen_mystic_code_db.py` / `tools/gen_enhance_db.py`：同步礼装、魔术礼装与强化素材表
+- `tools/sync_quest_waves.py` / `tools/sync_ui_icons.py` / `tools/sync_buff_icons.py`：同步关卡配置与官方图标
 
-验收：地图图应报 `STORY_MAP`，技能阶段报 `BATTLE_SKILL`。断线模板故意空着，`NETWORK` 恒为未命中。
+## 文档导航
 
-### 模板可信度
-
-`tools/audit_templates.py` 把每个探针跑过 `artifacts/raw/` 的 14 张真机帧，输出最佳正样本、最差负样本和边距：
-
-```bash
-python tools/audit_templates.py --md artifacts/reports/audit.md
-```
-
-`fgo/detect/probes.py` 的 `UNVALIDATED` 列出**从未在真机帧上命中过**的探针（`network` 无模板；`arts` / `quick` / `buster` / `defeated` 从未命中；`confirm_exit` / `confirm_close` 在自己的弹窗帧上失配）。它们留在探针表里等真机帧，但没有任何界面单独依赖它们；`tests/test_template_audit.py` 会在声明与实测不符时失败。
-
-## SceneLoop
-
-每 0.45s 截一帧。会点 **跳过**、确认窗的 **是**、主线「下一个」和关卡条；助战按配置职阶 + 脸 + 等级/技能筛选，编队先 SIFT 认出 6 槽队列再点 **开始任务**（不改编队）；战斗放技能后点 **ATTACK**、指令卡只在该队列里认立绘并点 3 张、结算连点；地图找不到节点时拖图，四次仍没有则 `map_lost` 停。助战刷完仍没有则按配置兜底：`support.json` 的 `fallback` 默认 `first`（点第一行），设 `stop` 才报 `support_lost` 停。不点苹果，不断线重连。认不出的界面（`UNKNOWN`）先等 4 帧，之后每 4 帧只试一次**关闭类**按钮，绝不点「是」；20 帧还认不出就截图停机。`--dry` / `--replay` 完全不点、不滑。
-
-```bash
-python -m fgo scene
-python -m fgo scene --dry --ticks 20
-python -m fgo scene --replay artifacts/raw
-```
-
+- [文档总览](docs/README.md)
+- [AI 协作与工程规范](AGENTS.md)
+- [Rust + egui 桌面架构](docs/design/rust-egui-architecture.md)
+- [GUI 设计规范（Riyo Manga Edition）](docs/design/gui-design-system.md)
+- [物理优先与自学习战斗策略](docs/design/self-learning-battle-policy.md)

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 /// Never coerced to 0 (dead) or 2 (Buster).
 pub const UNKNOWN: i32 = -1;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SkillKind {
     Servant,
@@ -15,7 +15,7 @@ pub enum SkillKind {
     Enemy,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct SkillAction {
     pub kind: SkillKind,
     pub servant: usize,
@@ -47,48 +47,78 @@ impl SkillAction {
             enemy: None,
         }
     }
+
+    /// Order Change (战斗服换人): swaps frontline `front_idx` (`0..3`) with backline `back_idx` (`0..3`).
+    pub fn order_change(skill: usize, front_idx: usize, back_idx: usize) -> Self {
+        Self {
+            kind: SkillKind::OrderChange,
+            servant: 0,
+            skill,
+            target: 0,
+            swap: Some((front_idx, back_idx)),
+            enemy: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CePassiveEffect {
     /// Noble Phantasm damage up % (e.g. Black Grail: 60 non-MLB / 80 MLB; Heaven's Feel: 40 / 50).
+    #[serde(default)]
     pub np_dmg_up: i32,
     /// [Arts, Quick, Buster] card performance up %.
+    #[serde(default)]
     pub card_up: [i32; 3],
     /// Critical damage up %.
+    #[serde(default)]
     pub crit_up: i32,
     /// ATK up % (e.g. Golden Sumo: 10 / 15).
+    #[serde(default)]
     pub atk_up: i32,
+    /// Initial NP gauge % at battle start (e.g. Kaleidoscope: 80 / 100; Golden Sumo: 30 / 50).
+    #[serde(default)]
+    pub start_np: i32,
+    /// NP gain up % (e.g. Miyu CE: 25 / 30).
+    #[serde(default)]
+    pub np_gain_up: i32,
+    /// Passive crit stars gained per turn (e.g. Fragment of 2030: 8 / 10).
+    #[serde(default)]
+    pub star_per_turn: i32,
+    /// Passive NP gained per turn (e.g. Prisma Cosmos: 8 / 10).
+    #[serde(default)]
+    pub np_per_turn: i32,
+    /// Passive Pierce Invincibility (e.g. Origin Bullet, Sweet Crystal).
+    #[serde(default)]
+    pub pierce_invul: bool,
+    /// Passive Sure Hit (bypasses Evade).
+    #[serde(default)]
+    pub sure_hit: bool,
+    /// Passive Guts revival HP (e.g. Castle of the Snow: 500).
+    #[serde(default)]
+    pub guts_hp: i32,
+    /// Passive Target Focus / Taunt turns on entry (e.g. GUDAGUDA Poster Girl: 3).
+    #[serde(default)]
+    pub taunt_turns: u8,
+    /// Passive trait powermod mask (`TRAIT_*`, `0` = none, `u64::MAX` = universal).
+    #[serde(default)]
+    pub powermod_trait: u64,
+    /// Passive trait powermod % (e.g. Victorious Eye +30% vs Riding, Art of Death +30% vs Humanoid).
+    #[serde(default)]
+    pub powermod_pct: i32,
+    /// Battle-start Overcharge stage up (e.g. Demonic Bodhisattva: +2 OC on first NP).
+    #[serde(default)]
+    pub oc_up: u8,
+    /// Party NP charge triggered when the holder dies (`deadFunction`, e.g. Battle of Camlann +10%/+15%, Merciless One +15%/+20%).
+    #[serde(default)]
+    pub on_death_party_np: i32,
+    /// True if this CE has an event-only `upDamage` (+100%/+200%) bonus in Atlas.
+    #[serde(default)]
+    pub event_bonus: bool,
 }
 
-/// Lookup combat passive multipliers for common high-impact FGO Craft Essences by CN/EN name.
+/// Lookup combat passive multipliers for any CN Craft Essence from the auto-generated Atlas DB.
 pub fn ce_passive_by_name(name: &str, mlb: bool) -> Option<CePassiveEffect> {
-    let n = name.trim().to_ascii_lowercase();
-    if n.is_empty() {
-        return None;
-    }
-    let pick = |base: i32, max: i32| if mlb { max } else { base };
-    if n.contains("黑之圣杯") || n.contains("黑杯") || n.contains("black grail") {
-        Some(CePassiveEffect { np_dmg_up: pick(60, 80), ..Default::default() })
-    } else if n.contains("天之杯") || n.contains("heaven") || n.contains("逆堕") {
-        Some(CePassiveEffect { np_dmg_up: pick(40, 50), ..Default::default() })
-    } else if n.contains("黄金相扑") || n.contains("相扑") || n.contains("sumo") {
-        Some(CePassiveEffect { atk_up: pick(10, 15), ..Default::default() })
-    } else if n.contains("圣夜的晚餐") || n.contains("醉贞") {
-        Some(CePassiveEffect { np_dmg_up: pick(10, 15), crit_up: pick(10, 15), ..Default::default() })
-    } else if n.contains("海洋飞行员") || n.contains("空之轨迹") || n.contains("笑脸印记") || n.contains("涂鸦") {
-        Some(CePassiveEffect { card_up: [pick(8, 10), 0, 0], np_dmg_up: pick(8, 10), ..Default::default() })
-    } else if n.contains("元素转换") || n.contains("formal craft") {
-        Some(CePassiveEffect { card_up: [pick(25, 30), 0, 0], ..Default::default() })
-    } else if n.contains("限制") || n.contains("零毁") {
-        Some(CePassiveEffect { card_up: [0, 0, pick(25, 30)], ..Default::default() })
-    } else if n.contains("虚数环") {
-        Some(CePassiveEffect { card_up: [0, pick(25, 30), 0], ..Default::default() })
-    } else if n.contains("万华镜") || n.contains("宝石翁") || n.contains("kaleidoscope") {
-        Some(CePassiveEffect::default())
-    } else {
-        None
-    }
+    crate::ce_data::lookup_ce_passive(name, mlb)
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -119,6 +149,15 @@ pub struct TurnPlanSummary {
     pub expected_effective_damage: i32,
     #[serde(default)]
     pub wave_cleared: bool,
+    /// `BattleSimEnv` 1.00x expected raw damage (including overkill) for calibration alignment.
+    #[serde(default)]
+    pub sim_expected_raw_dmg: i32,
+    /// `BattleSimEnv` 1.00x expected effective HP delta for calibration alignment.
+    #[serde(default)]
+    pub sim_expected_eff_dmg: i32,
+    /// `BattleSimEnv` expected post-NP refund per slot (`0` if slot did not fire NP).
+    #[serde(default)]
+    pub sim_expected_np_refund: [i32; 3],
 }
 
 pub trait BattleVision {
@@ -128,16 +167,54 @@ pub trait BattleVision {
     fn get_field_servant_runtime(&self, _pos: usize) -> ServantRuntimeStats {
         ServantRuntimeStats::default()
     }
+    /// Number of backline reserve servants (default `0` for backward compatibility).
+    fn get_backline_len(&self) -> usize { 0 }
+    /// Backline reserve servant ID at `idx` (`0..3`), `0` if empty/unknown.
+    fn get_backline_servant(&self, _idx: usize) -> i32 { 0 }
+    /// Backline reserve servant NP (`0..=300`) at `idx`.
+    fn get_backline_servant_np(&self, _idx: usize) -> i32 { 0 }
+    /// Backline reserve servant HP at `idx` (`UNKNOWN` = default).
+    fn get_backline_servant_hp(&self, _idx: usize) -> i32 { UNKNOWN }
+    /// Backline reserve servant runtime stats at `idx`.
+    fn get_backline_servant_runtime(&self, _idx: usize) -> ServantRuntimeStats {
+        ServantRuntimeStats::default()
+    }
     fn get_enemy_hp(&self, _pos: usize) -> i32 { UNKNOWN }
     fn get_enemy_np(&self, _pos: usize) -> (i32, i32) { (0, 0) }
     /// Remaining Break Bars (0 for normal enemies, 1..=3 for multi-bar Bosses).
     fn get_enemy_break_bars(&self, _pos: usize) -> u8 { 0 }
+    /// Objective subsequent Break Bar HPs (after the current bar), when known from Atlas quest DB.
+    fn get_enemy_bar_hps(&self, _pos: usize) -> Vec<i32> { Vec::new() }
+    /// Objective enemy attribute (`ATTR_SKY..ATTR_BEAST`, `0` = Unknown).
+    fn get_enemy_attribute(&self, _pos: usize) -> u8 { 0 }
+    /// Objective enemy trait bitmask (`TRAIT_*` flags in `skill_effects`).
+    fn get_enemy_traits(&self, _pos: usize) -> u64 { 0 }
+    /// Observed active Invincible turns on enemy `pos` (`> 0` blocks attacks without Pierce Invul).
+    fn get_enemy_invul_turns(&self, _pos: usize) -> u8 { 0 }
+    /// Observed active Evade turns on enemy `pos` (`> 0` blocks attacks without Sure Hit / Pierce Invul).
+    fn get_enemy_evade_turns(&self, _pos: usize) -> u8 { 0 }
+    /// Observed active Defense Up % on enemy `pos` (e.g. `20..50` when Def Up icon visible).
+    fn get_enemy_def_up_pct(&self, _pos: usize) -> i32 { 0 }
+    /// Observed active Guts revival HP on enemy `pos` (`0` = none).
+    fn get_enemy_guts(&self, _pos: usize) -> i32 { 0 }
+    /// Visually observed defense icons on ally `pos`: `(solemn_def, invul, evade)`.
+    fn get_ally_observed_defense(&self, _pos: usize) -> (bool, bool, bool) { (false, false, false) }
+    /// Visually observed Pierce Invincibility status on ally `pos`.
+    fn get_ally_pierce_invul(&self, _pos: usize) -> bool { false }
+    /// Visually observed Sure Hit status on ally `pos`.
+    fn get_ally_sure_hit(&self, _pos: usize) -> bool { false }
     fn get_field_servant_np(&self, _pos: usize) -> i32 { UNKNOWN }
     fn get_field_servant_hp(&self, _pos: usize) -> i32 { UNKNOWN }
     fn is_skill_ready(&self, _servant: usize, _skill: usize) -> bool { false }
     fn is_hougu_ready(&self) -> [bool; 3] { [false; 3] }
     /// Ally NP-seal flags (`宝具封印` / `无法行动`) for the current turn, known before card taps.
     fn is_hougu_sealed(&self) -> [bool; 3] { [false; 3] }
+    /// Active enemy Noble Phantasm damage resistance `(resist_pct 0..=100, remaining_turns)`
+    /// from objective quest/boss buffs (e.g. Goetia's Nega-Summon: `(100, 3)`).
+    fn get_enemy_np_resist(&self) -> (u8, u8) { (0, 0) }
+    /// True when an enemy will unleash a lethal AoE Pierce-Invincibility Noble Phantasm at the
+    /// end of this turn (e.g. Goetia Turn 1 Reloading Humanity -> Ars Almadel Salomonis).
+    fn has_enemy_pierce_nuke_this_turn(&self) -> bool { false }
     fn get_card_color(&self) -> [i32; 5] { [UNKNOWN; 5] }
     /// Servant slot owner (0..=2) for each of the 5 command cards (used for Brave Chain & corpse-locking).
     fn get_card_groups(&self) -> [usize; 5] { [0, 1, 2, 0, 1] }

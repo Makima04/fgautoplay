@@ -8,11 +8,95 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+fn default_solo_support_slot() -> usize {
+    3
+}
+
+fn default_solo_support_class() -> String {
+    "berserker".to_string()
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// Data-driven per-quest special battle preparation tactic loaded from `data/quests/main/*.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum QuestTactic {
+    /// Solo anchor carry tactic (e.g., 1.5M HP Beast I Goetia):
+    /// Place fodder in slots 0..2, place a borrowed solo carry (e.g. Snow Castle Heracles) in
+    /// `support_slot` (default 3 = 第四), and optionally switch to a dedicated `party_preset`.
+    SoloAnchor {
+        #[serde(default = "default_solo_support_slot")]
+        support_slot: usize,
+        #[serde(default = "default_solo_support_class")]
+        support_class: String,
+        #[serde(default)]
+        prefer_servants: Vec<String>,
+        #[serde(default)]
+        party_preset: Option<u8>,
+        #[serde(default = "default_true")]
+        clear_backline: bool,
+    },
+}
+
+/// Objective per-enemy World Model metadata synced from Atlas Academy quest stages.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EnemyIntel {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub class_id: u8,
+    /// FGO attribute (`ATTR_SKY..ATTR_BEAST`, `0` = Unknown).
+    #[serde(default)]
+    pub attribute: u8,
+    /// Objective trait bitmask (`TRAIT_*` flags in `fgo_battle`).
+    #[serde(default)]
+    pub traits: u64,
+    /// Exact HP of each Break Bar in sequence (`[bar1_hp, bar2_hp, bar3_hp]`).
+    #[serde(default)]
+    pub bar_hps: Vec<i32>,
+    #[serde(default)]
+    pub atk: i32,
+    #[serde(default)]
+    pub charge_turn: i32,
+    #[serde(default)]
+    pub can_invul: bool,
+    #[serde(default)]
+    pub can_evade: bool,
+    #[serde(default)]
+    pub can_charge_np: bool,
+    #[serde(default)]
+    pub can_clear_buffs: bool,
+}
+
+impl EnemyIntel {
+    /// Total Break Bars beyond Bar 1 (`bar_hps.len() - 1`).
+    pub fn initial_break_bars(&self) -> u8 {
+        self.bar_hps.len().saturating_sub(1) as u8
+    }
+
+    /// Return the subsequent Break Bar HPs remaining AFTER the current bar when
+    /// `observed_break_bars` gems are still visible on screen.
+    pub fn remaining_bar_hps(&self, observed_break_bars: u8) -> Vec<i32> {
+        let want = observed_break_bars as usize;
+        if want == 0 || self.bar_hps.len() <= 1 {
+            return Vec::new();
+        }
+        let n = self.bar_hps.len();
+        let start = n.saturating_sub(want);
+        self.bar_hps[start..].to_vec()
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WaveIntel {
     pub enemy_count: u8,
     pub max_hp: i32,
     pub enemy_hp: [i32; 3],
+    #[serde(default)]
+    pub enemies: Vec<EnemyIntel>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -20,15 +104,32 @@ pub struct QuestRecord {
     pub name: String,
     pub total_waves: i32,
     pub waves: BTreeMap<i32, WaveIntel>,
+    /// Per-phase structured waves (`phase -> stages`) from Atlas Academy so multi-phase
+    /// boss fights (e.g. LB1 Ivan Phase 1 vs Phase 2) resolve exact Break Bar HPs.
+    #[serde(default)]
+    pub phase_waves: BTreeMap<u8, Vec<WaveIntel>>,
     #[serde(default)]
     pub estimated: bool,
     /// True when the quest has an anti-Good immunity gimmick (e.g. Babylonia Quetzalcoatl),
     /// learned automatically after 2 consecutive zero-damage turns with an all-Good frontline.
     #[serde(default)]
     pub avoid_good: bool,
-    /// Dominant enemy class ID (`1..=14`) observed in battle, used for class-advantage support selection.
+    /// Dominant enemy class ID (`1..=15, 20..=23`) loaded from quest DB or observed in battle.
     #[serde(default)]
     pub enemy_class: Option<u8>,
+    /// Objective Boss NP damage resistance percentage (`0..=100`, e.g. Goetia Nega-Summon `100`).
+    #[serde(default)]
+    pub enemy_np_resist_pct: u8,
+    /// Duration in turns for `enemy_np_resist_pct` from Turn 1 (e.g. Goetia Nega-Summon `3`).
+    #[serde(default)]
+    pub enemy_np_resist_turns: u8,
+    /// True when the Boss fires an objective Turn-1 Pierce-Invincibility AoE nuke
+    /// (e.g. Goetia's Turn-1 Ars Almadel Salomonis), counterable by Solemn Defense (`对肃正防御`).
+    #[serde(default)]
+    pub enemy_t1_pierce_nuke: bool,
+    /// Optional data-driven special preparation tactic (e.g. `SoloAnchor`) for boss quests.
+    #[serde(default)]
+    pub tactic: Option<QuestTactic>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -56,7 +157,21 @@ struct StaticQuestEntry {
     #[serde(default)]
     waves: Vec<StaticWaveEntry>,
     #[serde(default)]
+    phase_waves: BTreeMap<String, Vec<StaticWaveEntry>>,
+    #[serde(default)]
     estimated: bool,
+    #[serde(default)]
+    enemy_class: Option<u8>,
+    #[serde(default)]
+    avoid_good: bool,
+    #[serde(default)]
+    enemy_np_resist_pct: u8,
+    #[serde(default)]
+    enemy_np_resist_turns: u8,
+    #[serde(default)]
+    enemy_t1_pierce_nuke: bool,
+    #[serde(default)]
+    tactic: Option<QuestTactic>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -66,6 +181,8 @@ struct StaticWaveEntry {
     max_hp: i32,
     #[serde(default)]
     enemy_hp: [i32; 3],
+    #[serde(default)]
+    enemies: Vec<EnemyIntel>,
     #[serde(default)]
     estimated: bool,
 }
@@ -95,13 +212,18 @@ pub fn is_cacheable_quest_key(key: &str) -> bool {
 }
 
 impl QuestIntelBank {
-    pub fn load(path: &Path) -> Self {
+    pub fn load_runtime_file(&mut self, path: &Path) {
         let Ok(text) = fs::read_to_string(path) else {
-            return Self::default();
+            return;
         };
-        let mut bank: Self = serde_json::from_str(&text).unwrap_or_default();
-        // Self-heal legacy polluted entries (e.g. "default", "上次执行", "→", "尼") on load.
-        bank.quests.retain(|k, _| is_cacheable_quest_key(k));
+        let mut loaded: Self = serde_json::from_str(&text).unwrap_or_default();
+        loaded.quests.retain(|k, _| is_cacheable_quest_key(k));
+        self.quests = loaded.quests;
+    }
+
+    pub fn load(path: &Path) -> Self {
+        let mut bank = Self::default();
+        bank.load_runtime_file(path);
         bank
     }
 
@@ -126,10 +248,10 @@ impl QuestIntelBank {
                 continue;
             };
             for q in chapter.quests {
-                if q.waves.is_empty() {
+                if q.waves.is_empty() && q.enemy_class.is_none() && q.tactic.is_none() {
                     continue;
                 }
-                let all_estimated = q.estimated || q.waves.iter().all(|w| w.estimated);
+                let all_estimated = q.estimated || (!q.waves.is_empty() && q.waves.iter().all(|w| w.estimated));
                 let mut waves = BTreeMap::new();
                 for w in q.waves {
                     waves.insert(
@@ -138,16 +260,39 @@ impl QuestIntelBank {
                             enemy_count: w.enemy_count,
                             max_hp: w.max_hp,
                             enemy_hp: w.enemy_hp,
+                            enemies: w.enemies,
                         },
                     );
+                }
+                let mut phase_waves = BTreeMap::new();
+                for (ph_str, p_list) in q.phase_waves {
+                    if let Ok(ph_num) = ph_str.parse::<u8>() {
+                        let converted: Vec<WaveIntel> = p_list
+                            .into_iter()
+                            .map(|w| WaveIntel {
+                                enemy_count: w.enemy_count,
+                                max_hp: w.max_hp,
+                                enemy_hp: w.enemy_hp,
+                                enemies: w.enemies,
+                            })
+                            .collect();
+                        if !converted.is_empty() {
+                            phase_waves.insert(ph_num, converted);
+                        }
+                    }
                 }
                 let rec = QuestRecord {
                     name: q.name.clone(),
                     total_waves: q.total_waves.max(waves.len() as i32),
                     waves,
+                    phase_waves,
                     estimated: all_estimated,
-                    avoid_good: is_known_anti_good_quest(&q.name),
-                    enemy_class: known_quest_enemy_class(&q.name),
+                    avoid_good: q.avoid_good || is_known_anti_good_quest(&q.name),
+                    enemy_class: q.enemy_class.or_else(|| known_quest_enemy_class(&q.name)),
+                    enemy_np_resist_pct: q.enemy_np_resist_pct,
+                    enemy_np_resist_turns: q.enemy_np_resist_turns,
+                    enemy_t1_pierce_nuke: q.enemy_t1_pierce_nuke,
+                    tactic: q.tactic,
                 };
                 for key_raw in [&q.name, &q.spot_name] {
                     let norm = normalize_quest_key(key_raw);
@@ -155,11 +300,30 @@ impl QuestIntelBank {
                         self.static_quests
                             .entry(norm)
                             .and_modify(|existing| {
-                                // Keep the phase with the highest boss HP when multiple phases share a name.
+                                // Keep the phase with the highest boss HP when multiple phases share a name,
+                                // while preserving any curated tactic/enemy_class/np_resist/t1_pierce_nuke.
                                 let new_max = rec.waves.values().map(|w| w.max_hp).max().unwrap_or(0);
                                 let old_max = existing.waves.values().map(|w| w.max_hp).max().unwrap_or(0);
-                                if new_max > old_max {
+                                if new_max > old_max || (existing.tactic.is_none() && rec.tactic.is_some()) {
+                                    let fallback_tactic = existing.tactic.clone();
+                                    let fallback_cls = existing.enemy_class;
+                                    let fallback_res =
+                                        (existing.enemy_np_resist_pct, existing.enemy_np_resist_turns);
+                                    let fallback_nuke = existing.enemy_t1_pierce_nuke;
                                     *existing = rec.clone();
+                                    if existing.tactic.is_none() {
+                                        existing.tactic = fallback_tactic;
+                                    }
+                                    if existing.enemy_class.is_none() {
+                                        existing.enemy_class = fallback_cls;
+                                    }
+                                    if existing.enemy_np_resist_turns == 0 && fallback_res.1 > 0 {
+                                        existing.enemy_np_resist_pct = fallback_res.0;
+                                        existing.enemy_np_resist_turns = fallback_res.1;
+                                    }
+                                    if !existing.enemy_t1_pierce_nuke && fallback_nuke {
+                                        existing.enemy_t1_pierce_nuke = true;
+                                    }
                                 }
                             })
                             .or_insert_with(|| rec.clone());
@@ -207,10 +371,7 @@ impl QuestIntelBank {
         let record = self.quests.entry(key.clone()).or_insert_with(|| QuestRecord {
             name: key,
             total_waves: total_waves.max(stage),
-            waves: BTreeMap::new(),
-            estimated: false,
-            avoid_good: false,
-            enemy_class: None,
+            ..Default::default()
         });
         // If total wave count changed (e.g. a different phase of the same section), reset stale waves
         // instead of merging incompatible battles together.
@@ -226,6 +387,7 @@ impl QuestIntelBank {
             enemy_count: count,
             max_hp,
             enemy_hp,
+            enemies: Vec::new(),
         });
         if max_hp > entry.max_hp || count > entry.enemy_count {
             entry.max_hp = entry.max_hp.max(max_hp);
@@ -238,6 +400,24 @@ impl QuestIntelBank {
         }
     }
 
+    fn find_static_record(&self, quest_key: &str) -> Option<&QuestRecord> {
+        if !is_cacheable_quest_key(quest_key) {
+            return None;
+        }
+        let norm = normalize_quest_key(quest_key.trim());
+        if norm.chars().count() < 2 {
+            return None;
+        }
+        if let Some(rec) = self.static_quests.get(&norm) {
+            return Some(rec);
+        }
+        self.static_quests
+            .iter()
+            .filter(|(k, _)| k.contains(&norm) || norm.contains(k.as_str()))
+            .min_by_key(|(k, _)| k.len().abs_diff(norm.len()))
+            .map(|(_, rec)| rec)
+    }
+
     fn find_record(&self, quest_key: &str) -> Option<&QuestRecord> {
         if !is_cacheable_quest_key(quest_key) {
             return None;
@@ -246,19 +426,7 @@ impl QuestIntelBank {
         if let Some(rec) = self.quests.get(key) {
             return Some(rec);
         }
-        let norm = normalize_quest_key(key);
-        if norm.chars().count() < 2 {
-            return None;
-        }
-        if let Some(rec) = self.static_quests.get(&norm) {
-            return Some(rec);
-        }
-        // Fuzzy substring fallback for OCR quest titles (e.g. "第1节 燃烧的街区").
-        self.static_quests
-            .iter()
-            .filter(|(k, _)| k.contains(&norm) || norm.contains(k.as_str()))
-            .min_by_key(|(k, _)| k.len().abs_diff(norm.len()))
-            .map(|(_, rec)| rec)
+        self.find_static_record(quest_key)
     }
 
     /// Sanity gate: confirm a cached/static `QuestRecord` actually matches the live battle's
@@ -387,13 +555,42 @@ impl QuestIntelBank {
             return true;
         }
         self.find_record(quest_key).is_some_and(|r| r.avoid_good)
+            || self.find_static_record(quest_key).is_some_and(|r| r.avoid_good)
     }
 
-    /// Dominant enemy class ID (`1..=14`) if known from static data or prior battle observation.
+    /// Dominant enemy class ID (`1..=15, 20..=23`) if known from static data or prior battle observation.
     pub fn dominant_enemy_class(&self, quest_key: &str) -> Option<u8> {
         self.find_record(quest_key)
             .and_then(|r| r.enemy_class)
+            .or_else(|| self.find_static_record(quest_key).and_then(|r| r.enemy_class))
             .or_else(|| known_quest_enemy_class(quest_key))
+    }
+
+    /// Data-driven special battle preparation tactic (`SoloAnchor`, etc.) if configured in static quest DB.
+    pub fn quest_tactic(&self, quest_key: &str) -> Option<&QuestTactic> {
+        self.find_record(quest_key)
+            .and_then(|r| r.tactic.as_ref())
+            .or_else(|| self.find_static_record(quest_key).and_then(|r| r.tactic.as_ref()))
+    }
+
+    /// Objective Boss NP damage resistance `(resist_pct, turns)` from static quest DB
+    /// (e.g. Goetia's Nega-Summon: `(100, 3)`).
+    pub fn enemy_np_resist(&self, quest_key: &str) -> (u8, u8) {
+        self.find_record(quest_key)
+            .filter(|r| r.enemy_np_resist_turns > 0 && r.enemy_np_resist_pct > 0)
+            .or_else(|| {
+                self.find_static_record(quest_key)
+                    .filter(|r| r.enemy_np_resist_turns > 0 && r.enemy_np_resist_pct > 0)
+            })
+            .map(|r| (r.enemy_np_resist_pct.min(100), r.enemy_np_resist_turns))
+            .unwrap_or((0, 0))
+    }
+
+    /// Whether the Boss fires an objective Turn-1 Pierce-Invincibility AoE nuke
+    /// (e.g. Goetia's Turn-1 Ars Almadel Salomonis).
+    pub fn has_t1_pierce_nuke(&self, quest_key: &str) -> bool {
+        self.find_record(quest_key).is_some_and(|r| r.enemy_t1_pierce_nuke)
+            || self.find_static_record(quest_key).is_some_and(|r| r.enemy_t1_pierce_nuke)
     }
 
     /// Persist a runtime-learned `avoid_good` flag for `quest_key`.
@@ -413,9 +610,9 @@ impl QuestIntelBank {
         true
     }
 
-    /// Persist a runtime-learned dominant enemy class ID (`1..=14`) for `quest_key`.
+    /// Persist a runtime-learned dominant enemy class ID (`1..=23`) for `quest_key`.
     pub fn record_enemy_class(&mut self, quest_key: &str, class_id: u8) -> bool {
-        if !(1..=14).contains(&class_id) || !is_cacheable_quest_key(quest_key) {
+        if !(1..=23).contains(&class_id) || !is_cacheable_quest_key(quest_key) {
             return false;
         }
         let key = quest_key.trim().to_string();
@@ -428,6 +625,90 @@ impl QuestIntelBank {
         }
         rec.enemy_class = Some(class_id);
         true
+    }
+
+    /// Match an observed enemy `(observed_hp, observed_class, observed_break_bars)` against
+    /// Atlas Academy structured quest metadata to recover exact subsequent Break Bar HPs,
+    /// Sky/Earth/Man/Star/Beast attribute, and trait bitmask.
+    ///
+    /// First searches `quest_key` across all recorded phases; if `quest_key` is empty/unmatched
+    /// (e.g. mid-battle attach or manual recording without quest title), falls back to an exact
+    /// Bar-HP + class + remaining-bars match across `static_quests` (for bosses `>= 40_000` HP).
+    pub fn match_enemy_world_intel(
+        &self,
+        quest_key: &str,
+        stage: i32,
+        observed_hp: i32,
+        observed_class: Option<u8>,
+        observed_break_bars: u8,
+    ) -> Option<EnemyIntel> {
+        if observed_hp <= 0 {
+            return None;
+        }
+        let stage_idx = (stage.max(1) - 1) as usize;
+        let match_in_record = |rec: &QuestRecord, exact_hp_only: bool| -> Option<EnemyIntel> {
+            let mut candidates: Vec<&EnemyIntel> = Vec::new();
+            for p_waves in rec.phase_waves.values() {
+                if let Some(w) = p_waves.get(stage_idx) {
+                    candidates.extend(w.enemies.iter());
+                }
+            }
+            if let Some(w) = rec.waves.get(&stage.max(1)) {
+                candidates.extend(w.enemies.iter());
+            }
+            let mut best: Option<(i32, &EnemyIntel)> = None;
+            for en in candidates {
+                if en.bar_hps.is_empty() {
+                    continue;
+                }
+                if let Some(cls) = observed_class {
+                    if cls > 0 && en.class_id > 0 && en.class_id != cls {
+                        continue;
+                    }
+                }
+                let n = en.bar_hps.len();
+                let rem = observed_break_bars as usize;
+                if rem >= n {
+                    continue;
+                }
+                let bar_idx = n - 1 - rem;
+                let bar_hp = en.bar_hps[bar_idx];
+                let diff = (bar_hp - observed_hp).abs();
+                let is_exact = diff == 0;
+                let is_damaged_same_bar =
+                    !exact_hp_only && observed_hp <= bar_hp && observed_hp * 2 >= bar_hp;
+                if is_exact {
+                    return Some(en.clone());
+                }
+                if is_damaged_same_bar {
+                    let score = diff;
+                    if best.is_none_or(|(b_sc, _)| score < b_sc) {
+                        best = Some((score, en));
+                    }
+                }
+            }
+            best.map(|(_, en)| en.clone())
+        };
+
+        if let Some(rec) = self.find_static_record(quest_key) {
+            if let Some(hit) = match_in_record(rec, false) {
+                return Some(hit);
+            }
+        }
+
+        // Global exact-bar-HP fingerprint fallback for mid-battle start / offline recordings.
+        if observed_hp >= 40_000 {
+            let mut found: Option<EnemyIntel> = None;
+            for rec in self.static_quests.values() {
+                if let Some(hit) = match_in_record(rec, true) {
+                    if found.as_ref().is_none_or(|cur| cur.bar_hps.len() < hit.bar_hps.len()) {
+                        found = Some(hit);
+                    }
+                }
+            }
+            return found;
+        }
+        None
     }
 }
 
@@ -475,7 +756,7 @@ mod tests {
             QuestRecord {
                 name: "占位关卡".into(),
                 total_waves: 1,
-                waves: BTreeMap::from([(1, WaveIntel { enemy_count: 1, max_hp: 10000, enemy_hp: [10000, 0, 0] })]),
+                waves: BTreeMap::from([(1, WaveIntel { enemy_count: 1, max_hp: 10000, enemy_hp: [10000, 0, 0], enemies: Vec::new() })]),
                 estimated: true,
                 ..Default::default()
             },
@@ -512,5 +793,61 @@ mod tests {
             2,
             "matching wave scale and stage_total should return cached upcoming waves"
         );
+    }
+
+    #[test]
+    fn loads_enemy_class_and_solo_anchor_tactic_from_solomon_static_db() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let main_dir = root.join("data/quests/main");
+        let mut bank = QuestIntelBank::default();
+        let loaded = bank.load_static_dir(&main_dir);
+        assert!(loaded >= 200, "expected >=200 static main quests, got {loaded}");
+        assert_eq!(bank.dominant_enemy_class("未来"), Some(fgo_battle::CLASS_BEAST_I));
+        assert_eq!(bank.upcoming_wave_max_hp("未来", 0), Some(1_500_000));
+        assert_eq!(
+            bank.enemy_np_resist("未来"),
+            (100, 3),
+            "1.5M Goetia quest must load Nega-Summon 100% NP resist for 3 turns"
+        );
+        assert!(
+            bank.has_t1_pierce_nuke("未来"),
+            "1.5M Goetia quest must load Turn-1 Pierce-Invincibility nuke physics"
+        );
+        match bank.quest_tactic("未来") {
+            Some(QuestTactic::SoloAnchor {
+                support_slot,
+                support_class,
+                prefer_servants,
+                party_preset,
+                clear_backline,
+            }) => {
+                assert_eq!(*support_slot, 3);
+                assert_eq!(support_class, "berserker");
+                assert!(prefer_servants.iter().any(|s| s.contains("赫拉克勒斯")));
+                assert_eq!(*party_preset, Some(2));
+                assert!(*clear_backline);
+            }
+            other => panic!("expected SoloAnchor tactic for 未来, got {other:?}"),
+        }
+
+        // Runtime cache entry without enemy_class/tactic (e.g. from config/quests.json)
+        // must NEVER shadow static DB's enemy_class or SoloAnchor tactic!
+        bank.record_wave("未来", 1, 1, [1_500_000, 0, 0]);
+        assert_eq!(bank.dominant_enemy_class("未来"), Some(fgo_battle::CLASS_BEAST_I));
+        assert!(bank.quest_tactic("未来").is_some());
+
+        // LB1 Ivan (`雷帝君临`, Phase 2): exact multi-bar shift collapse (1 enemy, NOT 3!) +
+        // attribute/traits + global exact-bar-HP lookup without quest title.
+        let ivan = bank
+            .match_enemy_world_intel("", 1, 245_005, Some(fgo_battle::CLASS_RIDER), 2)
+            .expect("global boss bar-HP lookup must match LB1 Ivan Phase 2");
+        assert_eq!(ivan.bar_hps, vec![245_005, 309_229, 356_803]);
+        assert_eq!(ivan.remaining_bar_hps(2), vec![309_229, 356_803]);
+        assert_eq!(ivan.remaining_bar_hps(1), vec![356_803]);
+        assert_eq!(ivan.remaining_bar_hps(0), Vec::<i32>::new());
+        assert_eq!(ivan.attribute, fgo_battle::ATTR_MAN);
+        assert!(ivan.can_invul);
+        assert!(ivan.traits & fgo_battle::TRAIT_KING != 0);
+        assert!(ivan.traits & fgo_battle::TRAIT_GIANT != 0);
     }
 }

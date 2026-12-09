@@ -1,6 +1,6 @@
 //! Lazy-loaded local servant portrait bank for field servant identification.
 //!
-//! Reads `fgo/assets/cn/servants/*/meta.json` and `fgo/assets/cn/class/*.png`,
+//! Reads `assets/cn/servants/*/meta.json` and `assets/cn/class/*.png`,
 //! decoding `portrait_fgopy.png` (63px stacked ascension tiles) on demand per class.
 
 use std::collections::HashMap;

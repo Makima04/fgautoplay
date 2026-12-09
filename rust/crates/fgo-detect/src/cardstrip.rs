@@ -144,7 +144,9 @@ fn card_color_with_count(frame: &RgbImage, slot: usize) -> (i32, usize) {
                 counts[0] += 1;
             } else if (30..=85).contains(&hv) {
                 counts[1] += 1;
-            } else if hv <= 22 || hv >= 165 {
+            } else if hv <= 13 || hv >= 166 {
+                // Keep crimson Buster red (`H <= 13` / `>= 166`) and reject warm orange/gold
+                // card backs (`H ≈ 15..22`) seen during the card-flip animation.
                 counts[2] += 1;
             }
         }
@@ -216,38 +218,12 @@ pub fn diagnose_command_cards(frame: &RgbImage) -> CardStripDiag {
     }
 }
 
-/// Returns `true` when the top-left corner `(20..165, 15..75)` contains the bright silver/white
-/// `◀ 返回` menu header button present on Support / Formation / Quest screens (never in Battle).
-fn has_top_left_menu_back_button(frame: &RgbImage) -> bool {
-    let (w, h) = frame.dimensions();
-    if w != 1280 || h != 720 {
-        return false;
-    }
-    let mut silver = 0usize;
-    let mut total = 0usize;
-    for y in 15..75u32 {
-        for x in 20..165u32 {
-            let p = frame.get_pixel(x, y);
-            let (r, g, b) = (p[0] as i32, p[1] as i32, p[2] as i32);
-            let max_c = r.max(g).max(b);
-            let min_c = r.min(g).min(b);
-            if min_c >= 165 && (max_c - min_c) <= 30 {
-                silver += 1;
-            }
-            total += 1;
-        }
-    }
-    total > 0 && (silver as f64 / total as f64) >= 0.35
-}
-
-/// Real-pixel robust `BATTLE_COMMAND` detector (evaluated only after `BATTLE_SKILL` and menu
-/// template probes miss). Rejects menu headers (`◀ 返回` at top-left), and requires the
-/// bottom-right cyan `◀ 返回` pill (`back_cyan_frac >= 0.08`) paired with either structural
-/// vertical card borders (`has_card_strip`) OR >= 3 dense colored card banners.
+/// Real-pixel `BATTLE_COMMAND` graphic fact detector (positive signals only — zero cross-screen
+/// background RGB veto). Requires the bottom-right cyan `◀ 返回` pill (`back_cyan_frac >= 0.08`)
+/// paired with either structural vertical card borders (`has_card_strip`) OR >= 3 dense colored
+/// card banners. Cross-screen menu disambiguation (e.g. Support list in `Init`) is enforced
+/// semantically at the FSM / OCR layer (`has_top_left_menu_button` + `SCREEN_PRIORITY`).
 pub fn has_command_cards(frame: &RgbImage) -> bool {
-    if has_top_left_menu_back_button(frame) {
-        return false;
-    }
     let diag = diagnose_command_cards(frame);
     diag.back_cyan_frac >= 0.08 && (diag.has_strip || diag.dense_slots >= 3)
 }
@@ -277,6 +253,19 @@ mod tests {
         assert_eq!(card_color(&frame, 1), 1);
         assert_eq!(card_color(&frame, 2), 2);
         assert_eq!(card_color(&frame, 3), -1);
+    }
+
+    #[test]
+    fn warm_gold_card_back_is_not_misclassified_as_buster() {
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let x0 = CARD_BANNER_X0;
+        // Warm orange/gold card back (~H=18 in OpenCV HSV) during flip animation.
+        for y in CARD_BANNER_Y1..CARD_BANNER_Y2 {
+            for x in x0..(x0 + 80) {
+                frame.put_pixel(x, y, Rgb([225, 145, 28]));
+            }
+        }
+        assert_eq!(card_color(&frame, 0), -1);
     }
 
     #[test]
@@ -317,14 +306,45 @@ mod tests {
     }
 
     #[test]
-    fn blue_support_list_with_top_left_back_button_is_not_command_cards() {
-        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([45, 130, 215]));
-        // Paint top-left silver/white `◀ 返回` menu button
-        for y in 15..75u32 {
-            for x in 20..165u32 {
-                frame.put_pixel(x, y, Rgb([215, 218, 222]));
+    fn snowy_top_left_command_cards_are_not_vetoed() {
+        // Synthetic bright snowy/white top-left (like Lostbelt No.1 Minotaur battle) with valid
+        // command banners and bottom-right cyan 返回 pill must still pass `has_command_cards`.
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([15, 15, 20]));
+        for y in 0..100u32 {
+            for x in 0..220u32 {
+                frame.put_pixel(x, y, Rgb([225, 228, 232]));
             }
         }
-        assert!(!has_command_cards(&frame));
+        for slot in 0..5usize {
+            let rgb = if slot % 2 == 0 {
+                Rgb([20, 80, 240])
+            } else {
+                Rgb([240, 30, 20])
+            };
+            let x0 = CARD_BANNER_X0 + (CARD_PITCH * slot) as u32;
+            for y in CARD_BANNER_Y1..CARD_BANNER_Y2 {
+                for x in x0..(x0 + 60) {
+                    frame.put_pixel(x, y, rgb);
+                }
+            }
+        }
+        for y in 640..675u32 {
+            for x in 1080..1210u32 {
+                frame.put_pixel(x, y, Rgb([40, 180, 245]));
+            }
+        }
+        assert!(has_command_cards(&frame));
+
+        // Real Lostbelt No.1 regression bundle (T529..T978 Minotaur BattleCommand).
+        let sample = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/regression/1796484661_unknown/frame.png");
+        if sample.is_file() {
+            let im = image::open(&sample).expect("open 1796484661_unknown/frame.png").to_rgb8();
+            let diag = diagnose_command_cards(&im);
+            assert!(
+                has_command_cards(&im),
+                "real Lostbelt 1 snow BattleCommand frame must match: {diag:?}"
+            );
+        }
     }
 }

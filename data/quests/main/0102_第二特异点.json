@@ -26,6 +26,74 @@
             1347,
             1347
           ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1202
+              ],
+              "atk": 1122,
+              "charge_turn": 3
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1110
+              ],
+              "atk": 1021,
+              "charge_turn": 3
+            },
+            {
+              "name": "連合ローマ兵Ｃ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1202
+              ],
+              "atk": 1122,
+              "charge_turn": 3
+            },
+            {
+              "name": "連合ローマ兵Ｄ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1347
+              ],
+              "atk": 1275,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｅ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1347
+              ],
+              "atk": 1275,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｆ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1548
+              ],
+              "atk": 1497,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -37,6 +105,41 @@
             1333,
             1333
           ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1333
+              ],
+              "atk": 1262,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1333
+              ],
+              "atk": 1262,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｃ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2682
+              ],
+              "atk": 2753,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -44,6 +147,136 @@
         "1": [
           6,
           3
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 1548,
+            "enemy_hp": [
+              1548,
+              1347,
+              1347
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1202
+                ],
+                "atk": 1122,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1110
+                ],
+                "atk": 1021,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1202
+                ],
+                "atk": 1122,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｄ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1347
+                ],
+                "atk": 1275,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｅ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1347
+                ],
+                "atk": 1275,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｆ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1548
+                ],
+                "atk": 1497,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2682,
+            "enemy_hp": [
+              2682,
+              1333,
+              1333
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1333
+                ],
+                "atk": 1262,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1333
+                ],
+                "atk": 1262,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2682
+                ],
+                "atk": 2753,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -69,6 +302,74 @@
             1548,
             1533
           ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1533
+              ],
+              "atk": 1483,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1548
+              ],
+              "atk": 1497,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｃ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1548
+              ],
+              "atk": 1497,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｄ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1488
+              ],
+              "atk": 1438,
+              "charge_turn": 3
+            },
+            {
+              "name": "連合ローマ兵Ｅ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1488
+              ],
+              "atk": 1438,
+              "charge_turn": 3
+            },
+            {
+              "name": "連合ローマ兵Ｆ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1488
+              ],
+              "atk": 1438,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -79,6 +380,41 @@
             51212,
             2124,
             2124
+          ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2124
+              ],
+              "atk": 2134,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2124
+              ],
+              "atk": 2134,
+              "charge_turn": 4
+            },
+            {
+              "name": "カリギュラ",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 11801250,
+              "bar_hps": [
+                51212
+              ],
+              "atk": 3470,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -91,6 +427,263 @@
         "2": [
           6,
           3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 1533,
+            "enemy_hp": [
+              1533,
+              1347,
+              1333
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1347
+                ],
+                "atk": 1275,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1251
+                ],
+                "atk": 1169,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1333
+                ],
+                "atk": 1262,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｄ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1143
+                ],
+                "atk": 1052,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｅ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1143
+                ],
+                "atk": 1052,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｆ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1533
+                ],
+                "atk": 1483,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2787,
+            "enemy_hp": [
+              2787,
+              1488,
+              1488
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2787
+                ],
+                "atk": 2875,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 1548,
+            "enemy_hp": [
+              1548,
+              1548,
+              1533
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1533
+                ],
+                "atk": 1483,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1548
+                ],
+                "atk": 1497,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1548
+                ],
+                "atk": 1497,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｄ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｅ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｆ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 51212,
+            "enemy_hp": [
+              51212,
+              2124,
+              2124
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "カリギュラ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11801250,
+                "bar_hps": [
+                  51212
+                ],
+                "atk": 3470,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -118,6 +711,41 @@
             2041,
             1856
           ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                1856
+              ],
+              "atk": 1846,
+              "charge_turn": 3
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2041
+              ],
+              "atk": 2049,
+              "charge_turn": 3
+            },
+            {
+              "name": "連合ローマ兵Ｃ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2041
+              ],
+              "atk": 2049,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -128,6 +756,19 @@
             3870,
             0,
             0
+          ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵隊長",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                3870
+              ],
+              "atk": 4063,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -149,6 +790,365 @@
         "4": [
           3,
           1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1533,
+            "enemy_hp": [
+              1533,
+              1143,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "あらくれ者Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1533
+                ],
+                "atk": 1483,
+                "charge_turn": 4
+              },
+              {
+                "name": "あらくれ者Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1143
+                ],
+                "atk": 1052,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2872,
+            "enemy_hp": [
+              2872,
+              1644,
+              1251
+            ],
+            "enemies": [
+              {
+                "name": "あらくれ者Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1251
+                ],
+                "atk": 1169,
+                "charge_turn": 4
+              },
+              {
+                "name": "あらくれ者Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1644
+                ],
+                "atk": 1603,
+                "charge_turn": 4
+              },
+              {
+                "name": "あらくれ者Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2872
+                ],
+                "atk": 2963,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1488,
+            "enemy_hp": [
+              1488,
+              1488,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 1548,
+            "enemy_hp": [
+              1548,
+              1548,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1548
+                ],
+                "atk": 1497,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1548
+                ],
+                "atk": 1497,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 2787,
+            "enemy_hp": [
+              2787,
+              1533,
+              1488
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1533
+                ],
+                "atk": 1483,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2787
+                ],
+                "atk": 2875,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1723,
+            "enemy_hp": [
+              1723,
+              1672,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1723
+                ],
+                "atk": 1693,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3093,
+            "enemy_hp": [
+              3093,
+              1913,
+              1740
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1913
+                ],
+                "atk": 1903,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1740
+                ],
+                "atk": 1709,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3093
+                ],
+                "atk": 3205,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 2041,
+            "enemy_hp": [
+              2041,
+              2041,
+              1856
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1856
+                ],
+                "atk": 1846,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2041
+                ],
+                "atk": 2049,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2041
+                ],
+                "atk": 2049,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 3870,
+            "enemy_hp": [
+              3870,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵隊長",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3870
+                ],
+                "atk": 4063,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -174,6 +1174,41 @@
             3427,
             3427
           ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3427
+              ],
+              "atk": 1844,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3427
+              ],
+              "atk": 1844,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゴースト",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                9177
+              ],
+              "atk": 2387,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -185,6 +1220,41 @@
             1795,
             1795
           ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1795
+              ],
+              "atk": 1615,
+              "charge_turn": 5
+            },
+            {
+              "name": "ゴースト",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                11322
+              ],
+              "atk": 2861,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1795
+              ],
+              "atk": 1615,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -195,6 +1265,30 @@
             15664,
             11322,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ゴーストＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                15664
+              ],
+              "atk": 3821,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーストＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                11322
+              ],
+              "atk": 2861,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
@@ -209,6 +1303,256 @@
           2,
           2,
           3
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 9177,
+            "enemy_hp": [
+              9177,
+              3427,
+              3427
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  9177
+                ],
+                "atk": 2387,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 11322,
+            "enemy_hp": [
+              11322,
+              1795,
+              1795
+            ],
+            "enemies": [
+              {
+                "name": "黎明の手Ａ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1795
+                ],
+                "atk": 1615,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11322
+                ],
+                "atk": 2861,
+                "charge_turn": 3
+              },
+              {
+                "name": "黎明の手Ｂ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1795
+                ],
+                "atk": 1615,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 15664,
+            "enemy_hp": [
+              15664,
+              11322,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  15664
+                ],
+                "atk": 3821,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11322
+                ],
+                "atk": 2861,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 9177,
+            "enemy_hp": [
+              9177,
+              8105,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  9177
+                ],
+                "atk": 2387,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8105
+                ],
+                "atk": 2150,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 10249,
+            "enemy_hp": [
+              10249,
+              10249,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10249
+                ],
+                "atk": 2624,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10249
+                ],
+                "atk": 2624,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 11322,
+            "enemy_hp": [
+              11322,
+              11322,
+              5567
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11322
+                ],
+                "atk": 2861,
+                "charge_turn": 3
+              },
+              {
+                "name": "黎明の腕",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5567
+                ],
+                "atk": 3025,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11322
+                ],
+                "atk": 2861,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -234,6 +1578,30 @@
             2124,
             0
           ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2124
+              ],
+              "atk": 2134,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2124
+              ],
+              "atk": 2134,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -245,6 +1613,30 @@
             2124,
             0
           ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2124
+              ],
+              "atk": 2134,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2316
+              ],
+              "atk": 2346,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -255,6 +1647,41 @@
             3093,
             2517,
             2517
+          ],
+          "enemies": [
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                3093
+              ],
+              "atk": 3205,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2517
+              ],
+              "atk": 2568,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｃ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2517
+              ],
+              "atk": 2568,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -269,6 +1696,256 @@
           2,
           2,
           3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1856,
+            "enemy_hp": [
+              1856,
+              1856,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1856
+                ],
+                "atk": 1846,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1856
+                ],
+                "atk": 1846,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2225,
+            "enemy_hp": [
+              2225,
+              1672,
+              1672
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2225
+                ],
+                "atk": 2253,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 2603,
+            "enemy_hp": [
+              2603,
+              2225,
+              2225
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2225
+                ],
+                "atk": 2253,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2225
+                ],
+                "atk": 2253,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2603
+                ],
+                "atk": 2671,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2124,
+            "enemy_hp": [
+              2124,
+              2124,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 2316,
+            "enemy_hp": [
+              2316,
+              2124,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 3093,
+            "enemy_hp": [
+              3093,
+              2517,
+              2517
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3093
+                ],
+                "atk": 3205,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2517
+                ],
+                "atk": 2568,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2517
+                ],
+                "atk": 2568,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -294,6 +1971,31 @@
             33222,
             0
           ],
+          "enemies": [
+            {
+              "name": "スパルタクス",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 8655394,
+              "bar_hps": [
+                42321
+              ],
+              "atk": 2976,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "ブーディカ",
+              "class_id": 4,
+              "attribute": 3,
+              "traits": 8651466,
+              "bar_hps": [
+                33222
+              ],
+              "atk": 3170,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -304,6 +2006,130 @@
         ],
         "2": [
           2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2293,
+            "enemy_hp": [
+              2293,
+              2103,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2293
+                ],
+                "atk": 2323,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3452,
+            "enemy_hp": [
+              3452,
+              2709,
+              2709
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2709
+                ],
+                "atk": 2780,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2709
+                ],
+                "atk": 2780,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3452
+                ],
+                "atk": 3604,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 42321,
+            "enemy_hp": [
+              42321,
+              33222,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スパルタクス",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 8655394,
+                "bar_hps": [
+                  42321
+                ],
+                "atk": 2976,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ブーディカ",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 8651466,
+                "bar_hps": [
+                  33222
+                ],
+                "atk": 3170,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -331,14 +2157,27 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "カエサル",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 8655531,
+              "bar_hps": [
+                60625
+              ],
+              "atk": 4371,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
       "phase_enemy_counts": {
         "1": [
-          2,
-          3,
-          1
+          0,
+          0,
+          0
         ],
         "2": [
           6,
@@ -349,6 +2188,237 @@
         ],
         "4": [
           1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 16099,
+            "enemy_hp": [
+              16099,
+              1856,
+              1672
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1856
+                ],
+                "atk": 1846,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｄ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1488
+                ],
+                "atk": 1438,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｅ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 21235,
+            "enemy_hp": [
+              21235,
+              14415,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  14415
+                ],
+                "atk": 2046,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  21235
+                ],
+                "atk": 2869,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 43214,
+            "enemy_hp": [
+              43214,
+              19551,
+              19551
+            ],
+            "enemies": [
+              {
+                "name": "セイバー",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 8655531,
+                "bar_hps": [
+                  43214
+                ],
+                "atk": 3821,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  19551
+                ],
+                "atk": 2666,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  19551
+                ],
+                "atk": 2666,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 60625,
+            "enemy_hp": [
+              60625,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "カエサル",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 8655531,
+                "bar_hps": [
+                  60625
+                ],
+                "atk": 4371,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -374,6 +2444,30 @@
             7033,
             0
           ],
+          "enemies": [
+            {
+              "name": "ゴーストＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                7033
+              ],
+              "atk": 1913,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーストＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                7033
+              ],
+              "atk": 1913,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -385,6 +2479,41 @@
             8105,
             8105
           ],
+          "enemies": [
+            {
+              "name": "ゴーストＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                8105
+              ],
+              "atk": 2150,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーストＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                10249
+              ],
+              "atk": 2624,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーストＣ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                8105
+              ],
+              "atk": 2150,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -395,6 +2524,30 @@
             16736,
             12447,
             0
+          ],
+          "enemies": [
+            {
+              "name": "ゴーストＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                12447
+              ],
+              "atk": 3110,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーストＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                16736
+              ],
+              "atk": 4058,
+              "charge_turn": 3
+            }
           ],
           "estimated": false
         }
@@ -409,6 +2562,223 @@
           2,
           2,
           1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 7033,
+            "enemy_hp": [
+              7033,
+              7033,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 10249,
+            "enemy_hp": [
+              10249,
+              8105,
+              8105
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8105
+                ],
+                "atk": 2150,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10249
+                ],
+                "atk": 2624,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8105
+                ],
+                "atk": 2150,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 16736,
+            "enemy_hp": [
+              16736,
+              12447,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12447
+                ],
+                "atk": 3110,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  16736
+                ],
+                "atk": 4058,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1723,
+            "enemy_hp": [
+              1723,
+              1533,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1533
+                ],
+                "atk": 1483,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1723
+                ],
+                "atk": 1693,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 2316,
+            "enemy_hp": [
+              2316,
+              2124,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 3252,
+            "enemy_hp": [
+              3252,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3252
+                ],
+                "atk": 3383,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -437,6 +2807,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "カリギュラ",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 11801250,
+              "bar_hps": [
+                68422
+              ],
+              "atk": 4296,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         }
       ],
@@ -462,6 +2845,549 @@
         ],
         "5": [
           1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3827,
+            "enemy_hp": [
+              3827,
+              3827,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 10249,
+            "enemy_hp": [
+              10249,
+              4269,
+              3865
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4269
+                ],
+                "atk": 2307,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3865
+                ],
+                "atk": 2085,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10249
+                ],
+                "atk": 2624,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 17862,
+            "enemy_hp": [
+              17862,
+              13520,
+              12447
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  17862
+                ],
+                "atk": 4307,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  13520
+                ],
+                "atk": 3347,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12447
+                ],
+                "atk": 3110,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4227,
+            "enemy_hp": [
+              4227,
+              4227,
+              3827
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4227
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4227
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 4673,
+            "enemy_hp": [
+              4673,
+              4269,
+              4269
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4269
+                ],
+                "atk": 2307,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4269
+                ],
+                "atk": 2307,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4673
+                ],
+                "atk": 2529,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 6647,
+            "enemy_hp": [
+              6647,
+              5097,
+              5097
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5097
+                ],
+                "atk": 2762,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5097
+                ],
+                "atk": 2762,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6647
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 4227,
+            "enemy_hp": [
+              4227,
+              3827,
+              3427
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＤ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＥ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3427
+                ],
+                "atk": 1844,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＦ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4227
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 7067,
+            "enemy_hp": [
+              7067,
+              5285,
+              5285
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5285
+                ],
+                "atk": 2867,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5285
+                ],
+                "atk": 2867,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  7067
+                ],
+                "atk": 3846,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4102,
+            "enemy_hp": [
+              4102,
+              4102,
+              3714
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3714
+                ],
+                "atk": 2003,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4102
+                ],
+                "atk": 2216,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4102
+                ],
+                "atk": 2216,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5097,
+            "enemy_hp": [
+              5097,
+              4102,
+              4102
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4102
+                ],
+                "atk": 2216,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4102
+                ],
+                "atk": 2216,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5097
+                ],
+                "atk": 2762,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 58430,
+            "enemy_hp": [
+              58430,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  58430
+                ],
+                "atk": 3985,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 68422,
+            "enemy_hp": [
+              68422,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "カリギュラ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11801250,
+                "bar_hps": [
+                  68422
+                ],
+                "atk": 4296,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -489,6 +3415,107 @@
             2901,
             2901
           ],
+          "enemies": [
+            {
+              "name": "スパルタ兵Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2316
+              ],
+              "atk": 2346,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2316
+              ],
+              "atk": 2346,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｃ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2316
+              ],
+              "atk": 2346,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｄ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2709
+              ],
+              "atk": 2780,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｅ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2709
+              ],
+              "atk": 2780,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｆ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2709
+              ],
+              "atk": 2780,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｇ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2901
+              ],
+              "atk": 2992,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｈ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2901
+              ],
+              "atk": 2992,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｉ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2901
+              ],
+              "atk": 2992,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         },
         {
@@ -499,6 +3526,42 @@
             65422,
             8920,
             7210
+          ],
+          "enemies": [
+            {
+              "name": "スパルタ兵Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                8920
+              ],
+              "atk": 3205,
+              "charge_turn": 4
+            },
+            {
+              "name": "スパルタ兵Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                7210
+              ],
+              "atk": 3205,
+              "charge_turn": 4
+            },
+            {
+              "name": "レオニダス",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9175714,
+              "bar_hps": [
+                65422
+              ],
+              "atk": 3886,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
           ],
           "estimated": false
         }
@@ -522,6 +3585,555 @@
           6,
           3
         ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1723,
+            "enemy_hp": [
+              1723,
+              1672,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1723
+                ],
+                "atk": 1693,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2103,
+            "enemy_hp": [
+              2103,
+              2103,
+              2041
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2041
+                ],
+                "atk": 2049,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 28055,
+            "enemy_hp": [
+              28055,
+              2603,
+              2603
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  28055
+                ],
+                "atk": 3692,
+                "charge_turn": 5
+              },
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2603
+                ],
+                "atk": 2671,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2603
+                ],
+                "atk": 2671,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2124,
+            "enemy_hp": [
+              2124,
+              1932,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵？Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵？Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1932
+                ],
+                "atk": 1922,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2124,
+            "enemy_hp": [
+              2124,
+              2124,
+              1740
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵？Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1740
+                ],
+                "atk": 1709,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵？Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵？Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 3678,
+            "enemy_hp": [
+              3678,
+              2901,
+              2709
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵？Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2709
+                ],
+                "atk": 2780,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵？Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2901
+                ],
+                "atk": 2992,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵？Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3678
+                ],
+                "atk": 3851,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 2901,
+            "enemy_hp": [
+              2901,
+              2901,
+              2901
+            ],
+            "enemies": [
+              {
+                "name": "スパルタ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｄ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2709
+                ],
+                "atk": 2780,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｅ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2709
+                ],
+                "atk": 2780,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｆ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2709
+                ],
+                "atk": 2780,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｇ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2901
+                ],
+                "atk": 2992,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｈ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2901
+                ],
+                "atk": 2992,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｉ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2901
+                ],
+                "atk": 2992,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 65422,
+            "enemy_hp": [
+              65422,
+              8920,
+              7210
+            ],
+            "enemies": [
+              {
+                "name": "スパルタ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  8920
+                ],
+                "atk": 3205,
+                "charge_turn": 4
+              },
+              {
+                "name": "スパルタ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  7210
+                ],
+                "atk": 3205,
+                "charge_turn": 4
+              },
+              {
+                "name": "レオニダス",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175714,
+                "bar_hps": [
+                  65422
+                ],
+                "atk": 3886,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 1672,
+            "enemy_hp": [
+              1672,
+              1672,
+              1672
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｄ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｅ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｆ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1672
+                ],
+                "atk": 1642,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3737,
+            "enemy_hp": [
+              3737,
+              2225,
+              2225
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2225
+                ],
+                "atk": 2253,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2225
+                ],
+                "atk": 2253,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵隊長",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3737
+                ],
+                "atk": 3919,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
       }
     },
     {
@@ -538,38 +4150,130 @@
         5
       ],
       "phases_with_enemies": [],
-      "total_waves": 3,
+      "total_waves": 2,
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 3,
-          "max_hp": 4269,
+          "enemy_count": 6,
+          "max_hp": 16099,
           "enemy_hp": [
-            4269,
-            3865,
-            3827
+            16099,
+            16099,
+            2103
+          ],
+          "enemies": [
+            {
+              "name": "ゴーレムＡ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                16099
+              ],
+              "atk": 2249,
+              "charge_turn": 5
+            },
+            {
+              "name": "連合ローマ兵Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2103
+              ],
+              "atk": 2113,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2103
+              ],
+              "atk": 2113,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｃ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2103
+              ],
+              "atk": 2113,
+              "charge_turn": 4
+            },
+            {
+              "name": "連合ローマ兵Ｄ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 266274,
+              "bar_hps": [
+                2103
+              ],
+              "atk": 2113,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゴーレムＢ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                16099
+              ],
+              "atk": 2249,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         },
         {
           "stage": 2,
           "enemy_count": 3,
-          "max_hp": 4627,
+          "max_hp": 28055,
           "enemy_hp": [
-            4627,
-            4227,
-            4102
+            28055,
+            21235,
+            16099
           ],
-          "estimated": false
-        },
-        {
-          "stage": 3,
-          "enemy_count": 3,
-          "max_hp": 73771,
-          "enemy_hp": [
-            73771,
-            10242,
-            10111
+          "enemies": [
+            {
+              "name": "ゴーレムＡ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                28055
+              ],
+              "atk": 3692,
+              "charge_turn": 5
+            },
+            {
+              "name": "ゴーレムＢ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                16099
+              ],
+              "atk": 2249,
+              "charge_turn": 5
+            },
+            {
+              "name": "ゴーレムＣ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21235
+              ],
+              "atk": 2869,
+              "charge_turn": 5
+            }
           ],
           "estimated": false
         }
@@ -596,9 +4300,588 @@
           3
         ],
         "5": [
-          3,
-          3,
-          3
+          0,
+          0,
+          0
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2293,
+            "enemy_hp": [
+              2293,
+              2103,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2293
+                ],
+                "atk": 2323,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 2316,
+            "enemy_hp": [
+              2316,
+              2124,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 26287,
+            "enemy_hp": [
+              26287,
+              2124,
+              2124
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  26287
+                ],
+                "atk": 3478,
+                "charge_turn": 5
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2225,
+            "enemy_hp": [
+              2225,
+              1856,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  1856
+                ],
+                "atk": 1846,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2225
+                ],
+                "atk": 2253,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 12731,
+            "enemy_hp": [
+              12731,
+              2293,
+              2293
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12731
+                ],
+                "atk": 1843,
+                "charge_turn": 5
+              },
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2293
+                ],
+                "atk": 2323,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2293
+                ],
+                "atk": 2323,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 12731,
+            "enemy_hp": [
+              12731,
+              12731,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12731
+                ],
+                "atk": 1843,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12731
+                ],
+                "atk": 1843,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 4,
+            "enemy_count": 3,
+            "max_hp": 17783,
+            "enemy_hp": [
+              17783,
+              17783,
+              3452
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  17783
+                ],
+                "atk": 2452,
+                "charge_turn": 5
+              },
+              {
+                "name": "連合ローマ兵隊長",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3452
+                ],
+                "atk": 3604,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  17783
+                ],
+                "atk": 2452,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 16099,
+            "enemy_hp": [
+              16099,
+              16099,
+              2103
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｄ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2103
+                ],
+                "atk": 2113,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 28055,
+            "enemy_hp": [
+              28055,
+              21235,
+              16099
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  28055
+                ],
+                "atk": 3692,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＣ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  21235
+                ],
+                "atk": 2869,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 4227,
+            "enemy_hp": [
+              4227,
+              3827,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4227
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3827
+                ],
+                "atk": 2064,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 4490,
+            "enemy_hp": [
+              4490,
+              4490,
+              4102
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4490
+                ],
+                "atk": 2430,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4490
+                ],
+                "atk": 2430,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4102
+                ],
+                "atk": 2216,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 9487,
+            "enemy_hp": [
+              9487,
+              6713,
+              6713
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6713
+                ],
+                "atk": 3651,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  9487
+                ],
+                "atk": 5177,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6713
+                ],
+                "atk": 3651,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
         ]
       }
     },
@@ -624,6 +4907,31 @@
             52122,
             0
           ],
+          "enemies": [
+            {
+              "name": "アレキサンダー",
+              "class_id": 4,
+              "attribute": 3,
+              "traits": 8651435,
+              "bar_hps": [
+                60754
+              ],
+              "atk": 4402,
+              "charge_turn": 5
+            },
+            {
+              "name": "諸葛孔明",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 8651298,
+              "bar_hps": [
+                52122
+              ],
+              "atk": 5095,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
           "estimated": false
         }
       ],
@@ -635,6 +4943,154 @@
         ],
         "2": [
           2
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 16099,
+            "enemy_hp": [
+              16099,
+              2316,
+              2316
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "兵士Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              },
+              {
+                "name": "兵士Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2316
+                ],
+                "atk": 2346,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 19551,
+            "enemy_hp": [
+              19551,
+              17783,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  17783
+                ],
+                "atk": 2452,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  19551
+                ],
+                "atk": 2666,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 30668,
+            "enemy_hp": [
+              30668,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  30668
+                ],
+                "atk": 3478,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 60754,
+            "enemy_hp": [
+              60754,
+              52122,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アレキサンダー",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 8651435,
+                "bar_hps": [
+                  60754
+                ],
+                "atk": 4402,
+                "charge_turn": 5
+              },
+              {
+                "name": "諸葛孔明",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 8651298,
+                "bar_hps": [
+                  52122
+                ],
+                "atk": 5095,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -660,6 +5116,41 @@
             3714,
             3714
           ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3714
+              ],
+              "atk": 2003,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーレム",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                14415
+              ],
+              "atk": 2046,
+              "charge_turn": 5
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3714
+              ],
+              "atk": 2003,
+              "charge_turn": 3
+            }
+          ],
           "estimated": false
         },
         {
@@ -671,6 +5162,41 @@
             17783,
             4673
           ],
+          "enemies": [
+            {
+              "name": "ゴーレムＡ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                17783
+              ],
+              "atk": 2452,
+              "charge_turn": 5
+            },
+            {
+              "name": "スケルトン",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                4673
+              ],
+              "atk": 2529,
+              "charge_turn": 4
+            },
+            {
+              "name": "ゴーレムＢ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                17783
+              ],
+              "atk": 2452,
+              "charge_turn": 5
+            }
+          ],
           "estimated": false
         },
         {
@@ -681,6 +5207,41 @@
             32730,
             4227,
             4227
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                4227
+              ],
+              "atk": 2284,
+              "charge_turn": 4
+            },
+            {
+              "name": "ストーンゴーレム",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                32730
+              ],
+              "atk": 3692,
+              "charge_turn": 5
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                4227
+              ],
+              "atk": 2284,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -695,6 +5256,278 @@
           3,
           3,
           3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 2709,
+            "enemy_hp": [
+              2709,
+              2124,
+              2124
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2709
+                ],
+                "atk": 2780,
+                "charge_turn": 4
+              },
+              {
+                "name": "連合ローマ兵Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2124
+                ],
+                "atk": 2134,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 19551,
+            "enemy_hp": [
+              19551,
+              2603,
+              2603
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  19551
+                ],
+                "atk": 2666,
+                "charge_turn": 5
+              },
+              {
+                "name": "連合ローマ兵Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2603
+                ],
+                "atk": 2671,
+                "charge_turn": 3
+              },
+              {
+                "name": "連合ローマ兵Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  2603
+                ],
+                "atk": 2671,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 30668,
+            "enemy_hp": [
+              30668,
+              3252,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "連合ローマ兵隊長",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 266274,
+                "bar_hps": [
+                  3252
+                ],
+                "atk": 3383,
+                "charge_turn": 4
+              },
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  30668
+                ],
+                "atk": 3478,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 14415,
+            "enemy_hp": [
+              14415,
+              3714,
+              3714
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3714
+                ],
+                "atk": 2003,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  14415
+                ],
+                "atk": 2046,
+                "charge_turn": 5
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3714
+                ],
+                "atk": 2003,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 17783,
+            "enemy_hp": [
+              17783,
+              17783,
+              4673
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  17783
+                ],
+                "atk": 2452,
+                "charge_turn": 5
+              },
+              {
+                "name": "スケルトン",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4673
+                ],
+                "atk": 2529,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  17783
+                ],
+                "atk": 2452,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 32730,
+            "enemy_hp": [
+              32730,
+              4227,
+              4227
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4227
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              },
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  32730
+                ],
+                "atk": 3692,
+                "charge_turn": 5
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  4227
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     },
@@ -721,6 +5554,19 @@
             0,
             0
           ],
+          "enemies": [
+            {
+              "name": "魔神フラウロス",
+              "class_id": 0,
+              "attribute": 1,
+              "traits": 7405568,
+              "bar_hps": [
+                66666
+              ],
+              "atk": 4837,
+              "charge_turn": 4
+            }
+          ],
           "estimated": false
         }
       ],
@@ -736,6 +5582,223 @@
         "3": [
           1
         ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12887,
+            "enemy_hp": [
+              12887,
+              9278,
+              9278
+            ],
+            "enemies": [
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12887
+                ],
+                "atk": 1640,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9278
+                ],
+                "atk": 1427,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9278
+                ],
+                "atk": 1427,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 12887,
+            "enemy_hp": [
+              12887,
+              12887,
+              9278
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  9278
+                ],
+                "atk": 1427,
+                "charge_turn": 5
+              },
+              {
+                "name": "ストーンゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12887
+                ],
+                "atk": 1640,
+                "charge_turn": 5
+              },
+              {
+                "name": "ストーンゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  12887
+                ],
+                "atk": 1640,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 29160,
+            "enemy_hp": [
+              29160,
+              16099,
+              16099
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  29160
+                ],
+                "atk": 3985,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 62122,
+            "enemy_hp": [
+              62122,
+              14580,
+              14580
+            ],
+            "enemies": [
+              {
+                "name": "キメラＡ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  14580
+                ],
+                "atk": 2401,
+                "charge_turn": 5
+              },
+              {
+                "name": "ロムルス",
+                "class_id": 3,
+                "attribute": 4,
+                "traits": 1053346,
+                "bar_hps": [
+                  62122
+                ],
+                "atk": 4332,
+                "charge_turn": 4
+              },
+              {
+                "name": "キメラＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  14580
+                ],
+                "atk": 2401,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 66666,
+            "enemy_hp": [
+              66666,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔神フラウロス",
+                "class_id": 0,
+                "attribute": 1,
+                "traits": 7405568,
+                "bar_hps": [
+                  66666
+                ],
+                "atk": 4837,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
       }
     },
     {
@@ -750,38 +5813,29 @@
         3
       ],
       "phases_with_enemies": [],
-      "total_waves": 3,
+      "total_waves": 1,
       "waves": [
         {
           "stage": 1,
-          "enemy_count": 2,
-          "max_hp": 11447,
+          "enemy_count": 1,
+          "max_hp": 102520,
           "enemy_hp": [
-            11447,
-            11447,
+            102520,
+            0,
             0
           ],
-          "estimated": false
-        },
-        {
-          "stage": 2,
-          "enemy_count": 2,
-          "max_hp": 16099,
-          "enemy_hp": [
-            16099,
-            13908,
-            0
-          ],
-          "estimated": false
-        },
-        {
-          "stage": 3,
-          "enemy_count": 3,
-          "max_hp": 26738,
-          "enemy_hp": [
-            26738,
-            13908,
-            13908
+          "enemies": [
+            {
+              "name": "アルテラ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9700043,
+              "bar_hps": [
+                102520
+              ],
+              "atk": 6477,
+              "charge_turn": 4
+            }
           ],
           "estimated": false
         }
@@ -793,12 +5847,301 @@
           3
         ],
         "2": [
-          0,
-          0,
-          0
+          3,
+          3,
+          3
         ],
         "3": [
-          0
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 11447,
+            "enemy_hp": [
+              11447,
+              11447,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11447
+                ],
+                "atk": 2399,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11447
+                ],
+                "atk": 2399,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 16099,
+            "enemy_hp": [
+              16099,
+              13908,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 26738,
+            "enemy_hp": [
+              26738,
+              13908,
+              13908
+            ],
+            "enemies": [
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  26738
+                ],
+                "atk": 3072,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13908
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 9804,
+            "enemy_hp": [
+              9804,
+              9804,
+              9804
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  9804
+                ],
+                "atk": 2356,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 24774,
+            "enemy_hp": [
+              24774,
+              16099,
+              16099
+            ],
+            "enemies": [
+              {
+                "name": "ゴーレムＡ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              },
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  24774
+                ],
+                "atk": 2869,
+                "charge_turn": 5
+              },
+              {
+                "name": "ゴーレムＢ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  16099
+                ],
+                "atk": 2249,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 29160,
+            "enemy_hp": [
+              29160,
+              16588,
+              16588
+            ],
+            "enemies": [
+              {
+                "name": "キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  29160
+                ],
+                "atk": 3357,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンエビルＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16588
+                ],
+                "atk": 3581,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ワイバーンエビルＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16588
+                ],
+                "atk": 3581,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 102520,
+            "enemy_hp": [
+              102520,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アルテラ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9700043,
+                "bar_hps": [
+                  102520
+                ],
+                "atk": 6477,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
         ]
       }
     }

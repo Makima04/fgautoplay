@@ -1,10 +1,13 @@
 //! Support servant configuration tab and persistence helpers.
 
-use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
+use eframe::egui::{self, CornerRadius, RichText, Stroke, Vec2};
 
 use crate::FgoApp;
-use crate::theme::{ACCENT_CYAN, ACCENT_GREEN, BG_ELEVATED, BORDER_SUBTLE, TEXT_MUTED, TEXT_PRIMARY};
-use crate::widgets::card_frame;
+use crate::theme::{
+    ACCENT_GREEN, AHOGE_GOLD, BG_ELEVATED, BORDER_SUBTLE, INK_OUTLINE, TEXT_MUTED, TEXT_PRIMARY,
+    serif_heading,
+};
+use crate::widgets::{bronze_gradient_button, card_frame};
 
 const CLASS_OPTIONS: &[(&str, &str)] = &[
     ("berserker", "狂 Berserker"),
@@ -53,31 +56,30 @@ impl FgoApp {
     pub(super) fn ui_support_tab(&mut self, ui: &mut egui::Ui) {
         ui.columns(2, |cols| {
             card_frame().show(&mut cols[0], |ui| {
-                ui.label(RichText::new("目标职阶与从者名称 (原生 OCR)").size(14.5).strong());
+                ui.label(serif_heading("目标职阶与从者名称", 13.5, TEXT_PRIMARY));
                 ui.add_space(4.0);
                 ui.label(
-                    RichText::new("通过 macOS Vision OCR 直接识别右侧从者名与宝具等级，无需维护头像图库。")
-                        .small()
+                    RichText::new("通过 macOS Vision OCR 直接识别助战从者名、等级与宝具。")
+                        .size(12.0)
                         .color(TEXT_MUTED),
                 );
                 ui.add_space(10.0);
 
-                ui.label(RichText::new("筛选职阶").small().color(TEXT_MUTED));
+                ui.label(RichText::new("筛选职阶").size(12.0).color(TEXT_MUTED));
                 ui.add_space(4.0);
                 ui.horizontal_wrapped(|ui| {
                     for &(cls_id, label) in CLASS_OPTIONS {
                         let selected = self.support_cfg.class_filter == cls_id;
                         let btn = egui::Button::new(
-                            RichText::new(label).size(12.0).color(if selected {
-                                Color32::from_rgb(10, 14, 20)
-                            } else {
-                                TEXT_PRIMARY
-                            }),
+                            RichText::new(label)
+                                .size(12.0)
+                                .strong()
+                                .color(TEXT_PRIMARY),
                         )
-                        .fill(if selected { ACCENT_CYAN } else { BG_ELEVATED })
+                        .fill(if selected { AHOGE_GOLD } else { BG_ELEVATED })
                         .stroke(Stroke::new(
-                            1.0_f32,
-                            if selected { ACCENT_CYAN } else { BORDER_SUBTLE },
+                            if selected { 1.5_f32 } else { 1.0_f32 },
+                            if selected { INK_OUTLINE } else { BORDER_SUBTLE },
                         ))
                         .corner_radius(CornerRadius::same(6));
                         if ui.add(btn).clicked() {
@@ -88,8 +90,8 @@ impl FgoApp {
 
                 ui.add_space(12.0);
                 ui.label(
-                    RichText::new("目标从者名称 (按优先级逗号分隔，支持多备选)")
-                        .small()
+                    RichText::new("目标从者名称（逗号分隔，按优先级匹配）")
+                        .size(12.0)
                         .color(TEXT_MUTED),
                 );
                 ui.add_space(4.0);
@@ -98,14 +100,10 @@ impl FgoApp {
                         .desired_width(f32::INFINITY)
                         .hint_text("例如: 伊吹童子, 阿尔托莉雅·卡斯特, 奥伯龙"),
                 );
-
-                ui.add_space(10.0);
-                ui.label(RichText::new("模板目录 (fgo/assets/cn)").small().color(TEXT_MUTED));
-                ui.add(egui::TextEdit::singleline(&mut self.assets_dir).desired_width(f32::INFINITY));
             });
 
             card_frame().show(&mut cols[1], |ui| {
-                ui.label(RichText::new("数值门槛与兜底策略").size(14.5).strong());
+                ui.label(serif_heading("数值门槛与兜底策略", 13.5, TEXT_PRIMARY));
                 ui.add_space(10.0);
 
                 ui.add(
@@ -149,15 +147,12 @@ impl FgoApp {
                 });
 
                 ui.add_space(16.0);
-                let save_btn = egui::Button::new(
-                    RichText::new("保存助战配置到 config/support.json")
-                        .strong()
-                        .color(Color32::from_rgb(10, 14, 20)),
-                )
-                .fill(ACCENT_CYAN)
-                .corner_radius(CornerRadius::same(6))
-                .min_size(Vec2::new(240.0, 32.0));
-                if ui.add(save_btn).clicked() {
+                if bronze_gradient_button(
+                    ui,
+                    "保存助战配置",
+                    Vec2::new(140.0, 32.0),
+                    true,
+                ) {
                     self.save_support_config();
                 }
                 if let Some(toast) = &self.save_toast {

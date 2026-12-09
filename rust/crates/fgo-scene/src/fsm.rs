@@ -7,6 +7,62 @@
 //! clean animation timeouts + automatic resync to `FlowState::Init` on unexpected screens.
 
 use fgo_detect::Screen;
+use serde::{Deserialize, Serialize};
+
+/// Top-level quest navigation mode governing Home / Chaldea Gate / Map / QuestDetail behavior.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QuestNavMode {
+    /// Default: Main Story auto-push (`下一个`, `story_progress.json`, rejects Free/Interlude spots).
+    #[default]
+    MainStory,
+    /// Chaldea Gate auto-clear: clears unlocked Rank-Up (`强化任务`) and/or Interlude (`幕间物语`) quests.
+    ChaldeaGate,
+    /// Targeted Free/Event Quest farming: selects a specific quest by keyword (or starts in-place
+    /// from Support/Formation), repeats via `连续出击` + AP refill, and supports explicit support servant search.
+    FreeFarm,
+}
+
+impl QuestNavMode {
+    pub fn label(self) -> &'static str {
+        match self {
+            QuestNavMode::MainStory => "主线推进",
+            QuestNavMode::ChaldeaGate => "迦勒底之门清本",
+            QuestNavMode::FreeFarm => "指定周回",
+        }
+    }
+}
+
+/// Which quest categories to clear inside `迦勒底之门` when `QuestNavMode::ChaldeaGate` is active.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChaldeaGateScope {
+    /// Clear Rank-Up (`强化任务`) first (flat list, no map jump), then Interlude (`幕间物语`).
+    #[default]
+    Both,
+    /// Only Interlude (`幕间物语`).
+    InterludeOnly,
+    /// Only Rank-Up Quest (`强化任务`).
+    RankUpOnly,
+}
+
+impl ChaldeaGateScope {
+    pub fn label(self) -> &'static str {
+        match self {
+            ChaldeaGateScope::Both => "强化 + 幕间",
+            ChaldeaGateScope::InterludeOnly => "仅幕间物语",
+            ChaldeaGateScope::RankUpOnly => "仅强化任务",
+        }
+    }
+
+    pub fn includes_rank_up(self) -> bool {
+        matches!(self, ChaldeaGateScope::Both | ChaldeaGateScope::RankUpOnly)
+    }
+
+    pub fn includes_interlude(self) -> bool {
+        matches!(self, ChaldeaGateScope::Both | ChaldeaGateScope::InterludeOnly)
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BattlePhase {
@@ -70,12 +126,15 @@ impl FlowState {
                 Screen::Dialog,
                 Screen::Banner,
                 Screen::Story,
+                Screen::Movie,
                 Screen::Support,
                 Screen::Formation,
+                Screen::ChaldeaGate,
                 Screen::QuestDetail,
                 Screen::EmptySpot,
                 Screen::StoryMap,
                 Screen::Home,
+                Screen::Loading,
             ],
             FlowState::SelectingSupport => &[
                 Screen::Network,
@@ -85,6 +144,7 @@ impl FlowState {
                 Screen::Support,
                 Screen::Formation,
                 Screen::Story,
+                Screen::Loading,
             ],
             FlowState::FormingParty => &[
                 Screen::Network,
@@ -92,7 +152,9 @@ impl FlowState {
                 Screen::Dialog,
                 Screen::Formation,
                 Screen::Story,
+                Screen::Movie,
                 Screen::BattleSkill,
+                Screen::Loading,
             ],
             FlowState::InStory => &[
                 Screen::Network,
@@ -100,13 +162,16 @@ impl FlowState {
                 Screen::Dialog,
                 Screen::Banner,
                 Screen::Story,
+                Screen::Movie,
                 Screen::BattleSkill,
                 Screen::Result,
                 Screen::Support,
+                Screen::ChaldeaGate,
                 Screen::QuestDetail,
                 Screen::EmptySpot,
                 Screen::StoryMap,
                 Screen::Home,
+                Screen::Loading,
             ],
             FlowState::InBattle(BattlePhase::SkillPlanning)
             | FlowState::InBattle(BattlePhase::SkillDispatching) => &[
@@ -116,6 +181,7 @@ impl FlowState {
                 Screen::Defeat,
                 Screen::Result,
                 Screen::Story,
+                Screen::Loading,
             ],
             FlowState::InBattle(BattlePhase::AwaitingCommand) => &[
                 Screen::Network,
@@ -125,6 +191,7 @@ impl FlowState {
                 Screen::Defeat,
                 Screen::Result,
                 Screen::Story,
+                Screen::Loading,
             ],
             FlowState::InBattle(BattlePhase::Animating) => &[
                 Screen::Network,
@@ -141,11 +208,14 @@ impl FlowState {
                 Screen::Banner,
                 Screen::Result,
                 Screen::Story,
+                Screen::Movie,
                 Screen::Support,
+                Screen::ChaldeaGate,
                 Screen::QuestDetail,
                 Screen::EmptySpot,
                 Screen::StoryMap,
                 Screen::Home,
+                Screen::Loading,
             ],
         }
     }
@@ -177,9 +247,11 @@ impl FlowState {
     /// Deterministic state transition upon observing a recognized screen.
     pub fn on_screen(self, screen: Screen) -> Self {
         match screen {
-            Screen::Home | Screen::StoryMap | Screen::QuestDetail | Screen::EmptySpot => {
-                FlowState::Navigating
-            }
+            Screen::Home
+            | Screen::ChaldeaGate
+            | Screen::StoryMap
+            | Screen::QuestDetail
+            | Screen::EmptySpot => FlowState::Navigating,
             Screen::Support => FlowState::SelectingSupport,
             Screen::Formation => FlowState::FormingParty,
             Screen::Story => FlowState::InStory,
@@ -197,7 +269,7 @@ impl FlowState {
             Screen::Defeat | Screen::ApEmpty => FlowState::Init,
             // Transient screens preserve the current FSM state.
             Screen::Dialog | Screen::Banner | Screen::Network | Screen::Unknown
-            | Screen::BattleAnim | Screen::Movie | Screen::FriendRequest => self,
+            | Screen::BattleAnim | Screen::Movie | Screen::Loading | Screen::FriendRequest => self,
         }
     }
 }

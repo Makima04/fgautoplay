@@ -11,6 +11,7 @@ pub enum Screen {
     Banner,
     Story,
     Movie,
+    Loading,
     BattleSkill,
     BattleCommand,
     BattleAnim,
@@ -19,6 +20,7 @@ pub enum Screen {
     FriendRequest,
     Support,
     Formation,
+    ChaldeaGate,
     QuestDetail,
     EmptySpot,
     StoryMap,
@@ -35,6 +37,7 @@ impl Screen {
             Screen::Banner => "BANNER",
             Screen::Story => "STORY",
             Screen::Movie => "MOVIE",
+            Screen::Loading => "LOADING",
             Screen::BattleSkill => "BATTLE_SKILL",
             Screen::BattleCommand => "BATTLE_COMMAND",
             Screen::BattleAnim => "BATTLE_ANIM",
@@ -43,6 +46,7 @@ impl Screen {
             Screen::FriendRequest => "FRIEND_REQUEST",
             Screen::Support => "SUPPORT",
             Screen::Formation => "FORMATION",
+            Screen::ChaldeaGate => "CHALDEA_GATE",
             Screen::QuestDetail => "QUEST_DETAIL",
             Screen::EmptySpot => "EMPTY_SPOT",
             Screen::StoryMap => "STORY_MAP",
@@ -66,6 +70,7 @@ pub const SCREEN_PRIORITY: &[Screen] = &[
     Screen::BattleSkill,
     Screen::Support,
     Screen::Formation,
+    Screen::ChaldeaGate,
     Screen::QuestDetail,
     Screen::EmptySpot,
     Screen::BattleCommand,
@@ -74,10 +79,7 @@ pub const SCREEN_PRIORITY: &[Screen] = &[
     Screen::Result,
     Screen::StoryMap,
     Screen::Home,
+    Screen::Loading,
 ];
 
-pub const UNIMPLEMENTED: &[Screen] = &[
-    Screen::Network,
-    Screen::Movie,
-    Screen::BattleAnim,
-];
+pub const UNIMPLEMENTED: &[Screen] = &[Screen::Network, Screen::BattleAnim];

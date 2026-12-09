@@ -127,8 +127,8 @@ impl Turn {
         let stage = vision.get_stage().max(1);
         self.stage_turn = if self.stage == stage { self.stage_turn + 1 } else { 1 };
         self.stage = stage;
+        self.stage_total = vision.get_stage_total().max(stage);
         if turn == 1 {
-            self.stage_total = vision.get_stage_total().max(stage);
             self.active_buffs = [ActiveBuffs::default(); 3];
             self.initial_ally_hp = [0; 3];
             for i in 0..3 {
@@ -144,7 +144,15 @@ impl Turn {
                 b.tick_turn();
             }
             for i in 0..3 {
-                if self.initial_ally_hp[i] == 0 {
+                let live_id = vision.get_field_servant(i);
+                if live_id != self.servants[i].id {
+                    self.servants[i] = servant_spec(live_id);
+                    self.runtime_stats[i] = vision.get_field_servant_runtime(i);
+                    self.active_buffs[i] = ActiveBuffs::default();
+                    self.countdown[i] = [0; 3];
+                    let hp = vision.get_field_servant_hp(i);
+                    self.initial_ally_hp[i] = if hp > 0 { hp } else { 0 };
+                } else if self.initial_ally_hp[i] == 0 {
                     let hp = vision.get_field_servant_hp(i);
                     if hp > 0 {
                         self.initial_ally_hp[i] = hp;
@@ -271,7 +279,16 @@ impl Turn {
             }
         }
 
+        let pierce_nuke_incoming = vision.has_enemy_pierce_nuke_this_turn();
+        let solemn_slot = if pierce_nuke_incoming {
+            (0..3).find(|&i| {
+                self.servants[i].id != 0 && crate::sim_env::grants_solemn_defense_np(self.servants[i].id)
+            })
+        } else {
+            None
+        };
         let dps = self.pick_primary_dps(&sim_np, living_enemies);
+        let charge_priority = solemn_slot.unwrap_or(dps);
         let dps_color = self.servants[dps].np_color as usize;
 
         let mut ready = [[None::<SkillEffect>; 3]; 3];
@@ -325,65 +342,85 @@ impl Turn {
                     continue;
                 }
                 let Some(eff) = ready[pos][skill] else { continue };
-                if eff.np_charge <= 0 || eff.card_lock {
+                if (eff.np_charge <= 0 && eff.self_np_charge <= 0) || eff.card_lock || eff.np_cost > 0 {
                     continue;
                 }
-                let eff_charge = scale_charge_by_skill_lv(
-                    eff.np_charge,
-                    self.runtime_stats[pos].skill_levels.map(|lvs| lvs[skill]),
-                );
-                let target_opt = match eff.target {
-                    TargetMode::Party => {
-                        if (np_known[dps] && sim_np[dps] < 100)
-                            || (0..3).any(|i| self.servants[i].id != 0 && np_known[i] && sim_np[i] < 100)
-                        {
-                            for i in 0..3 {
-                                if self.servants[i].id != 0 && np_known[i] {
-                                    sim_np[i] += eff_charge;
+                let sk_lv = self.runtime_stats[pos].skill_levels.map(|lvs| lvs[skill]);
+                let eff_charge = scale_charge_by_skill_lv(eff.np_charge, sk_lv);
+                let eff_self_charge = scale_charge_by_skill_lv(eff.self_np_charge, sk_lv);
+                let target_opt = if eff_charge == 0 && eff_self_charge > 0 {
+                    let save_big_charge = save_damage_buffs && sim_np[pos] >= 90 && eff_self_charge >= 30;
+                    if np_known[pos] && sim_np[pos] < 100 && !save_big_charge {
+                        sim_np[pos] += eff_self_charge;
+                        Some(0)
+                    } else {
+                        None
+                    }
+                } else {
+                    match eff.target {
+                        TargetMode::Party => {
+                            if (np_known[charge_priority] && sim_np[charge_priority] < 100)
+                                || (0..3).any(|i| self.servants[i].id != 0 && np_known[i] && sim_np[i] < 100)
+                            {
+                                for i in 0..3 {
+                                    if self.servants[i].id != 0 && np_known[i] {
+                                        sim_np[i] += eff_charge;
+                                    }
                                 }
-                            }
-                            Some(0)
-                        } else {
-                            None
-                        }
-                    }
-                    TargetMode::SingleAlly => {
-                        let recipient = if np_known[dps] && sim_np[dps] < 100 {
-                            Some(dps)
-                        } else {
-                            (0..3)
-                                .filter(|&i| self.servants[i].id != 0 && np_known[i] && sim_np[i] < 100)
-                                .min_by_key(|&i| sim_np[i])
-                        };
-                        if let Some(r) = recipient {
-                            sim_np[r] += eff_charge;
-                            Some(r + 1)
-                        } else {
-                            None
-                        }
-                    }
-                    TargetMode::OtherAllies => {
-                        if (0..3).any(|i| i != pos && self.servants[i].id != 0 && np_known[i] && sim_np[i] < 100) {
-                            for i in 0..3 {
-                                if i != pos && self.servants[i].id != 0 && np_known[i] {
-                                    sim_np[i] += eff_charge;
+                                if eff_self_charge > 0 && np_known[pos] {
+                                    sim_np[pos] += eff_self_charge;
                                 }
+                                Some(0)
+                            } else {
+                                None
                             }
-                            Some(0)
-                        } else {
-                            None
                         }
-                    }
-                    TargetMode::SelfOnly => {
-                        let save_big_charge = save_damage_buffs && sim_np[pos] >= 90 && eff_charge >= 30;
-                        if np_known[pos] && sim_np[pos] < 100 && !save_big_charge {
-                            sim_np[pos] += eff_charge;
-                            Some(0)
-                        } else {
-                            None
+                        TargetMode::SingleAlly => {
+                            let recipient = if np_known[charge_priority] && sim_np[charge_priority] < 100 {
+                                Some(charge_priority)
+                            } else if np_known[dps] && sim_np[dps] < 100 {
+                                Some(dps)
+                            } else {
+                                (0..3)
+                                    .filter(|&i| self.servants[i].id != 0 && np_known[i] && sim_np[i] < 100)
+                                    .min_by_key(|&i| sim_np[i])
+                            };
+                            if let Some(r) = recipient {
+                                sim_np[r] += eff_charge;
+                                if eff_self_charge > 0 && np_known[pos] {
+                                    sim_np[pos] += eff_self_charge;
+                                }
+                                Some(r + 1)
+                            } else {
+                                None
+                            }
                         }
+                        TargetMode::OtherAllies => {
+                            if (0..3).any(|i| i != pos && self.servants[i].id != 0 && np_known[i] && sim_np[i] < 100) {
+                                for i in 0..3 {
+                                    if i != pos && self.servants[i].id != 0 && np_known[i] {
+                                        sim_np[i] += eff_charge;
+                                    }
+                                }
+                                if eff_self_charge > 0 && np_known[pos] {
+                                    sim_np[pos] += eff_self_charge;
+                                }
+                                Some(0)
+                            } else {
+                                None
+                            }
+                        }
+                        TargetMode::SelfOnly => {
+                            let save_big_charge = save_damage_buffs && sim_np[pos] >= 90 && eff_charge >= 30;
+                            if np_known[pos] && sim_np[pos] < 100 && !save_big_charge {
+                                sim_np[pos] += eff_charge + eff_self_charge;
+                                Some(0)
+                            } else {
+                                None
+                            }
+                        }
+                        TargetMode::Enemy => None,
                     }
-                    TargetMode::Enemy => None,
                 };
                 if let Some(tgt) = target_opt {
                     actions.push(SkillAction::servant(pos, skill, tgt));
@@ -764,7 +801,7 @@ impl Turn {
         let enemy_np_full = (0..6).any(|i| {
             let (cur, mx) = vision.get_enemy_np(i);
             mx > 0 && cur >= mx
-        });
+        }) || vision.has_enemy_pierce_nuke_this_turn();
         let any_ally_low_hp = (0..3).any(|i| {
             let hp = vision.get_field_servant_hp(i);
             self.is_ally_low_hp(i, hp)
@@ -834,17 +871,69 @@ impl Turn {
         let mut passives = [PassiveEffect::EMPTY; 3];
         let mut extra_aoe = [false; 3];
         let mut np_types = [1u8; 3];
+        let grants_solemn: [bool; 3] =
+            std::array::from_fn(|i| crate::sim_env::grants_solemn_defense_np(self.servants[i].id));
+        let support_np_party_atk: [f64; 3] = std::array::from_fn(|i| {
+            let Some(p) = find_exact_profile(self.servants[i].id) else {
+                return 0.0;
+            };
+            let e = p.np_effect;
+            let mut bonus = 0.0;
+            if e.atk_up_party && e.atk_up > 0 {
+                bonus += e.atk_up as f64 / 100.0;
+            }
+            if e.enemy_def_down > 0 {
+                bonus += e.enemy_def_down as f64 / 100.0;
+            }
+            bonus
+        });
         let mut np_dmgs = [0i32; 3];
+        let mut np_resist_loss = [0i32; 3];
+        let (quest_np_res_pct, quest_np_res_turns) = vision.get_enemy_np_resist();
+        let quest_np_mul = if quest_np_res_turns > 0 && quest_np_res_pct > 0 {
+            (100u8.saturating_sub(quest_np_res_pct)) as f64 / 100.0
+        } else {
+            1.0
+        };
+        let living_indices: Vec<usize> = (0..6).filter(|&p| self.enemy[p] > 0).collect();
+        let target_idx = if self.target >= 0 && (self.target as usize) < 6 {
+            Some(self.target as usize)
+        } else {
+            living_indices.first().copied()
+        };
+        let target_invul = target_idx.is_some_and(|t| vision.get_enemy_invul_turns(t) > 0);
+        let target_evade = target_idx.is_some_and(|t| vision.get_enemy_evade_turns(t) > 0);
+        let all_living_invul = !living_indices.is_empty()
+            && living_indices
+                .iter()
+                .all(|&p| vision.get_enemy_invul_turns(p) > 0);
+        let all_living_evade = !living_indices.is_empty()
+            && living_indices
+                .iter()
+                .all(|&p| vision.get_enemy_evade_turns(p) > 0);
         for i in 0..3 {
             let profile = find_exact_profile(self.servants[i].id);
             let fc_scale = vision.get_facecard_dmg_scale_for(self.servants[i].id);
-            card_base_dmg[i] = BASE_CARD_DMG * fc_scale;
+            let ally_pierce_invul =
+                self.runtime_stats[i].ce_effect.pierce_invul || vision.get_ally_pierce_invul(i);
+            let ally_sure_hit = ally_pierce_invul
+                || self.runtime_stats[i].ce_effect.sure_hit
+                || vision.get_ally_sure_hit(i);
+            let card_blocked =
+                (target_invul && !ally_pierce_invul) || (target_evade && !ally_sure_hit);
+            card_base_dmg[i] = if card_blocked {
+                0.0
+            } else {
+                BASE_CARD_DMG * fc_scale
+            };
             class_ids[i] = profile.map_or(0, |p| p.class_id);
             passives[i] = profile.map_or(PassiveEffect::EMPTY, |p| p.passive);
             extra_aoe[i] = profile.is_some_and(|p| p.extra_aoe);
-            if let Some(a) = effective_atk(self.runtime_stats[i], profile) {
-                let class_mul = profile.map_or(1.0, |p| class_atk_bonus(p.class_id));
-                card_base_dmg[i] = 0.23 * (a as f64) * class_mul * MIN_ROLL * fc_scale;
+            if !card_blocked {
+                if let Some(a) = effective_atk(self.runtime_stats[i], profile) {
+                    let class_mul = profile.map_or(1.0, |p| class_atk_bonus(p.class_id));
+                    card_base_dmg[i] = 0.23 * (a as f64) * class_mul * MIN_ROLL * fc_scale;
+                }
             }
             np_types[i] = if self.servants[i].id != 0 {
                 self.servants[i].np_type
@@ -852,6 +941,14 @@ impl Turn {
                 1
             };
             if ready[i] && np_types[i] != 2 {
+                let np_pierce_invul =
+                    ally_pierce_invul || profile.is_some_and(|p| p.np_effect.pierce_invul);
+                let np_sure_hit = np_pierce_invul || ally_sure_hit;
+                let np_blocked = if np_types[i] == 1 {
+                    (all_living_invul && !np_pierce_invul) || (all_living_evade && !np_sure_hit)
+                } else {
+                    (target_invul && !np_pierce_invul) || (target_evade && !np_sure_hit)
+                };
                 let np_res_mul = infer_resist_mul(class_ids[i], resist_raw[5 + i], cur_enemy_class);
                 let raw_np = estimate_np_dmg_with_resist(
                     self.servants[i],
@@ -860,7 +957,14 @@ impl Turn {
                     np_types[i] == 1,
                     np_res_mul,
                 );
-                np_dmgs[i] = ((raw_np as f64) * vision.get_np_dmg_scale(self.servants[i].id)).round() as i32;
+                let unresisted = ((raw_np as f64) * vision.get_np_dmg_scale(self.servants[i].id)).round() as i32;
+                let resisted = if np_blocked {
+                    0
+                } else {
+                    ((unresisted as f64) * quest_np_mul).round() as i32
+                };
+                np_dmgs[i] = resisted;
+                np_resist_loss[i] = unresisted.saturating_sub(resisted);
             }
         }
 
@@ -903,7 +1007,10 @@ impl Turn {
                         &passives,
                         &extra_aoe,
                         &np_types,
+                        &grants_solemn,
+                        &support_np_party_atk,
                         &np_dmgs,
+                        &np_resist_loss,
                         &self.active_buffs,
                         &self.runtime_stats,
                         self.enemy,
@@ -967,6 +1074,7 @@ impl Turn {
                 expected_damage: ev.raw_dmg.round() as i32,
                 expected_effective_damage: ev.effective_dmg.round() as i32,
                 wave_cleared: ev.wave_cleared,
+                ..Default::default()
             };
             (keys, summary)
         };
@@ -1032,6 +1140,29 @@ impl HeuristicPolicy {
         self.auto_master_skill = enabled;
         self.turn.auto_master_skill = enabled;
         self
+    }
+
+    /// Synchronize active combat buffs from a `BattleSimEnv` snapshot so card-selection
+    /// evaluation accounts for Turn-0 skills and ongoing multi-turn buffs.
+    pub(crate) fn sync_active_buffs_from_env(&mut self, env: &crate::sim_env::BattleSimEnv) {
+        for i in 0..3 {
+            let mut out = ActiveBuffs::default();
+            for b in &env.party[i].buffs {
+                if b.turns_left == 0 {
+                    continue;
+                }
+                out.atk_up += b.atk_up;
+                out.card_up[0] += b.card_up[0];
+                out.card_up[1] += b.card_up[1];
+                out.card_up[2] += b.card_up[2];
+                out.extra_up += b.extra_up;
+                out.np_dmg_up += b.np_dmg_up;
+                out.crit_up += b.crit_up;
+                out.np_gain_up += b.np_gain_up;
+                out.turns_left = out.turns_left.max(b.turns_left);
+            }
+            self.turn.active_buffs[i] = out;
+        }
     }
 }
 

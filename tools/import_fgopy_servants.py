@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download FGO-py servant card/portrait stacks into fgo/assets/cn/servants/<id>/."""
+"""Download FGO-py servant card/portrait stacks into assets/cn/servants/<id>/."""
 
 from __future__ import annotations
 
@@ -11,9 +11,21 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = ROOT / "fgo" / "assets" / "cn" / "servants"
-sys.path.insert(0, str(ROOT))
-from fgo.data.servants import SERVANT_DATA  # noqa: E402
+DEST = ROOT / "assets" / "cn" / "servants"
+CACHE_JSON = ROOT / "tools" / ".cache" / "nice_servant_cn.json"
+
+
+def _load_servant_classes() -> dict[int, int]:
+    raw = json.loads(CACHE_JSON.read_text(encoding="utf-8"))
+    out: dict[int, int] = {}
+    for row in raw:
+        if row.get("type") not in ("normal", "heroine"):
+            continue
+        col = int(row.get("collectionNo") or 0)
+        cid = int(row.get("classId") or 0)
+        if col > 0 and col not in out:
+            out[col] = cid
+    return out
 
 MIRRORS = (
     "https://raw.githubusercontent.com/hgjazhgj/FGO-py/master/FGO-py/fgoImage/servant/{sid}/{name}",
@@ -45,8 +57,7 @@ def _fetch(sid: int, remote: str) -> bytes:
     raise last
 
 
-def _one(sid: int) -> tuple[int, str]:
-    class_id = int(SERVANT_DATA[sid][0])
+def _one(sid: int, class_id: int) -> tuple[int, str]:
     folder = DEST / str(sid)
     folder.mkdir(parents=True, exist_ok=True)
     meta = folder / "meta.json"
@@ -72,11 +83,12 @@ def _one(sid: int) -> tuple[int, str]:
 
 def main() -> int:
     DEST.mkdir(parents=True, exist_ok=True)
-    ids = [sid for sid in sorted(SERVANT_DATA) if sid not in SKIP_IDS]
+    svt_classes = _load_servant_classes()
+    ids = [sid for sid in sorted(svt_classes) if sid not in SKIP_IDS]
     ok = 0
     failed: list[tuple[int, str]] = []
     with ThreadPoolExecutor(max_workers=16) as pool:
-        futs = {pool.submit(_one, sid): sid for sid in ids}
+        futs = {pool.submit(_one, sid, svt_classes[sid]): sid for sid in ids}
         for fut in as_completed(futs):
             sid = futs[fut]
             try:

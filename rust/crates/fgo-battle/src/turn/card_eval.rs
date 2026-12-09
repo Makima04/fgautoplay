@@ -190,12 +190,15 @@ pub(super) fn estimate_np_dmg_with_resist(
         .map_or(1.0, |lv| NP_LV_SCALE[lv.clamp(1, 5) as usize - 1]);
     let ce = runtime.ce_effect;
     if let Some(p) = find_exact_profile(spec.id) {
+        let active = p.active_np(runtime.skill_form);
+        let lv_idx = runtime.np_level.unwrap_or(1).clamp(1, 5) as usize - 1;
+        let exact_np_mul = active.np_muls[lv_idx];
         let atk_mul = 1.0 + (buffs.atk_up + ce.atk_up + p.passive.atk_up) as f64 / 100.0;
         let np_dmg_mul =
             1.0 + (buffs.np_dmg_up + ce.np_dmg_up + p.passive.np_dmg_up) as f64 / 100.0;
         if let Some(atk) = effective_atk(runtime, Some(p)) {
-            if atk > 0 && p.np_mul > 0 {
-                let col_idx = (p.np_color as usize).min(2);
+            if atk > 0 && exact_np_mul > 0 {
+                let col_idx = (active.np_color as usize).min(2);
                 let col_mod = COLOR_ATK[col_idx];
                 let card_mul = 1.0
                     + (buffs.card_up[col_idx] + ce.card_up[col_idx] + p.passive.card_up[col_idx])
@@ -212,8 +215,7 @@ pub(super) fn estimate_np_dmg_with_resist(
                 };
                 return (0.23
                     * (atk as f64)
-                    * (p.np_mul as f64 / 100.0)
-                    * np_scale
+                    * (exact_np_mul as f64 / 100.0)
                     * col_mod
                     * class_mul
                     * adv_mul
@@ -249,7 +251,10 @@ pub(super) fn simulate_hand(
     passives: &[PassiveEffect; 3],
     extra_aoe: &[bool; 3],
     np_types: &[u8; 3],
+    grants_solemn: &[bool; 3],
+    support_np_party_atk: &[f64; 3],
     np_dmgs: &[i32; 3],
+    np_resist_loss: &[i32; 3],
     active_buffs: &[ActiveBuffs; 3],
     runtime_stats: &[ServantRuntimeStats; 3],
     mut sim_hp: [i32; 6],
@@ -286,6 +291,7 @@ pub(super) fn simulate_hand(
     let mut corpse_locked = false;
     let mut prev_servant: Option<usize> = None;
     let mut prev_was_np = false;
+    let mut np_chain_count: u8 = 0;
     let mut st_np_on_break_bar = 0u8;
     let mut support_np_atk_bonus = 0.0_f64;
 
@@ -295,9 +301,6 @@ pub(super) fn simulate_hand(
         // Noble Phantasm slot (5..=7): simulated in-order alongside command cards!
         if idx >= 5 {
             let s = idx - 5;
-            // Firing an NP drains that servant's gauge to 0%, so subsequent cards/Arts Chain
-            // in the same turn genuinely recharge their NP.
-            dyn_needs_np[s] = true;
             let np_t = np_types[s];
             // Support NP ATK up (+30%) is additive with existing atk_up, not multiplicative.
             let base_atk_mul = (1.0
@@ -307,6 +310,15 @@ pub(super) fn simulate_hand(
                 .max(0.5);
             let atk_ratio = (base_atk_mul + support_np_atk_bonus) / base_atk_mul;
             let dmg = (np_dmgs[s] as f64) * atk_ratio;
+            // Firing a functional NP drains that servant's gauge to 0%, so subsequent cards/Arts
+            // Chain genuinely recharge them. Never award fake recharge value for dumping an
+            // attacking NP into 100% enemy NP resistance for 0 damage!
+            if np_t == 2 || dmg > 0.0 {
+                dyn_needs_np[s] = true;
+            }
+            // Temporary enemy NP resistance opportunity cost: burning an attacking NP while
+            // resistance is active forfeits `(unresisted - resisted)` future damage.
+            let resist_opportunity_cost = (np_resist_loss[s] as f64) * 0.5;
             match np_t {
                 1 => {
                     // AoE NP hits all living enemies.
@@ -335,7 +347,7 @@ pub(super) fn simulate_hand(
                     } else {
                         1_500.0
                     };
-                    np_utility -= cost;
+                    np_utility -= cost + resist_opportunity_cost;
                 }
                 0 => {
                     // Single-target NP always retargets if current target is already dead.
@@ -368,31 +380,44 @@ pub(super) fn simulate_hand(
                     } else {
                         1_500.0
                     };
-                    np_utility -= cost;
+                    np_utility -= cost + resist_opportunity_cost;
                 }
                 _ => {
-                    // Support NP (np_type == 2, e.g. Castoria): zero direct damage, grants +30% ATK
-                    // to subsequent cards/NPs in the same turn, so it should lead (pos 0) rather
-                    // than trail behind attacking NPs. Only award the large survival bonus when
-                    // enemy NP is full or an ally is low HP; otherwise let real additive damage
-                    // decide between Support NP + 2 NPs vs 2 NPs + a high-crit facecard.
+                    // Support NP (np_type == 2): zero direct damage; apply data-driven party ATK
+                    // / enemy DEF-down boost from `profile.np_effect` (e.g. Castoria +30% ATK,
+                    // Waver -30% DEF, Merlin 0% Turn-0 ATK). Only award the large survival bonus
+                    // when enemy NP is full or an ally is low HP.
                     let enemies_still_alive = !has_known_hp || sim_hp.iter().any(|&h| h > 0);
                     if support_np_useful && enemies_still_alive {
-                        support_np_atk_bonus += 0.30;
+                        support_np_atk_bonus += support_np_party_atk[s];
                         let pos_val = if support_np_survival {
                             match pos {
                                 0 => 22_000.0,
                                 1 => 16_000.0,
                                 _ => 8_000.0,
                             }
-                        } else {
+                        } else if support_np_party_atk[s] > 0.0 {
                             match pos {
                                 0 => 4_000.0,
                                 1 => 2_000.0,
                                 _ => 0.0,
                             }
+                        } else {
+                            match pos {
+                                0 => 1_500.0,
+                                1 => 500.0,
+                                _ => 0.0,
+                            }
                         };
-                        np_utility += pos_val;
+                        // FGO Overcharge (OC) physics: placing a Solemn Defense NP (e.g. Castoria #284)
+                        // after 1 or 2 preceding NPs raises OC1 -> OC2/OC3, granting +1/+2 extra party-wide
+                        // Solemn Defense hit blocks across the next 3 turns.
+                        let solemn_oc_bonus = if grants_solemn[s] && np_chain_count > 0 {
+                            (np_chain_count as f64) * if support_np_survival { 14_000.0 } else { 5_000.0 }
+                        } else {
+                            0.0
+                        };
+                        np_utility += pos_val + solemn_oc_bonus;
                     } else {
                         np_utility -= 15_000.0;
                     }
@@ -402,6 +427,7 @@ pub(super) fn simulate_hand(
                 // Slight Overcharge chain bonus when chaining damage NPs on a boss.
                 np_utility += 500.0;
             }
+            np_chain_count = np_chain_count.saturating_add(1);
             prev_servant = None; // NPs break consecutive normal-card corpse-locking
             prev_was_np = true;
             continue;
@@ -500,12 +526,13 @@ pub(super) fn simulate_hand(
         }
 
         let np_gain_mul = (1.0 + ((b.np_gain_up + ps.np_gain_up) as f64) / 100.0).max(0.1);
+        let crit_np_mul = 1.0 + crit_rate;
         let np_gain = (col_np * POS_MUL[pos.min(2)] * card_mul + if first_arts { 1.0 } else { 0.0 })
             * np_gain_mul
-            * crit_mul
+            * crit_np_mul
             * if overkill { 1.35 } else { 1.0 };
         if dyn_needs_np[srv] {
-            np_score += np_gain * 5.0;
+            np_score += np_gain * 3.5;
         }
         star_score += (col_star * POS_MUL[pos.min(2)] + if first_quick { 0.8 } else { 0.0 })
             * if overkill { 1.2 } else { 1.0 };
@@ -543,7 +570,9 @@ pub(super) fn simulate_hand(
             ChainType::Arts | ChainType::Quick | ChainType::Buster => 3.5,
             _ => 2.0,
         };
-        let base_extra_dmg = card_base_dmg[s_idx] * extra_mul * extra_buff_mul * atk_mul;
+        let first_extra_mul = if first_buster { 1.5 } else { 1.0 };
+        let base_extra_dmg =
+            card_base_dmg[s_idx] * first_extra_mul * extra_mul * extra_buff_mul * atk_mul;
         if extra_aoe[s_idx] {
             // Independent AoE Extra Attack (e.g. U-Olga Marie): hits all living enemies
             // without corpse-locking (0.5x per target when >=2 alive, 1.0x when 1 alive).
@@ -660,9 +689,9 @@ pub(super) fn simulate_hand(
     } else {
         1.0
     };
-    // Against high-HP Bosses that won't die this turn, prioritize NP charging (Arts Chains)
-    // over marginal facecard crit damage.
-    let np_weight = if !wave_cleared && total_living_hp >= 100_000 {
+    // Against high-HP Bosses (>= 300k HP) that won't die this turn, prioritize NP charging
+    // (Arts Chains) over marginal facecard crit damage.
+    let np_weight = if !wave_cleared && total_living_hp >= 300_000 {
         420.0
     } else {
         180.0

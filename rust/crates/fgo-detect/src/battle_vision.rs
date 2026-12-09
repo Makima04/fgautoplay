@@ -155,6 +155,73 @@ impl Detect {
 
     /// Zero-config command-card owner clustering (returns cluster IDs `0..=2` for each of the 5 cards).
     ///
+    /// Detect which frontline slot (`0..=2`) carries the `+ 助战` / `SUPPORT` badge on
+    /// `BattleSkill` (`friend_mark.png` red cross at `x = 187 + 318*pos .. 225 + 318*pos`,
+    /// `y = 394..412`, verified on real FGO CN `10_attack.png` with white-pill surround check).
+    pub fn detect_support_field_slot(&self, frame: &RgbImage) -> Option<usize> {
+        let (fw, fh) = frame.dimensions();
+        if fw < 1000 || fh < 450 {
+            return None;
+        }
+        let tmpl = self.bank.get("friend_mark");
+        let mut best: Option<(usize, f64)> = None;
+        for pos in 0..3usize {
+            let x1 = (182 + 318 * pos) as u32;
+            let x2 = (232 + 318 * pos) as u32;
+            let pill_white = white_pill_ratio(frame, x1.saturating_sub(6), 386, (300 + 318 * pos) as u32, 420);
+            if pill_white < 0.28 {
+                continue;
+            }
+            if let Some(t) = tmpl {
+                let hit = match_template(frame, t, Rect::new(x1, 388, x2, 420), 0.35);
+                if hit.found() && best.is_none_or(|(_, s)| hit.score < s) {
+                    best = Some((pos, hit.score));
+                }
+            } else if has_red_cross_on_white(frame, x1, 388, x2, 420)
+                && best.is_none_or(|(_, s)| pill_white > 1.0 - s)
+            {
+                best = Some((pos, 1.0 - pill_white));
+            }
+        }
+        best.map(|(p, _)| p)
+    }
+
+    /// Detect which of the 5 command cards (`0..=4`) display the `+ 助战` / `SUPPORT` pill
+    /// on `BattleCommand` using `friend_mark.png` gated by white-pill surround brightness.
+    pub fn detect_support_command_cards(&self, frame: &RgbImage) -> [bool; 5] {
+        let mut out = [false; 5];
+        let (fw, fh) = frame.dimensions();
+        if fw < 1260 || fh < 520 {
+            return out;
+        }
+        let tmpl = self.bank.get("friend_mark");
+        for (i, slot_out) in out.iter_mut().enumerate() {
+            let rx1 = (105 + 257 * i) as u32;
+            let rx2 = (232 + 257 * i).min(fw as usize) as u32;
+            let ry1 = 385u32;
+            let ry2 = 495u32;
+            if let Some(t) = tmpl {
+                let hit = match_template(frame, t, Rect::new(rx1, ry1, rx2, ry2), 0.25);
+                if hit.found() {
+                    if let Some((hx, hy)) = hit.center {
+                        let cx = hx.max(0) as u32;
+                        let cy = hy.max(0) as u32;
+                        let wx1 = cx.saturating_sub(14);
+                        let wx2 = (cx + 46).min(fw);
+                        let wy1 = cy.saturating_sub(10);
+                        let wy2 = (cy + 12).min(fh);
+                        if white_pill_ratio(frame, wx1, wy1, wx2, wy2) >= 0.30 {
+                            *slot_out = true;
+                        }
+                    }
+                }
+            } else if has_red_cross_on_white(frame, rx1, ry1, rx2, ry2) {
+                *slot_out = true;
+            }
+        }
+        out
+    }
+
     /// Crops the portrait region `(76 + 257*i, 431, 184 + 257*i, 498)` of each card, downsamples
     /// to `27×16` RGB, and merges cards whose normalized squared difference is below threshold
     /// (and guarantees at most 3 distinct clusters since FGO has at most 3 field servants).
@@ -183,46 +250,95 @@ impl Detect {
     }
 
     /// Detect remaining enemy Break Bar gems beneath enemy `pos` (`0..=2`)'s HP bar.
-    /// Inspects `(92 + 250*pos .. +60, 66..76)` for distinct horizontal clusters of bright
-    /// red/orange/purple break-bar gems and returns `0..=3`.
+    ///
+    /// FGO places up to 3 contiguous Break Bar gems along `y = 57..65` at 17px horizontal pitch
+    /// starting at `x = 82 + 250 * pos` (verified on LB1 Ivan 2/1/0-bar frames: `pos=1` gems sit
+    /// at `x = 332..342`, `349..359`, `366..376`). Gems can be purple, blue, red/orange, gold,
+    /// or green and ALWAYS fill strictly left-to-right, so stopping on the first dark/empty slot
+    /// eliminates false positives from lightning/snowstorm effects.
     pub fn get_enemy_break_bars(&self, frame: &RgbImage, pos: usize) -> u8 {
         if pos >= 3 {
             return 0;
         }
         let (fw, fh) = frame.dimensions();
-        let x1 = (92 + 250 * pos as u32).min(fw);
-        let x2 = (x1 + 60).min(fw);
-        let y1 = 66u32.min(fh);
-        let y2 = 76u32.min(fh);
-        if x2 <= x1 || y2 <= y1 {
+        let y1 = 57u32.min(fh);
+        let y2 = 65u32.min(fh);
+        if y2 <= y1 {
             return 0;
         }
+
+        // In FGO, only the final HP bar (0 break bars remaining) is crimson red;
+        // bars with remaining Break gems are green, blue, yellow, or orange.
+        let hp_x1 = (88 + 250 * pos as u32).min(fw);
+        let hp_x2 = (220 + 250 * pos as u32).min(fw);
+        if hp_x2 > hp_x1 && fh >= 53 {
+            let mut red_hp_px = 0u32;
+            let mut non_red_hp_px = 0u32;
+            for y in 48..52u32 {
+                for x in hp_x1..hp_x2 {
+                    let p = frame.get_pixel(x, y);
+                    let (r, g, b) = (p[0] as i32, p[1] as i32, p[2] as i32);
+                    if r >= 170 && g <= 65 && b <= 65 && (r - g) >= 110 {
+                        red_hp_px += 1;
+                    } else if (g >= 150 && r <= 120) || (b >= 160 && r <= 100) || (r >= 190 && g >= 135 && b <= 80) {
+                        non_red_hp_px += 1;
+                    }
+                }
+            }
+            if red_hp_px >= 24 && non_red_hp_px < 12 {
+                return 0;
+            }
+        }
+
+        let is_gem_pixel = |r: i32, g: i32, b: i32| -> bool {
+            let purple_gem = r >= 115 && b >= 145 && g <= 70 && (b - g) >= 90 && (r - g) >= 55;
+            let blue_gem = b >= 170 && r <= 75 && g <= 155 && (b - r) >= 120 && (b - g) >= 50;
+            let warm_gem = (r >= 170 && b <= 95 && (r - g) >= 55 && (r - b) >= 85)
+                || (r >= 200 && g >= 165 && b <= 65);
+            let green_gem = g >= 155 && r <= 80 && b <= 95 && (g - r) >= 85 && (g - b) >= 65;
+            purple_gem || blue_gem || warm_gem || green_gem
+        };
+
         let mut bars = 0u8;
-        let mut run = 0u32;
-        for x in x1..x2 {
+        for gem_idx in 0..3u32 {
+            let x1 = (82 + 250 * pos as u32 + 17 * gem_idx).min(fw);
+            let x2 = (x1 + 10).min(fw);
+            if x2 <= x1 {
+                break;
+            }
             let mut gem_px = 0u32;
             for y in y1..y2 {
-                let p = frame.get_pixel(x, y);
-                let (r, g, b) = (p[0] as i32, p[1] as i32, p[2] as i32);
-                let warm_gem = r >= 170 && (r - g) >= 55;
-                let purple_gem = r >= 145 && b >= 145 && (r - g) >= 45 && (b - g) >= 45;
-                if warm_gem || purple_gem {
-                    gem_px += 1;
+                for x in x1..x2 {
+                    let p = frame.get_pixel(x, y);
+                    if is_gem_pixel(p[0] as i32, p[1] as i32, p[2] as i32) {
+                        gem_px += 1;
+                    }
                 }
             }
-            if gem_px >= 2 {
-                run += 1;
-            } else {
-                if run >= 3 {
-                    bars = bars.saturating_add(1);
-                }
-                run = 0;
+            if gem_px < 16 {
+                break;
             }
-        }
-        if run >= 3 {
+            // Verify the inter-gem gap (`x1+11..x1+16`) is dark/bordered rather than a
+            // continuous bright colored background (blue sky, green grass, warm wall).
+            let gx1 = (x1 + 11).min(fw);
+            let gx2 = (x1 + 16).min(fw);
+            if gx2 > gx1 {
+                let mut gap_px = 0u32;
+                for y in y1..y2 {
+                    for x in gx1..gx2 {
+                        let p = frame.get_pixel(x, y);
+                        if is_gem_pixel(p[0] as i32, p[1] as i32, p[2] as i32) {
+                            gap_px += 1;
+                        }
+                    }
+                }
+                if gap_px * 3 >= gem_px {
+                    break;
+                }
+            }
             bars = bars.saturating_add(1);
         }
-        bars.min(3)
+        bars
     }
 
     pub fn is_card_sealed(&self, frame: &RgbImage) -> [bool; 5] {
@@ -416,9 +532,37 @@ fn patch_norm_sq_dist(a: &[f64; CARD_PORTRAIT_DIM], b: &[f64; CARD_PORTRAIT_DIM]
 /// Cluster the 5 command cards by visual similarity AND bind each cluster to its real
 /// field servant slot (`0..=2`) using portrait features captured on `BattleSkill`.
 /// Falls back to canonical left-to-right cluster IDs if `slot_portraits` are unavailable.
-pub fn match_card_groups_to_slots(
+/// Returns `true` when `support_slot`'s portrait is visually similar to at least one other
+/// occupied frontline slot's portrait (e.g. duplicate servant with identical ascension art).
+pub fn has_similar_field_portraits(
+    slot_portraits: &[Option<[f64; CARD_PORTRAIT_DIM]>; 3],
+    support_slot: usize,
+) -> bool {
+    let Some(ref sup_p) = slot_portraits.get(support_slot).and_then(|p| *p) else {
+        return false;
+    };
+    for (s, p) in slot_portraits.iter().enumerate() {
+        if s == support_slot {
+            continue;
+        }
+        if let Some(ref other) = p {
+            if patch_norm_sq_dist(sup_p, other) < 0.16 {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Bind each of the 5 command cards to its true frontline slot (`0..=2`), optionally enforcing
+/// a hard partition between Support cards (`card_is_support[i] == true` -> `support_slot`)
+/// and non-Support cards (`slot != support_slot`) so duplicate servants with identical
+/// ascension art never merge into the same cluster or false-trigger Brave Chains.
+pub fn match_card_groups_to_slots_with_support(
     frame: &RgbImage,
     slot_portraits: &[Option<[f64; CARD_PORTRAIT_DIM]>; 3],
+    support_slot: Option<usize>,
+    card_is_support: Option<[bool; 5]>,
 ) -> [usize; 5] {
     let (fw, fh) = frame.dimensions();
     if fw < 1212 || fh < 498 {
@@ -431,16 +575,51 @@ pub fn match_card_groups_to_slots(
 
     let patches: [[f64; CARD_PORTRAIT_DIM]; 5] =
         std::array::from_fn(|i| downsample_rect_27x16(frame, 76 + 257 * i, 431, 108, 67));
-    let mut dist = [[0.0_f64; 5]; 5];
-    for i in 0..5 {
-        for j in (i + 1)..5 {
-            let s = patch_norm_sq_dist(&patches[i], &patches[j]);
-            dist[i][j] = s;
-            dist[j][i] = s;
+
+    if let (Some(sup), Some(is_sup)) = (support_slot.filter(|&s| s < 3), card_is_support) {
+        let non_sup_cards: Vec<usize> = (0..5).filter(|&i| !is_sup[i]).collect();
+        let non_sup_slots: Vec<usize> = valid_slots.iter().copied().filter(|&s| s != sup).collect();
+        let mut groups = [sup; 5];
+        if non_sup_cards.is_empty() || non_sup_slots.is_empty() {
+            return groups;
         }
+        if non_sup_slots.len() == 1 {
+            for c in non_sup_cards {
+                groups[c] = non_sup_slots[0];
+            }
+            return groups;
+        }
+        assign_subset_cards_to_slots(&patches, &non_sup_cards, &non_sup_slots, slot_portraits, &mut groups);
+        return groups;
     }
 
-    let mut clusters: Vec<Vec<usize>> = (0..5).map(|i| vec![i]).collect();
+    let all_cards = [0usize, 1, 2, 3, 4];
+    let mut groups = [0usize; 5];
+    assign_subset_cards_to_slots(&patches, &all_cards, &valid_slots, slot_portraits, &mut groups);
+    groups
+}
+
+/// Bind each of the 5 command cards to its true frontline slot (`0..=2`) by clustering
+/// card portraits and finding the minimum-distance 1-to-1 assignment against the field
+/// servant portraits captured on `BattleSkill`.
+pub fn match_card_groups_to_slots(
+    frame: &RgbImage,
+    slot_portraits: &[Option<[f64; CARD_PORTRAIT_DIM]>; 3],
+) -> [usize; 5] {
+    match_card_groups_to_slots_with_support(frame, slot_portraits, None, None)
+}
+
+fn assign_subset_cards_to_slots(
+    patches: &[[f64; CARD_PORTRAIT_DIM]; 5],
+    cards: &[usize],
+    slots: &[usize],
+    slot_portraits: &[Option<[f64; CARD_PORTRAIT_DIM]>; 3],
+    out_groups: &mut [usize; 5],
+) {
+    if cards.is_empty() || slots.is_empty() {
+        return;
+    }
+    let mut clusters: Vec<Vec<usize>> = cards.iter().map(|&i| vec![i]).collect();
     loop {
         if clusters.len() <= 1 {
             break;
@@ -452,8 +631,9 @@ pub fn match_card_groups_to_slots(
                 let mut max_d = 0.0_f64;
                 for &i in &clusters[a] {
                     for &j in &clusters[b] {
-                        if dist[i][j] > max_d {
-                            max_d = dist[i][j];
+                        let d = patch_norm_sq_dist(&patches[i], &patches[j]);
+                        if d > max_d {
+                            max_d = d;
                         }
                     }
                 }
@@ -463,7 +643,7 @@ pub fn match_card_groups_to_slots(
                 }
             }
         }
-        if best_d < CARD_GROUP_MERGE_THRESHOLD || clusters.len() > valid_slots.len().max(1) {
+        if best_d < CARD_GROUP_MERGE_THRESHOLD || clusters.len() > slots.len().max(1) {
             let (a, b) = best_pair;
             let moved = clusters.remove(b);
             clusters[a].extend(moved);
@@ -482,18 +662,18 @@ pub fn match_card_groups_to_slots(
                 mean[d] += patches[card][d] * inv;
             }
         }
-        for &slot in &valid_slots {
+        for &slot in slots {
             if let Some(ref sp) = slot_portraits[slot] {
                 cost[ci][slot] = patch_norm_sq_dist(&mean, sp);
             }
         }
     }
 
-    let mut best_assign = vec![0usize; k];
+    let mut best_assign = vec![slots[0]; k];
     let mut best_cost = f64::INFINITY;
     match k {
         1 => {
-            for &s0 in &valid_slots {
+            for &s0 in slots {
                 if cost[0][s0] < best_cost {
                     best_cost = cost[0][s0];
                     best_assign[0] = s0;
@@ -501,8 +681,8 @@ pub fn match_card_groups_to_slots(
             }
         }
         2 => {
-            for &s0 in &valid_slots {
-                for &s1 in &valid_slots {
+            for &s0 in slots {
+                for &s1 in slots {
                     if s0 == s1 {
                         continue;
                     }
@@ -516,12 +696,12 @@ pub fn match_card_groups_to_slots(
             }
         }
         _ => {
-            for &s0 in &valid_slots {
-                for &s1 in &valid_slots {
+            for &s0 in slots {
+                for &s1 in slots {
                     if s1 == s0 {
                         continue;
                     }
-                    for &s2 in &valid_slots {
+                    for &s2 in slots {
                         if s2 == s0 || s2 == s1 {
                             continue;
                         }
@@ -538,14 +718,61 @@ pub fn match_card_groups_to_slots(
         }
     }
 
-    let mut groups = [0usize; 5];
     for (ci, cl) in clusters.iter().enumerate() {
         let slot = best_assign[ci].min(2);
         for &card in cl {
-            groups[card] = slot;
+            out_groups[card] = slot;
         }
     }
-    groups
+}
+
+fn white_pill_ratio(frame: &RgbImage, x1: u32, y1: u32, x2: u32, y2: u32) -> f64 {
+    let (fw, fh) = frame.dimensions();
+    let x1 = x1.min(fw);
+    let x2 = x2.min(fw);
+    let y1 = y1.min(fh);
+    let y2 = y2.min(fh);
+    if x2 <= x1 || y2 <= y1 {
+        return 0.0;
+    }
+    let mut white = 0u32;
+    let mut total = 0u32;
+    for y in y1..y2 {
+        for x in x1..x2 {
+            let p = frame.get_pixel(x, y).0;
+            if p[0] >= 200 && p[1] >= 195 && p[2] >= 190 {
+                white += 1;
+            }
+            total += 1;
+        }
+    }
+    white as f64 / total.max(1) as f64
+}
+
+fn has_red_cross_on_white(frame: &RgbImage, x1: u32, y1: u32, x2: u32, y2: u32) -> bool {
+    let (fw, fh) = frame.dimensions();
+    let x1 = x1.min(fw);
+    let x2 = x2.min(fw);
+    let y1 = y1.min(fh);
+    let y2 = y2.min(fh);
+    if x2 <= x1 + 6 || y2 <= y1 + 6 {
+        return false;
+    }
+    let mut red_px = 0u32;
+    let mut white_px = 0u32;
+    let mut total = 0u32;
+    for y in y1..y2 {
+        for x in x1..x2 {
+            let p = frame.get_pixel(x, y).0;
+            if p[0] >= 165 && p[1] <= 105 && p[2] <= 105 {
+                red_px += 1;
+            } else if p[0] >= 205 && p[1] >= 200 && p[2] >= 195 {
+                white_px += 1;
+            }
+            total += 1;
+        }
+    }
+    red_px >= 12 && (white_px as f64 / total.max(1) as f64) >= 0.25
 }
 
 /// Downsample each of the 5 command card portrait crops `(76 + 257*i, 431, 184 + 257*i, 498)`
@@ -873,9 +1100,9 @@ mod tests {
 
     #[test]
     fn match_card_groups_binds_locked_slot2_and_mixed_hands_to_true_slots() {
-        let ciel = [160, 60, 190];
-        let castoria = [230, 200, 90];
-        let olga = [50, 160, 230];
+        let ciel: [u8; 3] = [160, 60, 190];
+        let castoria: [u8; 3] = [230, 200, 90];
+        let olga: [u8; 3] = [50, 160, 230];
 
         // Paint field servant portraits at BattleSkill coordinates (120 + 318*pos, 421, 87x69).
         let mut skill_frame = RgbImage::from_pixel(1280, 720, Rgb([10, 10, 10]));
@@ -949,21 +1176,31 @@ mod tests {
         let detect = Detect::from_bank(HashMap::new());
         assert_eq!(detect.get_enemy_break_bars(&frame, 0), 0);
 
-        // Paint 2 bright red/orange break gems beneath enemy 0's HP bar.
-        for x0 in [96u32, 114u32] {
-            for y in 68..74 {
+        // Paint 2 bright red/orange break gems at real FGO CN gem coordinates beneath enemy 0's HP bar.
+        for x0 in [83u32, 100u32] {
+            for y in 58..64 {
                 for x in x0..(x0 + 8) {
                     frame.put_pixel(x, y, Rgb([235, 65, 50]));
                 }
             }
         }
         assert_eq!(detect.get_enemy_break_bars(&frame, 0), 2);
+
+        // Continuous bright blue/warm background across both gem boxes and inter-gem gaps
+        // (plus red final-bar HP) must NOT false-trigger bb=3.
+        let mut bg_frame = RgbImage::from_pixel(1280, 720, Rgb([30, 110, 235]));
+        for y in 48..52 {
+            for x in 88..210 {
+                bg_frame.put_pixel(x, y, Rgb([210, 35, 35]));
+            }
+        }
+        assert_eq!(detect.get_enemy_break_bars(&bg_frame, 0), 0);
     }
 
     #[test]
     fn detects_all_unlocked_skills_on_real_10_attack_regardless_of_icon_color() {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
-        let assets = root.join("fgo/assets/cn");
+        let assets = root.join("assets/cn");
         let sample = root.join("artifacts/raw/10_attack.png");
         if !assets.is_dir() || !sample.is_file() {
             return;
@@ -1008,5 +1245,114 @@ mod tests {
         }
         let cd_patch = capture_skill_patch(&dimmed, 0, 0).unwrap();
         assert!(skill_patch_diff(&ready_patch, &cd_patch) >= 0.18);
+    }
+
+    #[test]
+    fn detects_support_field_slot_on_real_10_attack_screenshot() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let assets = root.join("assets/cn");
+        let sample = root.join("artifacts/raw/10_attack.png");
+        if !assets.is_dir() || !sample.is_file() {
+            return;
+        }
+        let detect = Detect::from_dir(&assets);
+        let frame = image::open(&sample).expect("open 10_attack.png").to_rgb8();
+        assert_eq!(
+            detect.detect_support_field_slot(&frame),
+            Some(2),
+            "slot 2 (Support Ibuki) carries the `+ 助战` badge on 10_attack.png"
+        );
+    }
+
+    #[test]
+    fn support_card_flags_separate_duplicate_identical_servants_into_true_slots() {
+        // Double Castoria (identical portrait RGB on slot 0 [own] and slot 2 [support]) + Ciel on slot 1.
+        let castoria: [u8; 3] = [230, 200, 90];
+        let ciel: [u8; 3] = [160, 60, 190];
+
+        let mut skill_frame = RgbImage::from_pixel(1280, 720, Rgb([10, 10, 10]));
+        for (pos, rgb) in [(0usize, castoria), (1, ciel), (2, castoria)] {
+            let x0 = (120 + 318 * pos) as u32;
+            for y in 421..490 {
+                for x in x0..(x0 + 87) {
+                    let r = rgb[0].saturating_add(((x - x0) / 8) as u8);
+                    let g = rgb[1].saturating_add(((y - 421) / 8) as u8);
+                    skill_frame.put_pixel(x, y, Rgb([r, g, rgb[2]]));
+                }
+            }
+        }
+        let slot_portraits = capture_field_servant_portraits(&skill_frame);
+        assert!(has_similar_field_portraits(&slot_portraits, 2));
+
+        // Hand: [Own Castoria, Support Castoria, Ciel, Own Castoria, Support Castoria]
+        let mut cmd_frame = RgbImage::from_pixel(1280, 720, Rgb([10, 10, 10]));
+        paint_card_portrait(&mut cmd_frame, 0, castoria);
+        paint_card_portrait(&mut cmd_frame, 1, castoria);
+        paint_card_portrait(&mut cmd_frame, 2, ciel);
+        paint_card_portrait(&mut cmd_frame, 3, castoria);
+        paint_card_portrait(&mut cmd_frame, 4, castoria);
+
+        let is_support = [false, true, false, false, true];
+        let groups = match_card_groups_to_slots_with_support(
+            &cmd_frame,
+            &slot_portraits,
+            Some(2),
+            Some(is_support),
+        );
+        assert_eq!(groups, [0, 2, 1, 0, 2]);
+    }
+
+    #[test]
+    fn detects_boss_break_bars_across_two_one_zero_on_real_lb1_frames() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let detect = Detect::from_dir(&root.join("assets/cn"));
+
+        // Synthetic check across all 3 enemy slots and purple/blue/red/green gem colors.
+        let mut synth = RgbImage::from_pixel(1280, 720, Rgb([20, 25, 35]));
+        for (g, rgb) in [
+            (0u32, Rgb([155, 32, 200])), // purple
+            (1u32, Rgb([35, 110, 235])), // blue
+            (2u32, Rgb([210, 40, 30])),  // red
+        ] {
+            let x1 = 82 + 250 * 2 + 17 * g;
+            for y in 58..64 {
+                for x in (x1 + 1)..(x1 + 9) {
+                    synth.put_pixel(x, y, rgb);
+                }
+            }
+        }
+        assert_eq!(detect.get_enemy_break_bars(&synth, 0), 0);
+        assert_eq!(detect.get_enemy_break_bars(&synth, 2), 3);
+
+        // Real-screenshot regression against LB1 Ivan Boss recording (2 bars -> 1 bar -> 0 bars).
+        let rec = root.join("artifacts/recordings/20261206_161817_manual/frames");
+        for (fname, expected) in [
+            ("kf_skill_0003.png", 2u8),
+            ("kf_skill_0025.png", 1u8),
+            ("kf_skill_0042.png", 0u8),
+        ] {
+            let path = rec.join(fname);
+            if path.is_file() {
+                let img = image::open(&path).expect(fname).to_rgb8();
+                assert_eq!(
+                    detect.get_enemy_break_bars(&img, 1),
+                    expected,
+                    "{fname} must detect {expected} break bar(s) on Boss slot 1"
+                );
+            }
+        }
+
+        let normal = root.join("artifacts/raw/10_attack.png");
+        if normal.is_file() {
+            let img = image::open(&normal).expect("10_attack").to_rgb8();
+            assert_eq!(
+                [
+                    detect.get_enemy_break_bars(&img, 0),
+                    detect.get_enemy_break_bars(&img, 1),
+                    detect.get_enemy_break_bars(&img, 2),
+                ],
+                [0, 0, 0]
+            );
+        }
     }
 }

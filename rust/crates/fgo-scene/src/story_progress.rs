@@ -112,10 +112,37 @@ pub struct StoryProgressTracker {
 }
 
 fn normalize_cn(s: &str) -> String {
-    s.chars()
-        .filter(|c| !c.is_whitespace() && !matches!(c, '·' | '•' | '・' | '「' | '」' | '『' | '』' | '《' | '》' | '-' | '—' | '─' | '、' | '，' | '。' | '！' | '？' | '：'))
-        .collect::<String>()
-        .to_lowercase()
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        if c.is_whitespace()
+            || matches!(
+                c,
+                '·' | '•' | '・' | '「' | '」' | '『' | '』' | '《' | '》' | '-' | '—' | '─'
+                    | '、' | '，' | '。' | '！' | '？' | '：'
+            )
+        {
+            continue;
+        }
+        match c {
+            'Ⅰ' | 'ⅰ' => out.push_str("i"),
+            'Ⅱ' | 'ⅱ' => out.push_str("ii"),
+            'Ⅲ' | 'ⅲ' => out.push_str("iii"),
+            'Ⅳ' | 'ⅳ' => out.push_str("iv"),
+            'Ⅴ' | 'ⅴ' => out.push_str("v"),
+            'Ⅵ' | 'ⅵ' => out.push_str("vi"),
+            'Ⅶ' | 'ⅶ' => out.push_str("vii"),
+            'Ⅷ' | 'ⅷ' => out.push_str("viii"),
+            'Ⅸ' | 'ⅸ' => out.push_str("ix"),
+            'Ⅹ' | 'ⅹ' => out.push_str("x"),
+            '／' => out.push('/'),
+            _ => {
+                for lc in c.to_lowercase() {
+                    out.push(lc);
+                }
+            }
+        }
+    }
+    out
 }
 
 fn strip_quest_fraction(name: &str) -> String {
@@ -124,6 +151,59 @@ fn strip_quest_fraction(name: &str) -> String {
         .or_else(|| name.split_once('('))
         .map_or(name, |(l, _)| l);
     normalize_cn(head)
+}
+
+/// Strip leading Roman/index prefix separated by `／` or `/` (e.g. `Ⅱ／情报室佛劳洛斯` -> `情报室佛劳洛斯`)
+/// so Solomon Boss Battle cards (`情报室佛劳洛斯 最终战`) match their chapter entry cleanly.
+fn strip_quest_slash_prefix(name: &str) -> String {
+    let tail = name
+        .split_once('／')
+        .or_else(|| name.split_once('/'))
+        .map_or("", |(_, r)| r);
+    strip_quest_fraction(tail)
+}
+
+fn header_matches_chapter(norm_header: &str, ch: &MainChapter) -> bool {
+    let n1 = normalize_cn(&ch.name);
+    let n2 = normalize_cn(&ch.long_name);
+    (!n1.is_empty() && n1.chars().count() >= 3 && norm_header.contains(&n1))
+        || (!n2.is_empty()
+            && n2.chars().count() >= 4
+            && (norm_header.contains(&n2)
+                || ch
+                    .long_name
+                    .split_whitespace()
+                    .filter(|part| part.chars().count() >= 3)
+                    .any(|part| norm_header.contains(&normalize_cn(part)))))
+}
+
+/// Returns `true` when the top-right banner explicitly names a story chapter (e.g. `终局特异点`,
+/// `所罗门`, `亚种`, `Lostbelt`, `奏章`) that does NOT match `ch` — preventing `第N节` fallback
+/// from overwriting an unrelated chapter's cursor.
+fn header_conflicts_with_chapter(boxes: &[OcrBox], ch: &MainChapter) -> bool {
+    const CHAPTER_MARKERS: &[&str] = &[
+        "特异点",
+        "所罗门",
+        "亚种",
+        "lostbelt",
+        "异闻带",
+        "奏章",
+        "平安京",
+        "通古斯卡",
+        "traum",
+        "ordealcall",
+    ];
+    let header: String = boxes
+        .iter()
+        .filter(|b| 0.5 * (b.y0 + b.y1) <= 150.0 && 0.5 * (b.x0 + b.x1) >= 420.0)
+        .map(|b| b.text.trim())
+        .collect();
+    let norm_header = normalize_cn(&header);
+    if norm_header.chars().count() < 3 {
+        return false;
+    }
+    let mentions_chapter = CHAPTER_MARKERS.iter().any(|m| norm_header.contains(m));
+    mentions_chapter && !header_matches_chapter(&norm_header, ch)
 }
 
 /// Parse explicit 1-based section number from `QuestDetail` badge text (e.g. `第2节` -> `Some(2)`).
@@ -145,6 +225,114 @@ fn parse_section_number(norm_text: &str) -> Option<usize> {
         rest = after;
     }
     None
+}
+
+/// Returns `true` when `raw_text`/`norm_text` is a clipped map spot suffix (e.g. `·莫斯科`) or a
+/// longer known map `spot_name` in `ch` (e.g. `雅嘎·莫斯科` vs 2-char quest `雅嘎`) that only
+/// matched `matched_key` as a substring. Exact matches (`norm_text == matched_key`) are never rejected.
+fn is_background_spot_plaque_mismatch(
+    raw_text: &str,
+    norm_text: &str,
+    matched_key: &str,
+    ch: &MainChapter,
+) -> bool {
+    if norm_text == matched_key {
+        return false;
+    }
+    let trimmed = raw_text.trim_start();
+    if trimmed.starts_with('·') || trimmed.starts_with('・') || trimmed.starts_with('•') {
+        return true;
+    }
+    let key_len = matched_key.chars().count();
+    ch.quests.iter().any(|q| {
+        let spot = normalize_cn(&q.spot_name);
+        spot.chars().count() > key_len && norm_text.contains(&spot)
+    })
+}
+
+/// Match an isolated OCR box inside a `QuestDetail` title ribbon against a `MainQuestEntry`.
+/// Returns `Some((rank, matched_char_len))`:
+/// - `0`: exact full quest name match
+/// - `1`: exact core name (fraction-stripped) match
+/// - `2`: substring full name match (rejecting background map spot superstrings)
+/// - `3`: substring core name match (rejecting background map spot superstrings)
+/// - `4`: substring slash-stripped tail match (e.g. Solomon `Ⅱ／情报室佛劳洛斯`)
+fn match_quest_title_box(
+    raw_text: &str,
+    norm_text: &str,
+    q: &MainQuestEntry,
+    ch: &MainChapter,
+) -> Option<(u8, usize)> {
+    let full_key = normalize_cn(&q.name);
+    let core_key = strip_quest_fraction(&q.name);
+    let slash_key = strip_quest_slash_prefix(&q.name);
+
+    let full_len = full_key.chars().count();
+    let core_len = core_key.chars().count();
+    let slash_len = slash_key.chars().count();
+
+    if full_len >= 2 && norm_text == full_key {
+        return Some((0, full_len));
+    }
+    if core_len >= 2 && norm_text == core_key {
+        return Some((1, core_len));
+    }
+    if full_len >= 2
+        && norm_text.contains(&full_key)
+        && !is_background_spot_plaque_mismatch(raw_text, norm_text, &full_key, ch)
+    {
+        return Some((2, full_len));
+    }
+    if core_len >= 2
+        && norm_text.contains(&core_key)
+        && !is_background_spot_plaque_mismatch(raw_text, norm_text, &core_key, ch)
+    {
+        return Some((3, core_len));
+    }
+    if slash_len >= 3
+        && norm_text.contains(&slash_key)
+        && !is_background_spot_plaque_mismatch(raw_text, norm_text, &slash_key, ch)
+    {
+        return Some((4, slash_len));
+    }
+    None
+}
+
+fn is_non_numbered_prologue(name: &str) -> bool {
+    let trimmed = name.trim();
+    let lower = trimmed.to_ascii_lowercase();
+    lower.starts_with("intro.")
+        || lower.starts_with("outro.")
+        || matches!(trimmed, "序" | "序幕" | "终幕")
+}
+
+/// Map an on-screen 1-based `第N节` badge number onto `ch.quests` indices, skipping leading
+/// `intro.*`/`outro.*`/`序`/`序幕` entries and grouping consecutive split entries that share
+/// the same core title (e.g. Lostbelt No.1 `火酒` ×2, `采伐与挖掘与建造` ×2 -> `第20节 激荡的大地` = `idx 23`).
+fn resolve_section_index(ch: &MainChapter, sec_num: usize, cur_idx: usize) -> Option<usize> {
+    if sec_num == 0 {
+        return None;
+    }
+    let mut section = 0usize;
+    let mut prev_core: Option<String> = None;
+    let mut best: Option<(usize, usize)> = None;
+    for (idx, q) in ch.quests.iter().enumerate() {
+        if is_non_numbered_prologue(&q.name) {
+            continue;
+        }
+        let core = strip_quest_fraction(&q.name);
+        if prev_core.as_deref() != Some(core.as_str()) {
+            section += 1;
+            prev_core = Some(core);
+        }
+        if section == sec_num {
+            let dist = idx.abs_diff(cur_idx);
+            if best.is_none_or(|(best_d, _)| dist < best_d) {
+                best = Some((dist, idx));
+            }
+        }
+    }
+    best.map(|(_, idx)| idx)
 }
 
 fn box_center(b: &OcrBox) -> (i32, i32) {
@@ -331,19 +519,10 @@ impl StoryProgressTracker {
         if norm_header.chars().count() < 3 {
             return false;
         }
-        let matched = self.chapters.iter().find(|ch| {
-            let n1 = normalize_cn(&ch.name);
-            let n2 = normalize_cn(&ch.long_name);
-            (!n1.is_empty() && n1.chars().count() >= 3 && norm_header.contains(&n1))
-                || (!n2.is_empty()
-                    && n2.chars().count() >= 4
-                    && (norm_header.contains(&n2)
-                        || ch
-                            .long_name
-                            .split_whitespace()
-                            .filter(|part| part.chars().count() >= 3)
-                            .any(|part| norm_header.contains(&normalize_cn(part)))))
-        });
+        let matched = self
+            .chapters
+            .iter()
+            .find(|ch| header_matches_chapter(&norm_header, ch));
         let Some(ch) = matched else {
             return false;
         };
@@ -357,52 +536,59 @@ impl StoryProgressTracker {
 
     /// Ground-truth bidirectional sync on `QuestDetail`:
     /// 1) Anchors chapter from top-right banner if unanchored or switched;
-    /// 2) Matches the right-panel main quest title across the chapter (picking the match nearest
-    ///    to the current cursor so both forward jumps and backward drift self-heal);
-    /// 3) Returns `Some(matched_quest_name)` whenever a real main-story quest is confirmed on screen.
+    /// 2) Matches isolated OCR boxes strictly inside the top quest card's dark-blue title ribbon
+    ///    (`cx∈[700..1180], cy∈[112..230]`), prioritizing exact matches over longest non-spot
+    ///    substrings so semi-transparent background map plaques (e.g. `雅嘎·莫斯科`) can never
+    ///    hijack progress onto a 2-char quest (`雅嘎`);
+    /// 3) Falls back to top-card `第N节` badge (`cx∈[480..780], cy∈[165..265]`) via true section
+    ///    mapping (`resolve_section_index`) when title OCR is absent;
+    /// 4) Returns `Some(matched_quest_name)` whenever a real main-story quest is confirmed on screen.
     pub fn sync_from_quest_detail_ocr(&mut self, boxes: &[OcrBox]) -> Option<String> {
         let _ = self.sync_from_map_ocr(boxes);
         let prog = self.current_progress()?.clone();
         let ch = self.chapters.iter().find(|c| c.war_id == prog.war_id)?;
-        let panel: String = boxes
-            .iter()
-            .filter(|b| 0.5 * (b.x0 + b.x1) >= 480.0 && 0.5 * (b.y0 + b.y1) >= 70.0)
-            .map(|b| b.text.trim())
-            .collect();
-        let norm_panel = normalize_cn(&panel);
-        if norm_panel.is_empty() {
+        if header_conflicts_with_chapter(boxes, ch) {
             return None;
         }
-        // Prefer exact full-name match first, then core name before `（1/2）`, breaking ties by
-        // shortest distance from `prog.quest_idx` (bidirectional self-healing).
-        let mut found_idx = None;
-        for pass in 0..2 {
-            let mut best: Option<(usize, usize)> = None;
+
+        // Match each OCR box inside the top-card title ribbon individually (never concatenate
+        // the entire right half of the screen, which exposes semi-transparent background spots).
+        let mut best: Option<(u8, std::cmp::Reverse<usize>, u8, usize, usize)> = None;
+        for b in boxes {
+            let (cx, cy) = box_center(b);
+            if !(700..=1180).contains(&cx) || !(112..=230).contains(&cy) {
+                continue;
+            }
+            let norm_box = normalize_cn(&b.text);
+            if norm_box.chars().count() < 2 {
+                continue;
+            }
+            let ribbon_penalty = if cy <= 185 { 0u8 } else { 1u8 };
             for (idx, q) in ch.quests.iter().enumerate() {
-                let key = if pass == 0 {
-                    normalize_cn(&q.name)
-                } else {
-                    strip_quest_fraction(&q.name)
-                };
-                if key.chars().count() >= 2 && norm_panel.contains(&key) {
+                if let Some((rank, key_len)) = match_quest_title_box(&b.text, &norm_box, q, ch) {
                     let dist = idx.abs_diff(prog.quest_idx);
-                    if best.is_none_or(|(best_d, _)| dist < best_d) {
-                        best = Some((dist, idx));
+                    let cand = (rank, std::cmp::Reverse(key_len), ribbon_penalty, dist, idx);
+                    if best.is_none_or(|cur| cand < cur) {
+                        best = Some(cand);
                     }
                 }
             }
-            if let Some((_, idx)) = best {
-                found_idx = Some(idx);
-                break;
-            }
         }
-        // Strong fallback: parse explicit `第N节` badge on the right quest card (e.g. `第2节`).
+        let mut found_idx = best.map(|(_, _, _, _, idx)| idx);
+
+        // Fallback: parse explicit `第N节` badge strictly inside the top-card left badge zone.
         if found_idx.is_none() {
-            if let Some(sec_num) = parse_section_number(&norm_panel) {
-                let sec_idx = sec_num.saturating_sub(1);
-                if sec_idx < ch.quests.len() {
-                    found_idx = Some(sec_idx);
-                }
+            let badge_text: String = boxes
+                .iter()
+                .filter(|b| {
+                    let (cx, cy) = box_center(b);
+                    (480..=780).contains(&cx) && (165..=265).contains(&cy)
+                })
+                .map(|b| b.text.trim())
+                .collect();
+            let norm_badge = normalize_cn(&badge_text);
+            if let Some(sec_num) = parse_section_number(&norm_badge) {
+                found_idx = resolve_section_index(ch, sec_num, prog.quest_idx);
             }
         }
         let idx = found_idx?;
@@ -431,7 +617,19 @@ impl StoryProgressTracker {
         };
         let spot_matches = |spot_raw: &str| {
             let spot = normalize_cn(spot_raw);
-            spot.chars().count() >= 2 && (spot == norm || spot.contains(&norm) || norm.contains(&spot))
+            if spot.chars().count() < 2 {
+                return false;
+            }
+            let roman_seat = spot.ends_with("之座")
+                && spot
+                    .chars()
+                    .next()
+                    .is_some_and(|c| matches!(c, 'i' | 'v' | 'x'));
+            if roman_seat {
+                spot == norm
+            } else {
+                spot == norm || spot.contains(&norm) || norm.contains(&spot)
+            }
         };
         if let Some(cur) = ch.quests.get(prog.quest_idx) {
             if spot_matches(&cur.spot_name) {
@@ -506,15 +704,24 @@ impl StoryProgressTracker {
     }
 
     /// Advance to the next chapter upon chapter clear (`Order Complete` / `奠基复原`).
+    /// Clearing Part 1 Finale (Solomon, `war_id == 108`) skips optional Part 1.5 EoR
+    /// chapters (`201..=204`) and advances directly to Part 2 Prologue (`war_id == 300`),
+    /// matching FGO's own main-story progression (`下一个` badge).
     pub fn advance_chapter(&mut self) -> bool {
         let Some(prog) = self.current_progress().cloned() else {
             return false;
         };
+        if prog.war_id == 108 {
+            if let Some(part2_war) = self.chapters.iter().find(|c| c.war_id == 300).map(|c| c.war_id) {
+                self.set_position(part2_war, 0, 0);
+                return true;
+            }
+        }
         let Some(ch_pos) = self.chapters.iter().position(|c| c.war_id == prog.war_id) else {
             return false;
         };
-        if let Some(next_ch) = self.chapters.get(ch_pos + 1) {
-            self.set_position(next_ch.war_id, 0, 0);
+        if let Some(next_war) = self.chapters.get(ch_pos + 1).map(|c| c.war_id) {
+            self.set_position(next_war, 0, 0);
             return true;
         }
         false
@@ -527,6 +734,50 @@ impl StoryProgressTracker {
         find_chapter_in_home_ocr(boxes, &ch.name, &ch.long_name)
     }
 
+    /// Infer whether the `Home` chapter list should scroll UP (`Some(true)`, towards newer
+    /// chapters near the top) or DOWN (`Some(false)`, towards older chapters near the bottom)
+    /// by comparing any visible chapter banner on the right side against the active target
+    /// chapter's position in `self.chapters`.
+    pub fn home_scroll_prefers_up(&self, boxes: &[OcrBox]) -> Option<bool> {
+        if self.chapters.is_empty() || boxes.is_empty() {
+            return None;
+        }
+        let target_war = self.current_progress()?.war_id;
+        let target_idx = self.chapters.iter().position(|c| c.war_id == target_war)?;
+
+        let right_text: String = boxes
+            .iter()
+            .filter(|b| 0.5 * (b.x0 + b.x1) >= 460.0)
+            .map(|b| b.text.trim())
+            .collect();
+        let norm_right = normalize_cn(&right_text);
+        if norm_right.chars().count() < 3 {
+            return None;
+        }
+
+        let mut visible_indices: Vec<usize> = Vec::new();
+        for (idx, ch) in self.chapters.iter().enumerate() {
+            if idx == target_idx {
+                continue;
+            }
+            if header_matches_chapter(&norm_right, ch) {
+                visible_indices.push(idx);
+            }
+        }
+        if visible_indices.is_empty() {
+            return None;
+        }
+        let max_vis = *visible_indices.iter().max().unwrap();
+        let min_vis = *visible_indices.iter().min().unwrap();
+        if target_idx > max_vis {
+            Some(true)
+        } else if target_idx < min_vis {
+            Some(false)
+        } else {
+            None
+        }
+    }
+
     /// Locate the current progress's expected `spot_name` plaque directly on `STORY_MAP` OCR boxes,
     /// returning the clickable node icon center `(cx, cy - 35)` even when weather hides the `下一个` arrow.
     pub fn find_target_spot_in_map_ocr(&self, boxes: &[OcrBox]) -> Option<((i32, i32), String)> {
@@ -535,6 +786,11 @@ impl StoryProgressTracker {
         if target.chars().count() < 2 {
             return None;
         }
+        let roman_seat = target.ends_with("之座")
+            && target
+                .chars()
+                .next()
+                .is_some_and(|c| matches!(c, 'i' | 'v' | 'x'));
         let target_prefix: String = target.chars().take(3).collect();
         let mut best: Option<(u8, (i32, i32), String)> = None;
         for b in boxes {
@@ -546,7 +802,10 @@ impl StoryProgressTracker {
             if text.chars().count() < 2 {
                 continue;
             }
-            let rank = if text == target || text.contains(&target) {
+            let rank = if roman_seat {
+                // Prevent `ii之座` from falsely substring-matching `i之座`.
+                if text == target { 0u8 } else { continue }
+            } else if text == target || text.contains(&target) {
                 0u8
             } else if target.contains(&text) && text.chars().count() >= 3 {
                 1
@@ -564,32 +823,120 @@ impl StoryProgressTracker {
     }
 
     /// Locate the current progress's expected main `quest.name` card in `QUEST_DETAIL` right-panel OCR boxes.
+    /// Restricted to card title columns (`cx∈[700..1180]`), prefers exact title matches, and rejects
+    /// semi-transparent background map spot superstrings (e.g. `雅嘎·莫斯科` when targeting `雅嘎`).
     pub fn find_target_quest_in_detail_ocr(&self, boxes: &[OcrBox]) -> Option<((i32, i32), String)> {
-        let (_, q, _) = self.current()?;
-        let full_key = normalize_cn(&q.name);
+        let (ch, q, _) = self.current()?;
         let core_key = strip_quest_fraction(&q.name);
         if core_key.chars().count() < 2 {
             return None;
         }
-        let mut best: Option<(u8, (i32, i32), String)> = None;
+        let mut best: Option<(u8, i32, (i32, i32), String)> = None;
         for b in boxes {
             let (cx, cy) = box_center(b);
-            if !(520..=1240).contains(&cx) || !(100..=640).contains(&cy) {
+            if !(700..=1180).contains(&cx) || !(110..=560).contains(&cy) {
                 continue;
             }
             let text = normalize_cn(&b.text);
-            let rank = if text.contains(&full_key) {
-                0u8
-            } else if text.contains(&core_key) {
-                1
-            } else {
+            let Some((rank, _)) = match_quest_title_box(&b.text, &text, q, ch) else {
                 continue;
             };
-            if best.as_ref().is_none_or(|(r, _, _)| rank < *r) {
-                best = Some((rank, (cx, cy), q.name.clone()));
+            if best
+                .as_ref()
+                .is_none_or(|(r, by, _, _)| (rank, cy) < (*r, *by))
+            {
+                best = Some((rank, cy, (cx, cy), q.name.clone()));
             }
         }
-        best.map(|(_, pos, name)| (pos, name))
+        best.map(|(_, _, pos, name)| (pos, name))
+    }
+
+    /// Data-driven `QUEST_DETAIL` detector backed by `data/quests/main/*.json`:
+    /// whenever the spot drawer is open (top-left `关闭` present) and the right-side card
+    /// panel contains a known main-story quest name from the active/header chapter
+    /// (e.g. `光带玉座` in Solomon), return the clickable card body center and quest name.
+    ///
+    /// This prevents OCR misses on tiny UI labels (`任务进行度`, split `消耗`/`AP 0`)
+    /// from ever misclassifying a real Main Quest drawer as `EMPTY_SPOT`.
+    pub fn match_known_main_quest_in_drawer(&self, boxes: &[OcrBox]) -> Option<((i32, i32), String)> {
+        if self.chapters.is_empty() || boxes.is_empty() {
+            return None;
+        }
+        // Must be inside a spot drawer with top-left `关闭` button.
+        let has_top_left_close = boxes.iter().any(|b| {
+            let (cx, cy) = box_center(b);
+            cx <= 240 && cy <= 100 && b.text.trim() == "关闭"
+        });
+        if !has_top_left_close {
+            return None;
+        }
+        let full_text: String = boxes.iter().map(|b| b.text.trim()).collect();
+        if ["御主任务", "礼物箱", "礼物盒", "魔术礼装", "统一领取", "全部领取"]
+            .iter()
+            .any(|kw| full_text.contains(kw))
+        {
+            return None;
+        }
+
+        // Resolve chapter from top-right banner first, falling back to active account cursor.
+        let header: String = boxes
+            .iter()
+            .filter(|b| 0.5 * (b.y0 + b.y1) <= 150.0 && 0.5 * (b.x0 + b.x1) >= 420.0)
+            .map(|b| b.text.trim())
+            .collect();
+        let norm_header = normalize_cn(&header);
+        let ch = if norm_header.chars().count() >= 3 {
+            self.chapters
+                .iter()
+                .find(|c| header_matches_chapter(&norm_header, c))
+                .or_else(|| {
+                    let war = self.current_progress()?.war_id;
+                    self.chapters.iter().find(|c| c.war_id == war)
+                })?
+        } else {
+            let war = self.current_progress()?.war_id;
+            self.chapters.iter().find(|c| c.war_id == war)?
+        };
+
+        let cur_q_idx = self
+            .current_progress()
+            .filter(|p| p.war_id == ch.war_id)
+            .map(|p| p.quest_idx)
+            .unwrap_or(0);
+
+        let mut best: Option<(u8, std::cmp::Reverse<usize>, u8, usize, (i32, i32), String)> = None;
+        for b in boxes {
+            let (cx, cy) = box_center(b);
+            if !(700..=1180).contains(&cx) || !(110..=560).contains(&cy) {
+                continue;
+            }
+            let text = normalize_cn(&b.text);
+            if text.chars().count() < 2 {
+                continue;
+            }
+            let lower_penalty = if cy <= 230 { 0u8 } else { 1u8 };
+            for (idx, q) in ch.quests.iter().enumerate() {
+                let Some((rank, key_len)) = match_quest_title_box(&b.text, &text, q, ch) else {
+                    continue;
+                };
+                let dist = idx.abs_diff(cur_q_idx);
+                let tap = (cx.clamp(700, 1080), (cy + 35).clamp(175, 620));
+                let cand = (
+                    rank,
+                    std::cmp::Reverse(key_len),
+                    lower_penalty,
+                    dist,
+                    tap,
+                    q.name.clone(),
+                );
+                if best.as_ref().is_none_or(|cur| {
+                    (cand.0, cand.1, cand.2, cand.3) < (cur.0, cur.1, cur.2, cur.3)
+                }) {
+                    best = Some(cand);
+                }
+            }
+        }
+        best.map(|(_, _, _, _, tap, name)| (tap, name))
     }
 
     fn refresh_cached_labels(&mut self) {
@@ -888,5 +1235,218 @@ mod tests {
         let matched = tracker.sync_from_quest_detail_ocr(&detail_boxes);
         assert_eq!(matched.as_deref(), Some("人类最古老的要塞都市"));
         assert_eq!(tracker.current_progress().unwrap().quest_idx, 1);
+    }
+
+    #[test]
+    fn quest_detail_sync_rejects_section_fallback_when_header_names_other_chapter() {
+        let mut tracker = sample_tracker();
+        tracker.set_position(106, 0, 0);
+        // Header explicitly names a chapter not present in `sample_tracker` (`终局特异点 所罗门`),
+        // alongside a `第2节` card. Must NOT overwrite `war_id=106`'s quest_idx via `第2节` fallback.
+        let solomon_boxes = vec![
+            b("终局特异点 冠位时间神殿 所罗门", 760.0, 20.0, 1220.0, 75.0),
+            b("第2节", 520.0, 195.0, 610.0, 235.0),
+            b("消费AP 0", 740.0, 210.0, 860.0, 240.0),
+        ];
+        assert!(tracker.sync_from_quest_detail_ocr(&solomon_boxes).is_none());
+        assert_eq!(tracker.current_progress().unwrap().war_id, 106);
+        assert_eq!(tracker.current_progress().unwrap().quest_idx, 0);
+    }
+
+    #[test]
+    fn loads_solomon_war_108_and_matches_home_and_map_headers() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let quests_dir = root.join("data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let mut tracker = StoryProgressTracker::load(&quests_dir, None);
+        tracker.set_position(107, 0, 0);
+        assert!(tracker.advance_chapter());
+        assert_eq!(
+            tracker.current_progress().unwrap().war_id,
+            108,
+            "Babylonia (107) must advance to Solomon (108), not EoR (201)"
+        );
+
+        let home_boxes = vec![
+            b("终局特异点", 680.0, 155.0, 820.0, 185.0),
+            b("冠位时间神殿", 690.0, 195.0, 860.0, 225.0),
+            b("所罗门", 860.0, 220.0, 960.0, 255.0),
+        ];
+        let (tap, lbl) = tracker
+            .find_target_chapter_in_home_ocr(&home_boxes)
+            .expect("must locate Solomon banner on HOME");
+        assert_eq!(lbl, "终局特异点");
+        assert!((680..=1100).contains(&tap.0) && (140..=580).contains(&tap.1));
+
+        // Map header sync from another chapter snaps cleanly to war_id=108.
+        tracker.set_position(203, 0, 0);
+        let map_header = vec![
+            b("冠位时间神殿 所罗门", 870.0, 20.0, 1260.0, 72.0),
+            b("终局特异点", 1000.0, 74.0, 1150.0, 102.0),
+        ];
+        assert!(tracker.sync_from_map_ocr(&map_header));
+        assert_eq!(tracker.current_progress().unwrap().war_id, 108);
+    }
+
+    #[test]
+    fn solomon_roman_numeral_and_boss_title_sync_without_false_substring_match() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let quests_dir = root.join("data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let mut tracker = StoryProgressTracker::load(&quests_dir, None);
+        tracker.set_position(108, 1, 0); // Ⅰ／熔矿炉纳贝流士 @ Ⅰ之座
+
+        // `II 之座` on map must NOT falsely substring-match `Ⅰ之座`.
+        let map_ii = vec![b("II 之座", 604.0, 416.0, 682.0, 442.0)];
+        assert!(tracker.find_target_spot_in_map_ocr(&map_ii).is_none());
+
+        // Solomon Boss Battle QuestDetail (`情报室佛劳洛斯 最终战`, without `Ⅱ／`) syncs to quest 2 (`Ⅱ／情报室佛劳洛斯`).
+        let boss_card = vec![
+            b("冠位时间神殿 所罗门", 872.0, 22.0, 1278.0, 72.0),
+            b("终局特异点", 1002.0, 74.0, 1144.0, 102.0),
+            b("情报室佛劳洛斯 最终战", 782.0, 152.0, 996.0, 176.0),
+        ];
+        let matched = tracker.sync_from_quest_detail_ocr(&boss_card);
+        assert_eq!(matched.as_deref(), Some("Ⅱ／情报室佛劳洛斯"));
+        assert_eq!(tracker.current_progress().unwrap().quest_idx, 2);
+
+        // Now `II 之座` matches `Ⅱ之座`, while `III 之座` does NOT falsely match `Ⅱ之座`.
+        let (_, spot) = tracker.find_target_spot_in_map_ocr(&map_ii).unwrap();
+        assert_eq!(spot, "Ⅱ之座");
+        let map_iii = vec![b("III 之座", 604.0, 416.0, 682.0, 442.0)];
+        assert!(tracker.find_target_spot_in_map_ocr(&map_iii).is_none());
+    }
+
+    #[test]
+    fn match_known_main_quest_in_drawer_identifies_solomon_band_of_light_without_ap_keywords() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let quests_dir = root.join("data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let mut tracker = StoryProgressTracker::load(&quests_dir, None);
+        tracker.set_position(108, 17, 0); // 光带玉座
+
+        // Even when OCR drops `消耗AP`, `推荐等级`, and `任务进行度`, the known main quest
+        // name `光带玉座` inside the drawer confirms `QuestDetail` and shifts tap into card body.
+        let drawer = vec![
+            b("关闭", 68.0, 24.0, 148.0, 64.0),
+            b("冠位时间神殿 所罗门", 872.0, 22.0, 1260.0, 72.0),
+            b("终局特异点", 1002.0, 74.0, 1144.0, 102.0),
+            b("光带玉座", 772.0, 133.0, 862.0, 157.0),
+            b("行动力 131/131", 210.0, 660.0, 340.0, 690.0),
+        ];
+        let (tap, name) = tracker
+            .match_known_main_quest_in_drawer(&drawer)
+            .expect("known main quest name in drawer must match");
+        assert_eq!(name, "光带玉座");
+        assert_eq!(tap, (817, 180));
+
+        // Without top-left `关闭`, StoryMap frames must never falsely trigger drawer match.
+        let map_only = vec![
+            b("冠位时间神殿 所罗门", 872.0, 22.0, 1260.0, 72.0),
+            b("光带玉座", 772.0, 133.0, 862.0, 157.0),
+        ];
+        assert!(tracker.match_known_main_quest_in_drawer(&map_only).is_none());
+    }
+
+    #[test]
+    fn solomon_clear_skips_optional_eor_to_part2_prologue_and_matches_dec31_banner() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let quests_dir = root.join("data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let mut tracker = StoryProgressTracker::load(&quests_dir, None);
+        tracker.set_position(108, 17, 0);
+        assert!(tracker.advance_chapter());
+        assert_eq!(
+            tracker.current_progress().unwrap().war_id,
+            300,
+            "Solomon (108) must advance directly to Part 2 Prologue (300), skipping optional EoR (201..=204)"
+        );
+
+        // Home banner displays `序／2018年 12月31日` once progressed -> must still match war_id=300.
+        let home_boxes = vec![
+            b("序／2018年 12月31日", 680.0, 170.0, 1080.0, 225.0),
+            b("亚种特异点Ⅳ", 560.0, 310.0, 740.0, 340.0),
+            b("塞勒姆", 720.0, 365.0, 860.0, 410.0),
+        ];
+        let (tap, _) = tracker
+            .find_target_chapter_in_home_ocr(&home_boxes)
+            .expect("war_id=300 must match 序／2018年 12月31日 banner on Home");
+        assert!((680..=1100).contains(&tap.0) && (140..=260).contains(&tap.1));
+    }
+
+    #[test]
+    fn lostbelt1_quest_detail_exact_title_beats_background_yaga_spot_and_section_20_maps_to_idx_23() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let quests_dir = root.join("data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let mut tracker = StoryProgressTracker::load(&quests_dir, None);
+        // Simulate progress hijacked to `4/26 雅嘎` (`idx=3`).
+        tracker.set_position(301, 3, 0);
+
+        // Case 1: Live Lostbelt No.1 screenshot (`第20节 激荡的大地`) with semi-transparent
+        // background map spots (`雅嘎·莫斯科`, `·莫斯科`) leaking into the lower right panel.
+        let lb1_detail = vec![
+            b("Lostbelt No.1 永久冻土帝国", 860.0, 22.0, 1240.0, 62.0),
+            b("激荡的大地", 778.0, 128.0, 950.0, 158.0),
+            b("Main Quest", 784.0, 162.0, 964.0, 178.0),
+            b("第20节", 525.0, 200.0, 615.0, 240.0),
+            b("雅嘎·莫斯科", 820.0, 340.0, 960.0, 368.0),
+            b("·莫斯科", 560.0, 410.0, 660.0, 440.0),
+        ];
+        let matched = tracker.sync_from_quest_detail_ocr(&lb1_detail);
+        assert_eq!(matched.as_deref(), Some("激荡的大地"));
+        assert_eq!(
+            tracker.current_progress().unwrap().quest_idx,
+            23,
+            "激荡的大地 must jump directly to idx=23 (24/26), never hijacked by background 雅嘎·莫斯科"
+        );
+
+        // Case 2: Title OCR missing, only top-card `第20节` badge + background `雅嘎·莫斯科` visible.
+        // True section resolver skips `outro.1`/`intro.1` and duplicate split titles (`火酒`, `采伐与挖掘与建造`).
+        tracker.set_position(301, 3, 0);
+        let badge_only = vec![
+            b("第20节", 525.0, 200.0, 615.0, 240.0),
+            b("雅嘎·莫斯科", 820.0, 340.0, 960.0, 368.0),
+            b("消耗AP 0", 780.0, 210.0, 880.0, 238.0),
+        ];
+        let matched_sec = tracker.sync_from_quest_detail_ocr(&badge_only);
+        assert_eq!(matched_sec.as_deref(), Some("激荡的大地"));
+        assert_eq!(tracker.current_progress().unwrap().quest_idx, 23);
+
+        // Case 3: When cursor IS at `idx=3` (`雅嘎`), `find_target_quest_in_detail_ocr` must NOT
+        // tap background map spot plaque `雅嘎·莫斯科` (which would close the drawer).
+        tracker.set_position(301, 3, 0);
+        let bg_only = vec![
+            b("激荡的大地", 778.0, 128.0, 950.0, 158.0),
+            b("雅嘎·莫斯科", 820.0, 340.0, 960.0, 368.0),
+            b("雅嘎·斯摩棱斯克", 760.0, 440.0, 960.0, 468.0),
+        ];
+        assert!(
+            tracker.find_target_quest_in_detail_ocr(&bg_only).is_none(),
+            "background spot plaques 雅嘎·莫斯科 / 雅嘎·斯摩棱斯克 must never be tapped as quest 雅嘎"
+        );
+
+        // Case 4: Exact 07_quest.png OCR boxes (America 第14节 过关斩将 + background 得梅因/卡尼).
+        tracker.set_position(105, 0, 0);
+        let america_detail = vec![
+            b("第五特异点", 920.0, 22.0, 1120.0, 62.0),
+            b("过关斩将（The Running Man）", 778.0, 134.0, 1050.0, 158.0),
+            b("第14节", 637.5, 205.4, 754.3, 244.4),
+            b("得梅因、", 824.0, 334.0, 912.0, 362.0),
+            b("卡尼", 616.0, 404.0, 666.0, 430.0),
+        ];
+        let am_matched = tracker.sync_from_quest_detail_ocr(&america_detail);
+        assert!(am_matched.as_deref().is_some_and(|s| s.contains("过关斩将")));
+        assert_eq!(tracker.current_progress().unwrap().quest_idx, 13);
     }
 }

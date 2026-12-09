@@ -16,8 +16,10 @@ use tracing::info;
 
 use super::SceneRunner;
 use super::battle_vision::FrameBattleVision;
+use crate::formation::FormationSlotStats;
 use crate::fsm::{BattlePhase, FlowState};
-use crate::vision_ocr::{benchmark_numeric_ocr, ocr_int_roi, ocr_roi, ocr_stage_pair_roi};
+use crate::ops::SettleStatus;
+use crate::vision_ocr::{benchmark_numeric_ocr, ocr_int_roi, ocr_np_roi, ocr_roi};
 
 const ATTACK_RETRY_AFTER: u32 = 3;
 const COMMAND_BACK_POS: (i32, i32) = (1150, 658);
@@ -55,7 +57,11 @@ impl SceneRunner {
             .unwrap_or(1)
     }
 
-    pub(super) fn resolve_field_servant_from_frame(&self, frame: &RgbImage, pos: usize) -> i32 {
+    /// Resolve the active servant ID in battle slot `pos` (`0..3`), returning:
+    /// - `Some(id)` (`id > 0`) when OCR/template identifies a live servant,
+    /// - `Some(0)` when the slot is confirmed empty (no name/class/HP/NP — dead with no replacement),
+    /// - `None` when the slot appears occupied (HP or NP readable) but name OCR flickered.
+    pub(super) fn probe_field_servant_slot(&self, frame: &RgbImage, pos: usize) -> Option<i32> {
         let class_x0 = (16 + 318 * pos) as u32;
         let name_x0 = (112 + 318 * pos) as u32;
         let narrow_class: String = ocr_roi(frame, class_x0, 678, class_x0 + 100, 720, 3)
@@ -70,18 +76,20 @@ impl SceneRunner {
             .map(|b| b.text.as_str())
             .collect();
 
-        // Combine battle narrow class OCR, battle wide class prefix, and Formation-screen class label.
-        let mut combined_class = String::new();
-        for piece in [
-            narrow_class.as_str(),
-            wide_class_prefix.as_str(),
-            wide_text.as_str(),
-            self.frontline_stats[pos].class_text.as_str(),
-        ] {
+        // Combine live battle class OCR first; only fall back to pre-battle Formation class text
+        // on Turn 1 so a newly-entered backline servant of another class is never polluted by the
+        // dead frontline servant's class.
+        let mut battle_class = String::new();
+        for piece in [narrow_class.as_str(), wide_class_prefix.as_str(), wide_text.as_str()] {
             if !piece.is_empty() {
-                combined_class.push(' ');
-                combined_class.push_str(piece);
+                battle_class.push(' ');
+                battle_class.push_str(piece);
             }
+        }
+        let mut fallback_class = battle_class.clone();
+        if self.battle_turn <= 1 && !self.frontline_stats[pos].class_text.is_empty() {
+            fallback_class.push(' ');
+            fallback_class.push_str(self.frontline_stats[pos].class_text.as_str());
         }
 
         let name_text: String = ocr_roi(frame, name_x0, 686, name_x0 + 200, 718, 2)
@@ -89,18 +97,87 @@ impl SceneRunner {
             .map(|b| b.text)
             .collect();
 
-        fgo_battle::lookup_servant_id_by_ocr(&name_text, &combined_class)
-            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&wide_text, &combined_class))
-            .unwrap_or_else(|| self.detect.get_field_servant(frame, pos))
+        if let Some(id) = fgo_battle::lookup_servant_id_by_ocr(&name_text, &battle_class)
+            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&wide_text, &battle_class))
+            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&name_text, &fallback_class))
+            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&name_text, ""))
+            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&wide_text, ""))
+        {
+            return Some(id);
+        }
+
+        let tmpl_id = self.detect.get_field_servant(frame, pos);
+        if tmpl_id > 0 {
+            return Some(tmpl_id);
+        }
+
+        // Empty-slot confirmation: when bottom name/class OCR is blank AND neither HP nor NP
+        // digits exist in this slot's panel, the servant died with no backline replacement.
+        if name_text.trim().is_empty() && wide_text.trim().is_empty() {
+            let [hx0, hy0, hx1, hy1] = self.ocr_rois.servant_hp[pos];
+            let [nx0, ny0, nx1, ny1] = self.ocr_rois.servant_np[pos];
+            let hp_present = ocr_int_roi(frame, hx0, hy0, hx1, hy1, 3, 1, 999_999).is_some();
+            let np_present = ocr_np_roi(frame, nx0, ny0, nx1, ny1, 3).is_some();
+            if !hp_present && !np_present {
+                return Some(0);
+            }
+        }
+        None
+    }
+
+    /// Update slot `pos` when a servant enters, is replaced from the backline, or dies leaving an
+    /// empty slot (`new_id == 0`). Resets stale cooldowns/NP/stats and binds `picked_support_stats`
+    /// whenever the borrowed backline support walks onto the field.
+    pub(super) fn apply_field_slot_change(&mut self, pos: usize, new_id: i32) {
+        if pos >= 3 {
+            return;
+        }
+        let old_id = self.field_servants[pos];
+        if old_id == new_id {
+            return;
+        }
+        self.field_servants[pos] = new_id;
+        // On Turn 1 initial discovery (`old_id == 0 -> new_id > 0`), preserve Formation-scanned
+        // frontline stats; on any mid-battle replacement or death (`old_id != 0`), reset stale
+        // fodder stats, skill cooldowns, and cached NP immediately.
+        if old_id != 0 {
+            self.skill_cd[pos] = [0; 3];
+            self.skill_ready_patches[pos] = [None, None, None];
+            self.last_known_np[pos] = UNKNOWN;
+            self.frontline_stats[pos] = FormationSlotStats {
+                slot: pos,
+                ..Default::default()
+            };
+            if new_id > 0 {
+                if self.picked_support_id == Some(new_id) {
+                    self.frontline_stats[pos].is_support = true;
+                    self.frontline_stats[pos].skill_form = self.picked_support_form;
+                    if let Some((lv, np, sk)) = self.picked_support_stats {
+                        self.frontline_stats[pos].level = lv;
+                        self.frontline_stats[pos].np_level = np;
+                        self.frontline_stats[pos].skills = sk;
+                    }
+                } else {
+                    let acct = self.story_progress.active_account().to_string();
+                    self.roster
+                        .apply_servant_for(&acct, new_id, &mut self.frontline_stats[pos]);
+                }
+            }
+            info!(
+                turn = self.battle_turn,
+                pos,
+                old_id,
+                new_id,
+                support = self.frontline_stats[pos].is_support,
+                "field_servant_changed"
+            );
+        }
     }
 
     pub(super) fn refresh_field_servants(&mut self, frame: &RgbImage) {
         for pos in 0..3 {
-            if self.field_servants[pos] == 0 {
-                let id = self.resolve_field_servant_from_frame(frame, pos);
-                if id > 0 {
-                    self.field_servants[pos] = id;
-                }
+            if let Some(new_id) = self.probe_field_servant_slot(frame, pos) {
+                self.apply_field_slot_change(pos, new_id);
             }
         }
     }
@@ -132,9 +209,10 @@ impl SceneRunner {
         }
         if !self.skills_planned {
             let any_skill_ready = (0..3).any(|s| {
-                (0..3).any(|k| {
-                    self.skill_cd[s][k] == 0 && self.detect.is_skill_ready(frame, s, k)
-                })
+                self.field_servants[s] > 0
+                    && (0..3).any(|k| {
+                        self.skill_cd[s][k] == 0 && self.detect.is_skill_ready(frame, s, k)
+                    })
             }) || (self.config.auto_master_skill
                 && self.master_skill_cd.iter().any(|&cd| cd == 0));
             if self.config.peek_cards_before_skills
@@ -144,6 +222,7 @@ impl SceneRunner {
                 self.pre_attack_hougu_ready = Some(self.detect.is_hougu_ready(frame));
                 self.peeking_cards = true;
                 self.peek_attempted_this_turn = true;
+                self.cmd_settle.seed_transition(frame);
                 self.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
                 let pos = key_pos("ATTACK").unwrap();
                 device.tap(pos.0, pos.1)?;
@@ -154,29 +233,32 @@ impl SceneRunner {
                     "peek_hand_before_skills".into(),
                 ));
             }
-            let (stage, stage_total) = ocr_stage_pair_roi(frame, self.ocr_rois.stage_pair);
+            let hud = self.cached_battle_numeric_hud(frame, true);
+            let (stage, stage_total) = hud.stage_pair_or_default();
+            let cur_enemy_hp = hud.enemy_hp_or_unknown();
             let rt = self.frontline_runtime_stats();
-            let active_mc = self.active_mystic_code();
-            let probe_vision = FrameBattleVision::new(
-                &self.detect,
-                frame,
-                &self.ocr_rois,
-                self.field_servants,
-                rt,
-                self.skill_cd,
-                None,
-                Vec::new(),
-            )
-            .with_numeric_ocr_mode(self.config.numeric_ocr_mode);
-            let cur_enemy_hp = [
-                probe_vision.get_enemy_hp(0),
-                probe_vision.get_enemy_hp(1),
-                probe_vision.get_enemy_hp(2),
-            ];
-            drop(probe_vision);
+            // Under `SoloAnchor`, hold Master Skills while the frontline fodder wave is still
+            // sacrificing itself so Evade/Invul/ATK/CD-reduce remain intact when the solo anchor enters.
+            let hold_master_for_solo_anchor = self.resolve_battle_plan().is_solo_anchor()
+                && self
+                    .picked_support_id
+                    .is_some_and(|sid| !self.field_servants.contains(&sid));
+            let active_mc = if hold_master_for_solo_anchor {
+                None
+            } else {
+                self.active_mystic_code()
+            };
+            let master_cd_for_plan = if hold_master_for_solo_anchor {
+                [99, 99, 99]
+            } else {
+                self.master_skill_cd
+            };
             let (upcoming, upcoming_w) =
                 self.upcoming_intel_validated(stage, stage_total, cur_enemy_hp);
             let enemy_class = self.active_enemy_class();
+            let enemy_np_resist = self.active_enemy_np_resist();
+            let enemy_pierce_nuke = self.active_enemy_pierce_nuke();
+            let intel_key = self.active_quest_intel_key();
             let vision = FrameBattleVision::new(
                 &self.detect,
                 frame,
@@ -188,12 +270,16 @@ impl SceneRunner {
                 upcoming_w,
             )
             .with_fallback_np(self.last_known_np)
-            .with_mystic_code(active_mc, self.master_skill_cd)
+            .with_mystic_code(active_mc, master_cd_for_plan)
             .with_calibration(&self.calibration)
+            .with_quest_intel(&self.quest_intel, intel_key)
             .with_enemy_class(enemy_class)
             .with_numeric_ocr_mode(self.config.numeric_ocr_mode)
+            .with_numeric_hud(hud)
             .with_peeked_hand(self.peeked_hand)
-            .with_turn_sealed_np(self.turn_sealed_np);
+            .with_turn_sealed_np(self.turn_sealed_np)
+            .with_enemy_np_resist(enemy_np_resist)
+            .with_enemy_pierce_nuke(enemy_pierce_nuke);
             self.last_planned_np = [
                 vision.get_field_servant_np(0),
                 vision.get_field_servant_np(1),
@@ -264,6 +350,7 @@ impl SceneRunner {
                     }
                     self.last_dispatched_skill = Some((SkillKind::Servant, act.servant, act.skill));
                     self.modal_confirm_attempts = 0;
+                    self.ally_modal_attempts = 0;
                     self.last_skill_target = if act.target > 0 && act.target <= ALLY_KEYS.len() {
                         act.target
                     } else {
@@ -326,6 +413,7 @@ impl SceneRunner {
                     }
                     self.last_dispatched_skill = Some((SkillKind::Master, 0, act.skill));
                     self.modal_confirm_attempts = 0;
+                    self.ally_modal_attempts = 0;
                     self.last_skill_target = if act.target > 0 && act.target <= ALLY_KEYS.len() {
                         act.target
                     } else {
@@ -358,12 +446,17 @@ impl SceneRunner {
 
         // Snapshot unobstructed post-skill NP readiness before tapping ATTACK, since
         // the 5 command cards cover the bottom NP HUD on the next `BattleCommand` frame.
-        let stage = ocr_stage_pair_roi(frame, self.ocr_rois.stage_pair).0;
+        // Reuses the per-tick cached HUD (`0ms`) when `SaveAll` falls through on the same frame.
+        let pre_hud = self.cached_battle_numeric_hud(frame, true);
+        let stage = pre_hud.stage_pair_or_default().0;
         let rt = self.frontline_runtime_stats();
         let upcoming = self.upcoming_max_hp(stage);
         let upcoming_w = self.upcoming_waves_intel(stage);
         let active_mc = self.active_mystic_code();
         let enemy_class = self.active_enemy_class();
+        let enemy_np_resist = self.active_enemy_np_resist();
+        let enemy_pierce_nuke = self.active_enemy_pierce_nuke();
+        let intel_key = self.active_quest_intel_key();
         let pre_vision = FrameBattleVision::new(
             &self.detect,
             frame,
@@ -377,9 +470,14 @@ impl SceneRunner {
         .with_fallback_np(self.last_known_np)
         .with_mystic_code(active_mc, self.master_skill_cd)
         .with_calibration(&self.calibration)
+        .with_quest_intel(&self.quest_intel, intel_key)
         .with_enemy_class(enemy_class)
+        .with_numeric_ocr_mode(self.config.numeric_ocr_mode)
+        .with_numeric_hud(pre_hud)
         .with_peeked_hand(self.peeked_hand)
-        .with_turn_sealed_np(self.turn_sealed_np);
+        .with_turn_sealed_np(self.turn_sealed_np)
+        .with_enemy_np_resist(enemy_np_resist)
+        .with_enemy_pierce_nuke(enemy_pierce_nuke);
         let pre_np = [
             pre_vision.get_field_servant_np(0),
             pre_vision.get_field_servant_np(1),
@@ -473,10 +571,30 @@ impl SceneRunner {
         frame: &RgbImage,
         device: &mut dyn DeviceIo,
     ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError> {
-        // Wait while command cards are still animating into `cardstrip` (any color == -1)
-        // on the first 3 ticks of `BattleCommand` so both `peek_cards` and card taps see settled cards.
-        if self.streak < 4 && self.detect.get_card_color(frame).contains(&-1) {
+        // Wait while command cards are still animating into `cardstrip` (any color == -1 or
+        // fewer than all 5 banners reaching dense saturation) on the first ticks of `BattleCommand`
+        // so both `peek_cards` and card taps see settled front-facing cards.
+        let card_diag = fgo_detect::cardstrip::diagnose_command_cards(frame);
+        if self.streak < 4 && (card_diag.colors.contains(&-1) || card_diag.dense_slots < 5) {
             return Ok(("wait".into(), None, None, "card_flyout_wait".into()));
+        }
+        // On live runs (`card_wait_ms > 0`), require visual ROI settlement via `SettleGate` during
+        // `peek_cards` before reading hand colors/crits and tapping `◀返回`, eliminating mid-flyout
+        // `col=[0,0,0,0,0]` dirty reads and swallowed back taps (`peek_cards_back_retry`).
+        if self.peeking_cards && self.config.card_wait_ms > 0 {
+            let color_sig = card_diag.colors.iter().fold(1u64, |acc, &c| {
+                acc.wrapping_mul(17).wrapping_add((c + 2) as u64)
+            });
+            if let SettleStatus::Waiting { mad, wait_ticks } =
+                self.cmd_settle.observe(frame, color_sig)
+            {
+                return Ok((
+                    "wait".into(),
+                    None,
+                    None,
+                    format!("card_flyout_settle_wait(t={wait_ticks} mad={mad:.1})"),
+                ));
+            }
         }
         self.scan_and_record_sealed_np_slots(frame);
         if self.peeking_cards {
@@ -492,6 +610,7 @@ impl SceneRunner {
                 Vec::new(),
             )
             .with_field_portraits(self.field_portraits)
+            .with_support_slot(self.support_field_slot)
             .with_card_lock_slot(self.turn_card_lock_slot)
             .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np);
             let colors = vision.get_card_color();
@@ -513,13 +632,17 @@ impl SceneRunner {
                 detail,
             ));
         }
-        let stage = ocr_stage_pair_roi(frame, self.ocr_rois.stage_pair).0;
+        let cmd_hud = self.cached_battle_numeric_hud(frame, false);
+        let stage = cmd_hud.stage_pair_or_default().0;
         let rt = self.frontline_runtime_stats();
         let recovering_from_np_seal = self.turn_sealed_np.iter().any(|&s| s);
         let upcoming = self.upcoming_max_hp(stage);
         let upcoming_w = self.upcoming_waves_intel(stage);
         let active_mc = self.active_mystic_code();
         let enemy_class = self.active_enemy_class();
+        let enemy_np_resist = self.active_enemy_np_resist();
+        let enemy_pierce_nuke = self.active_enemy_pierce_nuke();
+        let intel_key = self.active_quest_intel_key();
         let vision = FrameBattleVision::new(
             &self.detect,
             frame,
@@ -533,10 +656,16 @@ impl SceneRunner {
         .with_fallback_np(self.last_known_np)
         .with_mystic_code(active_mc, self.master_skill_cd)
         .with_calibration(&self.calibration)
+        .with_quest_intel(&self.quest_intel, intel_key)
         .with_enemy_class(enemy_class)
+        .with_numeric_ocr_mode(self.config.numeric_ocr_mode)
+        .with_numeric_hud(cmd_hud)
         .with_field_portraits(self.field_portraits)
+        .with_support_slot(self.support_field_slot)
         .with_card_lock_slot(self.turn_card_lock_slot)
-        .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np);
+        .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np)
+        .with_enemy_np_resist(enemy_np_resist)
+        .with_enemy_pierce_nuke(enemy_pierce_nuke);
         let np_ready = vision.is_hougu_ready();
         let groups = vision.get_card_groups();
         let colors = vision.get_card_color();
@@ -625,27 +754,42 @@ impl SceneRunner {
                 vision.get_enemy_hp(1),
                 vision.get_enemy_hp(2),
             ];
-            self.last_turn_pred_raw_dmg = p.expected_damage;
-            self.last_turn_pred_eff_dmg = p.expected_effective_damage;
+            // Prefer `BattleSimEnv` 1.00x Expected-roll predictions so calibration aligns directly
+            // against simulator physics; convert `card_eval` fallback from 0.90x MinRoll -> 1.00x.
+            self.last_turn_pred_raw_dmg = if p.sim_expected_raw_dmg > 0 {
+                p.sim_expected_raw_dmg
+            } else {
+                ((p.expected_damage as f64) / 0.90).round() as i32
+            };
+            self.last_turn_pred_eff_dmg = if p.sim_expected_eff_dmg > 0 {
+                p.sim_expected_eff_dmg
+            } else {
+                ((p.expected_effective_damage as f64) / 0.90).round() as i32
+            };
             self.last_turn_ocr_total_dmg = None;
             self.last_turn_np_refund_est = if self.last_turn_np_slots.len() == 1 {
                 let slot = self.last_turn_np_slots[0];
                 let sid = self.field_servants.get(slot).copied().unwrap_or(0);
-                fgo_battle::find_exact_profile(sid).and_then(|prof| {
-                    if prof.np_type == 2 {
-                        return None;
-                    }
-                    let base_refund = match prof.np_color {
-                        0 => 14.0,
-                        1 => 7.0,
-                        _ => return None,
-                    };
-                    let living = self.last_turn_enemy_hp.iter().filter(|&&h| h > 0).count().max(1);
-                    let hits = if prof.np_type == 1 { living } else { 1 };
-                    let est = ((base_refund * (hits as f64) * self.calibration.np_refund_scale(sid)).round() as i32)
-                        .clamp(5, 100);
-                    Some((slot, sid, est))
-                })
+                let sim_rf = p.sim_expected_np_refund.get(slot).copied().unwrap_or(0);
+                if sim_rf >= 5 {
+                    Some((slot, sid, sim_rf.clamp(5, 200)))
+                } else {
+                    fgo_battle::find_exact_profile(sid).and_then(|prof| {
+                        if prof.np_type == 2 {
+                            return None;
+                        }
+                        let base_refund = match prof.np_color {
+                            0 => 14.0,
+                            1 => 7.0,
+                            _ => return None,
+                        };
+                        let living = self.last_turn_enemy_hp.iter().filter(|&&h| h > 0).count().max(1);
+                        let hits = if prof.np_type == 1 { living } else { 1 };
+                        let est = ((base_refund * (hits as f64) * self.calibration.np_refund_scale(sid)).round() as i32)
+                            .clamp(5, 100);
+                        Some((slot, sid, est))
+                    })
+                }
             } else {
                 None
             };
@@ -658,15 +802,24 @@ impl SceneRunner {
                 )
             })
             .unwrap_or_default();
+        let mut resist_suffix = if enemy_np_resist.1 > 0 && enemy_np_resist.0 > 0 {
+            format!(" np_res={}%({}T)", enemy_np_resist.0, enemy_np_resist.1)
+        } else {
+            String::new()
+        };
+        if enemy_pierce_nuke {
+            resist_suffix.push_str(" pierce_nuke");
+        }
         let detail = format!(
-            "keys={} tgt={} np_ready={:?} grp={:?} col={:?} crit={:?}{}",
+            "keys={} tgt={} np_ready={:?} grp={:?} col={:?} crit={:?}{}{}",
             tap_keys.iter().collect::<String>(),
             target,
             np_ready,
             groups,
             colors,
             crits,
-            plan_desc
+            plan_desc,
+            resist_suffix
         );
         self.state = FlowState::InBattle(BattlePhase::Animating);
         Ok(("select_card".into(), last, None, detail))
@@ -777,23 +930,32 @@ impl SceneRunner {
         let text: String = boxes.iter().map(|b| b.text.as_str()).collect();
         if text.contains("请选择对象") || text.contains("选择对象") {
             self.modal_confirm_attempts = 0;
+            self.ally_modal_attempts += 1;
             let ally_idx = if (1..=ALLY_KEYS.len()).contains(&self.last_skill_target) {
                 self.last_skill_target - 1
             } else {
                 0
             };
-            if let Some(pos) = key_pos(ALLY_KEYS[ally_idx]) {
-                device.tap(pos.0, pos.1)?;
-                if self.config.skill_wait_ms > 0 {
-                    thread::sleep(Duration::from_millis(self.config.skill_wait_ms));
-                }
-                return Ok(Some((
-                    "skill_select_ally".into(),
-                    Some(pos),
-                    None,
-                    format!("modal=请选择对象 tap=ALLY{}", ally_idx + 1),
-                )));
+            let pos = resolve_ally_modal_tap(
+                ally_idx,
+                self.last_known_np,
+                self.field_servants,
+                self.ally_modal_attempts,
+            );
+            device.tap(pos.0, pos.1)?;
+            if self.config.skill_wait_ms > 0 {
+                thread::sleep(Duration::from_millis(self.config.skill_wait_ms));
             }
+            return Ok(Some((
+                "skill_select_ally".into(),
+                Some(pos),
+                None,
+                format!(
+                    "modal=请选择对象 tap=ALLY{} try={}",
+                    ally_idx + 1,
+                    self.ally_modal_attempts
+                ),
+            )));
         }
         if text.contains("技能使用") || text.contains("使用技能") || text.contains("是否使用") {
             // Deterministically verify ascension-gated dual-form skill kits (e.g. #444 U-Olga Marie)
@@ -1008,4 +1170,83 @@ pub(super) fn detect_selected_cmd_cards(boxes: &[crate::vision_ocr::OcrBox]) -> 
         }
     }
     selected
+}
+
+/// Compute the logical 1280×720 tap coordinate for FGO's `请选择对象` modal.
+///
+/// FGO dynamically centers ally portraits based on the number of living frontline servants:
+/// - 3 servants: `(320, 390)`, `(640, 390)`, `(950, 390)` (`ALLY1..3`)
+/// - 2 servants: `(480, 390)`, `(800, 390)` (tapping `(640, 390)` lands in the empty gap!)
+/// - 1 servant:  `(640, 390)`
+///
+/// If the first tap does not dismiss the modal (`attempt >= 2`), alternate between 2-servant
+/// and 3-servant layouts so stale `field_servants` or mid-turn deaths still resolve cleanly.
+pub(super) fn resolve_ally_modal_tap(
+    ally_idx: usize,
+    last_known_np: [i32; 3],
+    field_servants: [i32; 3],
+    attempt: u32,
+) -> (i32, i32) {
+    const THREE_SLOTS: [(i32, i32); 3] = [(320, 390), (640, 390), (950, 390)];
+    const TWO_SLOTS: [(i32, i32); 2] = [(480, 390), (800, 390)];
+    const ONE_SLOT: (i32, i32) = (640, 390);
+
+    let has_np_signal = last_known_np.iter().any(|&np| np >= 0);
+    let living: Vec<usize> = if has_np_signal {
+        (0..3).filter(|&i| last_known_np[i] >= 0).collect()
+    } else {
+        (0..3).filter(|&i| field_servants[i] > 0).collect()
+    };
+
+    let idx3 = ally_idx.min(2);
+    let two_idx = if living.len() == 2 {
+        living.iter().position(|&s| s == idx3).unwrap_or(idx3.min(1))
+    } else {
+        usize::from(idx3 >= 1)
+    };
+
+    match living.len() {
+        1 => match attempt {
+            1 => ONE_SLOT,
+            2 => TWO_SLOTS[0],
+            _ => TWO_SLOTS[1],
+        },
+        2 => match attempt {
+            1 => TWO_SLOTS[two_idx],
+            2 => THREE_SLOTS[idx3],
+            3 => TWO_SLOTS[1 - two_idx],
+            _ => ONE_SLOT,
+        },
+        _ => match attempt {
+            1 => key_pos(ALLY_KEYS[idx3]).unwrap_or(THREE_SLOTS[idx3]),
+            2 => TWO_SLOTS[two_idx],
+            3 => TWO_SLOTS[1 - two_idx],
+            _ => ONE_SLOT,
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn resolves_two_servant_and_one_servant_ally_modal_layouts_and_fallbacks() {
+        // Reproduces Part 2 Prologue 2-servant battle (Mashu + Da Vinci, slot 3 empty `np=-1`).
+        let np_two = [0, 79, -1];
+        let ghost_servants = [1, 127, 324];
+        assert_eq!(resolve_ally_modal_tap(0, np_two, ghost_servants, 1), (480, 390));
+        assert_eq!(resolve_ally_modal_tap(1, np_two, ghost_servants, 1), (800, 390));
+
+        // 1-servant solo centers single portrait at (640, 390).
+        assert_eq!(resolve_ally_modal_tap(0, [50, -1, -1], [47, 0, 0], 1), (640, 390));
+
+        // 3-servant frontline preserves standard ALLY1/2/3 coordinates on attempt 1,
+        // and automatically falls back to 2-servant layout on attempt 2 if stale.
+        let np_three = [0, 50, 100];
+        assert_eq!(resolve_ally_modal_tap(0, np_three, [1, 2, 3], 1), (320, 390));
+        assert_eq!(resolve_ally_modal_tap(1, np_three, [1, 2, 3], 1), (640, 390));
+        assert_eq!(resolve_ally_modal_tap(2, np_three, [1, 2, 3], 1), (950, 390));
+        assert_eq!(resolve_ally_modal_tap(1, np_three, [1, 2, 3], 2), (800, 390));
+    }
 }

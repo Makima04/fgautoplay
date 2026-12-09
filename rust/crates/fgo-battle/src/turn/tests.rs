@@ -852,10 +852,33 @@ fn high_hp_boss_prefers_arts_chain_over_stray_crit_quick_t552() {
 
 #[test]
 fn u_olga_marie_444_casts_skills_in_live_party_418_284_444() {
-    // Reproduces live log [T957]: servants=[418, 284, 444], W1/2 hp=[27137, 29136, 27137],
+    // Reproduces live log [T957]: servants=[418, 284, 444 (Asc 3 Form 1)], W1/2 hp=[27137, 29136, 27137],
     // np=[50, 100, 50]. Because `servants_data::TABLE` stopped at #434, `servant_spec(444)`
     // previously returned `DEFAULT_SERVANT (id=0)` and skipped all of slot 3's skills.
-    let vision = CustomVision {
+    struct Live444Asc3Vision(CustomVision);
+    impl BattleVision for Live444Asc3Vision {
+        fn get_stage(&self) -> i32 { self.0.get_stage() }
+        fn get_stage_total(&self) -> i32 { self.0.get_stage_total() }
+        fn get_field_servant(&self, pos: usize) -> i32 { self.0.get_field_servant(pos) }
+        fn get_field_servant_runtime(&self, pos: usize) -> ServantRuntimeStats {
+            if pos == 2 {
+                ServantRuntimeStats {
+                    skill_form: 1, // Asc 3 (Form 1): S2 = +30% party NP + +20% self NP
+                    ..Default::default()
+                }
+            } else {
+                ServantRuntimeStats::default()
+            }
+        }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { self.0.get_enemy_hp(pos) }
+        fn get_enemy_np(&self, pos: usize) -> (i32, i32) { self.0.get_enemy_np(pos) }
+        fn get_field_servant_np(&self, pos: usize) -> i32 { self.0.get_field_servant_np(pos) }
+        fn is_skill_ready(&self, servant: usize, skill: usize) -> bool { self.0.is_skill_ready(servant, skill) }
+        fn is_hougu_ready(&self) -> [bool; 3] { self.0.is_hougu_ready() }
+        fn get_card_color(&self) -> [i32; 5] { self.0.get_card_color() }
+        fn get_card_groups(&self) -> [usize; 5] { self.0.get_card_groups() }
+    }
+    let vision = Live444Asc3Vision(CustomVision {
         stage: 1,
         stage_total: 2,
         servants: [418, 284, 444],
@@ -865,7 +888,7 @@ fn u_olga_marie_444_casts_skills_in_live_party_418_284_444() {
         colors: [2, 0, 2, 0, 1],
         groups: [0, 1, 2, 2, 0],
         skills_ready: true,
-    };
+    });
     let mut turn = Turn::new();
     turn.begin_turn(&vision, 1);
     assert_eq!(turn.servants[2].id, 444);
@@ -931,12 +954,12 @@ fn extra_up_passive_affinity_and_support_np_atk_bonus_apply_in_turn_eval() {
     assert!((card_eval::infer_resist_mul(1, 1, None) - 2.0).abs() < 1e-6);
     assert!((card_eval::infer_resist_mul(1, 2, Some(3)) - 0.5).abs() < 1e-6);
 
-    // 3. Turn::top_card_candidates on UnBeast #444 vs Saber (class=1, 1.5x) should give strictly
+    // 3. Turn::top_card_candidates on UnBeast #444 vs Avenger (class=9, 2.0x) should give strictly
     //    higher expected damage for Brave with S3 `extra_up=100` & passive Arts+10% / flat+250.
-    struct OlgaVsSaberVision {
+    struct OlgaVsAvengerVision {
         enemy_class: Option<u8>,
     }
-    impl BattleVision for OlgaVsSaberVision {
+    impl BattleVision for OlgaVsAvengerVision {
         fn get_stage(&self) -> i32 { 1 }
         fn get_stage_total(&self) -> i32 { 1 }
         fn get_field_servant(&self, pos: usize) -> i32 { [418, 284, 444][pos] }
@@ -949,29 +972,29 @@ fn extra_up_passive_affinity_and_support_np_atk_bonus_apply_in_turn_eval() {
         fn get_card_critical_rate(&self) -> [i32; 5] { [10, 10, 10, 0, 0] }
     }
     let mut turn_neutral = Turn::new();
-    let vis_neutral = OlgaVsSaberVision { enemy_class: None };
+    let vis_neutral = OlgaVsAvengerVision { enemy_class: None };
     turn_neutral.begin_turn(&vis_neutral, 1);
-    let mut turn_saber = Turn::new();
-    let vis_saber = OlgaVsSaberVision { enemy_class: Some(1) };
-    turn_saber.begin_turn(&vis_saber, 1);
+    let mut turn_adv = Turn::new();
+    let vis_adv = OlgaVsAvengerVision { enemy_class: Some(9) };
+    turn_adv.begin_turn(&vis_adv, 1);
 
-    // Inject S3 extra_up directly and compare Brave "123" with and without enemy_class=Saber.
+    // Inject S3 extra_up directly and compare Brave "123" with and without enemy_class=Avenger (2.0x).
     turn_neutral.active_buffs[2].extra_up = 100;
-    turn_saber.active_buffs[2].extra_up = 100;
+    turn_adv.active_buffs[2].extra_up = 100;
     let d_neutral = turn_neutral
         .top_card_candidates(&vis_neutral, CardPlanHint::Default, 4)
         .into_iter()
         .find(|(k, _)| k.starts_with("123") || k.starts_with("312") || k.starts_with("321"))
         .map(|(_, s)| s.expected_damage)
         .unwrap_or(0);
-    let d_saber = turn_saber
-        .top_card_candidates(&vis_saber, CardPlanHint::Default, 4)
+    let d_adv = turn_adv
+        .top_card_candidates(&vis_adv, CardPlanHint::Default, 4)
         .into_iter()
         .find(|(k, _)| k.starts_with("123") || k.starts_with("312") || k.starts_with("321"))
         .map(|(_, s)| s.expected_damage)
         .unwrap_or(0);
     assert!(
-        d_saber > (d_neutral * 14 / 10),
-        "enemy_class=Saber should boost UnBeast #444 Brave damage by ~1.5x (neutral={d_neutral}, saber={d_saber})"
+        d_adv > (d_neutral * 18 / 10),
+        "enemy_class=Avenger should boost UnBeast #444 Brave damage by ~2.0x (neutral={d_neutral}, avenger={d_adv})"
     );
 }

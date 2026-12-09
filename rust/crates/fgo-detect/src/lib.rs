@@ -1,4 +1,5 @@
 pub mod battle_vision;
+pub mod buff_icons;
 pub mod cardstrip;
 pub mod portraits;
 pub mod probes;
@@ -13,8 +14,10 @@ use image::RgbImage;
 
 pub use battle_vision::{
     BattleHudSnapshot, CARD_PORTRAIT_DIM, SKILL_ICON_CENTERS, capture_field_servant_portraits,
-    capture_skill_patch, cluster_card_portraits, match_card_groups_to_slots, skill_patch_diff,
+    capture_skill_patch, cluster_card_portraits, has_similar_field_portraits,
+    match_card_groups_to_slots, match_card_groups_to_slots_with_support, skill_patch_diff,
 };
+pub use buff_icons::{BuffIconBank, BuffIconFlags, BuffIconKind};
 pub use portraits::PortraitBank;
 pub use probes::{CLOSE_PROBES, PROBES, Probe, probe_by_name};
 pub use screens::{SCREEN_PRIORITY, Screen, UNIMPLEMENTED};
@@ -25,7 +28,9 @@ pub struct Detect {
     bank: HashMap<String, Template>,
     assets_dir: Option<PathBuf>,
     portraits: OnceLock<PortraitBank>,
+    buff_icons: OnceLock<BuffIconBank>,
     next_node_tip: OnceLock<Option<Template>>,
+    chapter_next_tip: OnceLock<Option<Template>>,
 }
 
 impl Detect {
@@ -34,7 +39,9 @@ impl Detect {
             bank: load_templates(assets_dir),
             assets_dir: Some(assets_dir.to_path_buf()),
             portraits: OnceLock::new(),
+            buff_icons: OnceLock::new(),
             next_node_tip: OnceLock::new(),
+            chapter_next_tip: OnceLock::new(),
         }
     }
 
@@ -43,12 +50,18 @@ impl Detect {
             bank,
             assets_dir: None,
             portraits: OnceLock::new(),
+            buff_icons: OnceLock::new(),
             next_node_tip: OnceLock::new(),
+            chapter_next_tip: OnceLock::new(),
         }
     }
 
     pub fn template_count(&self) -> usize {
         self.bank.len()
+    }
+
+    pub fn assets_dir(&self) -> Option<&Path> {
+        self.assets_dir.as_deref()
     }
 
     pub fn template(&self, name: &str) -> Option<&Template> {
@@ -71,6 +84,23 @@ impl Detect {
             None => PortraitBank::empty(),
         });
         bank.match_field_class(frame, pos)
+    }
+
+    fn buff_bank(&self) -> &BuffIconBank {
+        self.buff_icons.get_or_init(|| match &self.assets_dir {
+            Some(dir) => BuffIconBank::load_from_assets_dir(dir),
+            None => BuffIconBank::empty(),
+        })
+    }
+
+    /// Detect standardized Atlas buff/debuff icons under enemy slot `pos` (`0..=2`).
+    pub fn get_enemy_buff_icons(&self, frame: &RgbImage, pos: usize) -> BuffIconFlags {
+        self.buff_bank().detect_enemy_buffs(frame, pos)
+    }
+
+    /// Detect standardized Atlas buff/debuff icons above ally slot `pos` (`0..=2`).
+    pub fn get_ally_buff_icons(&self, frame: &RgbImage, pos: usize) -> BuffIconFlags {
+        self.buff_bank().detect_ally_buffs(frame, pos)
     }
 
     pub fn hit(&self, frame: &RgbImage, name: &str) -> Hit {
@@ -205,6 +235,24 @@ impl Detect {
 
     pub fn find_chapter_next(&self, frame: &RgbImage) -> Option<(i32, i32)> {
         self.find_center(frame, "chapter_next")
+    }
+
+    /// Fallback `chapter_next` matcher using the bottom half (golden V-chevron base) of
+    /// `chapter_next.png` with a slightly relaxed threshold so glowing/bobbing `下一个` frames
+    /// on `Home` still locate the active chapter banner.
+    pub fn find_chapter_next_tip(&self, frame: &RgbImage) -> Option<(i32, i32)> {
+        let probe = probe_by_name("chapter_next")?;
+        let full = self.bank.get(probe.template)?;
+        let tip = self
+            .chapter_next_tip
+            .get_or_init(|| full.crop_bottom_half())
+            .as_ref()?;
+        let hit = match_template(frame, tip, probe.rect, (probe.threshold + 0.04).min(0.26));
+        if hit.found() {
+            hit.center.map(|(cx, cy)| (cx, (cy - (full.height as i32) / 4).max(0)))
+        } else {
+            None
+        }
     }
 
     pub fn find_next_node(&self, frame: &RgbImage) -> Option<(i32, i32)> {
@@ -384,7 +432,7 @@ mod tests {
     #[test]
     fn diagnose_unknown_skips_locators_and_masked_next_node_matches_fast() {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
-        let assets = root.join("fgo/assets/cn");
+        let assets = root.join("assets/cn");
         let sample = root.join("artifacts/raw/04_new_node.png");
         if !assets.is_dir() || !sample.is_file() {
             return;
@@ -444,15 +492,29 @@ mod tests {
                 assert_eq!(find_banner_close(&im), None, "false positive on {rel}");
             }
         }
+    }
 
-        let last_unknown = root.join("logs/last_unknown.png");
-        if last_unknown.is_file() {
-            let im = image::open(&last_unknown).expect("open last_unknown").to_rgb8();
-            let pos = find_banner_close(&im).expect("last_unknown.png top-right X must match");
-            assert!(
-                (1225..=1260).contains(&pos.0) && (22..=50).contains(&pos.1),
-                "unexpected pos={pos:?}"
-            );
+    #[test]
+    fn real_support_and_lostbelt_snow_command_classify_correctly() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let assets = root.join("assets/cn");
+        if !assets.is_dir() {
+            return;
+        }
+        let detect = Detect::from_dir(&assets);
+
+        let support_sample = root.join("artifacts/raw/08_support.png");
+        if support_sample.is_file() {
+            let im = image::open(&support_sample).expect("open 08_support.png").to_rgb8();
+            assert_eq!(detect.classify(&im), Screen::Support);
+        }
+
+        let cmd_sample = root.join("artifacts/regression/1796484661_unknown/frame.png");
+        if cmd_sample.is_file() {
+            let im = image::open(&cmd_sample)
+                .expect("open 1796484661_unknown/frame.png")
+                .to_rgb8();
+            assert_eq!(detect.classify(&im), Screen::BattleCommand);
         }
     }
 }

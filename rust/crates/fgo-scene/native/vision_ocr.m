@@ -105,6 +105,17 @@ char *fgo_vision_ocr_rgba(const uint8_t *rgba, int width, int height) {
     );
 }
 
+char *fgo_vision_ocr_accurate_en_rgba(const uint8_t *rgba, int width, int height) {
+    return fgo_vision_ocr_impl(
+        rgba,
+        width,
+        height,
+        VNRequestTextRecognitionLevelAccurate,
+        @[@"en-US"],
+        0.01f
+    );
+}
+
 char *fgo_vision_ocr_digits_rgba(const uint8_t *rgba, int width, int height) {
     return fgo_vision_ocr_impl(
         rgba,

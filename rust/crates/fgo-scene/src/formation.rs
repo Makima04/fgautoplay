@@ -4,7 +4,7 @@
 //! right before tapping `开始任务`:
 //! - Real servant level (e.g. Lv.60 / Lv.100 / Lv.120)
 //! - Real total HP & ATK (already includes Grails, Gold Fous, and equipped CE ATK!)
-//! - Craft Essence visual recognition (`fgo/assets/cn/ce/*.png`, e.g. 天之杯 / 黑之圣杯) + MLB gold star
+//! - Craft Essence visual recognition (`assets/cn/ce/*.png`, e.g. 天之杯 / 黑之圣杯) + MLB gold star
 //! - Support badge (`+ 助战`)
 //! - Rotating bottom-bar active skill levels (3-part `a/b/c`, distinguishing from 5-part append `-/-/-/-/2`)
 //! - Rotating Noble Phantasm level (`宝具 Lv.x` / `Lv.x`)
@@ -16,13 +16,33 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::Path;
 
+use fgo_device::{DeviceError, DeviceIo};
 use image::RgbImage;
 use serde::{Deserialize, Serialize};
 
-use crate::vision_ocr::ocr_roi;
+use crate::vision_ocr::{OcrBox, ocr_roi};
 
 /// Logical 1280×720 left edges of the 3 frontline servant cards on `队伍确认`.
 const FRONT_SLOT_XS: [u32; 3] = [40, 238, 435];
+
+/// Live-verified 1280×720 center coordinates of all 6 Formation slots (`第一`..`第六`),
+/// measured on CN 1920×1080 (`(201,510)..(1731,510)` ÷ 1.5).
+pub const FORMATION_SLOT_CENTERS: [(i32, i32); 6] = [
+    (134, 340),
+    (335, 340),
+    (536, 340),
+    (752, 340),
+    (953, 340),
+    (1154, 340),
+];
+/// `变更配置` button on `队伍确认` (CN 1920×1080 `(333, 1023)`).
+pub const FORMATION_CHANGE_ORDER_POS: (i32, i32) = (222, 682);
+/// `决定` confirmation button inside `变更配置` / `队伍编制` (CN 1920×1080 `(1756, 1005)`).
+pub const FORMATION_CONFIRM_EDIT_POS: (i32, i32) = (1171, 670);
+/// Party preset right arrow `>` on `队伍确认` (CN 1920×1080 `(1905, 540)`).
+pub const FORMATION_PRESET_NEXT_POS: (i32, i32) = (1270, 360);
+/// Party preset left arrow `<` on `队伍确认` (CN 1920×1080 `(15, 540)`).
+pub const FORMATION_PRESET_PREV_POS: (i32, i32) = (10, 360);
 
 const CE_THUMB_W: usize = 32;
 const CE_THUMB_H: usize = 16;
@@ -35,7 +55,7 @@ struct CeTemplate {
     sq_norm: f64,
 }
 
-/// Visual template bank for equipped Craft Essence banners loaded from `fgo/assets/cn/ce/*.png`.
+/// Visual template bank for equipped Craft Essence banners loaded from `assets/cn/ce/*.png`.
 #[derive(Debug, Clone, Default)]
 pub struct CeTemplateBank {
     templates: Vec<CeTemplate>,
@@ -162,11 +182,14 @@ impl FormationSlotStats {
         if let Some(v) = other.atk {
             self.atk = Some(self.atk.map_or(v, |cur| cur.max(v)));
         }
-        if self.np_level.is_none() && other.np_level.is_some() {
-            self.np_level = other.np_level;
+        if let Some(v) = other.np_level {
+            self.np_level = Some(self.np_level.map_or(v, |cur| cur.max(v)));
         }
-        if self.skills.is_none() && other.skills.is_some() {
-            self.skills = other.skills;
+        if let Some(v) = other.skills {
+            self.skills = Some(match self.skills {
+                Some(cur) => [cur[0].max(v[0]), cur[1].max(v[1]), cur[2].max(v[2])],
+                None => v,
+            });
         }
         if self.ce_name.is_none() && other.ce_name.is_some() {
             self.ce_name = other.ce_name.clone();
@@ -251,6 +274,9 @@ pub struct AccountRoster {
     /// Owned servant profiles keyed by decimal `servant_id` (e.g. `"418"` for Ciel).
     #[serde(default)]
     pub servants: BTreeMap<String, AccountServantProfile>,
+    /// Summoned servant `collectionNo` IDs scanned from `个人空间 -> 图鉴(从者) -> 灵基一览`.
+    #[serde(default)]
+    pub dex_servant_ids: Vec<i32>,
     /// Owned Master Mystic Codes (scanned from `御主装备` or configured manually).
     #[serde(default)]
     pub mystic_codes: Vec<OwnedMysticCode>,
@@ -560,6 +586,24 @@ impl RosterCache {
         acct.equipped_mystic_code = Some(mc_id);
     }
 
+    /// Return sorted summoned servant IDs scanned from the account's Servant Dex (`灵基一览`).
+    pub fn dex_servants(&self, account: &str) -> &[i32] {
+        self.accounts
+            .get(&norm_account(account))
+            .map_or(&[], |a| a.dex_servant_ids.as_slice())
+    }
+
+    /// Persist sorted, deduplicated summoned servant IDs scanned from `图鉴 -> 灵基一览`.
+    pub fn set_dex_servants(&mut self, account: &str, mut ids: Vec<i32>) -> usize {
+        ids.retain(|&id| id > 0);
+        ids.sort_unstable();
+        ids.dedup();
+        let count = ids.len();
+        let acct = self.accounts.entry(norm_account(account)).or_default();
+        acct.dex_servant_ids = ids;
+        count
+    }
+
     /// Match an owned `FormationSlotStats` back to a previously learned `servant_id` via `(level, atk)`
     /// or `(level, skills)` in `accounts[account].servants`.
     pub fn find_servant_id_for_slot(&self, account: &str, slot: &FormationSlotStats) -> Option<i32> {
@@ -590,6 +634,110 @@ impl RosterCache {
             }
         }
         None
+    }
+
+    /// Return all owned servant profiles recorded for `account`, sorted by level desc then ID.
+    pub fn account_servants(&self, account: &str) -> Vec<AccountServantProfile> {
+        let Some(acct) = self.accounts.get(&norm_account(account)) else {
+            return Vec::new();
+        };
+        let mut list: Vec<AccountServantProfile> = acct.servants.values().cloned().collect();
+        list.sort_by(|a, b| {
+            b.level
+                .unwrap_or(0)
+                .cmp(&a.level.unwrap_or(0))
+                .then_with(|| a.servant_id.cmp(&b.servant_id))
+        });
+        list
+    }
+
+    /// Return `true` if `account` owns `servant_id` with at least `min_level`
+    /// (missing level is treated as 0 when `min_level > 0`).
+    pub fn has_servant(&self, account: &str, servant_id: i32, min_level: u32) -> bool {
+        if servant_id <= 0 {
+            return false;
+        }
+        self.accounts
+            .get(&norm_account(account))
+            .and_then(|a| a.servants.get(&servant_id.to_string()))
+            .is_some_and(|p| p.level.unwrap_or(0) >= min_level)
+    }
+
+    /// Return the best-level owned servant matching a capability predicate (e.g. `grants_solemn_defense_np`).
+    pub fn find_owned_servant_by<F>(&self, account: &str, min_level: u32, pred: F) -> Option<AccountServantProfile>
+    where
+        F: Fn(i32) -> bool,
+    {
+        self.accounts
+            .get(&norm_account(account))?
+            .servants
+            .values()
+            .filter(|p| p.servant_id > 0 && p.level.unwrap_or(0) >= min_level && pred(p.servant_id))
+            .max_by_key(|p| (p.level.unwrap_or(0), p.atk.unwrap_or(0)))
+            .cloned()
+    }
+
+    /// Merge scanned servant profiles into `accounts[account].servants` without erasing existing
+    /// ATK/NP/skills/CE fields when the scan only observed `(servant_id, level)`.
+    /// Returns the number of newly inserted or updated servant profiles.
+    pub fn upsert_scanned_servants(
+        &mut self,
+        account: &str,
+        scanned: &[AccountServantProfile],
+    ) -> usize {
+        let acct = self.accounts.entry(norm_account(account)).or_default();
+        let mut changed_count = 0usize;
+        for item in scanned {
+            if item.servant_id <= 0 {
+                continue;
+            }
+            let key = item.servant_id.to_string();
+            let entry = acct.servants.entry(key).or_insert_with(|| AccountServantProfile {
+                servant_id: item.servant_id,
+                ..Default::default()
+            });
+            let mut changed = false;
+            if let Some(lv) = item.level {
+                let merged = entry.level.map_or(lv, |cur| cur.max(lv));
+                if entry.level != Some(merged) {
+                    entry.level = Some(merged);
+                    changed = true;
+                }
+            }
+            if let Some(atk) = item.atk {
+                let merged = entry.atk.map_or(atk, |cur| cur.max(atk));
+                if entry.atk != Some(merged) {
+                    entry.atk = Some(merged);
+                    changed = true;
+                }
+            }
+            if let Some(np) = item.np_level {
+                if entry.np_level != Some(np) {
+                    entry.np_level = Some(np);
+                    changed = true;
+                }
+            }
+            if let Some(sk) = item.skills {
+                if entry.skills != Some(sk) {
+                    entry.skills = Some(sk);
+                    changed = true;
+                }
+            }
+            if let Some(ce) = &item.ce_name {
+                if entry.ce_name.as_deref() != Some(ce.as_str()) {
+                    entry.ce_name = Some(ce.clone());
+                    changed = true;
+                }
+            }
+            if item.ce_mlb && !entry.ce_mlb {
+                entry.ce_mlb = true;
+                changed = true;
+            }
+            if changed {
+                changed_count += 1;
+            }
+        }
+        changed_count
     }
 }
 
@@ -622,40 +770,104 @@ fn parse_first_int(text: &str, min_val: i32, max_val: i32) -> Option<i32> {
     best
 }
 
-/// Parse rotating active skill levels (`a/b/c`, EXACTLY 3 slash-separated tokens).
-/// Automatically rejects 5-part Append Skill lines (e.g. `-/-/-/-/2` or `-/-/-/10/10`)
-/// AND truncated append lines like `-/10/10` (in FGO, Skill 1 is always unlocked before S2/S3).
-pub fn parse_active_skills(text: &str) -> Option<[u32; 3]> {
-    let cleaned: String = text
+/// Parse active skill levels (`a/b/c`, EXACTLY 3 slash-separated tokens) AND optional trailing
+/// inline Noble Phantasm level (`✝1`..`✝5`) printed on the same mid-band row in modern FGO CN
+/// Formation UI (`7/1/1 ✝1`, `10/10/10 ✝5`, `10/5/2 ✝3`).
+/// Automatically rejects 5-part Append Skill lines (e.g. `-/-/-/-/2`, `/-/10/10`) and truncated
+/// append lines like `-/10/10` (in FGO, Skill 1 is always unlocked before S2/S3).
+pub fn parse_active_skills_and_np(text: &str) -> (Option<[u32; 3]>, Option<u32>) {
+    let normalized: String = text
         .chars()
         .map(|c| match c {
             '／' | '\\' | '|' => '/',
             '—' | '–' | '－' => '-',
             _ => c,
         })
-        .filter(|c| c.is_ascii_digit() || *c == '/' || *c == '-')
         .collect();
-    let parts: Vec<&str> = cleaned.split('/').filter(|p| !p.is_empty()).collect();
-    if parts.len() != 3 {
-        return None;
+    let slash_positions: Vec<usize> = normalized.match_indices('/').map(|(i, _)| i).collect();
+    if slash_positions.len() != 2 {
+        return (None, None);
     }
-    let mut out = [0u32; 3];
-    for (i, part) in parts.iter().enumerate() {
-        if *part == "-" {
-            out[i] = 0;
-        } else {
-            let v = part.parse::<u32>().ok()?;
-            if !(1..=10).contains(&v) {
-                return None;
-            }
-            out[i] = v;
+
+    let p1_raw = normalized[..slash_positions[0]].trim();
+    let p2_raw = normalized[slash_positions[0] + 1..slash_positions[1]].trim();
+    let p3_and_tail = normalized[slash_positions[1] + 1..].trim_start();
+
+    // Skill 1: strip any leading non-digit icon glyph (e.g. `$`, `¥`, `：`), require `1..=10`.
+    let p1_digits: String = p1_raw
+        .chars()
+        .rev()
+        .take_while(|c| c.is_ascii_digit() || *c == '-')
+        .collect::<String>()
+        .chars()
+        .rev()
+        .collect();
+    let s1 = match p1_digits.as_str() {
+        "" | "-" => return (None, None),
+        s => match s.parse::<u32>() {
+            Ok(v) if (1..=10).contains(&v) => v,
+            _ => return (None, None),
+        },
+    };
+
+    // Skill 2: `-` (locked) or `1..=10`.
+    let s2 = if p2_raw == "-" {
+        0
+    } else if p2_raw.chars().all(|c| c.is_ascii_digit()) {
+        match p2_raw.parse::<u32>() {
+            Ok(v) if (1..=10).contains(&v) => v,
+            _ => return (None, None),
         }
+    } else {
+        return (None, None);
+    };
+
+    // Skill 3 prefix: `-`, `10`, or `1..=9`, followed by optional `[sword icon] <NP 1..=5>`.
+    let (s3, tail) = if let Some(rest) = p3_and_tail.strip_prefix('-') {
+        (0u32, rest)
+    } else if let Some(rest) = p3_and_tail.strip_prefix("10") {
+        (10u32, rest)
+    } else {
+        let mut chars = p3_and_tail.chars();
+        match chars.next() {
+            Some(c) if ('1'..='9').contains(&c) => (c.to_digit(10).unwrap(), chars.as_str()),
+            _ => return (None, None),
+        }
+    };
+
+    let tail_trimmed = tail.trim();
+    if tail_trimmed.is_empty() {
+        return (Some([s1, s2, s3]), None);
     }
-    // Skill 1 is always unlocked on every servant; `0` in slot 0 means a truncated Append Skill line.
-    if out[0] == 0 {
-        return None;
+    // Reject out-of-range glued 2-digit skill numbers like `10/10/15` (a single digit glued
+    // immediately to s3 with neither whitespace nor an intervening sword-icon character).
+    if tail.starts_with(|c: char| c.is_ascii_digit()) && tail_trimmed.chars().count() == 1 {
+        return (None, None);
     }
-    Some(out)
+
+    // Modern FGO CN prints `[sword icon] <1..=5>` directly to the right of `s1/s2/s3`.
+    // Vision OCR renders the sword icon as whitespace or 1-3 glyph chars (`+`, `4`, `7`, `ひ`, `さ`).
+    let np_level = tail_trimmed.chars().last().and_then(|c| {
+        if ('1'..='5').contains(&c) {
+            let prefix_len = tail_trimmed.chars().count().saturating_sub(1);
+            if prefix_len <= 4 && (prefix_len >= 1 || tail.starts_with(char::is_whitespace)) {
+                c.to_digit(10)
+            } else {
+                None
+            }
+        } else {
+            None
+        }
+    });
+
+    (Some([s1, s2, s3]), np_level)
+}
+
+/// Parse rotating active skill levels (`a/b/c`, EXACTLY 3 slash-separated tokens).
+/// Automatically rejects 5-part Append Skill lines (e.g. `-/-/-/-/2` or `-/-/-/10/10`)
+/// AND truncated append lines like `-/10/10` (in FGO, Skill 1 is always unlocked before S2/S3).
+pub fn parse_active_skills(text: &str) -> Option<[u32; 3]> {
+    parse_active_skills_and_np(text).0
 }
 
 /// Parse rotating Noble Phantasm level (`宝具 Lv.2` / `等级4` / `Lv.5`) from the card's NP/command strip.
@@ -716,16 +928,18 @@ pub fn read_frontline_stats_with_ce(
             let x1 = x0 + 190;
             let top_boxes = ocr_roi(frame, x0, 175, x1, 228, 1);
             let class_boxes = ocr_roi(frame, x0, 218, x0 + 96, 256, 2);
-            let skill_boxes = ocr_roi(frame, x0, 396, x1, 432, 2);
+            // Modern FGO CN Formation prints active skills + NP (`10/10/10 ✝5`) together on
+            // `x0+28..x0+194, y=400..434` (trimming the leading flower icon at `x0+16..x0+27`).
+            let mid_boxes = ocr_roi(frame, x0 + 28, 400, x0 + 194, 434, 3);
             let num_boxes = ocr_roi(frame, x0, 518, x1, 598, 1);
-            (top_boxes, class_boxes, skill_boxes, num_boxes)
+            (top_boxes, class_boxes, mid_boxes, num_boxes)
         });
         (slot_ocr, ce_h.join().unwrap_or_default())
     });
 
     std::array::from_fn(|slot| {
         let x0 = FRONT_SLOT_XS[slot];
-        let (ref top_boxes, ref class_boxes, ref skill_boxes, ref num_boxes) = slot_ocr[slot];
+        let (ref top_boxes, ref class_boxes, ref mid_boxes, ref num_boxes) = slot_ocr[slot];
 
         let mut class_buf = String::new();
         for b in class_boxes {
@@ -742,10 +956,12 @@ pub fn read_frontline_stats_with_ce(
             }
         }
 
-        let mut skill_buf = String::new();
-        for b in skill_boxes {
-            skill_buf.push_str(b.text.trim());
-        }
+        let mid_buf: String = mid_boxes
+            .iter()
+            .map(|b| b.text.trim())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let (skills, mid_np_level) = parse_active_skills_and_np(&mid_buf);
 
         let mut lv_buf = String::new();
         let mut np_buf = String::new();
@@ -774,14 +990,206 @@ pub fn read_frontline_stats_with_ce(
             level: parse_first_int(&lv_buf, 1, 120).map(|v| v as u32),
             hp: parse_first_int(&hp_buf, 1_500, 99_999),
             atk: parse_first_int(&atk_buf, 1_500, 99_999),
-            np_level: parse_np_level(&np_buf),
-            skills: parse_active_skills(&skill_buf),
+            np_level: mid_np_level.or_else(|| parse_np_level(&np_buf)),
+            skills,
             ce_name: ce_matches[slot].clone(),
             ce_mlb: has_ce_mlb_star(frame, x0),
             is_support: is_sup,
             skill_form: 0,
         }
     })
+}
+
+/// Map a logical X coordinate on `队伍确认` (`0..1280`) to the nearest Formation slot (`0..6`).
+pub fn formation_slot_from_x(cx: f64) -> usize {
+    FORMATION_SLOT_CENTERS
+        .iter()
+        .enumerate()
+        .min_by(|(_, (ax, _)), (_, (bx, _))| {
+            ((*ax as f64) - cx)
+                .abs()
+                .total_cmp(&((*bx as f64) - cx).abs())
+        })
+        .map(|(idx, _)| idx)
+        .unwrap_or(0)
+}
+
+/// Detect which Formation slot (`0..6`) currently holds the `+ 助战` / `SUPPORT` badge from OCR.
+pub fn detect_support_slot_in_formation(ocr_boxes: &[OcrBox]) -> Option<usize> {
+    ocr_boxes.iter().find_map(|b| {
+        let t = b.text.trim();
+        let cy = b.cy();
+        if !(120.0..=280.0).contains(&cy) {
+            return None;
+        }
+        if t.contains("助战") || t.to_ascii_uppercase().contains("SUPPORT") {
+            let cx = 0.5 * (b.x0 + b.x1);
+            Some(formation_slot_from_x(cx))
+        } else {
+            None
+        }
+    })
+}
+
+/// Parse 1-indexed Party Preset (`1..=15`) from the top banner of `队伍确认` (e.g. `队伍编队 II`, `~队伍贰~`).
+pub fn detect_party_preset_in_formation(ocr_boxes: &[OcrBox]) -> Option<u8> {
+    for b in ocr_boxes {
+        if b.cy() > 115.0 {
+            continue;
+        }
+        let t = b.text.trim();
+        if let Some(idx) = parse_party_preset_text(t) {
+            return Some(idx);
+        }
+    }
+    None
+}
+
+fn parse_party_preset_text(text: &str) -> Option<u8> {
+    let clean = text.trim();
+    if let Some(rest) = clean.strip_prefix("队伍编队").or_else(|| clean.strip_prefix("队伍")) {
+        let token = rest
+            .trim_matches(|c: char| c.is_whitespace() || matches!(c, '~' | '～' | '-' | '·' | '—'));
+        if let Some(v) = match token.to_ascii_uppercase().as_str() {
+            "I" | "1" | "壹" | "一" => Some(1),
+            "II" | "2" | "贰" | "二" => Some(2),
+            "III" | "3" | "叁" | "三" => Some(3),
+            "IV" | "4" | "肆" | "四" => Some(4),
+            "V" | "5" | "伍" | "五" => Some(5),
+            "VI" | "6" | "陆" | "六" => Some(6),
+            "VII" | "7" | "柒" | "七" => Some(7),
+            "VIII" | "8" | "捌" | "八" => Some(8),
+            "IX" | "9" | "玖" | "九" => Some(9),
+            "X" | "10" | "拾" | "十" => Some(10),
+            "XI" | "11" => Some(11),
+            "XII" | "12" => Some(12),
+            "XIII" | "13" => Some(13),
+            "XIV" | "14" => Some(14),
+            "XV" | "15" => Some(15),
+            _ => None,
+        } {
+            return Some(v);
+        }
+    }
+    None
+}
+
+/// Detect which of the 6 Formation slots are empty (`选择`).
+pub fn detect_empty_slots_in_formation(ocr_boxes: &[OcrBox]) -> [bool; 6] {
+    let mut empty = [false; 6];
+    for b in ocr_boxes {
+        let cy = b.cy();
+        if !(200.0..=450.0).contains(&cy) {
+            continue;
+        }
+        if b.text.trim() == "选择" {
+            let cx = 0.5 * (b.x0 + b.x1);
+            empty[formation_slot_from_x(cx)] = true;
+        }
+    }
+    empty
+}
+
+/// Detect which of the 6 Formation slots are blocked (`无法出击`, e.g. Mash in Solomon Goetia).
+pub fn detect_locked_slots_in_formation(ocr_boxes: &[OcrBox]) -> [bool; 6] {
+    let mut locked = [false; 6];
+    for b in ocr_boxes {
+        let cy = b.cy();
+        if !(200.0..=520.0).contains(&cy) {
+            continue;
+        }
+        if b.text.contains("无法出击") {
+            let cx = 0.5 * (b.x0 + b.x1);
+            locked[formation_slot_from_x(cx)] = true;
+        }
+    }
+    locked
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum SoloAnchorFormationAction {
+    /// Party is already arranged according to `SoloAnchor` tactic — proceed to `开始任务`.
+    Ready,
+    /// Switch to the configured Party Preset (`队伍编队 II`, etc.) first.
+    SwitchPreset { tap: (i32, i32), cur: u8, want: u8 },
+    /// Swap `+ 助战` from `from_slot` to `to_slot` via `变更配置` drag-and-drop.
+    SwapSupport { from_slot: usize, to_slot: usize },
+    /// A frontline slot is story-locked (`无法出击`) and cannot sortie without manual/picker swap.
+    BlockedByLockedSlot { slot: usize },
+    /// Target backline slot is empty (`选择`) while Support is in the frontline; swapping would leave
+    /// a required frontline slot empty.
+    TargetSlotEmpty { slot: usize },
+}
+
+/// Pure decision function for arranging `队伍确认` under `QuestTactic::SoloAnchor`.
+pub fn plan_solo_anchor_formation_step(
+    ocr_boxes: &[OcrBox],
+    target_slot: usize,
+    desired_preset: Option<u8>,
+) -> SoloAnchorFormationAction {
+    let target = target_slot.min(5);
+    if let Some(want) = desired_preset.filter(|&p| (1..=15).contains(&p)) {
+        if let Some(cur) = detect_party_preset_in_formation(ocr_boxes) {
+            if cur != want {
+                let tap = if want > cur {
+                    FORMATION_PRESET_NEXT_POS
+                } else {
+                    FORMATION_PRESET_PREV_POS
+                };
+                return SoloAnchorFormationAction::SwitchPreset { tap, cur, want };
+            }
+        }
+    }
+
+    let locked = detect_locked_slots_in_formation(ocr_boxes);
+    if let Some(slot) = (0..3).find(|&i| locked[i]) {
+        return SoloAnchorFormationAction::BlockedByLockedSlot { slot };
+    }
+
+    if let Some(cur_sup) = detect_support_slot_in_formation(ocr_boxes) {
+        if cur_sup != target {
+            let empty = detect_empty_slots_in_formation(ocr_boxes);
+            if cur_sup < 3 && target >= 3 && empty[target] {
+                return SoloAnchorFormationAction::TargetSlotEmpty { slot: target };
+            }
+            return SoloAnchorFormationAction::SwapSupport {
+                from_slot: cur_sup,
+                to_slot: target,
+            };
+        }
+    }
+
+    SoloAnchorFormationAction::Ready
+}
+
+/// Execute the live-verified `变更配置` drag-swap sequence on `队伍确认`:
+/// 1. Tap `变更配置` `(222, 682)`
+/// 2. Swipe from `FORMATION_SLOT_CENTERS[from_slot]` to `FORMATION_SLOT_CENTERS[to_slot]` (600ms)
+/// 3. Tap `决定` `(1171, 670)`
+pub fn execute_formation_slot_swap(
+    device: &mut dyn DeviceIo,
+    from_slot: usize,
+    to_slot: usize,
+    wait_ms: u64,
+) -> Result<(), DeviceError> {
+    if from_slot >= 6 || to_slot >= 6 || from_slot == to_slot {
+        return Ok(());
+    }
+    let src = FORMATION_SLOT_CENTERS[from_slot];
+    let dst = FORMATION_SLOT_CENTERS[to_slot];
+    device.tap(FORMATION_CHANGE_ORDER_POS.0, FORMATION_CHANGE_ORDER_POS.1)?;
+    if wait_ms > 0 {
+        std::thread::sleep(std::time::Duration::from_millis(wait_ms));
+    }
+    device.swipe(src.0, src.1, dst.0, dst.1, 600)?;
+    if wait_ms > 0 {
+        std::thread::sleep(std::time::Duration::from_millis(wait_ms));
+    }
+    device.tap(FORMATION_CONFIRM_EDIT_POS.0, FORMATION_CONFIRM_EDIT_POS.1)?;
+    if wait_ms > 0 {
+        std::thread::sleep(std::time::Duration::from_millis(wait_ms));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -806,6 +1214,18 @@ mod tests {
         assert_eq!(parse_active_skills("-/-/-/-/2"), None);
         assert_eq!(parse_active_skills("-/-/-/10/10"), None);
         assert_eq!(parse_active_skills("-/-/-/-/-"), None);
+        assert_eq!(parse_active_skills("10/10/15"), None);
+        assert_eq!(parse_active_skills("/-/10/10"), None);
+
+        // Modern CN Formation inline `skills + [sword icon] NP`:
+        assert_eq!(parse_active_skills_and_np("7/1/1 ひ1"), (Some([7, 1, 1]), Some(1)));
+        assert_eq!(parse_active_skills_and_np("10/10/10 +1"), (Some([10, 10, 10]), Some(1)));
+        assert_eq!(parse_active_skills_and_np("10/10/1045"), (Some([10, 10, 10]), Some(5)));
+        assert_eq!(parse_active_skills_and_np("10/10/10 +5"), (Some([10, 10, 10]), Some(5)));
+        assert_eq!(parse_active_skills_and_np("10/5/2 43"), (Some([10, 5, 2]), Some(3)));
+        assert_eq!(parse_active_skills_and_np("6/2/21 さ1"), (Some([6, 2, 2]), Some(1)));
+        assert_eq!(parse_active_skills_and_np("10/10/10+イ"), (Some([10, 10, 10]), None));
+        assert_eq!(parse_active_skills_and_np("0/2"), (None, None));
     }
 
     #[test]
@@ -902,7 +1322,7 @@ mod tests {
         if !img_path.exists() {
             return;
         }
-        let ce_bank = CeTemplateBank::load(&root.join("fgo/assets/cn/ce"));
+        let ce_bank = CeTemplateBank::load(&root.join("assets/cn/ce"));
         let frame = image::open(&img_path).expect("open 09_formation.png").to_rgb8();
         let t0 = Instant::now();
         let stats = read_frontline_stats_with_ce(&frame, &ce_bank);
@@ -939,5 +1359,105 @@ mod tests {
         assert_eq!(stats[2].ce_name.as_deref(), Some("黑之圣杯"));
         assert!(!stats[2].ce_mlb);
         assert!(stats[2].is_support);
+    }
+
+    #[test]
+    fn solo_anchor_plans_preset_switch_swap_and_executes_drag_on_mock_device() {
+        let mk = |text: &str, cx: f64, cy: f64| OcrBox {
+            text: text.to_string(),
+            x0: cx - 30.0,
+            y0: cy - 10.0,
+            x1: cx + 30.0,
+            y1: cy + 10.0,
+            score: 0.99,
+        };
+
+        // Case 1: On Preset I while tactic wants Preset II -> SwitchPreset next.
+        let p1_boxes = vec![mk("队伍编队 I", 640.0, 24.0), mk("+ 助战", 536.0, 180.0)];
+        assert_eq!(
+            plan_solo_anchor_formation_step(&p1_boxes, 3, Some(2)),
+            SoloAnchorFormationAction::SwitchPreset {
+                tap: FORMATION_PRESET_NEXT_POS,
+                cur: 1,
+                want: 2,
+            }
+        );
+
+        // Case 2: Preset II with story-locked Mash (`无法出击`) in slot 0 -> BlockedByLockedSlot.
+        let locked_boxes = vec![
+            mk("队伍编队 II", 640.0, 24.0),
+            mk("无法出击", 134.0, 320.0),
+            mk("+ 助战", 536.0, 180.0),
+        ];
+        assert_eq!(
+            plan_solo_anchor_formation_step(&locked_boxes, 3, Some(2)),
+            SoloAnchorFormationAction::BlockedByLockedSlot { slot: 0 }
+        );
+
+        // Case 3: Preset II with Support in slot 2 and fodder in slot 3 -> SwapSupport(2 -> 3).
+        let swap_boxes = vec![
+            mk("队伍编队 II", 640.0, 24.0),
+            mk("+ 助战", 536.0, 180.0),
+            mk("选择", 953.0, 300.0),
+            mk("选择", 1154.0, 300.0),
+        ];
+        assert_eq!(
+            plan_solo_anchor_formation_step(&swap_boxes, 3, Some(2)),
+            SoloAnchorFormationAction::SwapSupport {
+                from_slot: 2,
+                to_slot: 3,
+            }
+        );
+
+        // Case 4: Support already in slot 3 (`第四`) -> Ready.
+        let ready_boxes = vec![
+            mk("队伍编队 II", 640.0, 24.0),
+            mk("+ 助战", 752.0, 180.0),
+            mk("选择", 953.0, 300.0),
+            mk("选择", 1154.0, 300.0),
+        ];
+        assert_eq!(
+            plan_solo_anchor_formation_step(&ready_boxes, 3, Some(2)),
+            SoloAnchorFormationAction::Ready
+        );
+
+        // Verify exact tap/swipe sequence on mock DeviceIo.
+        struct MockDev {
+            taps: Vec<(i32, i32)>,
+            swipes: Vec<(i32, i32, i32, i32, u32)>,
+        }
+        impl DeviceIo for MockDev {
+            fn screenshot(&mut self) -> Result<RgbImage, DeviceError> {
+                Ok(RgbImage::new(1280, 720))
+            }
+            fn tap(&mut self, x: i32, y: i32) -> Result<(), DeviceError> {
+                self.taps.push((x, y));
+                Ok(())
+            }
+            fn swipe(
+                &mut self,
+                x1: i32,
+                y1: i32,
+                x2: i32,
+                y2: i32,
+                ms: u32,
+            ) -> Result<(), DeviceError> {
+                self.swipes.push((x1, y1, x2, y2, ms));
+                Ok(())
+            }
+            fn reconnect(&mut self) -> Result<(), DeviceError> {
+                Ok(())
+            }
+        }
+        let mut dev = MockDev {
+            taps: Vec::new(),
+            swipes: Vec::new(),
+        };
+        execute_formation_slot_swap(&mut dev, 2, 3, 0).unwrap();
+        assert_eq!(
+            dev.taps,
+            vec![FORMATION_CHANGE_ORDER_POS, FORMATION_CONFIRM_EDIT_POS]
+        );
+        assert_eq!(dev.swipes, vec![(536, 340, 752, 340, 600)]);
     }
 }

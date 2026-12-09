@@ -2,7 +2,7 @@
 
 use std::collections::{HashSet, VecDeque};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use fgo_battle::{
     SimEnemy, SimQuest, SimServant, SupportSimCandidate, counter_support_tab,
@@ -14,17 +14,31 @@ use image::RgbImage;
 use super::SceneRunner;
 use crate::fsm::FlowState;
 use crate::mystic_code::equip_mystic_code_from_formation;
+use crate::quest_planner::BattlePlan;
 use crate::support::{
     SMART_PICK_THRESHOLD, SUPPORT_REFRESH_CONFIRM_POS, SUPPORT_REFRESH_POS, SupportEvalContext,
     detect_support_skill_form, has_recommend_support_tab, is_instant_pick_carry,
-    is_support_class_selected, servant_name_matches, support_class_tab_pos,
+    is_support_class_selected, servant_name_matches, strict_tactic_row_qualifies,
+    support_class_tab_pos, support_list_card_diff, support_scrollbar_at_bottom,
 };
 use crate::vision_ocr::OcrBox;
 
 impl SceneRunner {
+    #[cfg(test)]
     pub(super) fn step_support(
         &mut self,
         frame: &RgbImage,
+        device: &mut dyn DeviceIo,
+    ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError>
+    {
+        self.step_support_with_context(frame, None, &[], device)
+    }
+
+    pub(super) fn step_support_with_context(
+        &mut self,
+        frame: &RgbImage,
+        hd_frame: Option<&RgbImage>,
+        full_ocr: &[OcrBox],
         device: &mut dyn DeviceIo,
     ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError>
     {
@@ -35,11 +49,28 @@ impl SceneRunner {
             .quest_intel
             .dominant_enemy_class(&intel_key)
             .or_else(|| self.quest_intel.dominant_enemy_class(&self.current_quest));
+        let battle_plan = self.resolve_battle_plan();
+        let (tactic_tab, tactic_prefer_servants) = match &battle_plan {
+            BattlePlan::SoloAnchor {
+                support_class,
+                prefer_servants,
+                ..
+            } => (Some(support_class.clone()), prefer_servants.clone()),
+            BattlePlan::AntiNukeFrontline {
+                support_class,
+                prefer_servants,
+                ..
+            } => (support_class.clone(), prefer_servants.clone()),
+            BattlePlan::StandardFrontline => (None, Vec::new()),
+        };
 
-        // Choose active class tab: only use `recommend` if the `推荐` tab actually exists
-        // on this quest's Support screen; otherwise go straight to counter/berserker.
+        // Choose active class tab: data-driven quest tactic (`SoloAnchor`) overrides tab selection;
+        // otherwise only use `recommend` if the `推荐` tab actually exists on this quest's Support
+        // screen, falling back to `counter_support_tab(enemy_class)` or `berserker`.
         let recommend_available = has_recommend_support_tab(frame);
-        let active_tab: String = if self.support_cfg.smart_selection {
+        let active_tab: String = if let Some(tab) = tactic_tab {
+            tab
+        } else if self.support_cfg.smart_selection {
             if recommend_available && self.support_refreshes < self.support_cfg.max_list_refresh {
                 "recommend".to_string()
             } else if let Some(ec) = enemy_class {
@@ -65,6 +96,10 @@ impl SceneRunner {
                 ));
             } else if self.support_class_attempts < MAX_SUPPORT_CLASS_ATTEMPTS {
                 self.support_class_attempts += 1;
+                self.support_scrolls = 0;
+                self.support_stagnant_scrolls = 0;
+                self.support_best_seen_score = 0;
+                self.last_support_frame = None;
                 device.tap(pos.0, pos.1)?;
                 if self.config.skill_wait_ms > 0 {
                     thread::sleep(Duration::from_millis(450));
@@ -92,16 +127,51 @@ impl SceneRunner {
             None => "default",
         };
 
+        let scrollbar_bottom = support_scrollbar_at_bottom(frame);
+        if self.support_scrolls > 0 {
+            if let Some(prev) = &self.last_support_frame {
+                if let Some(diff) = support_list_card_diff(prev, frame) {
+                    if diff < 6.0 {
+                        self.support_stagnant_scrolls += 1;
+                    } else {
+                        self.support_stagnant_scrolls = 0;
+                    }
+                }
+            }
+        }
+        let mut bottom_reason: Option<&'static str> = if scrollbar_bottom == Some(true) {
+            Some("scrollbar")
+        } else if self.support_stagnant_scrolls >= 2 {
+            Some("stagnant")
+        } else if self.support_scrolls >= self.support_cfg.max_scrolls_per_refresh {
+            Some("limit")
+        } else {
+            None
+        };
+        let mut reached_bottom = bottom_reason.is_some();
+        let has_strict_tactic = !tactic_prefer_servants.is_empty();
+
         let mut seen_names = Vec::new();
         let mut scroll_phase: Option<&'static str> = None;
         if let Some(ocr) = &mut self.support_ocr {
-            let rows = ocr.read_rows(frame);
+            let rows = ocr.read_rows_with_context(frame, hd_frame, full_ocr);
+            // If the scrollbar thumb is near the bottom (`>=696`) while the final visible card is
+            // still `clipped_bot`, allow one more scroll to bring that final card completely into
+            // view before refreshing (stagnation guard prevents any extra spin at true bottom).
+            if bottom_reason == Some("scrollbar")
+                && self.support_stagnant_scrolls == 0
+                && rows.iter().any(|r| r.edge_clip_tag() == Some("clipped_bot"))
+            {
+                bottom_reason = None;
+                reached_bottom = false;
+            }
             if self.support_cfg.smart_selection {
                 let ctx = SupportEvalContext {
                     single_enemy_quest,
                     enemy_class,
                     avoid_good,
                     active_tab: active_tab.clone(),
+                    prefer_servants: tactic_prefer_servants.clone(),
                 };
                 let mut valid_rows: Vec<(&crate::support::SupportRow, i32, i32, u8)> = Vec::new();
                 for row in &rows {
@@ -110,7 +180,10 @@ impl SceneRunner {
                     }
                     if let Some((sc, sid)) = self.support_cfg.score_row(row, &ctx) {
                         let form = detect_support_skill_form(frame, sid, row.anchor_y);
+                        self.support_best_seen_score = self.support_best_seen_score.max(sc);
                         valid_rows.push((row, sc, sid, form));
+                    } else if let Some(clip) = row.edge_clip_tag() {
+                        seen_names.push(format!("{}({clip})", row.servant_name));
                     } else if row.level.is_some() || row.np_level.is_some() || row.skills.is_some() {
                         let lv = row.level.map(|v| v.to_string()).unwrap_or_else(|| "?".into());
                         let np = row.np_level.map(|v| v.to_string()).unwrap_or_else(|| "?".into());
@@ -128,8 +201,14 @@ impl SceneRunner {
                 // current page and we know the quest waves + at least one own frontline servant,
                 // evaluate each candidate directly in `BattleSimEnv` (`win_rate >> -avg_turns`).
                 let mut sim_note = String::new();
+                let has_tactic_pref_match = !tactic_prefer_servants.is_empty()
+                    && valid_rows.iter().any(|(r, _, _, _)| {
+                        tactic_prefer_servants
+                            .iter()
+                            .any(|want| servant_name_matches(&r.servant_name, want))
+                    });
                 let best_pick: Option<(&crate::support::SupportRow, i32, i32, u8)> =
-                    if valid_rows.len() > 1 {
+                    if valid_rows.len() > 1 && !has_tactic_pref_match {
                         let sim_waves = self.quest_intel.upcoming_waves(&intel_key, 0);
                         let has_own_frontline =
                             self.field_servants[0] > 0 || self.field_servants[1] > 0;
@@ -231,22 +310,65 @@ impl SceneRunner {
                         best
                     });
 
-                let strict_lv120_np5 =
-                    self.support_refreshes < self.support_cfg.max_list_refresh.min(2);
-                let min_score = if self.support_scrolls >= self.support_cfg.max_scrolls_per_refresh
-                    && self.support_refreshes >= self.support_cfg.max_list_refresh
-                {
+                let exhausted_search =
+                    reached_bottom && self.support_refreshes >= self.support_cfg.max_list_refresh;
+                // Plan A: scan at most 1 strict pass (`lv>=115 && np>=5 && sc>=175`), then relax
+                // on the first refresh while remembering the highest score seen in Pass 0 so we
+                // never settle for a weak Lv.100 card on Page 1 after skipping a stronger carry.
+                let strict_carry_pass =
+                    self.support_refreshes < self.support_cfg.max_list_refresh.min(1);
+                let min_score = if exhausted_search {
                     1
+                } else if !reached_bottom
+                    && self.support_refreshes == 1
+                    && self.support_best_seen_score > SMART_PICK_THRESHOLD
+                {
+                    SMART_PICK_THRESHOLD.max((self.support_best_seen_score - 10).min(225))
                 } else {
                     SMART_PICK_THRESHOLD
                 };
-                let chosen = best_pick.filter(|&(row, sc, _, _)| {
-                    if strict_lv120_np5 {
-                        is_instant_pick_carry(row, sc)
+                let (chosen, phase_tag) = if has_strict_tactic {
+                    // Quest-tactic strict mode: NEVER degrade to a non-target servant.
+                    // Pass 0 scans the full list for top-spec Lv.120 NP5 10/10/10 target;
+                    // Refresh >= 1 relaxes level down to Lv.100 while still requiring exact
+                    // target servant + NP5 + 10/10/10 (tolerating edge-clipped sk?).
+                    let strict_min_lv = if self.support_refreshes == 0 { 120 } else { 100 };
+                    let tag = if strict_min_lv >= 120 {
+                        "tactic_strict_120"
                     } else {
-                        sc >= min_score
-                    }
-                });
+                        "tactic_strict_100"
+                    };
+                    scroll_phase = Some(tag);
+                    let best_strict = valid_rows
+                        .iter()
+                        .copied()
+                        .filter(|&(row, _, _, _)| {
+                            strict_tactic_row_qualifies(
+                                row,
+                                &tactic_prefer_servants,
+                                strict_min_lv,
+                                5,
+                                [10, 10, 10],
+                            )
+                        })
+                        .max_by_key(|&(row, sc, _, _)| (sc, std::cmp::Reverse(row.anchor_y)));
+                    (best_strict, tag)
+                } else {
+                    let picked = best_pick.filter(|&(row, sc, _, _)| {
+                        if strict_carry_pass {
+                            is_instant_pick_carry(row, sc)
+                        } else {
+                            sc >= min_score
+                        }
+                    });
+                    let tag = if strict_carry_pass {
+                        "carry_115_np5"
+                    } else {
+                        "smart"
+                    };
+                    scroll_phase = Some(tag);
+                    (picked, tag)
+                };
                 if let Some((row, sc, sid, form)) = chosen {
                     device.tap(row.click.0, row.click.1)?;
                     self.picked_support_id = if sid > 0 {
@@ -258,10 +380,9 @@ impl SceneRunner {
                     self.picked_support_stats = Some((row.level, row.np_level, row.skills));
                     self.picked_support_form = form;
                     self.state = FlowState::FormingParty;
-                    let phase_tag = if strict_lv120_np5 { "lv120_np5" } else { "smart" };
                     let detail = format!(
-                        "picked={} score={sc} id={sid} form={form}{sim_note} tab={active_tab} phase={phase_tag} mode={mode_tag} avoid_good={avoid_good} lv={:?} np={:?} sk={:?}",
-                        row.servant_name, row.level, row.np_level, row.skills
+                        "picked={} score={sc} id={sid} form={form}{sim_note} tab={active_tab} plan={} phase={phase_tag} mode={mode_tag} avoid_good={avoid_good} lv={:?} np={:?} sk={:?}",
+                        row.servant_name, battle_plan.summary(), row.level, row.np_level, row.skills
                     );
                     return Ok(("pick_friend".into(), Some(row.click), None, detail));
                 }
@@ -332,10 +453,11 @@ impl SceneRunner {
             }
         }
 
-        // Step 3: Scroll down to inspect more rows in this class tab.
-        if self.support_scrolls < self.support_cfg.max_scrolls_per_refresh {
+        // Step 3: Scroll down until reaching the real bottom of this class tab's support list.
+        if !reached_bottom {
             let (x1, y1) = self.support_cfg.scroll_start;
             let (x2, y2) = self.support_cfg.scroll_end;
+            self.last_support_frame = Some(frame.clone());
             device.swipe(x1, y1, x2, y2, self.support_cfg.scroll_duration_ms)?;
             if self.config.skill_wait_ms > 0 {
                 thread::sleep(Duration::from_millis(200));
@@ -349,8 +471,10 @@ impl SceneRunner {
                 None,
                 None,
                 format!(
-                    "scroll={} tab={active_tab}{phase_part} seen=[{}]",
+                    "scroll={}/{} tab={active_tab}{phase_part} best_seen={} seen=[{}]",
                     self.support_scrolls,
+                    self.support_cfg.max_scrolls_per_refresh,
+                    self.support_best_seen_score,
                     seen_names.join(",")
                 ),
             ));
@@ -358,6 +482,23 @@ impl SceneRunner {
 
         // Step 4: Refresh support list ("列表更新" -> confirm "是") and retry before falling back.
         if self.support_refreshes < self.support_cfg.max_list_refresh {
+            if self.config.skill_wait_ms > 0 {
+                if let Some(last_at) = self.last_support_refresh_at {
+                    let elapsed = last_at.elapsed();
+                    if elapsed < Duration::from_secs(11) {
+                        let rem = 11u64.saturating_sub(elapsed.as_secs());
+                        return Ok((
+                            "wait".into(),
+                            None,
+                            None,
+                            format!(
+                                "support_refresh_cooldown rem={rem}s tab={active_tab} bottom={}",
+                                bottom_reason.unwrap_or("unknown")
+                            ),
+                        ));
+                    }
+                }
+            }
             let pos = SUPPORT_REFRESH_POS;
             device.tap(pos.0, pos.1)?;
             if self.config.skill_wait_ms > 0 {
@@ -371,19 +512,37 @@ impl SceneRunner {
             self.support_refreshes += 1;
             self.support_scrolls = 0;
             self.support_class_attempts = 0;
+            self.support_stagnant_scrolls = 0;
+            self.last_support_frame = None;
+            self.last_support_refresh_at = Some(Instant::now());
             return Ok((
                 "refresh_support".into(),
                 Some(pos),
                 None,
                 format!(
-                    "refresh={}/{} prev_tab={active_tab}",
-                    self.support_refreshes, self.support_cfg.max_list_refresh
+                    "refresh={}/{} prev_tab={active_tab} bottom={}",
+                    self.support_refreshes,
+                    self.support_cfg.max_list_refresh,
+                    bottom_reason.unwrap_or("unknown")
                 ),
             ));
         }
 
-        // Step 5: Fallback.
-        if self.support_cfg.fallback == "first" {
+        // Step 5: Fallback. Strict quest-tactic search NEVER picks a non-target servant.
+        if has_strict_tactic {
+            Ok((
+                "support_target_not_found".into(),
+                None,
+                Some("support_target_not_found".into()),
+                format!(
+                    "strict_targets={:?} refreshes={}/{} seen=[{}]",
+                    tactic_prefer_servants,
+                    self.support_refreshes,
+                    self.support_cfg.max_list_refresh,
+                    seen_names.join(",")
+                ),
+            ))
+        } else if self.support_cfg.fallback == "first" {
             let pos = self.support_cfg.first_click;
             device.tap(pos.0, pos.1)?;
             self.state = FlowState::FormingParty;
@@ -584,6 +743,159 @@ pub fn find_home_exit_in_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
     })
 }
 
+/// Locate any top-left map exit button (`管理室` / `返回`) on `StoryMap`.
+pub fn find_map_exit_in_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    find_home_exit_in_ocr(boxes).or_else(|| {
+        boxes.iter().find_map(|b| {
+            let t = b.text.trim();
+            let cx = 0.5 * (b.x0 + b.x1);
+            let cy = 0.5 * (b.y0 + b.y1);
+            if cx < 260.0 && cy < 120.0 && t.contains("返回") {
+                Some((cx.round() as i32, cy.round() as i32))
+            } else {
+                None
+            }
+        })
+    })
+}
+
+/// Locate the `迦勒底之门` / `Chaldea Gate` banner in the right chapter list on `Home`.
+/// Keeps the tap safely above the bottom-right `菜单` button (`y <= 575`).
+pub fn find_chaldea_gate_in_home_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    boxes.iter().find_map(|b| {
+        let t = b.text.trim();
+        let lower = t.to_ascii_lowercase();
+        let cx = 0.5 * (b.x0 + b.x1);
+        let cy = 0.5 * (b.y0 + b.y1);
+        if cx >= 480.0
+            && (95.0..=575.0).contains(&cy)
+            && (t.contains("迦勒底之门") || lower.contains("chaldea gate"))
+        {
+            Some(((cx as i32).clamp(680, 1080), (cy as i32).clamp(115, 560)))
+        } else {
+            None
+        }
+    })
+}
+
+/// Infer whether `Home`'s right list should scroll UP (`Some(true)`, drag top->bottom) or DOWN
+/// (`Some(false)`, drag bottom->top) to bring `迦勒底之门` into view.
+pub fn home_scroll_prefers_up_for_chaldea_gate(boxes: &[OcrBox]) -> Option<bool> {
+    const BELOW_GATE: &[&str] = &[
+        "主线记录",
+        "主线物语",
+        "Lostbelt",
+        "Ordeal Call",
+        "奏章",
+        "特异点",
+        "亚种",
+        "序/2018",
+        "永久冻土",
+        "无间冰焰",
+        "人智统合",
+        "创世灭亡",
+        "人类裁决",
+        "不可逆废弃",
+    ];
+    const ABOVE_GATE: &[&str] = &[
+        "冠位戴冠战",
+        "限时活动",
+        "命运冠位战牌",
+        "活动举办时间",
+        "举办期间",
+        "终章",
+    ];
+    let right: Vec<&str> = boxes
+        .iter()
+        .filter(|b| 0.5 * (b.x0 + b.x1) >= 460.0 && (80.0..=640.0).contains(&b.cy()))
+        .map(|b| b.text.trim())
+        .collect();
+    if right
+        .iter()
+        .any(|t| BELOW_GATE.iter().any(|k| t.contains(k)))
+    {
+        return Some(true);
+    }
+    if right
+        .iter()
+        .any(|t| ABOVE_GATE.iter().any(|k| t.contains(k)))
+    {
+        return Some(false);
+    }
+    None
+}
+
+/// Locate the `强化任务` (`want_rankup = true`) or `幕间物语` (`want_rankup = false`) banner
+/// inside `Screen::ChaldeaGate` within the safe non-occluded band (`y: 115..555`).
+pub fn find_chaldea_category_banner(boxes: &[OcrBox], want_rankup: bool) -> Option<(i32, i32)> {
+    boxes.iter().find_map(|b| {
+        let t = b.text.trim();
+        let lower = t.to_ascii_lowercase();
+        let cx = 0.5 * (b.x0 + b.x1);
+        let cy = 0.5 * (b.y0 + b.y1);
+        if cx < 520.0 || !(115.0..=555.0).contains(&cy) {
+            return None;
+        }
+        let matched = if want_rankup {
+            t.contains("强化任务") || lower.contains("rank up") || lower.contains("rankup")
+        } else {
+            t.contains("幕间物语") || lower.contains("interlude")
+        };
+        matched.then(|| ((cx as i32).clamp(680, 1080), (cy as i32).clamp(135, 545)))
+    })
+}
+
+/// Infer scroll direction inside `Screen::ChaldeaGate` (`Some(true)` = scroll UP / drag top->bottom;
+/// `Some(false)` = scroll DOWN / drag bottom->top) based on FGO's vertical banner order:
+/// Trial Quest -> `每日任务` -> `幕间物语` -> `强化任务` -> `进阶关卡`.
+pub fn chaldea_gate_scroll_prefers_up(boxes: &[OcrBox], want_rankup: bool) -> Option<bool> {
+    let right: Vec<(&str, f64)> = boxes
+        .iter()
+        .filter(|b| 0.5 * (b.x0 + b.x1) >= 500.0 && (95.0..=660.0).contains(&b.cy()))
+        .map(|b| (b.text.trim(), b.cy()))
+        .collect();
+    let is_top_event_or_daily = |t: &str| {
+        let lower = t.to_ascii_lowercase();
+        t.contains("每日任务")
+            || t.contains("测试关卡")
+            || t.contains("魔术礼装任务")
+            || t.contains("纪念关卡")
+            || t.contains("举办期间")
+            || t.contains("限时")
+            || lower.contains("daily")
+            || lower.contains("trial")
+            || lower.contains("mystic code")
+            || lower.contains("arcade")
+    };
+    if want_rankup {
+        if right
+            .iter()
+            .any(|(t, cy)| *cy < 450.0 && (t.contains("进阶关卡") || t.to_ascii_lowercase().contains("advanced")))
+        {
+            return Some(true);
+        }
+        if right
+            .iter()
+            .any(|(t, _)| t.contains("幕间物语") || is_top_event_or_daily(t))
+        {
+            return Some(false);
+        }
+    } else {
+        if right.iter().any(|(t, _)| {
+            t.contains("强化任务")
+                || t.contains("进阶关卡")
+                || t.to_ascii_lowercase().contains("rank up")
+                || t.to_ascii_lowercase().contains("advanced")
+        }) {
+            return Some(true);
+        }
+        if right.iter().any(|(t, _)| is_top_event_or_daily(t)) {
+            return Some(false);
+        }
+    }
+    None
+}
+
 /// Detect whether the current StoryMap shows Solomon's Demon God Pillar Raid left sidebar
 /// (`x < 235, y: 80..500`), whose mini pillar badges trap `next_node` and `find_map_quest_badges`.
 pub fn is_solomon_raid_map(boxes: &[OcrBox]) -> bool {
@@ -639,6 +951,34 @@ pub fn find_next_arrow_in_ocr_filtered(
     })
 }
 
+/// Returns `true` for countdown labels like `"剩余128日"`, `"縣余16日"`, or `"14小时"`
+/// so OCR typos on the leading `"剩"` never leak HUD timers as map spot names.
+pub fn is_countdown_label(text: &str) -> bool {
+    let mut chars = text.char_indices().peekable();
+    while let Some((_, ch)) = chars.next() {
+        if ch.is_ascii_digit() {
+            while let Some(&(_, next_ch)) = chars.peek() {
+                if next_ch.is_ascii_digit() {
+                    chars.next();
+                } else {
+                    break;
+                }
+            }
+            if let Some(&(rest_idx, _)) = chars.peek() {
+                let rest = text[rest_idx..].trim_start();
+                if rest.starts_with('日')
+                    || rest.starts_with('天')
+                    || rest.starts_with("小时")
+                    || rest.starts_with("分钟")
+                {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
 /// Given the "下一个" arrow anchor `(ax, ay)` and OCR boxes from the tight local crop below it,
 /// pick the target quest node's name plaque and return the clickable node center `(cx, cy - 35)`
 /// along with the recognized node name.
@@ -648,12 +988,16 @@ pub fn pick_map_node_from_boxes(
 ) -> Option<((i32, i32), String)> {
     const IGNORE_UI: &[&str] = &[
         "下一个", "管理室", "菜单", "完成", "剩余", "等级", "行动力", "特异点", "Final", "A.D.",
+        "限时", "限日", "冠位", "开幕", "应援", "任务",
     ];
     let (ax, ay) = anchor;
     let mut best: Option<(i32, (i32, i32), String)> = None;
     for b in boxes {
         let text = b.text.trim();
-        if text.is_empty() || IGNORE_UI.iter().any(|&w| text.contains(w)) {
+        if text.is_empty()
+            || IGNORE_UI.iter().any(|&w| text.contains(w))
+            || is_countdown_label(text)
+        {
             continue;
         }
         // Exclude single-digit quest counter badges ("1", "2") and punctuation noise.
@@ -666,12 +1010,16 @@ pub fn pick_map_node_from_boxes(
         }
         let cx = (0.5 * (b.x0 + b.x1)).round() as i32;
         let cy = (0.5 * (b.y0 + b.y1)).round() as i32;
-        let dx = (cx - ax).abs();
-        let dy = cy - ay;
-        if dx > 110 || !(65..=340).contains(&dy) {
+        // Exclude bottom-left Master/Gift/Mission HUD (`限时` red banner, `剩余16日` bubble, etc.).
+        if (cx <= 375 && cy >= 585) || ((375..=635).contains(&cx) && cy >= 550) {
             continue;
         }
-        let cost = dx * 2 + (dy - 185).abs();
+        let dx = (cx - ax).abs();
+        let dy = cy - ay;
+        if dx > 65 || !(65..=340).contains(&dy) {
+            continue;
+        }
+        let cost = dx * 3 + (dy - 185).abs();
         if best.as_ref().is_none_or(|(c, _, _)| cost < *c) {
             let tap_y = (cy - 35).clamp(ay + 70, LOGIC_HEIGHT as i32 - 1);
             best = Some((cost, (cx, tap_y), text.to_string()));
@@ -779,8 +1127,11 @@ pub fn find_map_quest_badges(frame: &RgbImage) -> Vec<(i32, i32)> {
             if abs_cy < 80 || abs_cy > 640 || abs_cx < 40 || abs_cx > 1240 {
                 continue;
             }
-            // Exclude Master/Event HUD (bottom-left) and 菜单 button (bottom-right).
-            if (abs_cx < 540 && abs_cy > 460) || (abs_cx > 1080 && abs_cy > 550) {
+            // Exclude Master/Gift/Mission HUD (bottom-left/center-left) and 菜单 button (bottom-right).
+            if (abs_cx < 540 && abs_cy > 460)
+                || ((540..=635).contains(&abs_cx) && abs_cy >= 520)
+                || (abs_cx > 1060 && abs_cy > 550)
+            {
                 continue;
             }
             blobs.push((count, (abs_cx, abs_cy)));
@@ -802,6 +1153,7 @@ pub fn pick_badged_spot_from_boxes(
 ) -> Option<((i32, i32), String)> {
     const IGNORE_UI: &[&str] = &[
         "下一个", "管理室", "菜单", "完成", "剩余", "等级", "行动力", "特异点", "Final", "A.D.",
+        "限时", "限日", "冠位", "开幕", "应援", "任务",
     ];
     if badges.is_empty() {
         return None;
@@ -809,7 +1161,10 @@ pub fn pick_badged_spot_from_boxes(
     let mut best: Option<(i32, (i32, i32), String)> = None;
     for b in boxes {
         let text = b.text.trim();
-        if text.is_empty() || IGNORE_UI.iter().any(|&w| text.contains(w)) {
+        if text.is_empty()
+            || IGNORE_UI.iter().any(|&w| text.contains(w))
+            || is_countdown_label(text)
+        {
             continue;
         }
         let meaningful_chars = text
@@ -827,7 +1182,11 @@ pub fn pick_badged_spot_from_boxes(
         }
         let cx = (0.5 * (b.x0 + b.x1)).round() as i32;
         let cy = (0.5 * (b.y0 + b.y1)).round() as i32;
-        if !(80..=670).contains(&cy) || (cx < 400 && cy > 500) {
+        if !(80..=670).contains(&cy)
+            || (cx < 400 && cy > 500)
+            || ((375..=635).contains(&cx) && cy >= 550)
+            || (cx > 1060 && cy > 550)
+        {
             continue;
         }
         for &(bx, by) in badges {

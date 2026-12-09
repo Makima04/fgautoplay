@@ -7,6 +7,7 @@
 
 use fgo_detect::{SCREEN_PRIORITY, Screen};
 
+use crate::fsm::QuestNavMode;
 use crate::vision_ocr::OcrBox;
 
 /// Result of classifying a frame from its OCR text boxes.
@@ -82,13 +83,83 @@ fn find_exact_button<'a>(
     })
 }
 
+/// Returns `true` for the full Master Mission (`御主任务`) menu screen, distinguishing it from
+/// transient post-battle Master Mission progress popups (`ocr_result_mission`).
+pub(crate) fn is_master_mission_menu(boxes: &[OcrBox], full_text: &str) -> bool {
+    if is_present_box_screen(boxes, full_text) {
+        return false;
+    }
+    // Never misclassify transient top progress toast banners (`将3个技能升到9级或以上 / 御主任务 额外 2/3`)
+    // that pop over Enhancement / Shop / Dex screens as the full Master Mission menu!
+    let has_other_page_header = boxes.iter().any(|b| {
+        b.cy() <= 90.0
+            && 0.5 * (b.x0 + b.x1) >= 880.0
+            && contains_any(
+                b.text.trim(),
+                &["技能强化", "从者强化", "灵基再临", "达·芬奇工房", "达•芬奇工房", "灵基一览"],
+            )
+    });
+    if has_other_page_header {
+        return false;
+    }
+    let has_menu_marker = contains_any(
+        full_text,
+        &["统一领取", "全部领取", "已完成任务", "圣晶片交换"],
+    );
+    let has_top_left_close =
+        find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"]).is_some();
+    if has_menu_marker && has_top_left_close {
+        return true;
+    }
+    let has_header = full_text.contains("御主任务")
+        || full_text.to_ascii_lowercase().contains("master mission");
+    if !has_header {
+        return false;
+    }
+    if has_menu_marker || has_top_left_close {
+        return true;
+    }
+    let tab_hits = ["日常", "周常", "特殊", "限定"]
+        .iter()
+        .filter(|&&tab| full_text.contains(tab))
+        .count();
+    tab_hits >= 2
+}
+
+/// Returns `true` for the full Present Box (`礼物箱` / `礼物盒`) menu screen.
+pub(crate) fn is_present_box_screen(boxes: &[OcrBox], full_text: &str) -> bool {
+    let has_header = contains_any(full_text, &["礼物箱", "礼物盒", "Present Box"]);
+    if !has_header {
+        return false;
+    }
+    let has_action = contains_any(
+        full_text,
+        &["全部领取", "领取记录", "筛选", "礼物履历", "没有可领取"],
+    );
+    let has_top_left_close =
+        find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"]).is_some();
+    has_action || has_top_left_close
+}
+
 fn contains_any(haystack: &str, needles: &[&str]) -> bool {
     needles.iter().any(|n| haystack.contains(n))
 }
 
 /// Classify a frame's OCR boxes strictly within the FSM's `allowed` screen set,
-/// respecting `SCREEN_PRIORITY`.
+/// respecting `SCREEN_PRIORITY`, under default `QuestNavMode::MainStory`.
 pub fn classify_ocr_boxes(boxes: &[OcrBox], allowed: &[Screen]) -> Option<OcrScreenHit> {
+    classify_ocr_boxes_for_mode(boxes, allowed, QuestNavMode::MainStory)
+}
+
+/// Mode-aware OCR screen classifier:
+/// - `QuestNavMode::MainStory`: rejects Free/Interlude/Rank-Up drawers as `EmptySpot` (existing behavior).
+/// - `QuestNavMode::ChaldeaGate`: recognizes `迦勒底之门` menu, `幕间物语` / `强化任务` lists
+///   (including `前往故事的舞台` Quick Link cards), and Quick-Linked Singularity spot drawers.
+pub fn classify_ocr_boxes_for_mode(
+    boxes: &[OcrBox],
+    allowed: &[Screen],
+    nav_mode: QuestNavMode,
+) -> Option<OcrScreenHit> {
     if boxes.is_empty() {
         return None;
     }
@@ -114,10 +185,26 @@ pub fn classify_ocr_boxes(boxes: &[OcrBox], allowed: &[Screen]) -> Option<OcrScr
             Screen::Story => match_story(boxes),
             Screen::Support => match_support(boxes),
             Screen::Formation => match_formation(boxes),
-            Screen::QuestDetail => match_quest_detail(boxes),
-            Screen::EmptySpot if !is_battle_modal => match_empty_spot(boxes, &full_text),
+            Screen::ChaldeaGate if nav_mode == QuestNavMode::ChaldeaGate && !is_battle_modal => {
+                match_chaldea_gate_menu(boxes, &full_text)
+            }
+            Screen::QuestDetail => match nav_mode {
+                QuestNavMode::MainStory => match_quest_detail(boxes),
+                QuestNavMode::ChaldeaGate => match_chaldea_quest_detail(boxes, &full_text),
+                QuestNavMode::FreeFarm => match_free_farm_quest_detail(boxes, &full_text),
+            },
+            Screen::EmptySpot if !is_battle_modal => match nav_mode {
+                QuestNavMode::MainStory => match_empty_spot(boxes, &full_text),
+                QuestNavMode::ChaldeaGate => match_chaldea_empty_spot(boxes, &full_text),
+                QuestNavMode::FreeFarm => match_free_farm_empty_spot(boxes, &full_text),
+            },
+            Screen::BattleCommand if !is_battle_modal => match_battle_command(boxes, &full_text),
             Screen::Defeat => match_defeat(boxes),
             Screen::Result if !is_battle_modal => match_result(boxes),
+            Screen::StoryMap if nav_mode == QuestNavMode::ChaldeaGate && !is_battle_modal => {
+                match_chaldea_story_map(boxes, &full_text)
+            }
+            Screen::Loading if !is_battle_modal => match_loading(boxes, &full_text),
             _ => None,
         };
         if hit.is_some() {
@@ -125,6 +212,19 @@ pub fn classify_ocr_boxes(boxes: &[OcrBox], allowed: &[Screen]) -> Option<OcrScr
         }
     }
     None
+}
+
+/// Check whether OCR detected a top-left menu navigation button (`返回`/`关闭`/`BACK`/`CLOSE`)
+/// in `(0..220, 0..100)`. Semantic replacement for fragile RGB silver-pixel heuristics:
+/// FGO menus place `返回`/`关闭` at top-left, whereas in-battle screens never do.
+pub fn has_top_left_menu_button(boxes: &[OcrBox]) -> bool {
+    boxes.iter().any(|b| {
+        in_rect(b, 0.0, 0.0, 220.0, 100.0)
+            && (b.text.contains("返回")
+                || b.text.contains("关闭")
+                || b.text.to_ascii_uppercase().contains("BACK")
+                || b.text.to_ascii_uppercase().contains("CLOSE"))
+    })
 }
 
 /// Check whether full-frame OCR detected the bottom-right `返回`/`BACK` button unique to
@@ -136,6 +236,83 @@ pub fn has_command_back_button(boxes: &[OcrBox]) -> bool {
     })
 }
 
+/// Check whether OCR read FGO command-card banner labels (`技击`/`力击`/`迅击` or
+/// `Arts`/`Buster`/`Quick`) inside the 5-card banner band `(0..1280, 480..630)`.
+pub fn has_command_card_labels(boxes: &[OcrBox]) -> bool {
+    let hits = boxes
+        .iter()
+        .filter(|b| {
+            if !in_rect(b, 0.0, 480.0, 1280.0, 630.0) {
+                return false;
+            }
+            let t = b.text.trim();
+            let lower = t.to_ascii_lowercase();
+            contains_any(t, &["技击", "力击", "迅击"])
+                || lower.contains("arts")
+                || lower.contains("buster")
+                || lower.contains("quick")
+        })
+        .count();
+    hits >= 2
+}
+
+/// OCR-first `BattleCommand` anchor fallback: requires the bottom-right `返回`/`BACK` anchor
+/// (absent on all non-battle menu screens) paired with command-card or combat-HUD cues, while
+/// strictly rejecting any screen bearing a top-left menu `返回`/`关闭` button.
+fn match_battle_command(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if has_top_left_menu_button(boxes) || !has_command_back_button(boxes) {
+        return None;
+    }
+    let has_battle_context = has_command_card_labels(boxes)
+        || contains_any(
+            full_text,
+            &["技击", "力击", "迅击", "暴击星", "战斗场次", "回合数", "战斗速度"],
+        );
+    if has_battle_context {
+        Some(OcrScreenHit::new(
+            Screen::BattleCommand,
+            None,
+            "ocr_battle_command",
+        ))
+    } else {
+        None
+    }
+}
+
+/// First-class `Screen::Loading` classifier for FGO loading tips (`小贴士` + `加载中`) and
+/// network Connecting overlays, keeping benign loads out of `UNKNOWN` / `unknown_close_miss`.
+fn match_loading(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if has_command_back_button(boxes)
+        || contains_any(
+            full_text,
+            &[
+                "战斗场次",
+                "助战选择",
+                "队伍编成",
+                "开始任务",
+                "战斗结果",
+                "获得的战利品",
+                "迦勒底之门",
+                "管理室",
+            ],
+        )
+    {
+        return None;
+    }
+    let lower = full_text.to_ascii_lowercase();
+    if contains_any(full_text, &["小贴士", "加载中", "下载中", "数据读取", "读取中"])
+        || lower.contains("now loading")
+    {
+        return Some(OcrScreenHit::new(Screen::Loading, None, "ocr_loading"));
+    }
+    if !has_top_left_menu_button(boxes)
+        && (contains_any(full_text, &["连接中", "通信中"]) || lower.contains("connecting"))
+    {
+        return Some(OcrScreenHit::new(Screen::Loading, None, "ocr_connecting"));
+    }
+    None
+}
+
 /// Returns `true` when OCR explicitly confirms a benign loading/download screen or
 /// battle intro/transition HUD, allowing extended wait headroom past `unknown_limit`.
 /// Never treats an active `BattleCommand` screen (with bottom-right `返回`/`BACK`) as loading.
@@ -144,8 +321,9 @@ pub fn is_loading_or_battle_transition(boxes: &[OcrBox]) -> bool {
         return false;
     }
     boxes.iter().any(|b| {
+        let t = b.text.trim();
         contains_any(
-            b.text.trim(),
+            t,
             &[
                 "加载中",
                 "下载中",
@@ -155,10 +333,43 @@ pub fn is_loading_or_battle_transition(boxes: &[OcrBox]) -> bool {
                 "御主技能",
                 "战斗菜单",
                 "令咒",
-                "充能",
             ],
-        )
+        ) || (t.contains("充能") && !t.contains("充能时间") && b.cy() <= 160.0)
     })
+}
+
+/// Detect FGO's Servant Detail / Spirit Origin screen via its top tab bar
+/// (`能力` / `资料` / `战斗形象` / `语音` inside `x: 420..1270, y: 70..200`, tolerating
+/// rightmost-tab `语音` → `语言` OCR confusion) and return its top-left `◀关闭` tap position
+/// (or safe center `(42, 42)` when Vision OCR misses the low-contrast silver button).
+pub fn find_servant_detail_close_tap(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    if has_command_back_button(boxes) {
+        return None;
+    }
+    let tab_boxes: Vec<&OcrBox> = boxes
+        .iter()
+        .filter(|b| in_rect(b, 420.0, 70.0, 1270.0, 200.0))
+        .collect();
+    let hit_status = tab_boxes.iter().any(|b| b.text.trim().contains("能力"));
+    let hit_profile = tab_boxes.iter().any(|b| b.text.trim().contains("资料"));
+    let hit_sprite = tab_boxes.iter().any(|b| b.text.trim().contains("战斗形象"));
+    let hit_voice = tab_boxes.iter().any(|b| {
+        let t = b.text.trim();
+        t.contains("语音") || (t.contains("语言") && 0.5 * (b.x0 + b.x1) >= 1040.0)
+    });
+    let hits = [hit_status, hit_profile, hit_sprite, hit_voice]
+        .into_iter()
+        .filter(|&v| v)
+        .count();
+    if hits < 3 {
+        return None;
+    }
+    if let Some(b) = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"])
+        .or_else(|| find_box_in(boxes, 0.0, 0.0, 160.0, 95.0, &["关闭", "返回"]))
+    {
+        return Some(box_center(b));
+    }
+    Some((42, 42))
 }
 
 /// Format a compact diagnostic preview of OCR text boxes for `UNKNOWN` frames.
@@ -224,6 +435,59 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         return Some(OcrScreenHit::new(Screen::Dialog, tap, "ocr_dialog_skip"));
     }
 
+    // 1b. Movie/PV playback confirmation ("播放影片" / "是否播放该影片？" with `不收看` vs `收看`)
+    // -> always tap left `不收看` so auto-push skips downloading and playing long PVs.
+    if contains_any(full_text, &["播放影片", "是否播放该影片", "是否播放影片"])
+        || (full_text.contains("不收看") && full_text.contains("收看"))
+    {
+        let tap = find_exact_button(
+            boxes,
+            200.0,
+            470.0,
+            660.0,
+            660.0,
+            &["不收看", "不播放", "取消"],
+        )
+        .or_else(|| {
+            find_box_in(
+                boxes,
+                200.0,
+                470.0,
+                660.0,
+                660.0,
+                &["不收看", "不播放", "取消"],
+            )
+        })
+        .map(box_center)
+        .or(Some((440, 562)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_skip_movie",
+        ));
+    }
+
+    // 1c. Title screen ("点击屏幕" / "清除缓存" + "区服选择") -> tap center to enter the game
+    // instead of letting the animated background fall through to `Screen::Movie` (`movie_wait`).
+    let is_title_screen = full_text.contains("点击屏幕")
+        || full_text.to_ascii_uppercase().contains("TOUCH SCREEN")
+        || (full_text.contains("清除缓存") && full_text.contains("区服选择"))
+        || (contains_any(full_text, &["清除缓存", "区服选择"])
+            && contains_any(
+                full_text,
+                &["版本号", "冠位指定", "TYPE-MOON", "FGO PROJECT", "适龄提示"],
+            ));
+    if is_title_screen {
+        let tap = find_box_in(boxes, 360.0, 420.0, 920.0, 650.0, &["点击屏幕", "TOUCH"])
+            .map(box_center)
+            .or(Some((640, 450)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_title_enter",
+        ));
+    }
+
     // 2. Repeat quest prompt -> close to return to story map.
     if full_text.contains("连续出击") {
         let tap = find_box_in(boxes, 200.0, 420.0, 680.0, 660.0, &["关闭", "取消"])
@@ -233,6 +497,8 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     }
 
     // 3. Quest clear / progress reward / free-exchange unlock / first-clear modal with bottom button.
+    // Guard against `迦勒底之门` banner captions like `"限时 完成首次通关前 消耗AP 0!"` unless an
+    // explicit lower-band modal confirm button (`确认`/`关闭`/`决定`) is actually present.
     if contains_any(
         full_text,
         &[
@@ -247,15 +513,20 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
             "达·芬奇工房",
         ],
     ) {
-        let tap = find_box_in(boxes, 320.0, 420.0, 960.0, 660.0, &["确认", "关闭", "决定"])
-            .map(box_center)
-            .or(Some((640, 560)));
-        return Some(OcrScreenHit::new(Screen::Dialog, tap, "ocr_dialog_reward"));
+        let btn = find_box_in(boxes, 320.0, 420.0, 960.0, 660.0, &["确认", "关闭", "决定"]);
+        if !is_chaldea_gate_menu(boxes) || btn.is_some() {
+            let tap = btn.map(box_center).or(Some((640, 560)));
+            return Some(OcrScreenHit::new(Screen::Dialog, tap, "ocr_dialog_reward"));
+        }
     }
 
     // 3b. Daily/Weekly mission completion popup ("每日任务" + "关闭" / "完成").
-    // Search the lower dialog button band first so a background top-left "关闭" never hijacks the tap.
-    if full_text.contains("每日任务") && contains_any(full_text, &["关闭", "完成", "获得"]) {
+    // Never hijack `迦勒底之门` (which displays the `每日任务` banner alongside top-left `关闭`
+    // and the bottom-left Master Mission `完成` bubble).
+    if !is_chaldea_gate_menu(boxes)
+        && full_text.contains("每日任务")
+        && contains_any(full_text, &["关闭", "完成", "获得"])
+    {
         let tap = find_exact_button(boxes, 200.0, 420.0, 1080.0, 660.0, &["关闭", "确认"])
             .or_else(|| find_box_in(boxes, 200.0, 420.0, 1080.0, 660.0, &["关闭", "确认"]))
             .map(box_center)
@@ -265,6 +536,42 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
             tap,
             "ocr_dialog_daily_mission",
         ));
+    }
+
+    // 3c. Post-Interlude / Post-Rank-Up NP/Skill upgrade confirmation modal (`宝具强化` /
+    // `技能强化` / `已强化` / `习得新技能`), guarded against the Servant Enhancement menu.
+    let is_enhance_menu = boxes.iter().any(|b| {
+        b.cy() <= 95.0
+            && 0.5 * (b.x0 + b.x1) >= 820.0
+            && contains_any(
+                b.text.trim(),
+                &["技能强化", "从者强化", "灵基再临", "强化任务", "灵基一览", "达·芬奇工房"],
+            )
+    });
+    if !is_enhance_menu
+        && !is_chaldea_gate_menu(boxes)
+        && contains_any(
+            full_text,
+            &[
+                "宝具强化",
+                "宝具已强化",
+                "宝具变化",
+                "技能已强化",
+                "技能变化",
+                "习得新技能",
+                "获得了新技能",
+                "强化完成",
+            ],
+        )
+    {
+        if let Some(btn) = find_box_in(boxes, 320.0, 410.0, 960.0, 660.0, &["确认", "关闭", "决定"])
+        {
+            return Some(OcrScreenHit::new(
+                Screen::Dialog,
+                Some(box_center(btn)),
+                "ocr_dialog_upgrade_reward",
+            ));
+        }
     }
 
     // 4. Servant / Craft Essence / Command Code box full blocker -> stop cleanly instead of
@@ -320,6 +627,21 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         ));
     }
 
+    // 5b. Friend-list full notice modal overlaid translucently over `FriendRequest`
+    // ("XXX的好友数已达上限。" + centered `关闭` button), even if OCR misses `关闭`.
+    if contains_any(full_text, &["好友数", "好友上限"])
+        && contains_any(full_text, &["上限", "已满"])
+    {
+        let tap = find_box_in(boxes, 420.0, 410.0, 860.0, 650.0, &["关闭", "确认"])
+            .map(box_center)
+            .or(Some((640, 560)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_friend_limit",
+        ));
+    }
+
     // 6. Expired/removed support servant notice ("该支援角色不存在" + "退出").
     if full_text.contains("该支援角色") || full_text.contains("支援角色不") {
         let tap = find_box_in(boxes, 320.0, 420.0, 960.0, 660.0, &["退出", "关闭", "确认", "决定"])
@@ -342,13 +664,72 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         ));
     }
 
+    // 6b2. Servant profile / Spirit Origin detail overlay (e.g. post-chapter / interlude /
+    // rank-up unlock showing the 4-tab bar `能力 / 资料 / 战斗形象 / 语音`, or `个人资料` /
+    // `角色详细` + `攻击力`/`生命值` with top-left `◀关闭` button).
+    if let Some(tap) = find_servant_detail_close_tap(boxes) {
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            Some(tap),
+            "ocr_dialog_servant_profile_close",
+        ));
+    }
+    let is_servant_profile = contains_any(full_text, &["个人资料", "角色详细"])
+        || (full_text.contains("资料")
+            && full_text.contains("攻击力")
+            && full_text.contains("生命值"));
+    if is_servant_profile {
+        let tap = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"])
+            .or_else(|| find_box_in(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"]))
+            .map(box_center)
+            .or(Some((45, 45)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_servant_profile_close",
+        ));
+    }
+
+    // 6c. Full Master Mission (`御主任务`) menu accidentally entered -> close via top-left `关闭`/`返回`.
+    // Evaluated after rule 5 (`ocr_dialog_close_btn`) so any centered Mission Detail popup closes first.
+    if is_master_mission_menu(boxes, full_text) {
+        let tap = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭", "返回"])
+            .map(box_center)
+            .or(Some((100, 45)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_master_mission_close",
+        ));
+    }
+
+    // 6d. Generic off-track full-screen submenu recovery driven by `ScreenGraph` BFS
+    // (e.g. accidentally opened Present Box or expanded Menu Overlay).
+    if let Some((nav, tap, reason)) =
+        crate::screen_graph::ScreenGraph::default_cn().recovery_exit_tap(boxes)
+    {
+        if !matches!(
+            nav,
+            crate::screen_graph::NavScreen::MasterMission
+                | crate::screen_graph::NavScreen::MasterEquip
+        ) {
+            return Some(OcrScreenHit::new(Screen::Dialog, Some(tap), reason));
+        }
+    }
+
     // 7. Generic yes/no modal with explicit button pair in the centered lower dialog band
-    // (includes story-only "该任务没有战斗 / 是否开始任务？" modal with "取消" + "任务开始").
+    // (includes story-only "该任务没有战斗 / 是否开始任务？" and pre-battle formation
+    // "该关卡将在战斗前进行编队。是否开始关卡？" modals with `取消` + `开始`/`任务开始`).
     let has_no = find_exact_button(boxes, 260.0, 470.0, 620.0, 620.0, &["否", "取消", "关闭"]).is_some();
     if has_no {
-        if let Some(yes_btn) =
-            find_exact_button(boxes, 660.0, 470.0, 1020.0, 620.0, &["是", "决定", "确认", "任务开始"])
-        {
+        if let Some(yes_btn) = find_exact_button(
+            boxes,
+            660.0,
+            470.0,
+            1020.0,
+            620.0,
+            &["是", "决定", "确认", "开始", "任务开始", "开始关卡", "开始任务"],
+        ) {
             return Some(OcrScreenHit::new(
                 Screen::Dialog,
                 Some(box_center(yes_btn)),
@@ -357,12 +738,54 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         }
     }
 
+    // 7b. Semantic fallback for pre-battle / story-start confirmation modals even if OCR
+    // drops the left `取消` button.
+    if contains_any(
+        full_text,
+        &["是否开始关卡", "将在战斗前进行编队", "在战斗前进行编队", "是否开始任务"],
+    ) {
+        let tap = find_exact_button(
+            boxes,
+            620.0,
+            450.0,
+            1060.0,
+            640.0,
+            &["开始", "任务开始", "开始关卡", "开始任务", "是", "决定", "确认"],
+        )
+        .or_else(|| {
+            find_box_in(
+                boxes,
+                620.0,
+                450.0,
+                1060.0,
+                640.0,
+                &["开始", "决定", "确认"],
+            )
+        })
+        .map(box_center)
+        .or(Some((835, 560)));
+        return Some(OcrScreenHit::new(
+            Screen::Dialog,
+            tap,
+            "ocr_dialog_start_quest",
+        ));
+    }
+
     None
 }
 
 /// Post-battle friend request prompt -> decline so auto-push continues.
+/// Yields to `Screen::Dialog` when a translucent foreground notice modal (e.g.
+/// "XXX的好友数已达上限。" with a centered `关闭` button) is stacked on top, so OCR
+/// bleed-through of background `"好友申请"` never traps taps on the dimmed `结束` button.
 fn match_friend_request(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     if contains_any(full_text, &["助战选择", "队伍编成", "开始任务"]) {
+        return None;
+    }
+    if find_exact_button(boxes, 420.0, 410.0, 860.0, 650.0, &["关闭"]).is_some()
+        || contains_any(full_text, &["已达上限", "达到上限", "好友上限"])
+        || (full_text.contains("好友数") && contains_any(full_text, &["上限", "已满"]))
+    {
         return None;
     }
     if contains_any(full_text, &["好友申请", "申请好友"]) {
@@ -502,6 +925,9 @@ fn match_empty_spot(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
             "御主经验",
             "请点击游戏界面",
             "魔术礼装",
+            "是否开始关卡",
+            "是否开始任务",
+            "将在战斗前进行编队",
         ],
     ) {
         return None;
@@ -520,7 +946,21 @@ fn match_empty_spot(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     }
 
     // Case B: Truly empty spot drawer (no quest cards at all).
-    if contains_any(full_text, &["消费AP", "消耗AP", "推荐等级"]) {
+    let right_panel = joined_text_in(boxes, 520.0, 110.0, 1230.0, 520.0);
+    if contains_any(
+        full_text,
+        &[
+            "消费AP",
+            "消耗AP",
+            "推荐等级",
+            "任务进行度",
+            "失败时无消耗",
+            "可使用续关道具",
+        ],
+    ) || contains_any(
+        &right_panel,
+        &["Main Quest", "MainQuest", "职阶倾向", "AP0", "AP 0"],
+    ) {
         return None;
     }
     let bottom_hud = joined_text_in(boxes, 0.0, 520.0, 700.0, 720.0);
@@ -539,7 +979,80 @@ fn match_empty_spot(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     None
 }
 
+/// Detect FGO's centered 2- or 3-bar story dialogue choice prompt (where bottom `记录`/`自动`
+/// hides and top-right `跳过` dims so Vision OCR often only reads the choice bars themselves).
+fn match_story_choice(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
+    if !(2..=5).contains(&boxes.len()) {
+        return None;
+    }
+    let full_text: String = boxes.iter().map(|b| b.text.trim()).collect();
+    if contains_any(
+        &full_text,
+        &[
+            "关闭",
+            "返回",
+            "取消",
+            "决定",
+            "确认",
+            "开始任务",
+            "助战",
+            "队伍",
+            "消耗AP",
+            "消费AP",
+            "AP",
+            "战斗结果",
+            "下一步",
+            "加载中",
+            "下载中",
+            "连接中",
+            "行动力",
+            "菜单",
+            "令咒",
+            "充能",
+            "跳过剧情",
+            "任务完成",
+        ],
+    ) {
+        return None;
+    }
+
+    let mut choices: Vec<&OcrBox> = boxes
+        .iter()
+        .filter(|b| {
+            let cx = 0.5 * (b.x0 + b.x1);
+            let cy = 0.5 * (b.y0 + b.y1);
+            let t = b.text.trim();
+            (cx - 640.0).abs() <= 130.0
+                && (140.0..=540.0).contains(&cy)
+                && t.chars().count() >= 2
+                && !t.contains("跳过")
+                && !t.eq_ignore_ascii_case("SKIP")
+        })
+        .collect();
+    if !(2..=3).contains(&choices.len()) {
+        return None;
+    }
+    choices.sort_by(|a, b| a.cy().total_cmp(&b.cy()));
+    let aligned = choices.windows(2).all(|w| {
+        let dy = w[1].cy() - w[0].cy();
+        let dx = (0.5 * (w[1].x0 + w[1].x1) - 0.5 * (w[0].x0 + w[0].x1)).abs();
+        (70.0..=210.0).contains(&dy) && dx <= 60.0
+    });
+    if !aligned {
+        return None;
+    }
+    Some(OcrScreenHit::new(
+        Screen::Story,
+        Some(box_center(choices[0])),
+        "ocr_story_choice",
+    ))
+}
+
 fn match_story(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
+    // Check centered story choice bars before `跳过` because `跳过` is disabled/dimmed during choices.
+    if let Some(choice_hit) = match_story_choice(boxes) {
+        return Some(choice_hit);
+    }
     if let Some(skip_box) = boxes.iter().find(|b| {
         in_rect(b, 1060.0, 0.0, 1280.0, 110.0)
             && (b.text.contains("跳过") || b.text.to_ascii_uppercase().contains("SKIP"))
@@ -593,7 +1106,17 @@ fn match_quest_detail(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
     let right_panel = joined_text_in(boxes, 520.0, 110.0, 1230.0, 520.0);
     let has_standard_card = contains_any(
         &right_panel,
-        &["消费AP", "消耗AP", "推荐等级", "无战斗", "任务进行度"],
+        &[
+            "消费AP",
+            "消耗AP",
+            "推荐等级",
+            "无战斗",
+            "任务进行度",
+            "Main Quest",
+            "MainQuest",
+            "失败时无消耗",
+            "可使用续关道具",
+        ],
     );
     let has_raid_card = contains_any(&right_panel, &["最终战", "Boss Battle", "BossBattle"])
         && contains_any(
@@ -641,8 +1164,22 @@ fn match_quest_detail(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
 }
 
 fn match_defeat(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
-    let center = joined_text_in(boxes, 260.0, 80.0, 1020.0, 480.0);
-    if contains_any(&center, &["败北", "全军覆没"]) {
+    let center = joined_text_in(boxes, 200.0, 80.0, 1080.0, 620.0);
+    if contains_any(&center, &["败北", "全军覆没"])
+        || (center.contains("续关")
+            && contains_any(
+                &center,
+                &[
+                    "使用灵脉石",
+                    "使用令咒",
+                    "使用圣晶石",
+                    "撤退",
+                    "无法获得战利品",
+                    "令咒续关",
+                    "或者灵脉石",
+                ],
+            ))
+    {
         return Some(OcrScreenHit::new(Screen::Defeat, None, "ocr_defeat"));
     }
     None
@@ -704,7 +1241,11 @@ fn match_result(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
     let has_mission_cn = full_text.contains("御主任务")
         && contains_any(&full_text, &["周常", "每日", "限定", "主线", "完成", "通关"]);
     if (has_mission_en || has_mission_cn)
-        && !contains_any(&full_text, &["全部领取", "返回"])
+        && !is_master_mission_menu(boxes, &full_text)
+        && !contains_any(
+            &full_text,
+            &["统一领取", "全部领取", "已完成任务", "圣晶片交换", "返回"],
+        )
     {
         return Some(OcrScreenHit::new(
             Screen::Result,
@@ -717,6 +1258,588 @@ fn match_result(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
         return Some(OcrScreenHit::new(Screen::Result, Some(tap), "ocr_result_next"));
     }
 
+    // Post-Interlude / Post-Rank-Up full-screen upgrade splash (`宝具强化` / `宝具已强化` /
+    // `技能已强化` / `习得新技能`) that advances on tap even when bottom prompt OCR drops.
+    let is_enhance_header = boxes.iter().any(|b| {
+        b.cy() <= 95.0
+            && 0.5 * (b.x0 + b.x1) >= 820.0
+            && contains_any(
+                b.text.trim(),
+                &["技能强化", "从者强化", "灵基再临", "强化任务", "灵基一览", "达·芬奇工房"],
+            )
+    });
+    if !is_enhance_header
+        && !has_top_left_menu_button(boxes)
+        && contains_any(
+            &full_text,
+            &[
+                "宝具已强化",
+                "技能已强化",
+                "宝具变化",
+                "技能变化",
+                "习得新技能",
+                "获得了新技能",
+            ],
+        )
+    {
+        return Some(OcrScreenHit::new(
+            Screen::Result,
+            Some((640, 400)),
+            "ocr_result_upgrade",
+        ));
+    }
+
+    None
+}
+
+// ---------------------------------------------------------------------------
+// Chaldea Gate (`迦勒底之门`) mode classifiers (Interlude & Rank-Up Quest)
+// ---------------------------------------------------------------------------
+
+fn top_right_header_text(boxes: &[OcrBox]) -> String {
+    joined_text_in(boxes, 760.0, 0.0, 1280.0, 120.0)
+}
+
+/// True when the top-right title header identifies the `迦勒底之门` (`Chaldea Gate`) menu.
+pub(crate) fn is_chaldea_gate_menu(boxes: &[OcrBox]) -> bool {
+    let hdr = top_right_header_text(boxes);
+    let lower = hdr.to_ascii_lowercase();
+    hdr.contains("迦勒底之门") || lower.contains("chaldea gate") || lower.contains("chaldeagate")
+}
+
+/// True when the top-right title header identifies the `幕间物语` (`Interlude`) list screen.
+pub(crate) fn is_interlude_list_header(boxes: &[OcrBox]) -> bool {
+    let hdr = top_right_header_text(boxes);
+    let lower = hdr.to_ascii_lowercase();
+    hdr.contains("幕间物语") || lower.contains("interlude")
+}
+
+/// True when the top-right title header identifies the `强化任务` (`Rank up Quest`) list screen.
+pub(crate) fn is_rankup_list_header(boxes: &[OcrBox]) -> bool {
+    let hdr = top_right_header_text(boxes);
+    let lower = hdr.to_ascii_lowercase();
+    hdr.contains("强化任务") || lower.contains("rank up") || lower.contains("rankup")
+}
+
+/// True when the top-right title header identifies a `主线记录` (`Main Record`) sub-list.
+fn is_main_record_list_header(boxes: &[OcrBox]) -> bool {
+    let hdr = top_right_header_text(boxes);
+    let lower = hdr.to_ascii_lowercase();
+    hdr.contains("主线记录") || lower.contains("main record")
+}
+
+/// Locate a specific quest card in FGO's right-side quest list (`x: 500..1240, y: 95..600`) for
+/// `QuestNavMode::FreeFarm` (Event Quests, Free Quests, Daily Quests).
+/// - When `keyword` is non-empty, matches cards whose vertical band (`±85px`) contains all
+///   whitespace-separated tokens (case-insensitive, space-tolerant, e.g. `"90++"`,
+///   `"最终物资补给作战 V"`, or `"补给作战 90++"`).
+/// - When `keyword` is empty, prefers the card marked `上次执行`, falling back to the top
+///   playable card.
+pub fn find_farm_quest_card_in_ocr(boxes: &[OcrBox], keyword: &str) -> Option<(i32, i32)> {
+    let kw = keyword.trim();
+    let right_boxes: Vec<&OcrBox> = boxes
+        .iter()
+        .filter(|b| in_rect(b, 500.0, 95.0, 1245.0, 600.0))
+        .collect();
+    if right_boxes.is_empty() {
+        return None;
+    }
+
+    let mut card_anchors: Vec<f64> = Vec::new();
+    for b in &right_boxes {
+        let t = b.text.trim();
+        let lower = t.to_ascii_lowercase();
+        let is_anchor = contains_any(
+            t,
+            &[
+                "消费AP",
+                "消耗AP",
+                "任务进行度",
+                "推荐",
+                "等级90",
+                "Event Quest",
+                "Free Quest",
+                "自由关卡",
+                "上次执行",
+                "AP",
+                "APO",
+            ],
+        ) || lower.contains("event quest")
+            || lower.contains("free quest");
+        if is_anchor {
+            let cy = b.cy();
+            if !card_anchors.iter().any(|&ay| (ay - cy).abs() < 115.0) {
+                card_anchors.push(cy);
+            }
+        }
+    }
+    card_anchors.sort_by(|a, b| a.total_cmp(b));
+
+    if !kw.is_empty() {
+        let normalize = |s: &str| -> String {
+            s.chars()
+                .filter(|c| !c.is_whitespace())
+                .flat_map(|c| c.to_lowercase())
+                .collect()
+        };
+        let tokens: Vec<String> = kw
+            .split_whitespace()
+            .map(normalize)
+            .filter(|t| !t.is_empty())
+            .collect();
+        let full_norm = normalize(kw);
+
+        for &cy in &card_anchors {
+            let band_top = (cy - 85.0).max(90.0);
+            let band_bot = (cy + 85.0).min(615.0);
+            let band_boxes: Vec<&OcrBox> = right_boxes
+                .iter()
+                .copied()
+                .filter(|b| b.cy() >= band_top && b.cy() <= band_bot)
+                .collect();
+            if band_boxes.iter().any(|b| is_locked_quest_card_text(&b.text)) {
+                continue;
+            }
+            let band_text = normalize(
+                &band_boxes
+                    .iter()
+                    .map(|b| b.text.trim())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+            );
+            let matched = (!full_norm.is_empty() && band_text.contains(&full_norm))
+                || (!tokens.is_empty() && tokens.iter().all(|tok| band_text.contains(tok)));
+            if matched {
+                let tap_y = (cy.round() as i32).clamp(145, 535);
+                return Some((880, tap_y));
+            }
+        }
+        for b in &right_boxes {
+            let bn = normalize(&b.text);
+            if (!full_norm.is_empty() && bn.contains(&full_norm))
+                || (!tokens.is_empty() && tokens.iter().all(|tok| bn.contains(tok)))
+            {
+                let (cx, cy) = box_center(b);
+                return Some((cx.clamp(700, 1060), cy.clamp(145, 535)));
+            }
+        }
+        return None;
+    }
+
+    if let Some(last_b) = find_box_in(boxes, 520.0, 95.0, 1180.0, 560.0, &["上次执行"]) {
+        let (cx, cy) = box_center(last_b);
+        return Some((cx.clamp(720, 1060), (cy + 40).clamp(145, 535)));
+    }
+    for &cy in &card_anchors {
+        let band_top = (cy - 85.0).max(90.0);
+        let band_bot = (cy + 85.0).min(615.0);
+        let locked = right_boxes
+            .iter()
+            .any(|b| b.cy() >= band_top && b.cy() <= band_bot && is_locked_quest_card_text(&b.text));
+        if !locked {
+            return Some((880, (cy.round() as i32).clamp(145, 535)));
+        }
+    }
+    None
+}
+
+fn match_free_farm_quest_detail(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if contains_any(
+        full_text,
+        &[
+            "助战选择",
+            "队伍编成",
+            "开始任务",
+            "战斗结果",
+            "获得的战利品",
+            "与从者的牵绊",
+        ],
+    ) || is_chaldea_gate_menu(boxes)
+    {
+        return None;
+    }
+    let right_panel = joined_text_in(boxes, 500.0, 95.0, 1245.0, 600.0);
+    let has_quest_card = contains_any(
+        &right_panel,
+        &[
+            "消费AP",
+            "消耗AP",
+            "推荐等级",
+            "任务进行度",
+            "Event Quest",
+            "Free Quest",
+            "自由关卡",
+            "等级90",
+            "AP",
+            "APO",
+            "上次执行",
+        ],
+    );
+    if has_quest_card {
+        let tap = find_farm_quest_card_in_ocr(boxes, "");
+        return Some(OcrScreenHit::new(
+            Screen::QuestDetail,
+            tap,
+            "ocr_free_farm_quest",
+        ));
+    }
+    None
+}
+
+fn match_free_farm_empty_spot(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if !full_text.contains("没有相关任务") {
+        return None;
+    }
+    let close_pos = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭"]).map(box_center)?;
+    Some(OcrScreenHit::new(
+        Screen::EmptySpot,
+        Some(close_pos),
+        "ocr_free_farm_empty",
+    ))
+}
+
+/// Locate the `◀ 前往幕间物语` quick-return button at top-left below `关闭` (`x: 0..240, y: 90..200`)
+/// shown when arriving at a Singularity spot via `前往故事的舞台` (Quick Link).
+pub fn find_goto_interlude_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    find_box_in(
+        boxes,
+        0.0,
+        90.0,
+        245.0,
+        205.0,
+        &["前往幕间物语", "前往幕间", "幕间物语"],
+    )
+    .map(box_center)
+}
+
+/// True when `text` belongs to a locked/unreleased Interlude or Rank-Up card.
+/// Explicitly allows campaign banners like `"开放条件缓和中! 剩余 12日"`.
+fn is_locked_quest_card_text(text: &str) -> bool {
+    let t = text.trim();
+    if t.contains("开放条件缓和中") || t.contains("缓和中") {
+        return false;
+    }
+    t.contains("后开放")
+        || t.contains("开放条件")
+        || t.contains("灵基再临")
+        || t.contains("牵绊")
+}
+
+/// True when `text` belongs to a completed or Free Quest card rather than a playable Interlude/Rank-Up.
+fn is_non_target_card_text(text: &str) -> bool {
+    let t = text.trim();
+    if t.contains("开放自由关卡") {
+        return false;
+    }
+    t == "自由"
+        || t == "自由关卡"
+        || t.starts_with("自由关卡")
+        || t.contains("已获取")
+        || t == "完成"
+        || t.contains("-完成-")
+        || t.contains("已完成")
+        || t.contains("主线关卡")
+        || t == "主线"
+        || t.to_ascii_lowercase().contains("main quest")
+}
+
+fn match_chaldea_gate_menu(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if contains_any(
+        full_text,
+        &["助战选择", "队伍编成", "开始任务", "战斗结果", "获得的战利品"],
+    ) {
+        return None;
+    }
+    if is_chaldea_gate_menu(boxes) {
+        return Some(OcrScreenHit::new(
+            Screen::ChaldeaGate,
+            None,
+            "ocr_chaldea_gate_menu",
+        ));
+    }
+    None
+}
+
+/// Scan the right quest-card column (`x: 520..1230, y: 120..555`) top-to-bottom for the first
+/// playable Interlude or Rank-Up card (skipping top-clipped slivers at `y < 120`, bottom
+/// `菜单`-occluded cards at `y > 555`, locked `后开放` cards, and Free/Main/completed cards).
+fn find_first_playable_chaldea_card(
+    boxes: &[OcrBox],
+    allow_quick_link: bool,
+    require_non_free_spot_mode: bool,
+) -> Option<(i32, i32)> {
+    let mut anchors: Vec<&OcrBox> = boxes
+        .iter()
+        .filter(|b| {
+            if !in_rect(b, 540.0, 120.0, 1225.0, 555.0) {
+                return false;
+            }
+            let t = b.text.trim();
+            // Skip yellow campaign ribbons (`消耗AP0! 举办期间 12日`, OCR typos like `举亦期间`,
+            // split `消耗APO！` at x>900) so a clipped top card's bottom rim never acts as an anchor.
+            if t.contains("期间")
+                || t.contains("举办")
+                || t.contains("剩余")
+                || ((t.contains("消耗AP") || t.contains("消费AP"))
+                    && (t.contains('!') || t.contains('！')))
+            {
+                return false;
+            }
+            let lower = t.to_ascii_lowercase();
+            let is_quick = allow_quick_link
+                && (t.contains("前往故事")
+                    || t.contains("故事的舞")
+                    || lower.contains("quick link")
+                    || lower.contains("quicklink"));
+            let is_quest_anchor = contains_any(
+                t,
+                &[
+                    "消费AP",
+                    "消耗AP",
+                    "AP0",
+                    "AP 0",
+                    "APO",
+                    "任务进行度",
+                    "无战斗",
+                    "强化关卡",
+                    "幕间物语",
+                ],
+            ) || lower.contains("interlude")
+                || lower.contains("strengthen")
+                || (t.starts_with("AP") && t.chars().any(|c| c.is_ascii_digit()));
+            is_quick || is_quest_anchor
+        })
+        .collect();
+    anchors.sort_by(|a, b| a.cy().total_cmp(&b.cy()));
+
+    for anchor in anchors {
+        let ay = anchor.cy();
+        // Inspect the owning card's vertical band (each FGO quest card is ~145px tall).
+        let band_top = (ay - 75.0).max(95.0);
+        let band_bot = (ay + 65.0).min(610.0);
+        let card_boxes: Vec<&OcrBox> = boxes
+            .iter()
+            .filter(|b| in_rect(b, 520.0, band_top, 1230.0, band_bot))
+            .collect();
+        if card_boxes.iter().any(|b| is_locked_quest_card_text(&b.text)) {
+            continue;
+        }
+        if card_boxes.iter().any(|b| is_non_target_card_text(&b.text)) {
+            continue;
+        }
+        if require_non_free_spot_mode {
+            // In a Singularity spot drawer, require positive evidence this card is an Interlude
+            // or Rank-Up (or `新!` with `◀ 前往幕间物语` present) so we never tap an unlabeled
+            // non-Interlude card by accident.
+            let has_interlude_cue = card_boxes.iter().any(|b| {
+                let t = b.text.trim();
+                let lower = t.to_ascii_lowercase();
+                lower.contains("interlude")
+                    || lower.contains("strengthen")
+                    || t.contains("幕间物语")
+                    || t.contains("强化关卡")
+                    || t.contains("新!")
+                    || t.contains("新！")
+                    || t.contains("开放条件缓和中")
+            });
+            if !has_interlude_cue && find_goto_interlude_button(boxes).is_none() {
+                continue;
+            }
+        }
+        let (ax, cy) = box_center(anchor);
+        return Some((ax.clamp(700, 1060), cy.clamp(145, 535)));
+    }
+    None
+}
+
+fn match_chaldea_quest_detail(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if contains_any(
+        full_text,
+        &[
+            "助战选择",
+            "队伍编成",
+            "开始任务",
+            "战斗结果",
+            "获得的战利品",
+            "与从者的牵绊",
+        ],
+    ) || is_chaldea_gate_menu(boxes)
+        || is_main_record_list_header(boxes)
+    {
+        return None;
+    }
+
+    // 1. `幕间物语` list inside `迦勒底之门`: supports direct Interludes & `前往故事的舞台` Quick Links.
+    if is_interlude_list_header(boxes) {
+        if let Some(tap) = find_first_playable_chaldea_card(boxes, true, false) {
+            return Some(OcrScreenHit::new(
+                Screen::QuestDetail,
+                Some(tap),
+                "ocr_interlude_list",
+            ));
+        }
+        return None;
+    }
+
+    // 2. `强化任务` list inside `迦勒底之门`: flat list of Rank-Up quests.
+    if is_rankup_list_header(boxes) {
+        if let Some(tap) = find_first_playable_chaldea_card(boxes, false, false) {
+            return Some(OcrScreenHit::new(
+                Screen::QuestDetail,
+                Some(tap),
+                "ocr_rankup_list",
+            ));
+        }
+        return None;
+    }
+
+    // 3. Singularity spot drawer reached via `前往故事的舞台` Quick Link (has top-left `关闭`).
+    let has_close = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭"]).is_some();
+    if has_close && !full_text.contains("管理室") {
+        if let Some(tap) = find_first_playable_chaldea_card(boxes, false, true) {
+            return Some(OcrScreenHit::new(
+                Screen::QuestDetail,
+                Some(tap),
+                "ocr_chaldea_spot_interlude",
+            ));
+        }
+    }
+    None
+}
+
+fn match_chaldea_empty_spot(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if contains_any(
+        full_text,
+        &[
+            "管理室",
+            "助战选择",
+            "队伍编成",
+            "开始任务",
+            "战斗结果",
+            "获得的战利品",
+            "与从者的牵绊",
+            "从者的牵绊",
+            "获得经验值",
+            "御主经验",
+            "请点击游戏界面",
+            "魔术礼装",
+            "是否开始关卡",
+            "是否开始任务",
+            "将在战斗前进行编队",
+        ],
+    ) || is_chaldea_gate_menu(boxes)
+    {
+        return None;
+    }
+
+    let close_pos = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭"]).map(box_center)?;
+
+    // 1. `主线记录` sub-menu accidentally landed on when exiting a Singularity -> close back to Home.
+    if is_main_record_list_header(boxes) {
+        return Some(OcrScreenHit::new(
+            Screen::EmptySpot,
+            Some(close_pos),
+            "ocr_main_record_close",
+        ));
+    }
+
+    // 2. `幕间物语` list with no playable cards left (only locked `后开放` cards or empty).
+    if is_interlude_list_header(boxes) {
+        if find_first_playable_chaldea_card(boxes, true, false).is_none() {
+            return Some(OcrScreenHit::new(
+                Screen::EmptySpot,
+                Some(close_pos),
+                "ocr_interlude_list_done",
+            ));
+        }
+        return None;
+    }
+
+    // 3. `强化任务` list with no playable cards left.
+    if is_rankup_list_header(boxes) {
+        if find_first_playable_chaldea_card(boxes, false, false).is_none() {
+            return Some(OcrScreenHit::new(
+                Screen::EmptySpot,
+                Some(close_pos),
+                "ocr_rankup_list_done",
+            ));
+        }
+        return None;
+    }
+
+    // 4. Singularity spot drawer with no playable Interlude/Rank-Up left -> prefer `◀ 前往幕间物语`!
+    if find_first_playable_chaldea_card(boxes, false, true).is_none() {
+        let bottom_hud = joined_text_in(boxes, 0.0, 520.0, 700.0, 720.0);
+        let has_drawer_cue = find_goto_interlude_button(boxes).is_some()
+            || full_text.contains("没有相关任务")
+            || contains_any(
+                full_text,
+                &["自由关卡", "后开放", "开放条件", "已获取", "-完成-"],
+            )
+            || contains_any(
+                &bottom_hud,
+                &["行动力", "等级", "等級", "完全回复", "距离下一次"],
+            );
+        if has_drawer_cue {
+            let tap = find_goto_interlude_button(boxes).unwrap_or(close_pos);
+            let reason = if find_goto_interlude_button(boxes).is_some() {
+                "ocr_chaldea_spot_goto_interlude"
+            } else {
+                "ocr_chaldea_spot_close"
+            };
+            return Some(OcrScreenHit::new(Screen::EmptySpot, Some(tap), reason));
+        }
+    }
+    None
+}
+
+/// OCR-first `StoryMap` detection for `ChaldeaGate` mode: catches Singularity maps returned to
+/// after clearing a Quick-Linked Interlude even when the top-left button reads `返回` (instead of
+/// `管理室`) or shows `◀ 前往幕间物语`.
+fn match_chaldea_story_map(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if contains_any(
+        full_text,
+        &[
+            "助战选择",
+            "队伍编成",
+            "开始任务",
+            "战斗结果",
+            "获得的战利品",
+            "与从者的牵绊",
+            "通知",
+        ],
+    ) || is_chaldea_gate_menu(boxes)
+        || is_interlude_list_header(boxes)
+        || is_rankup_list_header(boxes)
+        || is_main_record_list_header(boxes)
+    {
+        return None;
+    }
+    // Spot drawers have top-left `关闭`; pure maps have `管理室` or `返回` (and optionally `前往幕间物语`).
+    if find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["关闭"]).is_some() {
+        return None;
+    }
+    if let Some(goto_pos) = find_goto_interlude_button(boxes) {
+        return Some(OcrScreenHit::new(
+            Screen::StoryMap,
+            Some(goto_pos),
+            "ocr_chaldea_map_goto_interlude",
+        ));
+    }
+    let exit_btn =
+        find_box_in(boxes, 0.0, 0.0, 260.0, 110.0, &["管理室", "理室", "返回"]).map(box_center)?;
+    let bottom_hud = joined_text_in(boxes, 0.0, 520.0, 700.0, 720.0);
+    let has_map_hud = contains_any(
+        &bottom_hud,
+        &["行动力", "等级", "等級", "完全回复", "距离下一次"],
+    );
+    if has_map_hud || contains_any(full_text, &["特异点", "异闻带", "奏章", "亚种"]) {
+        return Some(OcrScreenHit::new(
+            Screen::StoryMap,
+            Some(exit_btn),
+            "ocr_chaldea_map_exit",
+        ));
+    }
     None
 }
 
@@ -867,14 +1990,46 @@ mod tests {
         assert_eq!(hit_exp.screen, Screen::Result);
         assert_eq!(hit_exp.reason, "ocr_result_panel");
 
-        // Never hijack the actual Master Mission menu screen (has 返回/全部领取).
+        // Never hijack the actual Master Mission menu screen as Result; close it via top-left 返回/关闭.
         let mission_menu = vec![
             b("返回", 40.0, 20.0, 120.0, 60.0),
             b("御主任务", 500.0, 20.0, 640.0, 60.0),
             b("周常", 200.0, 100.0, 280.0, 140.0),
             b("全部领取", 1050.0, 100.0, 1200.0, 140.0),
         ];
-        assert!(classify_ocr_boxes(&mission_menu, SCREEN_PRIORITY).is_none());
+        assert!(classify_ocr_boxes(&mission_menu, &[Screen::Result]).is_none());
+        let menu_close = classify_ocr_boxes(&mission_menu, SCREEN_PRIORITY).unwrap();
+        assert_eq!(menu_close.screen, Screen::Dialog);
+        assert_eq!(menu_close.reason, "ocr_dialog_master_mission_close");
+        assert_eq!(menu_close.tap, Some((80, 40)));
+
+        // Regression from live log [T1725..T2973]: CN Master Mission menu uses `统一领取` + top-left `关闭`.
+        let cn_mission_menu = vec![
+            b("关闭", 40.0, 18.0, 160.0, 72.0),
+            b("御主任务", 950.0, 15.0, 1220.0, 75.0),
+            b("Master Mission", 950.0, 75.0, 1220.0, 100.0),
+            b("日常", 520.0, 130.0, 600.0, 170.0),
+            b("周常", 640.0, 130.0, 720.0, 170.0),
+            b("特殊", 760.0, 130.0, 840.0, 170.0),
+            b("限定", 880.0, 130.0, 960.0, 170.0),
+            b("圣晶片交换", 1030.0, 120.0, 1200.0, 170.0),
+            b("已完成任务", 550.0, 200.0, 700.0, 235.0),
+            b("统一领取", 1050.0, 200.0, 1200.0, 235.0),
+        ];
+        assert!(classify_ocr_boxes(&cn_mission_menu, &[Screen::Result]).is_none());
+        let cn_menu_close = classify_ocr_boxes(&cn_mission_menu, SCREEN_PRIORITY).unwrap();
+        assert_eq!(cn_menu_close.screen, Screen::Dialog);
+        assert_eq!(cn_menu_close.reason, "ocr_dialog_master_mission_close");
+        assert_eq!(cn_menu_close.tap, Some((100, 45)));
+
+        // If a centered Mission Detail popup (`关闭` at (639, 512)) is open over the Master Mission menu,
+        // close the centered popup first (`ocr_dialog_close_btn`), then the next frame exits the menu.
+        let mut cn_mission_with_popup = cn_mission_menu.clone();
+        cn_mission_with_popup.push(b("关闭", 590.0, 492.0, 688.0, 532.0));
+        let popup_close = classify_ocr_boxes(&cn_mission_with_popup, SCREEN_PRIORITY).unwrap();
+        assert_eq!(popup_close.screen, Screen::Dialog);
+        assert_eq!(popup_close.reason, "ocr_dialog_close_btn");
+        assert_eq!(popup_close.tap, Some((639, 512)));
 
         let progress_reward = vec![
             b("迸度报酬", 540.0, 180.0, 720.0, 220.0),
@@ -1215,5 +2370,686 @@ mod tests {
         assert_eq!(hit.screen, Screen::QuestDetail);
         assert_eq!(hit.reason, "ocr_quest_detail");
         assert!(hit.tap.is_some());
+    }
+
+    #[test]
+    fn recovers_present_box_via_screen_graph_without_ad_hoc_rules() {
+        let present_box = vec![
+            b("关闭", 50.0, 20.0, 150.0, 60.0),
+            b("礼物箱", 210.0, 22.0, 340.0, 62.0),
+            b("全部领取", 980.0, 635.0, 1180.0, 685.0),
+        ];
+        let hit = classify_ocr_boxes(&present_box, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::Dialog);
+        assert_eq!(hit.reason, "nav_exit_present_box");
+        assert_eq!(hit.tap, Some((100, 40)));
+    }
+
+    #[test]
+    fn solomon_band_of_light_card_never_misclassifies_as_empty_spot_when_progress_label_missed() {
+        // Reproduces live screenshot of `第11节 光带玉座` where `推荐`/`等级90` split across lines,
+        // `消耗`/`AP 0` split with `失败时无消耗`, and OCR misses tiny `任务进行度`.
+        let boxes = vec![
+            b("关闭", 68.0, 24.0, 148.0, 64.0),
+            b("冠位时间神殿 所罗门", 872.0, 22.0, 1260.0, 72.0),
+            b("终局特异点", 1002.0, 74.0, 1144.0, 102.0),
+            b("光带玉座", 772.0, 133.0, 862.0, 157.0),
+            b("Main Quest", 772.0, 165.0, 910.0, 185.0),
+            b("失败时无消耗", 805.0, 190.0, 915.0, 210.0),
+            b("AP 0", 775.0, 212.0, 835.0, 236.0),
+            b("可使用续关道具！", 770.0, 250.0, 940.0, 275.0),
+            b("行动力 131/131", 210.0, 660.0, 340.0, 690.0),
+        ];
+        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::QuestDetail);
+        assert_eq!(hit.reason, "ocr_quest_detail");
+        assert!(classify_ocr_boxes(&boxes, &[Screen::EmptySpot]).is_none());
+    }
+
+    #[test]
+    fn classifies_pre_battle_formation_start_quest_modal_with_kaishi_button() {
+        // Reproduces live Solomon `第11节 光带玉座` modal:
+        // "该关卡 / 将在战斗前进行编队。 / 是否开始关卡？" with `取消` + `开始`.
+        let boxes = vec![
+            b("关闭", 68.0, 24.0, 148.0, 64.0),
+            b("该关卡", 585.0, 290.0, 695.0, 325.0),
+            b("将在战斗前进行编队。", 480.0, 325.0, 800.0, 365.0),
+            b("是否开始关卡？", 525.0, 385.0, 755.0, 425.0),
+            b("取消", 340.0, 535.0, 520.0, 585.0),
+            b("开始", 740.0, 535.0, 930.0, 585.0),
+            b("行动力 18/131", 210.0, 660.0, 340.0, 690.0),
+        ];
+        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::Dialog);
+        assert_eq!(hit.reason, "ocr_dialog_yes");
+        assert_eq!(hit.tap, Some((835, 560)));
+        assert!(classify_ocr_boxes(&boxes, &[Screen::EmptySpot]).is_none());
+
+        // Even if OCR misses `取消`, semantic fallback still taps `开始`.
+        let boxes_no_cancel: Vec<OcrBox> = boxes.into_iter().filter(|x| x.text != "取消").collect();
+        let hit2 = classify_ocr_boxes(&boxes_no_cancel, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit2.screen, Screen::Dialog);
+        assert_eq!(hit2.reason, "ocr_dialog_start_quest");
+        assert_eq!(hit2.tap, Some((835, 560)));
+    }
+
+    #[test]
+    fn classifies_cn_continue_defeat_modal_during_battle_animating() {
+        // Reproduces live Goetia defeat screenshot: `续关` / `是否使用3划令咒、圣晶石，或者灵脉石续关？`
+        // with `使用灵脉石`, `使用令咒`, `使用圣晶石`, `撤退`, `无法获得战利品`.
+        let boxes = vec![
+            b("魔神王盖提亚", 420.0, 50.0, 560.0, 75.0),
+            b("续关", 580.0, 170.0, 700.0, 220.0),
+            b("是否使用3划令咒、圣晶石，或者灵脉石续关？", 360.0, 265.0, 920.0, 295.0),
+            b("使用灵脉石", 240.0, 340.0, 420.0, 390.0),
+            b("使用令咒", 550.0, 340.0, 730.0, 390.0),
+            b("使用圣晶石", 860.0, 340.0, 1040.0, 390.0),
+            b("撤退", 560.0, 430.0, 720.0, 480.0),
+            b("无法获得战利品", 530.0, 540.0, 750.0, 580.0),
+        ];
+        let hit = classify_ocr_boxes(&boxes, &[Screen::Network, Screen::Dialog, Screen::BattleSkill, Screen::Defeat, Screen::Result, Screen::Story]).unwrap();
+        assert_eq!(hit.screen, Screen::Defeat);
+        assert_eq!(hit.reason, "ocr_defeat");
+    }
+
+    #[test]
+    fn classifies_movie_playback_confirmation_modal_to_decline_not_watch() {
+        // Reproduces live log RUN #166 [T947..T952] where the Part 1.5 PV modal fell through to
+        // UNKNOWN -> unknown_close tapping (838, 562) (`收看`).
+        let boxes = vec![
+            b("播放影片", 580.0, 125.0, 700.0, 165.0),
+            b("「第1.5部 预告」", 520.0, 215.0, 760.0, 255.0),
+            b("【下载资源大小：47.44MB】", 450.0, 265.0, 830.0, 300.0),
+            b("是否播放该影片？", 530.0, 320.0, 750.0, 355.0),
+            b("※推荐连接Wi-Fi后收看。", 480.0, 375.0, 800.0, 405.0),
+            b("※即使现在不收看，之后也可以在图鉴中重新收看。", 340.0, 410.0, 940.0, 440.0),
+            b("不收看", 370.0, 538.0, 510.0, 586.0),
+            b("收看", 778.0, 538.0, 898.0, 586.0),
+        ];
+        let hit = classify_ocr_boxes(
+            &boxes,
+            crate::fsm::FlowState::PostBattle.allowed_screens(),
+        )
+        .unwrap();
+        assert_eq!(hit.screen, Screen::Dialog);
+        assert_eq!(hit.reason, "ocr_dialog_skip_movie");
+        assert_eq!(hit.tap, Some((440, 562)));
+
+        // Fallback when OCR misses the `不收看` button box must still tap left (440, 562), never `收看`.
+        let boxes_no_btn: Vec<OcrBox> = boxes.into_iter().filter(|x| x.text != "不收看").collect();
+        let hit2 = classify_ocr_boxes(
+            &boxes_no_btn,
+            crate::fsm::FlowState::PostBattle.allowed_screens(),
+        )
+        .unwrap();
+        assert_eq!(hit2.screen, Screen::Dialog);
+        assert_eq!(hit2.reason, "ocr_dialog_skip_movie");
+        assert_eq!(hit2.tap, Some((440, 562)));
+    }
+
+    #[test]
+    fn classifies_title_screen_tap_to_enter_game() {
+        let boxes = vec![
+            b("适龄提示", 1090.0, 75.0, 1170.0, 105.0),
+            b("命运—冠位指定 断章：残存诗篇", 440.0, 460.0, 840.0, 495.0),
+            b("清除缓存", 140.0, 535.0, 270.0, 575.0),
+            b("点击屏幕", 555.0, 530.0, 725.0, 575.0),
+            b("区服选择", 1010.0, 535.0, 1140.0, 575.0),
+            b("版本号 2.129.0", 120.0, 665.0, 260.0, 695.0),
+        ];
+        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::Dialog);
+        assert_eq!(hit.reason, "ocr_dialog_title_enter");
+        assert_eq!(hit.tap, Some((640, 553)));
+
+        // When pulsing `点击屏幕` blinks out, `清除缓存` + `区服选择` still matches and taps center safely.
+        let boxes_blinked: Vec<OcrBox> = boxes.into_iter().filter(|x| x.text != "点击屏幕").collect();
+        let hit2 = classify_ocr_boxes(&boxes_blinked, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit2.screen, Screen::Dialog);
+        assert_eq!(hit2.reason, "ocr_dialog_title_enter");
+        assert_eq!(hit2.tap, Some((640, 450)));
+    }
+
+    #[test]
+    fn closes_servant_profile_detail_overlay_via_top_left_close() {
+        // Reproduces post-Solomon profile unlock overlay (`所罗门` / `资料` / `个人资料 1` + top-left `◀关闭`).
+        let boxes = vec![
+            b("◀关闭", 12.0, 16.0, 78.0, 74.0),
+            b("所罗门", 1100.0, 15.0, 1255.0, 62.0),
+            b("资料", 730.0, 105.0, 820.0, 150.0),
+            b("个人资料 1", 520.0, 195.0, 660.0, 225.0),
+            b("攻击力", 95.0, 645.0, 175.0, 675.0),
+            b("生命值", 390.0, 645.0, 470.0, 675.0),
+        ];
+        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::Dialog);
+        assert_eq!(hit.reason, "ocr_dialog_servant_profile_close");
+        assert_eq!(hit.tap, Some((45, 45)));
+
+        // Even if top-left `关闭` is missed by OCR, fallback still taps (45, 45).
+        let boxes_no_close: Vec<OcrBox> = boxes.into_iter().filter(|x| !x.text.contains("关闭")).collect();
+        let hit2 = classify_ocr_boxes(&boxes_no_close, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit2.screen, Screen::Dialog);
+        assert_eq!(hit2.reason, "ocr_dialog_servant_profile_close");
+        assert_eq!(hit2.tap, Some((45, 45)));
+    }
+
+    #[test]
+    fn classifies_story_dialogue_choice_when_dimmed_skip_is_missed() {
+        // Exact regression from artifacts/regression/1796400458_unknown/ocr_boxes.json
+        // (Lostbelt No.1 19/26 choice screen where dimmed top-right `跳过` was missed by OCR).
+        let boxes = vec![
+            b("我想帮忙采伐林木。", 481.24, 189.96, 789.09, 242.76),
+            b("我想帮忙挖掘隧迫。", 481.18, 315.90, 789.04, 368.76),
+        ];
+        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit.screen, Screen::Story);
+        assert_eq!(hit.reason, "ocr_story_choice");
+        assert_eq!(hit.tap, Some((635, 216)));
+
+        // Even if top-right `跳过` IS read alongside the choice bars, still tap choice #1 directly.
+        let mut with_skip = boxes.clone();
+        with_skip.push(b("跳过", 1160.0, 20.0, 1240.0, 58.0));
+        let hit2 = classify_ocr_boxes(&with_skip, SCREEN_PRIORITY).unwrap();
+        assert_eq!(hit2.screen, Screen::Story);
+        assert_eq!(hit2.reason, "ocr_story_choice");
+        assert_eq!(hit2.tap, Some((635, 216)));
+
+        // Must never misclassify a generic two-line notice with `关闭`/`任务完成`.
+        let notice = vec![
+            b("任务完成", 540.0, 200.0, 740.0, 240.0),
+            b("获得报酬", 540.0, 320.0, 740.0, 360.0),
+        ];
+        assert_ne!(
+            classify_ocr_boxes(&notice, SCREEN_PRIORITY).map(|h| h.reason),
+            Some("ocr_story_choice")
+        );
+    }
+
+    #[test]
+    fn classifies_battle_command_from_real_lostbelt_snow_regression_pack_and_rejects_menus() {
+        let pack_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/regression/1796484661_unknown");
+        let boxes = if pack_dir.is_dir() {
+            let sample = crate::regression_pack::load_regression_pack(&pack_dir).expect("load pack");
+            sample.ocr_boxes
+        } else {
+            vec![
+                b("战斗场次", 785.0, 14.0, 850.0, 34.0),
+                b("技击", 62.0, 522.0, 204.0, 610.0),
+                b("迅击", 833.0, 528.0, 972.0, 611.0),
+                b("《返回", 1168.0, 672.0, 1232.0, 694.0),
+            ]
+        };
+
+        assert!(!has_top_left_menu_button(&boxes));
+        assert!(has_command_back_button(&boxes));
+        assert!(has_command_card_labels(&boxes));
+
+        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY).expect("must classify BattleCommand");
+        assert_eq!(hit.screen, Screen::BattleCommand);
+        assert_eq!(hit.reason, "ocr_battle_command");
+
+        // Top-left menu `返回` button must veto `BattleCommand` semantically (orthogonality).
+        let mut with_menu_back = boxes.clone();
+        with_menu_back.push(b("返回", 40.0, 22.0, 130.0, 62.0));
+        assert!(has_top_left_menu_button(&with_menu_back));
+        assert_ne!(
+            classify_ocr_boxes(&with_menu_back, SCREEN_PRIORITY).map(|h| h.screen),
+            Some(Screen::BattleCommand)
+        );
+
+        // High-priority modals (`无法使用宝具` / `通信失败`) overlaid on BattleCommand must still win.
+        let mut with_np_modal = boxes.clone();
+        with_np_modal.push(b("无法使用宝具", 520.0, 290.0, 760.0, 340.0));
+        with_np_modal.push(b("关闭", 590.0, 440.0, 690.0, 485.0));
+        let modal_hit = classify_ocr_boxes(&with_np_modal, SCREEN_PRIORITY).unwrap();
+        assert_eq!(modal_hit.screen, Screen::Dialog);
+        assert_eq!(modal_hit.reason, "ocr_dialog_np_unusable");
+
+        let mut with_net_modal = boxes;
+        with_net_modal.push(b("通信失败", 520.0, 260.0, 760.0, 310.0));
+        with_net_modal.push(b("重试", 780.0, 530.0, 880.0, 580.0));
+        let net_hit = classify_ocr_boxes(&with_net_modal, SCREEN_PRIORITY).unwrap();
+        assert_eq!(net_hit.screen, Screen::Network);
+    }
+
+    #[test]
+    fn chaldea_gate_menu_not_hijacked_by_top_trial_quest_or_daily_banner() {
+        // Real live capture layout (`screen_23_chaldea_gate_inside.png`):
+        // top event Trial Quest (`AP 0`, `推荐等级70`, `任务进行度`), `每日任务` banner,
+        // `幕间物语` banner, top-left `关闭`, bottom-left Master Mission `完成 0/12`.
+        let boxes = vec![
+            b("关闭", 40.0, 20.0, 150.0, 64.0),
+            b("迦勒底之门", 980.0, 12.0, 1265.0, 68.0),
+            b("Chaldea Gate", 1005.0, 64.0, 1250.0, 90.0),
+            b("魔术师测试关卡", 780.0, 125.0, 980.0, 155.0),
+            b("推荐等级70", 1120.0, 120.0, 1185.0, 165.0),
+            b("AP 0", 780.0, 195.0, 840.0, 225.0),
+            b("任务进行度", 920.0, 175.0, 1020.0, 195.0),
+            b("每日任务", 920.0, 355.0, 1110.0, 415.0),
+            b("幕间物语", 815.0, 520.0, 995.0, 585.0),
+            b("完成 0/12", 495.0, 595.0, 575.0, 620.0),
+        ];
+        let hit = classify_ocr_boxes_for_mode(&boxes, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .expect("must classify ChaldeaGate");
+        assert_eq!(hit.screen, Screen::ChaldeaGate);
+        assert_eq!(hit.reason, "ocr_chaldea_gate_menu");
+    }
+
+    #[test]
+    fn interlude_list_picks_quick_link_and_skips_top_clipped_or_locked_cards() {
+        // Real live layout after returning via `◀ 前往幕间物语` (`screen_31`):
+        // card 1 (`圣剑觉醒`) is scrolled halfway off-screen at y<120; card 2 (`Alter的系谱`)
+        // is a clean Quick Link card in the middle safe band.
+        let boxes = vec![
+            b("关闭", 40.0, 20.0, 150.0, 64.0),
+            b("幕间物语", 1045.0, 12.0, 1265.0, 68.0),
+            b("Interlude", 1070.0, 65.0, 1250.0, 90.0),
+            b("AP 0", 780.0, 82.0, 840.0, 108.0), // clipped top sliver
+            b("Alter的系谱", 780.0, 195.0, 920.0, 225.0),
+            b("前往故事的舞台", 795.0, 255.0, 1040.0, 295.0),
+            b("消耗AP0! 举办期间 12日", 940.0, 305.0, 1210.0, 330.0),
+        ];
+        let hit = classify_ocr_boxes_for_mode(&boxes, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .expect("must pick Quick Link card");
+        assert_eq!(hit.screen, Screen::QuestDetail);
+        assert_eq!(hit.reason, "ocr_interlude_list");
+        let (tx, ty) = hit.tap.expect("tap coords");
+        assert!((700..=1060).contains(&tx));
+        assert!((240..=300).contains(&ty), "should tap Alter Quick Link, not clipped card 1: {ty}");
+
+        // Locked-only Interlude list (`后开放` / `灵基再临` / `牵绊`) -> `EmptySpot` done.
+        let locked_only = vec![
+            b("关闭", 40.0, 20.0, 150.0, 64.0),
+            b("幕间物语", 1045.0, 12.0, 1265.0, 68.0),
+            b("第六特异点通关&灵基再临第3阶段&牵绊Lv.10后开放", 760.0, 145.0, 1140.0, 175.0),
+            b("Interlude", 775.0, 180.0, 890.0, 200.0),
+            b("AP 23", 780.0, 215.0, 845.0, 240.0),
+        ];
+        let done_hit =
+            classify_ocr_boxes_for_mode(&locked_only, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+                .expect("locked-only interlude list should close");
+        assert_eq!(done_hit.screen, Screen::EmptySpot);
+        assert_eq!(done_hit.reason, "ocr_interlude_list_done");
+    }
+
+    #[test]
+    fn rankup_list_picks_playable_and_marks_done_when_empty_or_locked() {
+        let playable = vec![
+            b("关闭", 40.0, 20.0, 150.0, 64.0),
+            b("强化任务", 1045.0, 12.0, 1265.0, 68.0),
+            b("Rank up Quest", 980.0, 65.0, 1250.0, 90.0),
+            b("强化关卡 诸葛孔明", 770.0, 130.0, 1020.0, 160.0),
+            b("Strengthen Quest", 775.0, 162.0, 980.0, 182.0),
+            b("AP 0", 780.0, 195.0, 840.0, 225.0),
+        ];
+        let hit = classify_ocr_boxes_for_mode(&playable, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .expect("must pick playable rank-up");
+        assert_eq!(hit.screen, Screen::QuestDetail);
+        assert_eq!(hit.reason, "ocr_rankup_list");
+
+        let empty = vec![
+            b("关闭", 40.0, 20.0, 150.0, 64.0),
+            b("强化任务", 1045.0, 12.0, 1265.0, 68.0),
+            b("没有相关任务。", 740.0, 260.0, 960.0, 300.0),
+        ];
+        let done_hit =
+            classify_ocr_boxes_for_mode(&empty, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+                .expect("empty rank-up list should mark done");
+        assert_eq!(done_hit.screen, Screen::EmptySpot);
+        assert_eq!(done_hit.reason, "ocr_rankup_list_done");
+    }
+
+    #[test]
+    fn chaldea_spot_drawer_allows_relaxed_interlude_and_returns_via_goto_interlude_when_only_free_left()
+    {
+        // Real Quick-Linked Fuyuki drawer (`screen_30_quicklink.png`) with `开放条件缓和中! 剩余 12日`
+        // campaign banner on a playable Interlude above a completed Free Quest.
+        let playable_spot = vec![
+            b("关闭", 40.0, 20.0, 150.0, 64.0),
+            b("前往幕间物语", 45.0, 112.0, 175.0, 154.0),
+            b("燃烧污染都市 冬木", 910.0, 12.0, 1265.0, 56.0),
+            b("Alter的系谱", 780.0, 130.0, 920.0, 160.0),
+            b("Interlude", 780.0, 162.0, 910.0, 180.0),
+            b("AP 0", 780.0, 195.0, 845.0, 225.0),
+            b("开放条件缓和中! 剩余 12日", 930.0, 232.0, 1215.0, 258.0),
+            b("自由关卡", 660.0, 480.0, 760.0, 565.0),
+            b("-完成-", 660.0, 575.0, 760.0, 600.0),
+            b("已获取", 1110.0, 535.0, 1185.0, 570.0),
+        ];
+        let hit = classify_ocr_boxes_for_mode(
+            &playable_spot,
+            SCREEN_PRIORITY,
+            QuestNavMode::ChaldeaGate,
+        )
+        .expect("relaxed Interlude must be playable in ChaldeaGate mode");
+        assert_eq!(hit.screen, Screen::QuestDetail);
+        assert_eq!(hit.reason, "ocr_chaldea_spot_interlude");
+
+        // MainStory mode MUST still reject this exact same spot as `EmptySpot`!
+        let main_hit = classify_ocr_boxes(&playable_spot, SCREEN_PRIORITY)
+            .expect("MainStory mode must still reject Interlude-only spot");
+        assert_eq!(main_hit.screen, Screen::EmptySpot);
+        assert_eq!(main_hit.reason, "ocr_empty_spot_only_free_quest");
+
+        // Once Interludes are cleared and only completed Free Quest remains, tap `前往幕间物语`.
+        let free_only_spot = vec![
+            b("关闭", 40.0, 20.0, 150.0, 64.0),
+            b("前往幕间物语", 45.0, 112.0, 175.0, 154.0),
+            b("燃烧污染都市 冬木", 910.0, 12.0, 1265.0, 56.0),
+            b("自由关卡", 660.0, 135.0, 760.0, 220.0),
+            b("大空洞", 780.0, 135.0, 870.0, 165.0),
+            b("AP 7", 780.0, 195.0, 845.0, 225.0),
+            b("-完成-", 660.0, 235.0, 760.0, 260.0),
+            b("已获取", 1110.0, 195.0, 1185.0, 230.0),
+        ];
+        let ret_hit = classify_ocr_boxes_for_mode(
+            &free_only_spot,
+            SCREEN_PRIORITY,
+            QuestNavMode::ChaldeaGate,
+        )
+        .expect("cleared spot should jump back to Interlude list");
+        assert_eq!(ret_hit.screen, Screen::EmptySpot);
+        assert_eq!(ret_hit.reason, "ocr_chaldea_spot_goto_interlude");
+        assert_eq!(ret_hit.tap, Some((110, 133)));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn real_chaldea_gate_screenshots_classify_and_route_accurately() {
+        use crate::loop_runner::{
+            chaldea_gate_scroll_prefers_up, find_chaldea_category_banner,
+            find_chaldea_gate_in_home_ocr, home_scroll_prefers_up_for_chaldea_gate,
+        };
+        use crate::vision_ocr::ocr_image_logical;
+
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/chaldea_gate");
+        if !dir.is_dir() {
+            return;
+        }
+        let ocr_file = |name: &str| {
+            let img = image::open(dir.join(name))
+                .unwrap_or_else(|e| panic!("open {name}: {e}"))
+                .to_rgb8();
+            ocr_image_logical(&img)
+        };
+
+        // 01: Home scrolled to bottom (`主线记录 1`) -> prefers scrolling UP for `迦勒底之门`.
+        let b01 = ocr_file("01_home_bottom.png");
+        assert_eq!(
+            home_scroll_prefers_up_for_chaldea_gate(&b01),
+            Some(true),
+            "01 boxes={}",
+            summarize_ocr_boxes(&b01, 20)
+        );
+
+        // 02: Home with `迦勒底之门` banner visible -> locates tap inside right column.
+        let b02 = ocr_file("02_home_gate_visible.png");
+        let gate_tap = find_chaldea_gate_in_home_ocr(&b02);
+        assert!(
+            gate_tap.is_some(),
+            "02 must find 迦勒底之门, boxes={}",
+            summarize_ocr_boxes(&b02, 20)
+        );
+
+        // 03: `迦勒底之门` top (with event Trial Quest + `每日任务` + `幕间物语`) -> Screen::ChaldeaGate!
+        let b03 = ocr_file("03_gate_top_with_trial.png");
+        let h03 = classify_ocr_boxes_for_mode(&b03, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("03 unclassified: {}", summarize_ocr_boxes(&b03, 25)));
+        assert_eq!(h03.screen, Screen::ChaldeaGate, "03 hit={h03:?}");
+        assert_eq!(h03.reason, "ocr_chaldea_gate_menu");
+        assert_eq!(chaldea_gate_scroll_prefers_up(&b03, true), Some(false));
+
+        // 04: `迦勒底之门` scrolled to `强化任务` -> Screen::ChaldeaGate + finds `强化任务` banner!
+        let b04 = ocr_file("04_gate_rankup_visible.png");
+        let h04 = classify_ocr_boxes_for_mode(&b04, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("04 unclassified: {}", summarize_ocr_boxes(&b04, 25)));
+        assert_eq!(h04.screen, Screen::ChaldeaGate, "04 hit={h04:?}");
+        assert!(
+            find_chaldea_category_banner(&b04, true).is_some(),
+            "04 must locate 强化任务 banner, boxes={}",
+            summarize_ocr_boxes(&b04, 25)
+        );
+
+        // 05: `幕间物语` top (direct `圣剑觉醒` + `Alter的系谱` Quick Link) -> QuestDetail (`ocr_interlude_list`).
+        let b05 = ocr_file("05_interlude_top.png");
+        let h05 = classify_ocr_boxes_for_mode(&b05, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("05 unclassified: {}", summarize_ocr_boxes(&b05, 25)));
+        assert_eq!(h05.screen, Screen::QuestDetail, "05 hit={h05:?}");
+        assert_eq!(h05.reason, "ocr_interlude_list");
+
+        // 06: `幕间物语` after returning via `◀ 前往幕间物语` (top card clipped) -> picks clean 2nd card (`y>=170`)!
+        let b06 = ocr_file("06_interlude_after_return_clipped.png");
+        let h06 = classify_ocr_boxes_for_mode(&b06, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("06 unclassified: {}", summarize_ocr_boxes(&b06, 25)));
+        assert_eq!(h06.screen, Screen::QuestDetail, "06 hit={h06:?}");
+        assert_eq!(h06.reason, "ocr_interlude_list");
+        let (_, ty06) = h06.tap.expect("06 tap");
+        assert!(
+            ty06 >= 170,
+            "06 must skip clipped top card, got tap={:?}, boxes={:?}",
+            h06.tap,
+            b06.iter()
+                .filter(|b| b.x0 >= 500.0 && b.cy() <= 350.0)
+                .map(|b| format!("{}@({:.0},{:.0})", b.text, 0.5 * (b.x0 + b.x1), b.cy()))
+                .collect::<Vec<_>>()
+        );
+
+        // 07: `强化任务` list -> QuestDetail (`ocr_rankup_list`).
+        let b07 = ocr_file("07_rankup_list.png");
+        let h07 = classify_ocr_boxes_for_mode(&b07, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("07 unclassified: {}", summarize_ocr_boxes(&b07, 25)));
+        assert_eq!(h07.screen, Screen::QuestDetail, "07 hit={h07:?}");
+        assert_eq!(h07.reason, "ocr_rankup_list");
+
+        // 08: Quick-Linked Fuyuki spot drawer (`开放条件缓和中! 剩余 12日` + `Alter的系谱` + `前往幕间物语`):
+        //     ChaldeaGate -> QuestDetail (`ocr_chaldea_spot_interlude`); MainStory -> EmptySpot!
+        let b08 = ocr_file("08_quicklink_spot_playable.png");
+        let h08 = classify_ocr_boxes_for_mode(&b08, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("08 unclassified: {}", summarize_ocr_boxes(&b08, 25)));
+        assert_eq!(h08.screen, Screen::QuestDetail, "08 hit={h08:?}");
+        assert_eq!(h08.reason, "ocr_chaldea_spot_interlude");
+        assert!(find_goto_interlude_button(&b08).is_some(), "08 must find 前往幕间物语");
+        let h08_main = classify_ocr_boxes(&b08, SCREEN_PRIORITY)
+            .unwrap_or_else(|| panic!("08 main unclassified"));
+        assert_eq!(h08_main.screen, Screen::EmptySpot, "MainStory must still reject 08");
+
+        // 09: Spot drawer with only completed Free Quest (`自由关卡 -完成- 大空洞`) -> EmptySpot!
+        let b09 = ocr_file("09_spot_completed_free_only.png");
+        let h09 = classify_ocr_boxes_for_mode(&b09, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("09 unclassified: {}", summarize_ocr_boxes(&b09, 25)));
+        assert_eq!(h09.screen, Screen::EmptySpot, "09 hit={h09:?}");
+
+        // 10: `主线记录 1` sub-menu -> EmptySpot (`ocr_main_record_close`) to return to Home.
+        let b10 = ocr_file("10_main_record_submenu.png");
+        let h10 = classify_ocr_boxes_for_mode(&b10, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("10 unclassified: {}", summarize_ocr_boxes(&b10, 25)));
+        assert_eq!(h10.screen, Screen::EmptySpot, "10 hit={h10:?}");
+        assert_eq!(h10.reason, "ocr_main_record_close");
+
+        // 11: Fuyuki `StoryMap` with top-left `返回` -> StoryMap (`ocr_chaldea_map_exit`).
+        let b11 = ocr_file("11_fuyuki_map_return_btn.png");
+        let h11 = classify_ocr_boxes_for_mode(&b11, SCREEN_PRIORITY, QuestNavMode::ChaldeaGate)
+            .unwrap_or_else(|| panic!("11 unclassified: {}", summarize_ocr_boxes(&b11, 25)));
+        assert_eq!(h11.screen, Screen::StoryMap, "11 hit={h11:?}");
+        assert_eq!(h11.reason, "ocr_chaldea_map_exit");
+    }
+
+    #[test]
+    fn servant_detail_four_tab_screen_classifies_as_dialog_and_rejects_dialogue_prose() {
+        // Synthetic 4-tab Servant Detail with top-left `关闭` missed by Vision OCR.
+        let detail_no_close = vec![
+            b("能力", 550.0, 122.0, 622.0, 152.0),
+            b("资料", 746.0, 120.0, 820.0, 152.0),
+            b("战斗形象", 930.0, 122.0, 1038.0, 154.0),
+            b("语音", 1148.0, 122.0, 1220.0, 150.0),
+            b("生可值", 386.0, 642.0, 486.0, 671.0),
+            b("充能时间", 535.0, 687.0, 602.0, 707.0),
+        ];
+        assert!(!is_loading_or_battle_transition(&detail_no_close));
+        for nav_mode in [QuestNavMode::MainStory, QuestNavMode::ChaldeaGate] {
+            for allowed in [
+                SCREEN_PRIORITY,
+                crate::fsm::FlowState::PostBattle.allowed_screens(),
+                crate::fsm::FlowState::Navigating.allowed_screens(),
+                crate::fsm::FlowState::SelectingSupport.allowed_screens(),
+                crate::fsm::FlowState::FormingParty.allowed_screens(),
+            ] {
+                let hit = classify_ocr_boxes_for_mode(&detail_no_close, allowed, nav_mode)
+                    .expect("Servant Detail must classify directly at Tier 3");
+                assert_eq!(hit.screen, Screen::Dialog);
+                assert_eq!(hit.reason, "ocr_dialog_servant_profile_close");
+                assert_eq!(hit.tap, Some((42, 42)));
+            }
+        }
+
+        // Explicit top-left `关闭` box -> returns exact box center.
+        let mut detail_with_close = detail_no_close.clone();
+        detail_with_close.push(b("关闭", 20.0, 26.0, 68.0, 58.0));
+        assert_eq!(find_servant_detail_close_tap(&detail_with_close), Some((44, 42)));
+
+        // OCR confusion on rightmost tab (`语音` -> `语言`) + 1 missing tab still hits 3/4.
+        let detail_garbled = vec![
+            b("能力", 550.0, 122.0, 622.0, 152.0),
+            b("资料", 746.0, 120.0, 820.0, 152.0),
+            b("语言", 1148.0, 122.0, 1220.0, 150.0),
+        ];
+        assert_eq!(find_servant_detail_close_tap(&detail_garbled), Some((42, 42)));
+
+        // Story dialogue prose mentioning the same words outside the top tab band must NOT match.
+        let story_prose = vec![
+            b("能力与资料显示战斗形象的语音记录已更新。", 180.0, 560.0, 1080.0, 610.0),
+            b("能力", 220.0, 620.0, 280.0, 650.0),
+            b("资料", 320.0, 620.0, 380.0, 650.0),
+            b("战斗形象", 420.0, 620.0, 520.0, 650.0),
+            b("语音", 560.0, 620.0, 620.0, 650.0),
+        ];
+        assert_eq!(find_servant_detail_close_tap(&story_prose), None);
+
+        // BattleCommand screen (bottom-right `返回`) must never match Servant Detail.
+        let mut battle_cmd = detail_no_close.clone();
+        battle_cmd.push(b("返回", 1140.0, 640.0, 1240.0, 690.0));
+        assert_eq!(find_servant_detail_close_tap(&battle_cmd), None);
+
+        // Real regression pack `artifacts/regression/1796697886_unknown` (Tamamo Servant Detail).
+        let pack_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/regression/1796697886_unknown");
+        if pack_dir.is_dir() {
+            let sample = crate::regression_pack::load_regression_pack(&pack_dir)
+                .expect("load 1796697886_unknown pack");
+            assert!(!is_loading_or_battle_transition(&sample.ocr_boxes));
+            let hit = classify_ocr_boxes_for_mode(
+                &sample.ocr_boxes,
+                SCREEN_PRIORITY,
+                QuestNavMode::ChaldeaGate,
+            )
+            .expect("saved ocr_boxes.json must classify directly as Dialog");
+            assert_eq!(hit.screen, Screen::Dialog);
+            assert_eq!(hit.reason, "ocr_dialog_servant_profile_close");
+            assert_eq!(hit.tap, Some((42, 42)));
+
+            let img = image::open(sample.frame_path()).expect("open frame.png").to_rgb8();
+            let live_boxes = crate::vision_ocr::ocr_image_logical(&img);
+            if !live_boxes.is_empty() {
+                assert!(!is_loading_or_battle_transition(&live_boxes));
+                let live_hit = classify_ocr_boxes_for_mode(
+                    &live_boxes,
+                    SCREEN_PRIORITY,
+                    QuestNavMode::ChaldeaGate,
+                )
+                .expect("live Vision OCR on 1796697886_unknown/frame.png must classify as Dialog");
+                assert_eq!(live_hit.screen, Screen::Dialog);
+                assert_eq!(live_hit.reason, "ocr_dialog_servant_profile_close");
+                let tap = live_hit.tap.expect("close tap");
+                assert!(tap.0 <= 140 && tap.1 <= 95, "unexpected tap={tap:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn friend_limit_translucent_overlay_yields_to_dialog_close_instead_of_friend_request() {
+        // Reproduces SAK-32 real screenshot: translucent "呆毛王的呆毛的好友数已达上限。" modal
+        // stacked over the dimmed "是否向提供支援的玩家发送好友申请？" prompt.
+        let translucent_full = vec![
+            b("是否向提供支援的玩家", 460.0, 210.0, 820.0, 245.0),
+            b("发送好友申请？", 515.0, 248.0, 765.0, 282.0),
+            b("呆毛王的呆毛的好友数", 440.0, 315.0, 840.0, 355.0),
+            b("已达上限。", 550.0, 355.0, 730.0, 392.0),
+            b("关闭", 575.0, 535.0, 705.0, 585.0),
+            b("结束", 295.0, 598.0, 363.0, 634.0),
+            b("申请好友", 880.0, 598.0, 1020.0, 634.0),
+        ];
+        for nav_mode in [QuestNavMode::MainStory, QuestNavMode::ChaldeaGate] {
+            let hit = classify_ocr_boxes_for_mode(&translucent_full, SCREEN_PRIORITY, nav_mode)
+                .expect("must classify translucent friend-limit modal");
+            assert_eq!(hit.screen, Screen::Dialog, "mode={nav_mode:?} hit={hit:?}");
+            assert_eq!(hit.reason, "ocr_dialog_close_btn");
+            assert_eq!(hit.tap, Some((640, 560)));
+        }
+
+        // Degraded OCR where centered `关闭` text is missed: semantic fallback still wins over FriendRequest!
+        let degraded_no_close_text = vec![
+            b("是否向提供支援的玩家发送好友申请？", 440.0, 215.0, 840.0, 275.0),
+            b("呆毛王的呆毛的好友数", 440.0, 315.0, 840.0, 355.0),
+            b("已达上限。", 550.0, 355.0, 730.0, 392.0),
+            b("结束", 295.0, 598.0, 363.0, 634.0),
+        ];
+        let hit2 = classify_ocr_boxes_for_mode(
+            &degraded_no_close_text,
+            SCREEN_PRIORITY,
+            QuestNavMode::ChaldeaGate,
+        )
+        .expect("must classify degraded friend-limit modal");
+        assert_eq!(hit2.screen, Screen::Dialog);
+        assert_eq!(hit2.reason, "ocr_dialog_friend_limit");
+        assert_eq!(hit2.tap, Some((640, 560)));
+
+        // Plain FriendRequest (once foreground `关闭` modal is dismissed) still declines cleanly!
+        let plain_friend_req = vec![
+            b("是否向提供支援的玩家发送好友申请？", 440.0, 215.0, 840.0, 275.0),
+            b("结束", 295.0, 598.0, 363.0, 634.0),
+            b("申请好友", 880.0, 598.0, 1020.0, 634.0),
+        ];
+        let hit3 = classify_ocr_boxes_for_mode(
+            &plain_friend_req,
+            SCREEN_PRIORITY,
+            QuestNavMode::ChaldeaGate,
+        )
+        .expect("plain FriendRequest must still classify cleanly");
+        assert_eq!(hit3.screen, Screen::FriendRequest);
+        assert_eq!(hit3.reason, "ocr_friend_request");
+        assert_eq!(hit3.tap, Some((329, 616)));
+    }
+
+    #[test]
+    fn free_farm_mode_classifies_event_quest_list_and_matches_90pp_card_by_keyword() {
+        let boxes = vec![
+            b("关闭", 40.0, 20.0, 160.0, 68.0),
+            b("最终物资补给作战 III", 670.0, 125.0, 880.0, 152.0),
+            b("Event Quest", 670.0, 154.0, 820.0, 174.0),
+            b("AP 40", 670.0, 205.0, 745.0, 232.0),
+            b("任务进行度", 780.0, 185.0, 880.0, 205.0),
+            b("等级90", 1040.0, 130.0, 1110.0, 156.0),
+            b("最终物资补给作战 IV", 670.0, 315.0, 880.0, 342.0),
+            b("AP 40", 670.0, 395.0, 745.0, 422.0),
+            b("等级90+", 1040.0, 320.0, 1115.0, 346.0),
+            b("最终物资补给作战 V", 670.0, 495.0, 880.0, 522.0),
+            b("AP 40", 670.0, 565.0, 745.0, 590.0),
+            b("等级90++", 1040.0, 500.0, 1125.0, 526.0),
+        ];
+        let hit = classify_ocr_boxes_for_mode(&boxes, SCREEN_PRIORITY, QuestNavMode::FreeFarm)
+            .expect("FreeFarm must recognize event quest list");
+        assert_eq!(hit.screen, Screen::QuestDetail);
+        assert_eq!(hit.reason, "ocr_free_farm_quest");
+
+        let tap_90pp = find_farm_quest_card_in_ocr(&boxes, "90++").expect("match 90++");
+        assert!((470..=550).contains(&tap_90pp.1), "expected V (90++) card, got {tap_90pp:?}");
+
+        let tap_iv = find_farm_quest_card_in_ocr(&boxes, "补给作战 IV").expect("match IV");
+        assert!((300..=420).contains(&tap_iv.1), "expected IV card, got {tap_iv:?}");
+
+        assert!(find_farm_quest_card_in_ocr(&boxes, "不存在的关卡").is_none());
     }
 }

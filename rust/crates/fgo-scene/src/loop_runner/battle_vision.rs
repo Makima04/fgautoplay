@@ -3,13 +3,14 @@
 use std::cell::Cell;
 
 use fgo_battle::{BattleCalibration, BattleVision, ServantRuntimeStats, UNKNOWN};
-use fgo_detect::Detect;
+use fgo_detect::{BuffIconFlags, Detect};
 use image::RgbImage;
 
 use crate::ocr_rois::OcrRoiConfig;
+use crate::quest_intel::{EnemyIntel, QuestIntelBank};
 use crate::vision_ocr::{
-    NumericOcrMode, OcrBox, ocr_roi, read_int_roi_with_mode, read_np_roi_with_mode,
-    read_stage_pair_with_mode,
+    BattleNumericHudOcr, NumericOcrMode, OcrBox, ocr_roi, read_int_roi_with_mode,
+    read_np_roi_with_mode, read_stage_pair_with_mode,
 };
 
 pub(super) struct FrameBattleVision<'a> {
@@ -24,8 +25,11 @@ pub(super) struct FrameBattleVision<'a> {
     cached_hougu_ready: Option<[bool; 3]>,
     on_command_screen: bool,
     turn_sealed_np: [bool; 3],
+    enemy_np_resist: (u8, u8),
+    enemy_pierce_nuke: bool,
     peeked_hand: Option<([i32; 5], [usize; 5], [i32; 5])>,
     field_portraits: [Option<[f64; fgo_detect::CARD_PORTRAIT_DIM]>; 3],
+    support_slot: Option<usize>,
     card_lock_slot: Option<usize>,
     enemy_class: Option<u8>,
     fallback_np: [i32; 3],
@@ -33,12 +37,16 @@ pub(super) struct FrameBattleVision<'a> {
     mystic_code: Option<(u32, u8)>,
     master_skill_cd: [u8; 3],
     calibration: Option<&'a BattleCalibration>,
+    quest_intel: Option<(&'a QuestIntelBank, String)>,
     stage_cache: Cell<Option<(i32, i32)>>,
     np_cache: [Cell<Option<i32>>; 3],
     enemy_hp_cache: [Cell<Option<i32>>; 3],
     servant_hp_cache: [Cell<Option<i32>>; 3],
     stars_cache: Cell<Option<i32>>,
     wave_rem_cache: Cell<Option<i32>>,
+    enemy_class_cache: [Cell<Option<Option<u8>>>; 3],
+    enemy_buffs_cache: [Cell<Option<BuffIconFlags>>; 3],
+    ally_buffs_cache: [Cell<Option<BuffIconFlags>>; 3],
 }
 
 impl<'a> FrameBattleVision<'a> {
@@ -65,8 +73,11 @@ impl<'a> FrameBattleVision<'a> {
             cached_hougu_ready: None,
             on_command_screen: false,
             turn_sealed_np: [false; 3],
+            enemy_np_resist: (0, 0),
+            enemy_pierce_nuke: false,
             peeked_hand: None,
             field_portraits: [None, None, None],
+            support_slot: None,
             card_lock_slot: None,
             enemy_class: None,
             fallback_np: [UNKNOWN; 3],
@@ -74,13 +85,70 @@ impl<'a> FrameBattleVision<'a> {
             mystic_code: None,
             master_skill_cd: [0; 3],
             calibration: None,
+            quest_intel: None,
             stage_cache: Cell::new(None),
             np_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             enemy_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             servant_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             stars_cache: Cell::new(None),
             wave_rem_cache: Cell::new(None),
+            enemy_class_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
+            enemy_buffs_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
+            ally_buffs_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
         }
+    }
+
+    pub(super) fn with_quest_intel(
+        mut self,
+        bank: &'a QuestIntelBank,
+        quest_key: impl Into<String>,
+    ) -> Self {
+        self.quest_intel = Some((bank, quest_key.into()));
+        self
+    }
+
+    fn enemy_buffs(&self, pos: usize) -> BuffIconFlags {
+        if pos >= 3 {
+            return BuffIconFlags::default();
+        }
+        if let Some(cached) = self.enemy_buffs_cache[pos].get() {
+            return cached;
+        }
+        let flags = if self.get_enemy_hp(pos) > 0 {
+            self.detect.get_enemy_buff_icons(self.frame, pos)
+        } else {
+            BuffIconFlags::default()
+        };
+        self.enemy_buffs_cache[pos].set(Some(flags));
+        flags
+    }
+
+    fn ally_buffs(&self, pos: usize) -> BuffIconFlags {
+        if pos >= 3 || self.on_command_screen {
+            return BuffIconFlags::default();
+        }
+        if let Some(cached) = self.ally_buffs_cache[pos].get() {
+            return cached;
+        }
+        let flags = if self.field_servants[pos] > 0 {
+            self.detect.get_ally_buff_icons(self.frame, pos)
+        } else {
+            BuffIconFlags::default()
+        };
+        self.ally_buffs_cache[pos].set(Some(flags));
+        flags
+    }
+
+    fn enemy_world_intel(&self, pos: usize) -> Option<EnemyIntel> {
+        let (bank, key) = self.quest_intel.as_ref()?;
+        let hp = self.get_enemy_hp(pos);
+        if hp <= 0 {
+            return None;
+        }
+        let stage = self.get_stage();
+        let cls = self.get_enemy_class(pos);
+        let bb = self.get_enemy_break_bars(pos);
+        bank.match_enemy_world_intel(key, stage, hp, cls, bb)
     }
 
     pub(super) fn with_fallback_np(mut self, fallback_np: [i32; 3]) -> Self {
@@ -90,6 +158,23 @@ impl<'a> FrameBattleVision<'a> {
 
     pub(super) fn with_numeric_ocr_mode(mut self, mode: NumericOcrMode) -> Self {
         self.numeric_ocr_mode = mode;
+        self
+    }
+
+    pub(super) fn with_numeric_hud(self, hud: BattleNumericHudOcr) -> Self {
+        self.stage_cache.set(Some(hud.stage_pair_or_default()));
+        for i in 0..3 {
+            self.enemy_hp_cache[i].set(Some(hud.enemy_hp[i].unwrap_or(UNKNOWN)));
+        }
+        if hud.has_bottom_hud {
+            for i in 0..3 {
+                self.servant_hp_cache[i].set(Some(hud.servant_hp[i].unwrap_or(UNKNOWN)));
+                // Store raw OCR reading (`UNKNOWN` when unread); `get_field_servant_np` applies
+                // `self.fallback_np[i]` dynamically so builder order never matters.
+                self.np_cache[i].set(Some(hud.servant_np[i].unwrap_or(UNKNOWN)));
+            }
+            self.stars_cache.set(Some(hud.crit_stars.unwrap_or(0)));
+        }
         self
     }
 
@@ -124,6 +209,16 @@ impl<'a> FrameBattleVision<'a> {
         self
     }
 
+    pub(super) fn with_enemy_np_resist(mut self, enemy_np_resist: (u8, u8)) -> Self {
+        self.enemy_np_resist = enemy_np_resist;
+        self
+    }
+
+    pub(super) fn with_enemy_pierce_nuke(mut self, enemy_pierce_nuke: bool) -> Self {
+        self.enemy_pierce_nuke = enemy_pierce_nuke;
+        self
+    }
+
     pub(super) fn with_peeked_hand(
         mut self,
         peeked: Option<([i32; 5], [usize; 5], [i32; 5])>,
@@ -137,6 +232,11 @@ impl<'a> FrameBattleVision<'a> {
         portraits: [Option<[f64; fgo_detect::CARD_PORTRAIT_DIM]>; 3],
     ) -> Self {
         self.field_portraits = portraits;
+        self
+    }
+
+    pub(super) fn with_support_slot(mut self, support_slot: Option<usize>) -> Self {
+        self.support_slot = support_slot;
         self
     }
 
@@ -212,27 +312,43 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         if pos >= 3 {
             return UNKNOWN;
         }
-        if let Some(cached) = self.np_cache[pos].get() {
-            return cached;
+        if self.field_servants[pos] == 0 && self.field_servants.iter().any(|&id| id > 0) {
+            return UNKNOWN;
         }
-        let r = self.ocr_rois.servant_np[pos];
-        let v = read_np_roi_with_mode(self.frame, r, self.numeric_ocr_mode).unwrap_or_else(|| {
-            if self.fallback_np[pos] >= 0 {
-                self.fallback_np[pos]
-            } else {
-                UNKNOWN
-            }
-        });
-        self.np_cache[pos].set(Some(v));
-        v
+        let raw = if let Some(cached) = self.np_cache[pos].get() {
+            cached
+        } else if self.on_command_screen {
+            // Command cards cover the bottom NP HUD on `BattleCommand`; avoid wasted OCR.
+            UNKNOWN
+        } else {
+            let r = self.ocr_rois.servant_np[pos];
+            let v =
+                read_np_roi_with_mode(self.frame, r, self.numeric_ocr_mode).unwrap_or(UNKNOWN);
+            self.np_cache[pos].set(Some(v));
+            v
+        };
+        if raw >= 0 {
+            raw
+        } else if self.fallback_np[pos] >= 0 {
+            self.fallback_np[pos]
+        } else {
+            UNKNOWN
+        }
     }
 
     fn get_field_servant_hp(&self, pos: usize) -> i32 {
         if pos >= 3 {
             return UNKNOWN;
         }
+        if self.field_servants[pos] == 0 && self.field_servants.iter().any(|&id| id > 0) {
+            return 0;
+        }
         if let Some(cached) = self.servant_hp_cache[pos].get() {
             return cached;
+        }
+        if self.on_command_screen {
+            // Command cards cover the bottom servant HP HUD on `BattleCommand`; avoid wasted OCR.
+            return UNKNOWN;
         }
         let r = self.ocr_rois.servant_hp[pos];
         let v = read_int_roi_with_mode(self.frame, r, 0, 9_999_999, self.numeric_ocr_mode)
@@ -243,6 +359,9 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
 
     fn is_skill_ready(&self, servant: usize, skill: usize) -> bool {
         if servant >= 3 || skill >= 3 || self.skill_cd[servant][skill] > 0 {
+            return false;
+        }
+        if self.field_servants[servant] == 0 && self.field_servants.iter().any(|&id| id > 0) {
             return false;
         }
         self.detect.is_skill_ready(self.frame, servant, skill)
@@ -290,6 +409,14 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         }
     }
 
+    fn get_enemy_np_resist(&self) -> (u8, u8) {
+        self.enemy_np_resist
+    }
+
+    fn has_enemy_pierce_nuke_this_turn(&self) -> bool {
+        self.enemy_pierce_nuke
+    }
+
     fn get_card_color(&self) -> [i32; 5] {
         if !self.on_command_screen {
             if let Some((cols, _, _)) = self.peeked_hand {
@@ -308,7 +435,27 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         if let Some(slot) = self.card_lock_slot {
             return [slot.min(2); 5];
         }
-        fgo_detect::match_card_groups_to_slots(self.frame, &self.field_portraits)
+        let card_is_support = self.support_slot.and_then(|sup| {
+            let duplicate_id = sup < 3
+                && self.field_servants[sup] > 0
+                && self
+                    .field_servants
+                    .iter()
+                    .enumerate()
+                    .any(|(i, &sid)| i != sup && sid == self.field_servants[sup]);
+            let similar_art = fgo_detect::has_similar_field_portraits(&self.field_portraits, sup);
+            if duplicate_id || similar_art {
+                Some(detect_support_command_cards_hybrid(self.detect, self.frame))
+            } else {
+                None
+            }
+        });
+        fgo_detect::match_card_groups_to_slots_with_support(
+            self.frame,
+            &self.field_portraits,
+            self.support_slot,
+            card_is_support,
+        )
     }
 
     fn is_card_sealed(&self) -> [bool; 5] {
@@ -388,8 +535,70 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         self.upcoming_waves.clone()
     }
 
-    fn get_enemy_class(&self, _pos: usize) -> Option<u8> {
-        self.enemy_class
+    fn get_enemy_class(&self, pos: usize) -> Option<u8> {
+        if let Some(c) = self.enemy_class {
+            return Some(c);
+        }
+        if pos >= 3 {
+            return None;
+        }
+        if let Some(cached) = self.enemy_class_cache[pos].get() {
+            return cached;
+        }
+        let detected = if self.get_enemy_hp(pos) > 0 {
+            ocr_enemy_class_slot(self.frame, pos)
+        } else {
+            None
+        };
+        self.enemy_class_cache[pos].set(Some(detected));
+        detected
+    }
+
+    fn get_enemy_bar_hps(&self, pos: usize) -> Vec<i32> {
+        let bb = self.get_enemy_break_bars(pos);
+        if bb == 0 {
+            return Vec::new();
+        }
+        self.enemy_world_intel(pos)
+            .map(|en| en.remaining_bar_hps(bb))
+            .unwrap_or_default()
+    }
+
+    fn get_enemy_attribute(&self, pos: usize) -> u8 {
+        self.enemy_world_intel(pos).map_or(0, |en| en.attribute)
+    }
+
+    fn get_enemy_traits(&self, pos: usize) -> u64 {
+        self.enemy_world_intel(pos).map_or(0, |en| en.traits)
+    }
+
+    fn get_enemy_invul_turns(&self, pos: usize) -> u8 {
+        if self.enemy_buffs(pos).invincible { 1 } else { 0 }
+    }
+
+    fn get_enemy_evade_turns(&self, pos: usize) -> u8 {
+        if self.enemy_buffs(pos).evade { 1 } else { 0 }
+    }
+
+    fn get_enemy_def_up_pct(&self, pos: usize) -> i32 {
+        if self.enemy_buffs(pos).def_up { 30 } else { 0 }
+    }
+
+    fn get_enemy_guts(&self, pos: usize) -> i32 {
+        if self.enemy_buffs(pos).guts { 10_000 } else { 0 }
+    }
+
+    fn get_ally_observed_defense(&self, pos: usize) -> (bool, bool, bool) {
+        let b = self.ally_buffs(pos);
+        (b.solemn_def, b.invincible, b.evade)
+    }
+
+    fn get_ally_pierce_invul(&self, pos: usize) -> bool {
+        self.ally_buffs(pos).pierce_invul
+    }
+
+    fn get_ally_sure_hit(&self, pos: usize) -> bool {
+        self.ally_buffs(pos).sure_hit
     }
 
     fn get_mystic_code(&self) -> Option<(u32, u8)> {
@@ -416,6 +625,39 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     fn get_np_refund_scale(&self, servant_id: i32) -> f64 {
         self.calibration.map_or(1.0, |c| c.np_refund_scale(servant_id))
     }
+}
+
+/// Upscaled OCR check for live enemy class text printed beneath enemy `pos` (`0..=2`)'s
+/// class diamond (e.g. `骑兵` / `剑兵` / `暗匿者`).
+///
+/// Handles both standard 3-enemy slots (`x ≈ 10 + 250*pos .. +95, y = 62..100`) and
+/// giant Boss panels where the large class badge shifts slightly right (`x ≈ 240..365, y = 60..98`).
+pub(crate) fn ocr_enemy_class_slot(frame: &RgbImage, pos: usize) -> Option<u8> {
+    if pos >= 3 {
+        return None;
+    }
+    let x0 = (250 * pos) as u32;
+    let x1 = (x0 + 115).min(frame.width());
+    for (y0, y1, scale) in [(62u32, 98u32, 3u32), (56u32, 108u32, 2u32)] {
+        let boxes = ocr_roi(frame, x0, y0, x1, y1, scale);
+        let combined: String = boxes.iter().map(|b| b.text.trim()).collect();
+        if let Some(cid) = fgo_battle::parse_class_id(&combined) {
+            return Some(cid);
+        }
+        if let Some(cid) = boxes
+            .iter()
+            .find_map(|b| fgo_battle::parse_class_id(b.text.trim()))
+        {
+            return Some(cid);
+        }
+    }
+    // Also check slightly right-shifted giant boss label under the HP bar's left edge.
+    let gx0 = (250 * pos + 15) as u32;
+    let gx1 = (gx0 + 100).min(frame.width());
+    let boxes = ocr_roi(frame, gx0, 62, gx1, 95, 4);
+    let combined: String = boxes.iter().map(|b| b.text.trim()).collect();
+    fgo_battle::parse_class_id(&combined)
+        .or_else(|| boxes.iter().find_map(|b| fgo_battle::parse_class_id(b.text.trim())))
 }
 
 /// Upscaled OCR check for `宝具封印` / `无法行动` on NP card slot `pos` (`0..=2`) during `BattleCommand`.
@@ -504,5 +746,161 @@ pub(super) fn format_damage_check(
         format!("dmg_check(ocr={tot}/raw={pred_raw} r={ratio:.2}x cleared>={before_sum})")
     } else {
         format!("dmg_check(cleared>={before_sum}/raw={pred_raw})")
+    }
+}
+
+/// Map OCR boxes inside the 5-card upper-face strip (`y: 360..520`) carrying `助战` / `SUPPORT`
+/// directly to their command card indices (`0..=4`, 257 px card pitch).
+pub(super) fn detect_support_cards_from_ocr_boxes(boxes: &[OcrBox]) -> [bool; 5] {
+    let mut out = [false; 5];
+    for b in boxes {
+        let cy = b.cy();
+        if !(350.0..=530.0).contains(&cy) {
+            continue;
+        }
+        let t = b.text.trim();
+        let lower = t.to_ascii_lowercase();
+        let is_sup_badge =
+            t.contains("助战") || t.contains("助戰") || lower.contains("support");
+        if !is_sup_badge {
+            continue;
+        }
+        let cx = 0.5 * (b.x0 + b.x1);
+        let idx = ((cx - 10.0).max(0.0) / 257.0) as usize;
+        if idx < 5 {
+            out[idx] = true;
+        }
+    }
+    out
+}
+
+/// Hybrid OCR-first + `friend_mark.png` template detector for the 5 command cards' `+ 助战`
+/// badges. Only invoked when duplicate/visually-similar servants share the frontline.
+pub(crate) fn detect_support_command_cards_hybrid(detect: &Detect, frame: &RgbImage) -> [bool; 5] {
+    let (fw, fh) = frame.dimensions();
+    let mut out = detect.detect_support_command_cards(frame);
+    if fw >= 1260 && fh >= 520 {
+        let boxes = ocr_roi(frame, 0, 360, 1280, 520, 1);
+        let ocr_flags = detect_support_cards_from_ocr_boxes(&boxes);
+        for i in 0..5 {
+            out[i] |= ocr_flags[i];
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ob(text: &str, x0: f64, y0: f64, x1: f64, y1: f64) -> OcrBox {
+        OcrBox {
+            text: text.to_string(),
+            score: 0.99,
+            x0,
+            y0,
+            x1,
+            y1,
+        }
+    }
+
+    #[test]
+    fn detect_support_cards_from_ocr_boxes_maps_cn_and_en_badges_to_card_slots() {
+        let boxes = vec![
+            ob("克制", 80.0, 360.0, 120.0, 390.0),
+            ob("+助战", 390.0, 410.0, 465.0, 438.0), // card 1 (x ≈ 427 -> (427-10)/257 = 1)
+            ob("SUPPORT", 1140.0, 405.0, 1230.0, 435.0), // card 4 (x ≈ 1185 -> (1185-10)/257 = 4)
+            ob("助战", 500.0, 650.0, 560.0, 680.0),  // out of card-face y band -> ignored
+        ];
+        assert_eq!(
+            detect_support_cards_from_ocr_boxes(&boxes),
+            [false, true, false, false, true]
+        );
+    }
+
+    #[test]
+    fn frame_battle_vision_with_numeric_hud_respects_fallback_np_order_independently() {
+        let detect = Detect::from_bank(std::collections::HashMap::new());
+        let blank = RgbImage::new(1280, 720);
+        let rois = OcrRoiConfig::default();
+        let hud = BattleNumericHudOcr {
+            enemy_hp: [Some(12_345), Some(67_890), None],
+            servant_hp: [Some(15_000), Some(12_000), Some(11_000)],
+            servant_np: [Some(100), None, Some(50)],
+            stage_pair: Some((2, 3)),
+            crit_stars: Some(27),
+            has_bottom_hud: true,
+        };
+
+        // Builder order A: fallback_np first, then numeric_hud.
+        let v_a = FrameBattleVision::new(
+            &detect,
+            &blank,
+            &rois,
+            [312, 284, 150],
+            [ServantRuntimeStats::default(); 3],
+            [[0; 3]; 3],
+            None,
+            Vec::new(),
+        )
+        .with_fallback_np([15, 80, 30])
+        .with_numeric_hud(hud);
+
+        // Builder order B: numeric_hud first, then fallback_np.
+        let v_b = FrameBattleVision::new(
+            &detect,
+            &blank,
+            &rois,
+            [312, 284, 150],
+            [ServantRuntimeStats::default(); 3],
+            [[0; 3]; 3],
+            None,
+            Vec::new(),
+        )
+        .with_numeric_hud(hud)
+        .with_fallback_np([15, 80, 30]);
+
+        for v in [&v_a, &v_b] {
+            assert_eq!(v.get_stage(), 2);
+            assert_eq!(v.get_stage_total(), 3);
+            assert_eq!(v.get_enemy_hp(0), 12_345);
+            assert_eq!(v.get_enemy_hp(1), 67_890);
+            assert_eq!(v.get_enemy_hp(2), UNKNOWN);
+            assert_eq!(v.get_field_servant_hp(0), 15_000);
+            assert_eq!(v.get_field_servant_hp(1), 12_000);
+            assert_eq!(v.get_field_servant_hp(2), 11_000);
+            assert_eq!(v.get_field_servant_np(0), 100);
+            assert_eq!(v.get_field_servant_np(1), 80);
+            assert_eq!(v.get_field_servant_np(2), 50);
+            assert_eq!(v.get_stars(), 27);
+        }
+
+        // Top-bar only HUD on BattleCommand must never OCR covered bottom servant HP/NP.
+        let cmd_hud = BattleNumericHudOcr {
+            enemy_hp: [Some(9_399), None, None],
+            stage_pair: Some((1, 2)),
+            has_bottom_hud: false,
+            ..Default::default()
+        };
+        let v_cmd = FrameBattleVision::new(
+            &detect,
+            &blank,
+            &rois,
+            [312, 284, 150],
+            [ServantRuntimeStats::default(); 3],
+            [[0; 3]; 3],
+            None,
+            Vec::new(),
+        )
+        .with_fallback_np([100, 65, UNKNOWN])
+        .with_numeric_hud(cmd_hud)
+        .with_command_screen(Some([true, false, false]), [false; 3]);
+        assert_eq!(v_cmd.get_stage(), 1);
+        assert_eq!(v_cmd.get_stage_total(), 2);
+        assert_eq!(v_cmd.get_enemy_hp(0), 9_399);
+        assert_eq!(v_cmd.get_field_servant_hp(0), UNKNOWN);
+        assert_eq!(v_cmd.get_field_servant_np(0), 100);
+        assert_eq!(v_cmd.get_field_servant_np(1), 65);
+        assert_eq!(v_cmd.get_field_servant_np(2), UNKNOWN);
     }
 }

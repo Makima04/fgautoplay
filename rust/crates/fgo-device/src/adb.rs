@@ -31,6 +31,11 @@ pub enum DeviceError {
 
 pub trait DeviceIo: Send {
     fn screenshot(&mut self) -> Result<RgbImage, DeviceError>;
+    /// Capture both the `1280×720` logical frame and, when supported (e.g. 1080p Scrcpy),
+    /// the native high-resolution frame for sharper Vision OCR.
+    fn screenshot_pair(&mut self) -> Result<(RgbImage, Option<RgbImage>), DeviceError> {
+        Ok((self.screenshot()?, None))
+    }
     fn tap(&mut self, lx: i32, ly: i32) -> Result<(), DeviceError>;
     fn swipe(
         &mut self,

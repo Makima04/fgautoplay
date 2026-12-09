@@ -1,15 +1,20 @@
-//! Live simulator viewport, telemetry strip, and interactive OCR ROI calibration.
+//! Live simulator comic-framed viewport, Q-Saber idle speech stage, and interactive OCR ROI calibration.
 
-use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Stroke, Vec2};
+use eframe::egui::{
+    self, CornerRadius, Frame, Margin, RichText, Sense, Shape, Stroke, Vec2, pos2, vec2,
+};
 use fgo_device::{LOGIC_HEIGHT, LOGIC_WIDTH};
-use fgo_scene::{OcrRoiConfig, RoiTarget};
+use fgo_scene::{OcrRoiConfig, QuestNavMode, RoiTarget};
 
 use crate::FgoApp;
 use crate::theme::{
-    ACCENT_CYAN, ACCENT_GOLD, ACCENT_GREEN, ACCENT_PURPLE, ACCENT_RED, BG_ELEVATED, BG_SURFACE,
-    BORDER_SUBTLE, TEXT_MUTED, TEXT_PRIMARY, TEXT_SECONDARY, alpha,
+    ACCENT_AMBER, ACCENT_BLUE, ACCENT_BLUE_TEXT, ACCENT_GREEN, ACCENT_RED, AHOGE_GOLD, AMBER_BG,
+    BG_ELEVATED, BG_SURFACE, BG_VIEWPORT, BLUE_BG, BORDER_SUBTLE, INK_OUTLINE, TEXT_ON_ACCENT,
+    TEXT_PRIMARY, TEXT_SECONDARY, TEXT_WHITE, alpha, numeric_text, sans_job,
 };
-use crate::widgets::{pill_badge, telemetry_cell};
+use crate::widgets::{
+    card_frame, paint_manga_halftone, pill_badge, primary_button, secondary_button, sticker_badge,
+};
 
 impl FgoApp {
     pub(super) fn save_ocr_rois(&mut self) {
@@ -18,7 +23,7 @@ impl FgoApp {
             Ok(()) => {
                 let msg = format!("已保存 OCR 区域到 {}", path.display());
                 self.push_log(format!("[CONFIG] {msg}"));
-                self.roi_toast = Some("已保存 (重启推进生效)".into());
+                self.roi_toast = Some("已保存（重启任务生效）".into());
             }
             Err(e) => {
                 let msg = format!("保存 OCR 区域失败: {e}");
@@ -44,109 +49,64 @@ impl FgoApp {
     }
 
     pub(super) fn ui_dashboard_center(&mut self, ui: &mut egui::Ui, is_running: bool) {
-        // 1. Compact Telemetry Strip (replaces the bulky 4 KPI cards)
-        Frame::new()
-            .fill(BG_SURFACE)
-            .stroke(Stroke::new(1.0_f32, BORDER_SUBTLE))
-            .corner_radius(CornerRadius::same(8))
-            .inner_margin(Margin::symmetric(12, 8))
-            .show(ui, |ui| {
-                let state_str = self
-                    .last_tick
-                    .as_ref()
-                    .map(|t| t.state.as_str())
-                    .unwrap_or("Init");
-                let screen_str = self
-                    .last_tick
-                    .as_ref()
-                    .map(|t| t.screen.as_str())
-                    .unwrap_or("—");
-                let act_str = self
-                    .last_tick
-                    .as_ref()
-                    .map(|t| match t.tap {
-                        Some((x, y)) => format!("{} ({x},{y})", t.act),
-                        None => t.act.clone(),
-                    })
-                    .unwrap_or_else(|| "—".to_string());
-                let turn_str = self
-                    .last_tick
-                    .as_ref()
-                    .map(|t| {
-                        if self.scene_cfg.max_turns > 0 {
-                            format!("{}/{}", t.battle_turn, self.scene_cfg.max_turns)
-                        } else {
-                            format!("{}", t.battle_turn)
-                        }
-                    })
-                    .unwrap_or_else(|| format!("0/{}", self.scene_cfg.max_turns));
-                let perf_str = self
-                    .last_tick
-                    .as_ref()
-                    .map(|t| format!("{:.0}ms · #{}", t.elapsed_ms, t.n))
-                    .unwrap_or_else(|| self.ui_settings.serial.clone());
-                let streak = self.last_tick.as_ref().map(|t| t.streak).unwrap_or(0);
-                let is_unknown = self
-                    .last_tick
-                    .as_ref()
-                    .is_some_and(|t| t.screen == fgo_detect::Screen::Unknown);
-                let streak_color = if is_unknown && streak * 2 >= self.scene_cfg.unknown_limit {
-                    ACCENT_RED
-                } else if is_unknown && streak >= 5 {
-                    ACCENT_GOLD
-                } else {
-                    TEXT_SECONDARY
-                };
-                let streak_str = if is_unknown {
-                    format!("{streak}/{}", self.scene_cfg.unknown_limit)
-                } else {
-                    format!("{streak}")
-                };
-
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing.x = 14.0;
-                    telemetry_cell(ui, "FSM", state_str, ACCENT_PURPLE);
-                    telemetry_cell(ui, "界面", screen_str, ACCENT_CYAN);
-                    telemetry_cell(ui, "动作", &act_str, ACCENT_GOLD);
-                    telemetry_cell(ui, "回合", &turn_str, ACCENT_GREEN);
-                    telemetry_cell(ui, "连续帧", &streak_str, streak_color);
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        ui.label(RichText::new(perf_str).monospace().size(11.5).color(TEXT_MUTED));
-                    });
-                });
-            });
-
-        ui.add_space(10.0);
-
-        // 2. Full-height Adaptive Live Viewport Card
-        Frame::new()
-            .fill(BG_SURFACE)
-            .stroke(Stroke::new(1.0_f32, BORDER_SUBTLE))
-            .corner_radius(CornerRadius::same(8))
+        // Double-framed comic viewport panel: crisp white paper outer frame + dark 16:9 stage
+        card_frame()
             .inner_margin(Margin::same(12))
             .show(ui, |ui| {
                 ui.set_min_size(ui.available_size());
 
-                // Viewport Toolbar
+                // Slim 1-row comic viewport toolbar
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("实时模拟器画面").size(13.0).strong().color(TEXT_PRIMARY));
+                    let coord_label = match self.hover_logic_pos {
+                        Some((lx, ly)) => format!("({lx:4}, {ly:3}) · 1280×720"),
+                        None => "1280×720".to_string(),
+                    };
+                    sticker_badge(ui, &coord_label, AMBER_BG, ACCENT_AMBER);
+                    ui.add_space(6.0);
+
+                    if !self.roi_edit_mode {
+                        let pt_changed = ui
+                            .add_enabled(
+                                !is_running,
+                                egui::Checkbox::new(
+                                    &mut self.ui_settings.tap_passthrough,
+                                    "画面透传",
+                                ),
+                            )
+                            .changed();
+                        if pt_changed {
+                            self.persist_ui_settings();
+                        }
+                    }
 
                     let roi_btn = egui::Button::new(
                         RichText::new(if self.roi_edit_mode {
-                            "退出 OCR 校准"
+                            "退出校准"
                         } else {
-                            "校准 OCR 区域"
+                            "校准 OCR"
                         })
-                        .size(11.5)
+                        .size(12.0)
+                        .strong()
                         .color(if self.roi_edit_mode {
-                            Color32::from_rgb(10, 14, 20)
+                            TEXT_ON_ACCENT
                         } else {
-                            ACCENT_CYAN
+                            TEXT_PRIMARY
                         }),
                     )
-                    .fill(if self.roi_edit_mode { ACCENT_CYAN } else { BG_ELEVATED })
-                    .stroke(Stroke::new(1.0_f32, ACCENT_CYAN))
-                    .corner_radius(CornerRadius::same(5));
+                    .fill(if self.roi_edit_mode {
+                        ACCENT_BLUE
+                    } else {
+                        BG_ELEVATED
+                    })
+                    .stroke(Stroke::new(
+                        1.2_f32,
+                        if self.roi_edit_mode {
+                            INK_OUTLINE
+                        } else {
+                            BORDER_SUBTLE
+                        },
+                    ))
+                    .corner_radius(CornerRadius::same(6));
                     if ui.add(roi_btn).clicked() {
                         self.roi_edit_mode = !self.roi_edit_mode;
                         self.roi_drag_start = None;
@@ -156,27 +116,15 @@ impl FgoApp {
                         }
                     }
 
-                    if !self.roi_edit_mode {
-                        let pt_changed = ui
-                            .add_enabled(
-                                !is_running,
-                                egui::Checkbox::new(
-                                    &mut self.ui_settings.tap_passthrough,
-                                    "点击画面透传",
-                                ),
-                            )
-                            .changed();
-                        if pt_changed {
-                            self.persist_ui_settings();
-                        }
-                    }
-
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        let coord_label = match self.hover_logic_pos {
-                            Some((lx, ly)) => format!("({lx:4}, {ly:3}) · 1280x720"),
-                            None => "1280 x 720 逻辑坐标系".to_string(),
-                        };
-                        ui.label(RichText::new(coord_label).monospace().size(11.0).color(TEXT_MUTED));
+                        let can_reg = self.last_frame.is_some() && self.regression_rx.is_none();
+                        if secondary_button(ui, "抓取回归样本", Vec2::new(100.0, 26.0), can_reg) {
+                            self.export_current_regression_pack();
+                        }
+                        ui.add_space(6.0);
+                        if secondary_button(ui, "单帧截屏", Vec2::new(82.0, 26.0), !is_running) {
+                            self.start_worker(true);
+                        }
                     });
                 });
 
@@ -185,7 +133,7 @@ impl FgoApp {
                     ui.horizontal_wrapped(|ui| {
                         egui::ComboBox::from_id_salt("roi_target_combo")
                             .selected_text(self.roi_target.label())
-                            .width(126.0)
+                            .width(128.0)
                             .show_ui(ui, |ui| {
                                 for &t in RoiTarget::ALL {
                                     if ui
@@ -197,12 +145,11 @@ impl FgoApp {
                                 }
                             });
                         let r = self.roi_target.get(&self.ocr_rois);
-                        ui.label(
-                            RichText::new(format!("[{}..{}, {}..{}]", r[0], r[2], r[1], r[3]))
-                                .monospace()
-                                .size(11.5)
-                                .color(ACCENT_GOLD),
-                        );
+                        ui.label(numeric_text(
+                            format!("[{}..{}, {}..{}]", r[0], r[2], r[1], r[3]),
+                            12.0,
+                            ACCENT_AMBER,
+                        ));
                         if ui.small_button("测试 OCR").clicked() {
                             self.run_roi_ocr_test();
                         }
@@ -215,10 +162,10 @@ impl FgoApp {
                             self.run_roi_ocr_test();
                         }
                         if let Some(res) = &self.roi_test_result {
-                            pill_badge(ui, res, alpha(ACCENT_CYAN, 24), ACCENT_CYAN);
+                            pill_badge(ui, res, BLUE_BG, ACCENT_BLUE_TEXT);
                         }
                         if let Some(toast) = &self.roi_toast {
-                            ui.label(RichText::new(toast).small().color(ACCENT_GREEN));
+                            ui.label(RichText::new(toast).size(12.0).color(ACCENT_GREEN));
                         }
                     });
                 }
@@ -226,203 +173,370 @@ impl FgoApp {
                 ui.add_space(8.0);
                 self.hover_logic_pos = None;
 
-                if let Some(tex_id) = self.texture.as_ref().map(|t| t.id()) {
-                    let avail = ui.available_size();
-                    let aspect = LOGIC_WIDTH as f32 / LOGIC_HEIGHT as f32;
-                    let max_w = avail.x.max(200.0);
-                    let max_h = avail.y.max(160.0);
-                    let (w, h) = if max_w / max_h > aspect {
-                        (max_h * aspect, max_h)
-                    } else {
-                        (max_w, max_w / aspect)
-                    };
+                // Dark cinema stage framed by crisp espresso ink border
+                Frame::new()
+                    .fill(BG_VIEWPORT)
+                    .stroke(Stroke::new(1.8_f32, INK_OUTLINE))
+                    .corner_radius(CornerRadius::same(7))
+                    .inner_margin(Margin::same(8))
+                    .show(ui, |ui| {
+                        let stage_rect = ui.max_rect();
+                        ui.set_min_size(ui.available_size());
 
-                    let mut manual_tap: Option<(i32, i32)> = None;
-                    ui.vertical_centered(|ui| {
-                        let pad_y = ((avail.y - h) * 0.5).max(0.0);
-                        if pad_y > 1.0 {
-                            ui.add_space(pad_y);
-                        }
-                        let mut img = egui::Image::new((tex_id, Vec2::new(w, h)))
-                            .corner_radius(CornerRadius::same(6));
-                        if self.roi_edit_mode {
-                            img = img.sense(egui::Sense::click_and_drag());
-                        } else {
-                            img = img.sense(egui::Sense::click());
-                        }
-                        let resp = ui.add(img);
-                        let rect = resp.rect;
-                        let sx = rect.width() / LOGIC_WIDTH as f32;
-                        let sy = rect.height() / LOGIC_HEIGHT as f32;
-                        let to_logic = |p: egui::Pos2| -> (u32, u32) {
-                            let lx = ((p.x - rect.left()) / sx)
-                                .round()
-                                .clamp(0.0, LOGIC_WIDTH as f32)
-                                as u32;
-                            let ly = ((p.y - rect.top()) / sy)
-                                .round()
-                                .clamp(0.0, LOGIC_HEIGHT as f32)
-                                as u32;
-                            (lx, ly)
-                        };
+                        if let Some(tex_id) = self.texture.as_ref().map(|t| t.id()) {
+                            let avail = ui.available_size();
+                            let aspect = LOGIC_WIDTH as f32 / LOGIC_HEIGHT as f32;
+                            let max_w = avail.x.max(200.0);
+                            let max_h = avail.y.max(160.0);
+                            let (w, h) = if max_w / max_h > aspect {
+                                (max_h * aspect, max_h)
+                            } else {
+                                (max_w, max_w / aspect)
+                            };
 
-                        if let Some(p) = resp.hover_pos() {
-                            self.hover_logic_pos = Some(to_logic(p));
-                        }
-
-                        if self.roi_edit_mode {
-                            if resp.drag_started() {
-                                if let Some(p) = resp.interact_pointer_pos() {
-                                    let lp = to_logic(p);
-                                    self.roi_drag_start = Some(lp);
-                                    self.roi_drag_cur = Some(lp);
-                                }
-                            } else if resp.dragged() {
-                                if let Some(p) = resp.interact_pointer_pos() {
-                                    self.roi_drag_cur = Some(to_logic(p));
-                                }
-                            } else if resp.drag_stopped() {
-                                if let (Some(a), Some(b)) =
-                                    (self.roi_drag_start.take(), self.roi_drag_cur.take())
-                                {
-                                    self.roi_target.set(&mut self.ocr_rois, [a.0, a.1, b.0, b.1]);
-                                    self.roi_toast = Some("未保存 (点「保存」写入配置)".into());
-                                    self.run_roi_ocr_test();
-                                }
-                            }
-
-                            let painter = ui.painter();
-                            for &t in RoiTarget::ALL {
-                                let r = t.get(&self.ocr_rois);
-                                let active = t == self.roi_target;
-                                let box_rect = egui::Rect::from_min_max(
-                                    egui::pos2(
-                                        rect.left() + r[0] as f32 * sx,
-                                        rect.top() + r[1] as f32 * sy,
-                                    ),
-                                    egui::pos2(
-                                        rect.left() + r[2] as f32 * sx,
-                                        rect.top() + r[3] as f32 * sy,
-                                    ),
-                                );
-                                let (stroke_col, fill_col) = if active {
-                                    (ACCENT_CYAN, alpha(ACCENT_CYAN, 42))
-                                } else {
-                                    (alpha(ACCENT_GOLD, 140), alpha(ACCENT_GOLD, 16))
-                                };
-                                painter.rect_filled(box_rect, 2.0, fill_col);
-                                painter.rect_stroke(
-                                    box_rect,
-                                    2.0,
-                                    Stroke::new(if active { 2.0_f32 } else { 1.0_f32 }, stroke_col),
-                                    egui::StrokeKind::Outside,
-                                );
-                                painter.text(
-                                    egui::pos2(box_rect.left(), (box_rect.top() - 12.0).max(rect.top())),
-                                    egui::Align2::LEFT_TOP,
-                                    t.short_label(),
-                                    egui::FontId::proportional(10.5),
-                                    stroke_col,
-                                );
-                            }
-                            if let (Some(a), Some(b)) = (self.roi_drag_start, self.roi_drag_cur) {
-                                let drag_rect = egui::Rect::from_min_max(
-                                    egui::pos2(
-                                        rect.left() + a.0.min(b.0) as f32 * sx,
-                                        rect.top() + a.1.min(b.1) as f32 * sy,
-                                    ),
-                                    egui::pos2(
-                                        rect.left() + a.0.max(b.0) as f32 * sx,
-                                        rect.top() + a.1.max(b.1) as f32 * sy,
-                                    ),
-                                );
-                                painter.rect_filled(drag_rect, 2.0, alpha(ACCENT_GREEN, 48));
-                                painter.rect_stroke(
-                                    drag_rect,
-                                    2.0,
-                                    Stroke::new(2.0_f32, ACCENT_GREEN),
-                                    egui::StrokeKind::Outside,
-                                );
-                            }
-                        } else if !is_running && self.ui_settings.tap_passthrough && resp.clicked() {
-                            if let Some(p) = resp.interact_pointer_pos() {
-                                let (lx, ly) = to_logic(p);
-                                manual_tap = Some((lx as i32, ly as i32));
-                            }
-                        }
-
-                        if let Some(tap) = self.last_tick.as_ref().and_then(|t| t.tap) {
-                            let pt = egui::pos2(
-                                rect.left() + tap.0 as f32 * sx,
-                                rect.top() + tap.1 as f32 * sy,
-                            );
-                            let painter = ui.painter();
-                            painter.circle_stroke(
-                                pt,
-                                15.0,
-                                Stroke::new(2.0_f32, alpha(ACCENT_RED, 180)),
-                            );
-                            painter.circle_filled(pt, 3.5, ACCENT_RED);
-                        }
-                    });
-                    if let Some((lx, ly)) = manual_tap {
-                        self.send_manual_tap(lx, ly);
-                    }
-                } else {
-                    let avail = ui.available_size();
-                    ui.allocate_ui_with_layout(
-                        avail,
-                        egui::Layout::centered_and_justified(egui::Direction::TopDown),
-                        |ui| {
+                            let mut manual_tap: Option<(i32, i32)> = None;
                             ui.vertical_centered(|ui| {
-                                ui.add_space((avail.y * 0.34).max(20.0));
-                                ui.label(
-                                    RichText::new("尚未连接模拟器画面")
-                                        .size(16.0)
-                                        .strong()
-                                        .color(TEXT_PRIMARY),
-                                );
-                                ui.add_space(6.0);
-                                ui.label(
-                                    RichText::new(format!(
-                                        "目标设备 {} · {}",
-                                        self.ui_settings.serial,
-                                        if self.ui_settings.use_scrcpy {
-                                            "Scrcpy 高速流"
-                                        } else {
-                                            "ADB 模式"
+                                let pad_y = ((avail.y - h) * 0.5).max(0.0);
+                                if pad_y > 1.0 {
+                                    ui.add_space(pad_y);
+                                }
+                                let mut img = egui::Image::new((tex_id, Vec2::new(w, h)))
+                                    .corner_radius(CornerRadius::same(4));
+                                if self.roi_edit_mode {
+                                    img = img.sense(Sense::click_and_drag());
+                                } else {
+                                    img = img.sense(Sense::click());
+                                }
+                                let resp = ui.add(img);
+                                let rect = resp.rect;
+                                let sx = rect.width() / LOGIC_WIDTH as f32;
+                                let sy = rect.height() / LOGIC_HEIGHT as f32;
+                                let to_logic = |p: egui::Pos2| -> (u32, u32) {
+                                    let lx = ((p.x - rect.left()) / sx)
+                                        .round()
+                                        .clamp(0.0, LOGIC_WIDTH as f32)
+                                        as u32;
+                                    let ly = ((p.y - rect.top()) / sy)
+                                        .round()
+                                        .clamp(0.0, LOGIC_HEIGHT as f32)
+                                        as u32;
+                                    (lx, ly)
+                                };
+
+                                if let Some(p) = resp.hover_pos() {
+                                    self.hover_logic_pos = Some(to_logic(p));
+                                }
+
+                                if self.roi_edit_mode {
+                                    if resp.drag_started() {
+                                        if let Some(p) = resp.interact_pointer_pos() {
+                                            let lp = to_logic(p);
+                                            self.roi_drag_start = Some(lp);
+                                            self.roi_drag_cur = Some(lp);
                                         }
-                                    ))
-                                    .size(12.5)
-                                    .color(TEXT_MUTED),
-                                );
-                                ui.add_space(14.0);
-                                ui.horizontal(|ui| {
-                                    ui.add_space(((avail.x - 210.0) * 0.5).max(0.0));
-                                    if ui
-                                        .add_enabled(
-                                            !is_running,
-                                            egui::Button::new("单帧截屏").min_size(Vec2::new(92.0, 30.0)),
-                                        )
-                                        .clicked()
-                                    {
-                                        self.start_worker(true);
+                                    } else if resp.dragged() {
+                                        if let Some(p) = resp.interact_pointer_pos() {
+                                            self.roi_drag_cur = Some(to_logic(p));
+                                        }
+                                    } else if resp.drag_stopped() {
+                                        if let (Some(a), Some(b)) =
+                                            (self.roi_drag_start.take(), self.roi_drag_cur.take())
+                                        {
+                                            self.roi_target
+                                                .set(&mut self.ocr_rois, [a.0, a.1, b.0, b.1]);
+                                            self.roi_toast =
+                                                Some("未保存（点「保存」写入配置）".into());
+                                            self.run_roi_ocr_test();
+                                        }
                                     }
-                                    let start_btn = egui::Button::new(
-                                        RichText::new("启动自动推进")
-                                            .strong()
-                                            .color(Color32::from_rgb(10, 14, 20)),
-                                    )
-                                    .fill(ACCENT_CYAN)
-                                    .min_size(Vec2::new(112.0, 30.0));
-                                    if ui.add_enabled(!is_running, start_btn).clicked() {
+
+                                    let painter = ui.painter();
+                                    for &t in RoiTarget::ALL {
+                                        let r = t.get(&self.ocr_rois);
+                                        let active = t == self.roi_target;
+                                        let box_rect = egui::Rect::from_min_max(
+                                            pos2(
+                                                rect.left() + r[0] as f32 * sx,
+                                                rect.top() + r[1] as f32 * sy,
+                                            ),
+                                            pos2(
+                                                rect.left() + r[2] as f32 * sx,
+                                                rect.top() + r[3] as f32 * sy,
+                                            ),
+                                        );
+                                        let (stroke_col, fill_col) = if active {
+                                            (AHOGE_GOLD, alpha(AHOGE_GOLD, 48))
+                                        } else {
+                                            (alpha(ACCENT_BLUE, 190), alpha(ACCENT_BLUE, 26))
+                                        };
+                                        painter.rect_filled(box_rect, 2.0, fill_col);
+                                        painter.rect_stroke(
+                                            box_rect,
+                                            2.0,
+                                            Stroke::new(
+                                                if active { 2.0_f32 } else { 1.0_f32 },
+                                                stroke_col,
+                                            ),
+                                            egui::StrokeKind::Outside,
+                                        );
+                                        painter.text(
+                                            pos2(
+                                                box_rect.left(),
+                                                (box_rect.top() - 13.0).max(rect.top()),
+                                            ),
+                                            egui::Align2::LEFT_TOP,
+                                            t.short_label(),
+                                            egui::FontId::proportional(11.0),
+                                            stroke_col,
+                                        );
+                                    }
+                                    if let (Some(a), Some(b)) =
+                                        (self.roi_drag_start, self.roi_drag_cur)
+                                    {
+                                        let drag_rect = egui::Rect::from_min_max(
+                                            pos2(
+                                                rect.left() + a.0.min(b.0) as f32 * sx,
+                                                rect.top() + a.1.min(b.1) as f32 * sy,
+                                            ),
+                                            pos2(
+                                                rect.left() + a.0.max(b.0) as f32 * sx,
+                                                rect.top() + a.1.max(b.1) as f32 * sy,
+                                            ),
+                                        );
+                                        painter.rect_filled(
+                                            drag_rect,
+                                            2.0,
+                                            alpha(ACCENT_GREEN, 54),
+                                        );
+                                        painter.rect_stroke(
+                                            drag_rect,
+                                            2.0,
+                                            Stroke::new(2.0_f32, ACCENT_GREEN),
+                                            egui::StrokeKind::Outside,
+                                        );
+                                    }
+                                } else if !is_running
+                                    && self.ui_settings.tap_passthrough
+                                    && resp.clicked()
+                                {
+                                    if let Some(p) = resp.interact_pointer_pos() {
+                                        let (lx, ly) = to_logic(p);
+                                        manual_tap = Some((lx as i32, ly as i32));
+                                    }
+                                }
+
+                                if let Some(tap) = self.last_tick.as_ref().and_then(|t| t.tap) {
+                                    let pt = pos2(
+                                        rect.left() + tap.0 as f32 * sx,
+                                        rect.top() + tap.1 as f32 * sy,
+                                    );
+                                    let painter = ui.painter();
+                                    painter.circle_stroke(
+                                        pt,
+                                        15.0,
+                                        Stroke::new(2.0_f32, alpha(ACCENT_RED, 210)),
+                                    );
+                                    painter.circle_filled(pt, 3.5, ACCENT_RED);
+                                }
+
+                                if !self.replay_ui.recent_ripples.is_empty() {
+                                    let painter = ui.painter();
+                                    for &(lx, ly, ts, is_swipe) in &self.replay_ui.recent_ripples {
+                                        let age = ts.elapsed().as_secs_f32();
+                                        let fade = (1.0 - age / 1.5).clamp(0.0, 1.0);
+                                        let a = (fade * 220.0).round() as u8;
+                                        let pt = pos2(
+                                            rect.left() + lx as f32 * sx,
+                                            rect.top() + ly as f32 * sy,
+                                        );
+                                        let col = if is_swipe { AHOGE_GOLD } else { ACCENT_BLUE };
+                                        let radius = 10.0 + (1.0 - fade) * 20.0;
+                                        painter.circle_stroke(
+                                            pt,
+                                            radius,
+                                            Stroke::new(2.2_f32, alpha(col, a)),
+                                        );
+                                        painter.circle_filled(pt, 4.0, alpha(col, a));
+                                    }
+                                }
+                            });
+                            if let Some((lx, ly)) = manual_tap {
+                                self.send_manual_tap(lx, ly);
+                            }
+                        } else {
+                            // Subtle dark halftone dots on idle stage
+                            paint_manga_halftone(
+                                ui.painter(),
+                                stage_rect,
+                                18.0,
+                                1.1,
+                                alpha(TEXT_WHITE, 11),
+                            );
+
+                            let avail = ui.available_size();
+                            let serial_line = format!(
+                                "{} · {}",
+                                self.ui_settings.serial,
+                                if self.ui_settings.use_scrcpy {
+                                    "Scrcpy VT 1080p"
+                                } else {
+                                    "ADB"
+                                }
+                            );
+                            let block_w = 368.0_f32.min(avail.x - 24.0).max(260.0);
+                            ui.vertical(|ui| {
+                                ui.add_space(((avail.y - 140.0) * 0.46).max(24.0));
+
+                                // Centered Q-Saber sticker portrait + comic speech bubble
+                                ui.horizontal(|ui| {
+                                    let lead = ((avail.x - block_w) * 0.5).max(8.0);
+                                    ui.add_space(lead);
+
+                                    // Q-Saber portrait inside Ahoge Gold comic badge
+                                    let (avatar_r, _) =
+                                        ui.allocate_exact_size(Vec2::splat(78.0), Sense::hover());
+                                    ui.painter().rect_filled(
+                                        avatar_r.translate(vec2(3.0, 3.0)),
+                                        CornerRadius::same(16),
+                                        egui::Color32::from_rgba_unmultiplied(0, 0, 0, 95),
+                                    );
+                                    ui.painter().rect(
+                                        avatar_r,
+                                        CornerRadius::same(16),
+                                        AHOGE_GOLD,
+                                        Stroke::new(2.0_f32, INK_OUTLINE),
+                                        egui::StrokeKind::Inside,
+                                    );
+                                    if let Some(tex) = &self.app_icon_tex {
+                                        let uv = egui::Rect::from_min_max(
+                                            pos2(0.0, 0.0),
+                                            pos2(1.0, 1.0),
+                                        );
+                                        ui.painter().image(
+                                            tex.id(),
+                                            avatar_r.shrink(4.0),
+                                            uv,
+                                            egui::Color32::WHITE,
+                                        );
+                                    }
+
+                                    ui.add_space(16.0);
+
+                                    // Auto-sized comic speech bubble with left pointer tail
+                                    let bub_resp = Frame::new()
+                                        .fill(BG_SURFACE)
+                                        .stroke(Stroke::new(1.8_f32, INK_OUTLINE))
+                                        .corner_radius(CornerRadius::same(10))
+                                        .inner_margin(Margin::symmetric(16, 12))
+                                        .shadow(egui::epaint::Shadow {
+                                            offset: [3, 3],
+                                            blur: 0,
+                                            spread: 0,
+                                            color: egui::Color32::from_rgba_unmultiplied(
+                                                0, 0, 0, 90,
+                                            ),
+                                        })
+                                        .show(ui, |ui| {
+                                            ui.vertical(|ui| {
+                                                let headline = if self.preview_connecting {
+                                                    "御主，正在连接模拟器画面…"
+                                                } else {
+                                                    "御主，尚未检测到模拟器画面！"
+                                                };
+                                                ui.label(sans_job(
+                                                    headline,
+                                                    13.5,
+                                                    0.1,
+                                                    TEXT_PRIMARY,
+                                                    true,
+                                                ));
+                                                ui.add_space(4.0);
+                                                let sub_line = if self.preview_connecting {
+                                                    serial_line.clone()
+                                                } else if self.preview_error.is_some() {
+                                                    format!("{serial_line} · 自动重连中")
+                                                } else {
+                                                    serial_line.clone()
+                                                };
+                                                ui.label(numeric_text(
+                                                    &sub_line,
+                                                    11.5,
+                                                    TEXT_SECONDARY,
+                                                ));
+                                            });
+                                        })
+                                        .response;
+
+                                    // Paint crisp comic tail pointing toward Q-Saber
+                                    let br = bub_resp.rect;
+                                    let cy = br.center().y;
+                                    let tail_pts = vec![
+                                        pos2(br.left() + 1.5, cy - 6.5),
+                                        pos2(br.left() - 9.5, cy),
+                                        pos2(br.left() + 1.5, cy + 6.5),
+                                    ];
+                                    ui.painter().add(Shape::convex_polygon(
+                                        tail_pts.clone(),
+                                        BG_SURFACE,
+                                        Stroke::NONE,
+                                    ));
+                                    ui.painter().line_segment(
+                                        [tail_pts[0], tail_pts[1]],
+                                        Stroke::new(1.8_f32, INK_OUTLINE),
+                                    );
+                                    ui.painter().line_segment(
+                                        [tail_pts[1], tail_pts[2]],
+                                        Stroke::new(1.8_f32, INK_OUTLINE),
+                                    );
+                                    // Clean seam fill over bubble left stroke
+                                    ui.painter().rect_filled(
+                                        egui::Rect::from_min_max(
+                                            pos2(br.left() - 0.5, cy - 5.2),
+                                            pos2(br.left() + 3.0, cy + 5.2),
+                                        ),
+                                        CornerRadius::ZERO,
+                                        BG_SURFACE,
+                                    );
+                                });
+
+                                ui.add_space(20.0);
+
+                                // Action buttons centered directly beneath
+                                ui.horizontal(|ui| {
+                                    let (start_label, start_w) = match self.scene_cfg.nav_mode {
+                                        QuestNavMode::ChaldeaGate => ("启动清本", 100.0),
+                                        QuestNavMode::FreeFarm => ("启动周回", 100.0),
+                                        QuestNavMode::MainStory => ("启动推进", 100.0),
+                                    };
+                                    let total_w = 96.0 + 12.0 + start_w;
+                                    ui.add_space(((avail.x - total_w) * 0.5).max(0.0));
+                                    if secondary_button(
+                                        ui,
+                                        if self.preview_connecting {
+                                            "连接中…"
+                                        } else {
+                                            "立即重连"
+                                        },
+                                        Vec2::new(96.0, 32.0),
+                                        !is_running && !self.preview_connecting,
+                                    ) {
+                                        self.stop_idle_preview_async();
+                                        self.preview_error_logged = false;
+                                        self.start_idle_preview();
+                                    }
+                                    ui.add_space(12.0);
+                                    if primary_button(
+                                        ui,
+                                        start_label,
+                                        Vec2::new(start_w, 32.0),
+                                        !is_running,
+                                    ) {
                                         self.start_worker(false);
                                     }
                                 });
                             });
-                        },
-                    );
-                }
+                        }
+                    });
             });
     }
 }
