@@ -137,6 +137,127 @@ fn emit_log(log_file: &mut Option<fs::File>, tx: &Sender<AppEvent>, msg: String)
     let _ = tx.try_send(AppEvent::Log(msg));
 }
 
+fn state_label_cn(state: &str) -> &str {
+    match state {
+        "Init" => "初始化",
+        "Navigating" => "地图导航",
+        "Support" => "助战选择",
+        "Formation" => "编队确认",
+        "Story" => "剧情跳过",
+        "Battle:Plan" => "战斗规划",
+        "Battle:Skill" => "技能施放",
+        "Battle:Cmd" => "选卡出牌",
+        "Battle:Anim" => "战斗演出",
+        "PostBattle" => "战后结算",
+        other => other,
+    }
+}
+
+fn screen_label_cn(screen: fgo_detect::Screen) -> &'static str {
+    use fgo_detect::Screen;
+    match screen {
+        Screen::Network => "网络重连",
+        Screen::ApEmpty => "体力不足",
+        Screen::Dialog => "弹窗提示",
+        Screen::Banner => "公告横幅",
+        Screen::Story => "剧情界面",
+        Screen::Movie => "过场动画",
+        Screen::Loading => "加载中",
+        Screen::BattleSkill => "技能阶段",
+        Screen::BattleCommand => "选卡界面",
+        Screen::BattleAnim => "战斗动画",
+        Screen::Defeat => "战斗失败",
+        Screen::Result => "结算界面",
+        Screen::FriendRequest => "好友申请",
+        Screen::Support => "助战列表",
+        Screen::Formation => "队伍确认",
+        Screen::ChaldeaGate => "迦勒底门",
+        Screen::QuestDetail => "关卡详情",
+        Screen::EmptySpot => "空地标",
+        Screen::StoryMap => "主线地图",
+        Screen::Home => "首页",
+        Screen::Unknown => "未知画面",
+    }
+}
+
+fn act_label_cn(act: &str) -> &str {
+    match act {
+        "wait" => "等待",
+        "loading_wait" => "加载等待",
+        "battle_anim" => "等待动画",
+        "skill_idle" => "等待技能",
+        "dismiss_dialog" => "关闭弹窗",
+        "dismiss_banner" => "关闭横幅",
+        "network_retry" => "网络重试",
+        "skip_story" => "跳过剧情",
+        "skip_movie" => "跳过动画",
+        "pick_support" => "选择助战",
+        "scroll_support" => "下滑助战",
+        "refresh_support" => "刷新助战",
+        "start_quest" => "出击",
+        "select_cards" => "选卡",
+        "use_skill" => "放技能",
+        "use_master_skill" => "御主技能",
+        "result_next" => "结算下一步",
+        "repeat_quest" => "再次出击",
+        "friend_skip" => "跳过好友",
+        "nav_quest" => "进入关卡",
+        "scroll_map" => "滑动地图",
+        "ap_apple" | "ap_recovery" => "体力回复",
+        other => other,
+    }
+}
+
+fn stop_reason_cn(reason: &str) -> String {
+    match reason {
+        "chaldea_gate_done" => "迦勒底之门清本完成".to_string(),
+        "farm_runs_completed" => "指定周回完成".to_string(),
+        "unknown_limit" => "未知画面超限".to_string(),
+        _ if reason.starts_with("ap_select_retry_limit") => {
+            format!("体力苹果弹窗重试超限 ({reason})")
+        }
+        _ if reason.starts_with("device_error:") => {
+            format!("设备通信异常 ({})", &reason["device_error:".len()..])
+        }
+        _ => reason.to_string(),
+    }
+}
+
+fn should_suppress_wait_tick(tick: &TickResult) -> bool {
+    tick.stop.is_none()
+        && tick.streak > 1
+        && matches!(tick.act.as_str(), "wait" | "loading_wait")
+}
+
+fn format_tick_log_cn(tick: &TickResult) -> String {
+    let tap_part = tick
+        .tap
+        .map(|(x, y)| format!(" 点击=({x},{y})"))
+        .unwrap_or_default();
+    let stop_part = tick
+        .stop
+        .as_deref()
+        .map(|r| format!(" 停止={}", stop_reason_cn(r)))
+        .unwrap_or_default();
+    let detail_part = if tick.detail.is_empty() {
+        String::new()
+    } else {
+        format!(" | {}", tick.detail)
+    };
+    format!(
+        "[T{:03}] [{}] {:<6} 动作={}{} 回合={} 耗时={:.0}ms{}{}",
+        tick.n,
+        state_label_cn(&tick.state),
+        screen_label_cn(tick.screen),
+        act_label_cn(&tick.act),
+        tap_part,
+        tick.battle_turn,
+        tick.elapsed_ms,
+        stop_part,
+        detail_part
+    )
+}
+
 /// Send a lifecycle event on the unbounded control plane. This never blocks, and only fails
 /// when the UI receiver is gone (app shutting down), so dropping the error is safe.
 fn send_control(tx: &Sender<AppEvent>, ev: AppEvent) {
@@ -383,6 +504,7 @@ pub fn spawn_scene_worker(
 
         let mut stop_reason = "手动停止".to_string();
         let mut recent_logs: VecDeque<String> = VecDeque::with_capacity(24);
+        let mut suppressed_waits: u32 = 0;
 
         while running_bg.load(Ordering::SeqCst) {
             let (tick, frame, pipe_done) = if let Some(pr) = pipeline_runner.as_mut() {
@@ -392,31 +514,36 @@ pub fn spawn_scene_worker(
                 (t, f, None)
             };
 
-            let detail_suffix = if tick.detail.is_empty() {
-                String::new()
+            if should_suppress_wait_tick(&tick) {
+                suppressed_waits += 1;
+                if suppressed_waits % 15 == 0 {
+                    emit_log(
+                        &mut log_file,
+                        &events.data,
+                        format!(
+                            "[等待中] 已连续等待 {} 帧 ({}, 耗时={:.0}ms)",
+                            suppressed_waits,
+                            screen_label_cn(tick.screen),
+                            tick.elapsed_ms
+                        ),
+                    );
+                }
             } else {
-                format!(" | {}", tick.detail)
-            };
-            let log_line = format!(
-                "[T{:03}] [{:<12}] {:<14} act={:<14} tap={:?} turn={} {:.0}ms{}{}",
-                tick.n,
-                tick.state,
-                tick.screen.as_str(),
-                tick.act,
-                tick.tap,
-                tick.battle_turn,
-                tick.elapsed_ms,
-                tick.stop
-                    .as_deref()
-                    .map(|r| format!(" stop={r}"))
-                    .unwrap_or_default(),
-                detail_suffix
-            );
-            if recent_logs.len() >= 20 {
-                recent_logs.pop_front();
+                if suppressed_waits > 0 {
+                    emit_log(
+                        &mut log_file,
+                        &events.data,
+                        format!("[等待结束] 共略过 {} 帧重复等待", suppressed_waits),
+                    );
+                    suppressed_waits = 0;
+                }
+                let log_line = format_tick_log_cn(&tick);
+                if recent_logs.len() >= 20 {
+                    recent_logs.pop_front();
+                }
+                recent_logs.push_back(log_line.clone());
+                emit_log(&mut log_file, &events.data, log_line);
             }
-            recent_logs.push_back(log_line.clone());
-            emit_log(&mut log_file, &events.data, log_line);
 
             let stopped = tick.stop.clone();
             if stopped.as_deref() == Some("unknown_limit") {
@@ -951,5 +1078,51 @@ mod tests {
             control_rx.try_recv().expect("control event"),
             AppEvent::WorkerStopped(_)
         ));
+    }
+
+    #[test]
+    fn chinese_tick_logging_and_wait_suppression_work() {
+        let wait_tick = TickResult {
+            n: 10,
+            state: "Init".to_string(),
+            screen: fgo_detect::Screen::Loading,
+            streak: 3,
+            act: "loading_wait".to_string(),
+            tap: None,
+            score: None,
+            elapsed_ms: 42.0,
+            stop: None,
+            battle_turn: 0,
+            quests_completed: 0,
+            battle_hud: None,
+            plan_summary: None,
+            story_progress: String::new(),
+            detail: String::new(),
+        };
+        assert!(should_suppress_wait_tick(&wait_tick));
+
+        let active_tick = TickResult {
+            n: 11,
+            state: "Battle:Plan".to_string(),
+            screen: fgo_detect::Screen::BattleSkill,
+            streak: 1,
+            act: "use_skill".to_string(),
+            tap: Some((100, 200)),
+            score: None,
+            elapsed_ms: 55.0,
+            stop: None,
+            battle_turn: 1,
+            quests_completed: 0,
+            battle_hud: None,
+            plan_summary: None,
+            story_progress: String::new(),
+            detail: "礼装切换=极地用迦勒底制服".to_string(),
+        };
+        assert!(!should_suppress_wait_tick(&active_tick));
+        let line = format_tick_log_cn(&active_tick);
+        assert!(line.contains("[战斗规划]"));
+        assert!(line.contains("技能阶段"));
+        assert!(line.contains("动作=放技能 点击=(100,200)"));
+        assert!(line.contains("礼装切换=极地用迦勒底制服"));
     }
 }

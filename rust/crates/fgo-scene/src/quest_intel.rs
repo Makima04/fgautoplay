@@ -426,6 +426,16 @@ impl QuestIntelBank {
         if let Some(rec) = self.quests.get(key) {
             return Some(rec);
         }
+        let norm = normalize_quest_key(key);
+        if norm.chars().count() >= 2 {
+            if let Some((_, rec)) = self
+                .quests
+                .iter()
+                .find(|(k, _)| normalize_quest_key(k) == norm)
+            {
+                return Some(rec);
+            }
+        }
         self.find_static_record(quest_key)
     }
 
@@ -849,5 +859,13 @@ mod tests {
         assert!(ivan.can_invul);
         assert!(ivan.traits & fgo_battle::TRAIT_KING != 0);
         assert!(ivan.traits & fgo_battle::TRAIT_GIANT != 0);
+    }
+
+    #[test]
+    fn find_record_normalizes_whitespace_in_runtime_quests() {
+        let mut bank = QuestIntelBank::default();
+        bank.record_wave("最终物资补给作战 V", 1, 1, [1_803_370, 0, 0]);
+        let waves = bank.upcoming_waves("最终物资补给作战V", 1);
+        assert_eq!(waves, vec![[1_803_370, 0, 0]]);
     }
 }

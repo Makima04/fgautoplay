@@ -2,7 +2,9 @@
 
 use std::cell::Cell;
 
-use fgo_battle::{BattleCalibration, BattleVision, ServantRuntimeStats, UNKNOWN};
+use fgo_battle::{
+    BattleCalibration, BattleVision, ServantRuntimeStats, UNKNOWN, reconcile_np_observation,
+};
 use fgo_detect::{BuffIconFlags, Detect};
 use image::RgbImage;
 
@@ -271,11 +273,7 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_field_servant(&self, pos: usize) -> i32 {
-        if pos < 3 {
-            self.field_servants[pos]
-        } else {
-            0
-        }
+        if pos < 3 { self.field_servants[pos] } else { 0 }
     }
 
     fn get_field_servant_runtime(&self, pos: usize) -> ServantRuntimeStats {
@@ -322,18 +320,16 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
             UNKNOWN
         } else {
             let r = self.ocr_rois.servant_np[pos];
-            let v =
-                read_np_roi_with_mode(self.frame, r, self.numeric_ocr_mode).unwrap_or(UNKNOWN);
+            let v = read_np_roi_with_mode(self.frame, r, self.numeric_ocr_mode).unwrap_or(UNKNOWN);
             self.np_cache[pos].set(Some(v));
             v
         };
-        if raw >= 0 {
-            raw
-        } else if self.fallback_np[pos] >= 0 {
-            self.fallback_np[pos]
-        } else {
-            UNKNOWN
-        }
+        let pixel_ready = self
+            .cached_hougu_ready
+            .map(|ready| ready[pos])
+            .unwrap_or_else(|| self.detect.is_hougu_ready(self.frame)[pos]);
+        let sealed = self.is_hougu_sealed()[pos];
+        reconcile_np_observation(raw, self.fallback_np[pos], pixel_ready, sealed)
     }
 
     fn get_field_servant_hp(&self, pos: usize) -> i32 {
@@ -363,6 +359,9 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         }
         if self.field_servants[servant] == 0 && self.field_servants.iter().any(|&id| id > 0) {
             return false;
+        }
+        if self.on_command_screen {
+            return true;
         }
         self.detect.is_skill_ready(self.frame, servant, skill)
     }
@@ -569,15 +568,15 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_enemy_traits(&self, pos: usize) -> u64 {
-        let mut traits = self.enemy_world_intel(pos).map_or(0, |en| en.traits);
-        if self.get_enemy_hp(pos) > 0 {
-            traits |= ocr_enemy_threat_trait(self.frame, pos);
-        }
-        traits
+        self.enemy_world_intel(pos).map_or(0, |en| en.traits)
     }
 
     fn get_enemy_invul_turns(&self, pos: usize) -> u8 {
-        if self.enemy_buffs(pos).invincible { 1 } else { 0 }
+        if self.enemy_buffs(pos).invincible {
+            1
+        } else {
+            0
+        }
     }
 
     fn get_enemy_evade_turns(&self, pos: usize) -> u8 {
@@ -589,7 +588,11 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_enemy_guts(&self, pos: usize) -> i32 {
-        if self.enemy_buffs(pos).guts { 10_000 } else { 0 }
+        if self.enemy_buffs(pos).guts {
+            10_000
+        } else {
+            0
+        }
     }
 
     fn get_ally_observed_defense(&self, pos: usize) -> (bool, bool, bool) {
@@ -618,7 +621,8 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_facecard_dmg_scale(&self) -> f64 {
-        self.calibration.map_or(1.0, BattleCalibration::facecard_scale)
+        self.calibration
+            .map_or(1.0, BattleCalibration::facecard_scale)
     }
 
     fn get_facecard_dmg_scale_for(&self, servant_id: i32) -> f64 {
@@ -627,7 +631,8 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_np_refund_scale(&self, servant_id: i32) -> f64 {
-        self.calibration.map_or(1.0, |c| c.np_refund_scale(servant_id))
+        self.calibration
+            .map_or(1.0, |c| c.np_refund_scale(servant_id))
     }
 }
 
@@ -660,25 +665,11 @@ pub(crate) fn ocr_enemy_class_slot(frame: &RgbImage, pos: usize) -> Option<u8> {
     let gx1 = (gx0 + 100).min(frame.width());
     let boxes = ocr_roi(frame, gx0, 62, gx1, 95, 4);
     let combined: String = boxes.iter().map(|b| b.text.trim()).collect();
-    fgo_battle::parse_class_id(&combined)
-        .or_else(|| boxes.iter().find_map(|b| fgo_battle::parse_class_id(b.text.trim())))
-}
-
-/// Upscaled OCR check for the red `高威胁单位` (Threat to Humanity) badge printed directly
-/// beneath enemy `pos` (`0..=2`)'s class text (`y ≈ 80..118`).
-pub(crate) fn ocr_enemy_threat_trait(frame: &RgbImage, pos: usize) -> u64 {
-    if pos >= 3 {
-        return 0;
-    }
-    let x0 = (250 * pos) as u32;
-    let x1 = (x0 + 130).min(frame.width());
-    let boxes = ocr_roi(frame, x0, 78, x1, 118, 3);
-    let combined: String = boxes.iter().map(|b| b.text.trim()).collect();
-    if combined.contains("高威胁") || combined.contains("威胁单位") || combined.contains("威胁") {
-        fgo_battle::TRAIT_THREAT_TO_HUMANITY
-    } else {
-        0
-    }
+    fgo_battle::parse_class_id(&combined).or_else(|| {
+        boxes
+            .iter()
+            .find_map(|b| fgo_battle::parse_class_id(b.text.trim()))
+    })
 }
 
 /// Upscaled OCR check for `宝具封印` / `无法行动` on NP card slot `pos` (`0..=2`) during `BattleCommand`.
@@ -754,9 +745,9 @@ pub(super) fn format_damage_check(
         };
         match ocr_total {
             Some(tot) => format!(
-                "dmg_check(hp={actual_eff}/pred={pred_eff} r={ratio:.2}x ocr={tot}/raw={pred_raw})"
+                "伤害校验(实测={actual_eff}/预测={pred_eff} 比值={ratio:.2}x 识别={tot}/裸伤={pred_raw})"
             ),
-            None => format!("dmg_check(hp={actual_eff}/pred={pred_eff} r={ratio:.2}x)"),
+            None => format!("伤害校验(实测={actual_eff}/预测={pred_eff} 比值={ratio:.2}x)"),
         }
     } else if let Some(tot) = ocr_total {
         let ratio = if pred_raw > 0 {
@@ -764,9 +755,9 @@ pub(super) fn format_damage_check(
         } else {
             0.0
         };
-        format!("dmg_check(ocr={tot}/raw={pred_raw} r={ratio:.2}x cleared>={before_sum})")
+        format!("伤害校验(识别={tot}/裸伤={pred_raw} 比值={ratio:.2}x 已清>={before_sum})")
     } else {
-        format!("dmg_check(cleared>={before_sum}/raw={pred_raw})")
+        format!("伤害校验(已清>={before_sum}/裸伤={pred_raw})")
     }
 }
 
@@ -781,8 +772,7 @@ pub(super) fn detect_support_cards_from_ocr_boxes(boxes: &[OcrBox]) -> [bool; 5]
         }
         let t = b.text.trim();
         let lower = t.to_ascii_lowercase();
-        let is_sup_badge =
-            t.contains("助战") || t.contains("助戰") || lower.contains("support");
+        let is_sup_badge = t.contains("助战") || t.contains("助戰") || lower.contains("support");
         if !is_sup_badge {
             continue;
         }
@@ -923,5 +913,53 @@ mod tests {
         assert_eq!(v_cmd.get_field_servant_np(0), 100);
         assert_eq!(v_cmd.get_field_servant_np(1), 65);
         assert_eq!(v_cmd.get_field_servant_np(2), UNKNOWN);
+    }
+
+    #[test]
+    fn command_screen_uses_cached_skill_cooldown_instead_of_occluded_icons() {
+        let detect = Detect::from_bank(std::collections::HashMap::new());
+        let blank = RgbImage::new(1280, 720);
+        let rois = OcrRoiConfig::default();
+        let vision = FrameBattleVision::new(
+            &detect,
+            &blank,
+            &rois,
+            [312, 284, 150],
+            [ServantRuntimeStats::default(); 3],
+            [[0, 2, 0]; 3],
+            None,
+            Vec::new(),
+        )
+        .with_command_screen(Some([false; 3]), [false; 3]);
+
+        assert!(vision.is_skill_ready(0, 0));
+        assert!(!vision.is_skill_ready(0, 1));
+        assert!(vision.is_skill_ready(1, 2));
+    }
+
+    #[test]
+    fn command_screen_np_merge_keeps_overcharge_when_ready_pixel_conflicts_with_ocr() {
+        let detect = Detect::from_bank(std::collections::HashMap::new());
+        let blank = RgbImage::new(1280, 720);
+        let rois = OcrRoiConfig::default();
+        let hud = BattleNumericHudOcr {
+            servant_np: [Some(0), None, None],
+            ..Default::default()
+        };
+        let vision = FrameBattleVision::new(
+            &detect,
+            &blank,
+            &rois,
+            [312, 284, 150],
+            [ServantRuntimeStats::default(); 3],
+            [[0; 3]; 3],
+            None,
+            Vec::new(),
+        )
+        .with_fallback_np([300, UNKNOWN, UNKNOWN])
+        .with_numeric_hud(hud)
+        .with_command_screen(Some([true, false, false]), [false; 3]);
+
+        assert_eq!(vision.get_field_servant_np(0), 300);
     }
 }

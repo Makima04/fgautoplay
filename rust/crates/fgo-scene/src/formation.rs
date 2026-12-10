@@ -618,36 +618,104 @@ impl RosterCache {
         count
     }
 
-    /// Match an owned `FormationSlotStats` back to a previously learned `servant_id` via `(level, atk)`
-    /// or `(level, skills)` in `accounts[account].servants`.
+    /// Match an owned `FormationSlotStats` back to a previously learned `servant_id` by
+    /// intersecting all available attributes (`level`, `atk`, `skills`, `np_level`, `ce_name`)
+    /// in `accounts[account].servants` so shared `(level, atk)` or `(level, skills)` ties
+    /// still resolve cleanly.
     pub fn find_servant_id_for_slot(&self, account: &str, slot: &FormationSlotStats) -> Option<i32> {
         if slot.is_support {
             return None;
         }
         let acct = self.accounts.get(&norm_account(account))?;
-        if let (Some(lv), Some(atk)) = (slot.level, slot.atk) {
-            let exact: Vec<i32> = acct
-                .servants
-                .values()
-                .filter(|p| p.level == Some(lv) && p.atk == Some(atk))
-                .map(|p| p.servant_id)
-                .collect();
-            if exact.len() == 1 {
-                return Some(exact[0]);
+        let mut cands: Vec<&AccountServantProfile> = acct.servants.values().collect();
+        if cands.is_empty() {
+            return None;
+        }
+        if let Some(lv) = slot.level {
+            let next: Vec<_> = cands.iter().copied().filter(|p| p.level == Some(lv)).collect();
+            if !next.is_empty() {
+                cands = next;
             }
         }
-        if let (Some(lv), Some(sk)) = (slot.level, slot.skills) {
-            let sk_match: Vec<i32> = acct
-                .servants
-                .values()
-                .filter(|p| p.level == Some(lv) && p.skills == Some(sk))
-                .map(|p| p.servant_id)
-                .collect();
-            if sk_match.len() == 1 {
-                return Some(sk_match[0]);
+        if cands.len() == 1 {
+            return Some(cands[0].servant_id);
+        }
+        if let Some(atk) = slot.atk {
+            let next: Vec<_> = cands.iter().copied().filter(|p| p.atk == Some(atk)).collect();
+            if !next.is_empty() {
+                cands = next;
             }
         }
-        None
+        if cands.len() == 1 {
+            return Some(cands[0].servant_id);
+        }
+        if let Some(sk) = slot.skills {
+            let next: Vec<_> = cands.iter().copied().filter(|p| p.skills == Some(sk)).collect();
+            if !next.is_empty() {
+                cands = next;
+            }
+        }
+        if cands.len() == 1 {
+            return Some(cands[0].servant_id);
+        }
+        if let Some(np) = slot.np_level {
+            let next: Vec<_> = cands.iter().copied().filter(|p| p.np_level == Some(np)).collect();
+            if !next.is_empty() {
+                cands = next;
+            }
+        }
+        if cands.len() == 1 {
+            return Some(cands[0].servant_id);
+        }
+        if let Some(ce) = slot.ce_name.as_deref() {
+            let next: Vec<_> = cands
+                .iter()
+                .copied()
+                .filter(|p| p.ce_name.as_deref() == Some(ce))
+                .collect();
+            if !next.is_empty() {
+                cands = next;
+            }
+        }
+        if cands.len() == 1 {
+            Some(cands[0].servant_id)
+        } else {
+            None
+        }
+    }
+
+    /// Fallback lookup using `last_frontline.servant_ids[slot_idx]` when `level` and `atk`
+    /// match the cached frontline snapshot.
+    pub fn last_frontline_servant_id(
+        &self,
+        account: &str,
+        slot_idx: usize,
+        slot: &FormationSlotStats,
+    ) -> Option<i32> {
+        if slot.is_support || slot_idx >= 3 {
+            return None;
+        }
+        let acct = self.accounts.get(&norm_account(account))?;
+        let snap = acct.last_frontline.as_ref()?;
+        let sid = snap.servant_ids[slot_idx];
+        if sid <= 0 {
+            return None;
+        }
+        let cached = &snap.frontline[slot_idx];
+        if slot.level.is_some() && cached.level.is_some() && slot.level != cached.level {
+            return None;
+        }
+        if slot.atk.is_some() && cached.atk.is_some() && slot.atk != cached.atk {
+            return None;
+        }
+        Some(sid)
+    }
+
+    /// Return the last recorded frontline servant IDs (`[slot0, slot1, slot2]`) for `account`.
+    pub fn last_frontline_servant_ids(&self, account: &str) -> Option<[i32; 3]> {
+        let acct = self.accounts.get(&norm_account(account))?;
+        let snap = acct.last_frontline.as_ref()?;
+        Some(snap.servant_ids)
     }
 
     /// Return all owned servant profiles recorded for `account`, sorted by level desc then ID.
@@ -1616,5 +1684,62 @@ mod tests {
             vec![FORMATION_CHANGE_ORDER_POS, FORMATION_CONFIRM_EDIT_POS]
         );
         assert_eq!(dev.swipes, vec![(536, 340, 752, 340, 600)]);
+    }
+
+    #[test]
+    fn find_servant_id_for_slot_resolves_tie_by_intersecting_level_atk_and_skills() {
+        let mut cache = RosterCache::default();
+        let merlin = FormationSlotStats {
+            level: Some(90),
+            atk: Some(11546),
+            skills: Some([10, 10, 10]),
+            ..Default::default()
+        };
+        let zhuge = FormationSlotStats {
+            level: Some(90),
+            atk: Some(11860),
+            skills: Some([6, 6, 6]),
+            ..Default::default()
+        };
+        let castoria = FormationSlotStats {
+            level: Some(90),
+            atk: Some(11860),
+            skills: Some([10, 10, 10]),
+            ..Default::default()
+        };
+        let xu_fu_like = FormationSlotStats {
+            level: Some(90),
+            atk: Some(11860),
+            skills: Some([8, 8, 8]),
+            ..Default::default()
+        };
+        cache.record_servant_for("default", 150, &merlin);
+        cache.record_servant_for("default", 37, &zhuge);
+        cache.record_servant_for("default", 284, &castoria);
+        cache.record_servant_for("default", 355, &xu_fu_like);
+
+        // Even though (level=90, atk=11860) matches 3 servants and (level=90, skills=10/10/10)
+        // matches 2 servants, intersecting both uniquely identifies Castoria (#284).
+        let query = FormationSlotStats {
+            level: Some(90),
+            atk: Some(11860),
+            skills: Some([10, 10, 10]),
+            ..Default::default()
+        };
+        assert_eq!(cache.find_servant_id_for_slot("default", &query), Some(284));
+
+        // If skills wasn't sampled yet, last_frontline_servant_id falls back when level & atk match.
+        let frontline = [merlin.clone(), castoria.clone(), FormationSlotStats::default()];
+        cache.record_last_frontline("default", &frontline, Some(444), [150, 284, 444]);
+        let partial = FormationSlotStats {
+            level: Some(90),
+            atk: Some(11860),
+            ..Default::default()
+        };
+        assert_eq!(cache.find_servant_id_for_slot("default", &partial), None);
+        assert_eq!(
+            cache.last_frontline_servant_id("default", 1, &partial),
+            Some(284)
+        );
     }
 }

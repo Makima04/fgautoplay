@@ -491,6 +491,7 @@ impl PipelineRunner {
             elapsed_ms,
             stop,
             battle_turn: 0,
+            quests_completed: 0,
             battle_hud: None,
             plan_summary: None,
             story_progress: String::new(),

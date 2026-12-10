@@ -17,6 +17,7 @@ pub struct UiSettings {
     pub dry_run: bool,
     pub auto_master_skill: bool,
     pub auto_switch_mystic_code: bool,
+    pub preferred_mystic_code_id: Option<u32>,
     pub interval_ms: u64,
     pub max_turns: u32,
     pub unknown_limit: u32,
@@ -38,6 +39,7 @@ impl Default for UiSettings {
             dry_run: false,
             auto_master_skill: false,
             auto_switch_mystic_code: true,
+            preferred_mystic_code_id: None,
             interval_ms: DEFAULT_INTERVAL_MS,
             max_turns: DEFAULT_MAX_TURNS,
             unknown_limit: DEFAULT_UNKNOWN_LIMIT,
@@ -74,6 +76,7 @@ impl UiSettings {
         cfg.dry_run = self.dry_run;
         cfg.auto_master_skill = self.auto_master_skill;
         cfg.auto_switch_mystic_code = self.auto_switch_mystic_code;
+        cfg.preferred_mystic_code_id = self.preferred_mystic_code_id;
         cfg.interval_ms = self.interval_ms;
         cfg.max_turns = self.max_turns;
         cfg.unknown_limit = self.unknown_limit;

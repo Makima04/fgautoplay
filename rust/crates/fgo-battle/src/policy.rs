@@ -161,73 +161,143 @@ pub struct TurnPlanSummary {
 }
 
 pub trait BattleVision {
-    fn get_stage(&self) -> i32 { 1 }
-    fn get_stage_total(&self) -> i32 { 1 }
-    fn get_field_servant(&self, _pos: usize) -> i32 { 0 }
+    fn get_stage(&self) -> i32 {
+        1
+    }
+    fn get_stage_total(&self) -> i32 {
+        1
+    }
+    fn get_field_servant(&self, _pos: usize) -> i32 {
+        0
+    }
     fn get_field_servant_runtime(&self, _pos: usize) -> ServantRuntimeStats {
         ServantRuntimeStats::default()
     }
     /// Number of backline reserve servants (default `0` for backward compatibility).
-    fn get_backline_len(&self) -> usize { 0 }
+    fn get_backline_len(&self) -> usize {
+        0
+    }
     /// Backline reserve servant ID at `idx` (`0..3`), `0` if empty/unknown.
-    fn get_backline_servant(&self, _idx: usize) -> i32 { 0 }
+    fn get_backline_servant(&self, _idx: usize) -> i32 {
+        0
+    }
     /// Backline reserve servant NP (`0..=300`) at `idx`.
-    fn get_backline_servant_np(&self, _idx: usize) -> i32 { 0 }
+    fn get_backline_servant_np(&self, _idx: usize) -> i32 {
+        0
+    }
     /// Backline reserve servant HP at `idx` (`UNKNOWN` = default).
-    fn get_backline_servant_hp(&self, _idx: usize) -> i32 { UNKNOWN }
+    fn get_backline_servant_hp(&self, _idx: usize) -> i32 {
+        UNKNOWN
+    }
     /// Backline reserve servant runtime stats at `idx`.
     fn get_backline_servant_runtime(&self, _idx: usize) -> ServantRuntimeStats {
         ServantRuntimeStats::default()
     }
-    fn get_enemy_hp(&self, _pos: usize) -> i32 { UNKNOWN }
-    fn get_enemy_np(&self, _pos: usize) -> (i32, i32) { (0, 0) }
+    fn get_enemy_hp(&self, _pos: usize) -> i32 {
+        UNKNOWN
+    }
+    fn get_enemy_np(&self, _pos: usize) -> (i32, i32) {
+        (0, 0)
+    }
     /// Remaining Break Bars (0 for normal enemies, 1..=3 for multi-bar Bosses).
-    fn get_enemy_break_bars(&self, _pos: usize) -> u8 { 0 }
+    fn get_enemy_break_bars(&self, _pos: usize) -> u8 {
+        0
+    }
     /// Objective subsequent Break Bar HPs (after the current bar), when known from Atlas quest DB.
-    fn get_enemy_bar_hps(&self, _pos: usize) -> Vec<i32> { Vec::new() }
+    fn get_enemy_bar_hps(&self, _pos: usize) -> Vec<i32> {
+        Vec::new()
+    }
     /// Objective enemy attribute (`ATTR_SKY..ATTR_BEAST`, `0` = Unknown).
-    fn get_enemy_attribute(&self, _pos: usize) -> u8 { 0 }
+    fn get_enemy_attribute(&self, _pos: usize) -> u8 {
+        0
+    }
     /// Objective enemy trait bitmask (`TRAIT_*` flags in `skill_effects`).
-    fn get_enemy_traits(&self, _pos: usize) -> u64 { 0 }
+    fn get_enemy_traits(&self, _pos: usize) -> u64 {
+        0
+    }
     /// Observed active Invincible turns on enemy `pos` (`> 0` blocks attacks without Pierce Invul).
-    fn get_enemy_invul_turns(&self, _pos: usize) -> u8 { 0 }
+    fn get_enemy_invul_turns(&self, _pos: usize) -> u8 {
+        0
+    }
     /// Observed active Evade turns on enemy `pos` (`> 0` blocks attacks without Sure Hit / Pierce Invul).
-    fn get_enemy_evade_turns(&self, _pos: usize) -> u8 { 0 }
+    fn get_enemy_evade_turns(&self, _pos: usize) -> u8 {
+        0
+    }
     /// Observed active Defense Up % on enemy `pos` (e.g. `20..50` when Def Up icon visible).
-    fn get_enemy_def_up_pct(&self, _pos: usize) -> i32 { 0 }
+    fn get_enemy_def_up_pct(&self, _pos: usize) -> i32 {
+        0
+    }
     /// Observed active Guts revival HP on enemy `pos` (`0` = none).
-    fn get_enemy_guts(&self, _pos: usize) -> i32 { 0 }
+    fn get_enemy_guts(&self, _pos: usize) -> i32 {
+        0
+    }
     /// Visually observed defense icons on ally `pos`: `(solemn_def, invul, evade)`.
-    fn get_ally_observed_defense(&self, _pos: usize) -> (bool, bool, bool) { (false, false, false) }
+    fn get_ally_observed_defense(&self, _pos: usize) -> (bool, bool, bool) {
+        (false, false, false)
+    }
     /// Visually observed Pierce Invincibility status on ally `pos`.
-    fn get_ally_pierce_invul(&self, _pos: usize) -> bool { false }
+    fn get_ally_pierce_invul(&self, _pos: usize) -> bool {
+        false
+    }
     /// Visually observed Sure Hit status on ally `pos`.
-    fn get_ally_sure_hit(&self, _pos: usize) -> bool { false }
-    fn get_field_servant_np(&self, _pos: usize) -> i32 { UNKNOWN }
-    fn get_field_servant_hp(&self, _pos: usize) -> i32 { UNKNOWN }
-    fn is_skill_ready(&self, _servant: usize, _skill: usize) -> bool { false }
-    fn is_hougu_ready(&self) -> [bool; 3] { [false; 3] }
+    fn get_ally_sure_hit(&self, _pos: usize) -> bool {
+        false
+    }
+    fn get_field_servant_np(&self, _pos: usize) -> i32 {
+        UNKNOWN
+    }
+    fn get_field_servant_hp(&self, _pos: usize) -> i32 {
+        UNKNOWN
+    }
+    fn is_skill_ready(&self, _servant: usize, _skill: usize) -> bool {
+        false
+    }
+    fn is_hougu_ready(&self) -> [bool; 3] {
+        [false; 3]
+    }
     /// Ally NP-seal flags (`宝具封印` / `无法行动`) for the current turn, known before card taps.
-    fn is_hougu_sealed(&self) -> [bool; 3] { [false; 3] }
+    fn is_hougu_sealed(&self) -> [bool; 3] {
+        [false; 3]
+    }
     /// Active enemy Noble Phantasm damage resistance `(resist_pct 0..=100, remaining_turns)`
     /// from objective quest/boss buffs (e.g. Goetia's Nega-Summon: `(100, 3)`).
-    fn get_enemy_np_resist(&self) -> (u8, u8) { (0, 0) }
+    fn get_enemy_np_resist(&self) -> (u8, u8) {
+        (0, 0)
+    }
     /// True when an enemy will unleash a lethal AoE Pierce-Invincibility Noble Phantasm at the
     /// end of this turn (e.g. Goetia Turn 1 Reloading Humanity -> Ars Almadel Salomonis).
-    fn has_enemy_pierce_nuke_this_turn(&self) -> bool { false }
-    fn get_card_color(&self) -> [i32; 5] { [UNKNOWN; 5] }
+    fn has_enemy_pierce_nuke_this_turn(&self) -> bool {
+        false
+    }
+    fn get_card_color(&self) -> [i32; 5] {
+        [UNKNOWN; 5]
+    }
     /// Servant slot owner (0..=2) for each of the 5 command cards (used for Brave Chain & corpse-locking).
-    fn get_card_groups(&self) -> [usize; 5] { [0, 1, 2, 0, 1] }
-    fn is_card_sealed(&self) -> [bool; 5] { [false; 5] }
-    fn get_card_resist(&self) -> [i32; 8] { [0; 8] }
-    fn get_card_critical_rate(&self) -> [i32; 5] { [0; 5] }
+    fn get_card_groups(&self) -> [usize; 5] {
+        [0, 1, 2, 0, 1]
+    }
+    fn is_card_sealed(&self) -> [bool; 5] {
+        [false; 5]
+    }
+    fn get_card_resist(&self) -> [i32; 8] {
+        [0; 8]
+    }
+    fn get_card_critical_rate(&self) -> [i32; 5] {
+        [0; 5]
+    }
     /// Current crit stars visible on the battle skill screen (`0..=99`).
-    fn get_stars(&self) -> i32 { 0 }
+    fn get_stars(&self) -> i32 {
+        0
+    }
     /// Total remaining enemies in the current wave (including those currently on field,
     /// e.g. `敌方单位 还剩4名` -> `4`, meaning 3 on field + 1 reinforcement in reserve).
-    fn get_wave_remaining_enemies(&self) -> i32 { UNKNOWN }
+    fn get_wave_remaining_enemies(&self) -> i32 {
+        UNKNOWN
+    }
     /// Optional max enemy HP in upcoming waves (from quest knowledge base), if known.
-    fn upcoming_wave_max_hp(&self) -> Option<i32> { None }
+    fn upcoming_wave_max_hp(&self) -> Option<i32> {
+        None
+    }
     /// Optional per-wave enemy HPs for upcoming waves (after current stage), used by lookahead search.
     fn upcoming_waves(&self) -> Vec<[i32; 3]> {
         self.upcoming_wave_max_hp()
@@ -235,21 +305,60 @@ pub trait BattleVision {
             .unwrap_or_default()
     }
     /// Optional enemy class ID (`0..=14`, matching `ExactServantProfile.class_id`) for class affinity.
-    fn get_enemy_class(&self, _pos: usize) -> Option<u8> { None }
+    fn get_enemy_class(&self, _pos: usize) -> Option<u8> {
+        None
+    }
     /// Equipped Master Mystic Code `(mc_id, level 1..=10)`, if known.
-    fn get_mystic_code(&self) -> Option<(u32, u8)> { None }
+    fn get_mystic_code(&self) -> Option<(u32, u8)> {
+        None
+    }
     /// Whether Master skill slot `0..=2` is off cooldown and ready to cast.
-    fn is_master_skill_ready(&self, _skill: usize) -> bool { true }
+    fn is_master_skill_ready(&self, _skill: usize) -> bool {
+        true
+    }
     /// Online-calibrated NP damage multiplier for `servant_id` (default `1.0`).
-    fn get_np_dmg_scale(&self, _servant_id: i32) -> f64 { 1.0 }
+    fn get_np_dmg_scale(&self, _servant_id: i32) -> f64 {
+        1.0
+    }
     /// Online-calibrated global facecard damage multiplier (default `1.0`).
-    fn get_facecard_dmg_scale(&self) -> f64 { 1.0 }
+    fn get_facecard_dmg_scale(&self) -> f64 {
+        1.0
+    }
     /// Online-calibrated per-servant facecard damage multiplier (defaults to global `get_facecard_dmg_scale()`).
     fn get_facecard_dmg_scale_for(&self, _servant_id: i32) -> f64 {
         self.get_facecard_dmg_scale()
     }
     /// Online-calibrated NP refund multiplier for `servant_id` (default `1.0`).
-    fn get_np_refund_scale(&self, _servant_id: i32) -> f64 { 1.0 }
+    fn get_np_refund_scale(&self, _servant_id: i32) -> f64 {
+        1.0
+    }
+}
+
+/// Reconcile an observed NP value with the pixel-level ready invariant and model prior.
+/// A ready, unsealed NP bar proves at least 100%, while a prior can retain overcharge.
+pub fn reconcile_np_observation(observed: i32, prior: i32, pixel_ready: bool, sealed: bool) -> i32 {
+    if pixel_ready && !sealed && observed < 100 {
+        return prior.max(100);
+    }
+    if observed >= 0 { observed } else { prior }
+}
+
+#[cfg(test)]
+mod np_reconciliation_tests {
+    use super::reconcile_np_observation;
+
+    #[test]
+    fn ready_pixel_rejects_low_ocr_and_preserves_overcharge_prior() {
+        assert_eq!(reconcile_np_observation(0, -1, true, false), 100);
+        assert_eq!(reconcile_np_observation(0, 300, true, false), 300);
+        assert_eq!(reconcile_np_observation(-1, 200, true, false), 200);
+    }
+
+    #[test]
+    fn sealed_np_does_not_use_ready_pixel_as_a_lower_bound() {
+        assert_eq!(reconcile_np_observation(0, 300, true, true), 0);
+        assert_eq!(reconcile_np_observation(-1, 300, true, true), 300);
+    }
 }
 
 pub struct NullVision;
@@ -259,10 +368,21 @@ pub trait BattlePolicy: Send {
     fn reset(&mut self);
     fn begin_turn(&mut self, vision: &dyn BattleVision, turn: u32);
     fn skill_actions(&mut self, vision: &dyn BattleVision) -> Vec<SkillAction>;
+    fn skill_confirmed(&mut self, _action: SkillAction) {}
     fn select_cards(&mut self, vision: &dyn BattleVision) -> String;
-    fn take_stop(&mut self) -> Option<String> { None }
-    fn allows_mid_fight(&self) -> bool { true }
-    fn target(&self) -> i32 { UNKNOWN }
-    fn plan_summary(&self) -> Option<TurnPlanSummary> { None }
-    fn eval_report(&self) -> Option<String> { None }
+    fn take_stop(&mut self) -> Option<String> {
+        None
+    }
+    fn allows_mid_fight(&self) -> bool {
+        true
+    }
+    fn target(&self) -> i32 {
+        UNKNOWN
+    }
+    fn plan_summary(&self) -> Option<TurnPlanSummary> {
+        None
+    }
+    fn eval_report(&self) -> Option<String> {
+        None
+    }
 }

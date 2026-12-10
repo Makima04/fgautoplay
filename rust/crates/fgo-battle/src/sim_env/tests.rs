@@ -1089,3 +1089,172 @@ fn np_gauge_cap_respects_np_level_physics() {
     unknown_np.add_np(300);
     assert_eq!(unknown_np.np, 300, "Unknown np_level defaults to 300%");
 }
+
+#[test]
+fn mixed_duration_skills_expire_short_effects_while_retaining_long_buffs() {
+    use crate::skill_effects::TRAIT_CLASS_SEVEN;
+
+    let quest = SimQuest {
+        name: "混合持续时间技能独立过期校验".into(),
+        waves: vec![vec![SimEnemy::new("Boss", 1, 2_000_000, 5)]],
+    };
+    let merlin = SimServant::new(150, 0).with_hp(30_000, 30_000);
+    let castoria = SimServant::new(284, 0).with_hp(30_000, 30_000);
+    let mut olga = SimServant::new(444, 100).with_hp(30_000, 30_000);
+    olga.runtime.skill_form = 0;
+
+    let mut env = BattleSimEnv::new(quest, [merlin, castoria, olga], 11);
+    // Merlin S3 on #444: +50% Buster (3T) + +100% Crit (1T).
+    env.apply_skill_action(SkillAction::servant(0, 2, 3));
+    // U-Olga Form 0 S3: +30% party Buster + +20% self Buster (3T) + +30% Crit (3T) + +50% Seven Knights powermod (1T).
+    env.apply_skill_action(SkillAction::servant(2, 2, 0));
+
+    assert!(
+        env.party[2].total_card_up(2) >= 100,
+        "Turn 1 should combine Merlin +50% & Olga +50% Buster, got {}",
+        env.party[2].total_card_up(2)
+    );
+    assert!(
+        env.party[2].total_crit_up() >= 130,
+        "Turn 1 should combine Merlin +100% & Olga +30% Crit, got {}",
+        env.party[2].total_crit_up()
+    );
+    assert_eq!(
+        env.party[2].total_powermod(TRAIT_CLASS_SEVEN),
+        50,
+        "Turn 1 should grant Olga +50% Seven Knights powermod"
+    );
+
+    env.finish_turn_phase();
+
+    // After 1 turn: 1T crit (+100%) and 1T powermod (+50%) must expire; 3T Buster (+100%) & 3T crit (+30%) must remain.
+    assert!(
+        env.party[2].total_card_up(2) >= 100,
+        "3T Buster buffs must persist on Turn 2, got {}",
+        env.party[2].total_card_up(2)
+    );
+    assert_eq!(
+        env.party[2].total_crit_up(),
+        30,
+        "Merlin 1T +100% Crit must expire while Olga 3T +30% Crit persists, got {}",
+        env.party[2].total_crit_up()
+    );
+    assert_eq!(
+        env.party[2].total_powermod(TRAIT_CLASS_SEVEN),
+        0,
+        "Olga 1T +50% Seven Knights powermod must expire after 1 turn"
+    );
+}
+
+#[test]
+fn olga_444_np_individual_sum_scales_with_oc_vs_man_and_star_only() {
+    use crate::skill_effects::{ATTR_EARTH, TRAIT_ATTR_MAN, TRAIT_ATTR_STAR};
+
+    let run_np = |traits: u64, np: i32, extra_oc: u8| {
+        let quest = SimQuest {
+            name: "所长人星特攻OC曲线校验".into(),
+            waves: vec![vec![
+                SimEnemy::new("Target", 1, 2_000_000, 5)
+                    .with_attribute(ATTR_EARTH)
+                    .with_traits(traits),
+            ]],
+        };
+        let mut olga = SimServant::new(444, np).with_runtime(ServantRuntimeStats {
+            real_atk: Some(16_000),
+            np_level: Some(5),
+            skill_levels: Some([10, 10, 10]),
+            skill_form: 0,
+            ..Default::default()
+        });
+        if extra_oc > 0 {
+            olga.buffs.push(TimedBuff {
+                oc_up: extra_oc,
+                turns_left: 3,
+                ..Default::default()
+            });
+        }
+        let mut env = BattleSimEnv::new(
+            quest,
+            [SimServant::new(0, 0), SimServant::new(0, 0), olga],
+            11,
+        );
+        env.execute_cards("8", 0);
+        2_000_000 - env.get_enemy_hp(0)
+    };
+
+    let dmg_plain_oc1 = run_np(0, 100, 0);
+    let dmg_man_oc1 = run_np(TRAIT_ATTR_MAN, 100, 0);
+    let dmg_star_oc1 = run_np(TRAIT_ATTR_STAR, 100, 0);
+    let dmg_man_oc5 = run_np(TRAIT_ATTR_MAN, 300, 2);
+
+    let r_man_oc1 = dmg_man_oc1 as f64 / dmg_plain_oc1 as f64;
+    let r_star_oc1 = dmg_star_oc1 as f64 / dmg_plain_oc1 as f64;
+    let r_man_oc5 = dmg_man_oc5 as f64 / dmg_plain_oc1 as f64;
+
+    assert!(
+        (r_man_oc1 - 1.50).abs() < 0.03,
+        "U-Olga NP OC1 vs Man should be ~1.50x plain Earth, got {r_man_oc1:.3} ({dmg_man_oc1}/{dmg_plain_oc1})"
+    );
+    assert!(
+        (r_star_oc1 - 1.50).abs() < 0.03,
+        "U-Olga NP OC1 vs Star should be ~1.50x plain Earth, got {r_star_oc1:.3} ({dmg_star_oc1}/{dmg_plain_oc1})"
+    );
+    assert!(
+        (r_man_oc5 - 2.00).abs() < 0.04,
+        "U-Olga NP OC5 vs Man should be ~2.00x plain Earth, got {r_man_oc5:.3} ({dmg_man_oc5}/{dmg_plain_oc1})"
+    );
+}
+
+#[test]
+fn post_damage_np_buff_does_not_inflate_np_hit_but_applies_to_followup_cards() {
+    let make_env = |pre_atk_up: i32| {
+        let quest = SimQuest {
+            name: "宝具伤害后置Buff顺序校验".into(),
+            waves: vec![vec![SimEnemy::new("Target", 1, 2_000_000, 5)]],
+        };
+        let mut olga = SimServant::new(444, 100).with_runtime(ServantRuntimeStats {
+            real_atk: Some(16_000),
+            np_level: Some(5),
+            skill_levels: Some([10, 10, 10]),
+            ..Default::default()
+        });
+        if pre_atk_up > 0 {
+            olga.buffs.push(TimedBuff {
+                atk_up: pre_atk_up,
+                turns_left: 3,
+                ..Default::default()
+            });
+        }
+        BattleSimEnv::new(
+            quest,
+            [SimServant::new(150, 0), SimServant::new(284, 0), olga],
+            11,
+        )
+    };
+
+    let mut env_plain = make_env(0);
+    env_plain.execute_cards("8", 0);
+    let dmg_plain = 2_000_000 - env_plain.get_enemy_hp(0);
+
+    let mut env_atk100 = make_env(100);
+    env_atk100.execute_cards("8", 0);
+    let dmg_atk100 = 2_000_000 - env_atk100.get_enemy_hp(0);
+
+    // Because U-Olga NP's +10% party ATK up is post-damage (`atk_up_pre == false`),
+    // dmg_atk100 / dmg_plain must be 2.00 / 1.00 = 2.00x (NOT 2.10 / 1.10 = 1.909x).
+    let ratio = dmg_atk100 as f64 / dmg_plain as f64;
+    assert!(
+        (ratio - 2.00).abs() < 0.025,
+        "Post-damage NP ATK buff must not inflate its own NP hit (expected ~2.00x, got {ratio:.4})"
+    );
+    assert_eq!(
+        env_plain.party[0].total_atk_up(),
+        10,
+        "Post-damage NP +10% party ATK up must apply to allies after NP resolves"
+    );
+    assert_eq!(
+        env_plain.party[2].total_atk_up(),
+        10,
+        "Post-damage NP +10% party ATK up must apply to caster for follow-up cards"
+    );
+}

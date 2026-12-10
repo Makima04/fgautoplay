@@ -28,7 +28,7 @@ use crate::formation::{
 };
 use crate::loop_runner::battle_exec::parse_skill_modal_cooldown;
 use crate::loop_runner::battle_vision::{
-    detect_support_command_cards_hybrid, ocr_enemy_class_slot, ocr_enemy_threat_trait,
+    detect_support_command_cards_hybrid, ocr_enemy_class_slot,
 };
 use crate::ocr_rois::OcrRoiConfig;
 use crate::ocr_screen::has_command_back_button;
@@ -180,9 +180,7 @@ pub fn hit_ally_target_modal(lx: i32, ly: i32, living_slots: &[usize]) -> Option
         }
         _ => {
             const CENTERS: [i32; 3] = [320, 640, 950];
-            let idx = (0..3)
-                .min_by_key(|&i| (lx - CENTERS[i]).abs())
-                .unwrap_or(0);
+            let idx = (0..3).min_by_key(|&i| (lx - CENTERS[i]).abs()).unwrap_or(0);
             slots.get(idx).copied().unwrap_or(idx)
         }
     };
@@ -202,13 +200,8 @@ pub fn hit_command_card(lx: i32, ly: i32) -> Option<char> {
     }
     // Normal command cards 1..5 sit on the lower row around y=440.
     if (335..=645).contains(&ly) && (60..=1225).contains(&lx) {
-        const CARD_KEYS: [(char, i32); 5] = [
-            ('1', 185),
-            ('2', 399),
-            ('3', 649),
-            ('4', 875),
-            ('5', 1101),
-        ];
+        const CARD_KEYS: [(char, i32); 5] =
+            [('1', 185), ('2', 399), ('3', 649), ('4', 875), ('5', 1101)];
         return CARD_KEYS
             .iter()
             .filter(|&&(_, cx)| (lx - cx).abs() <= 112)
@@ -474,7 +467,8 @@ pub fn fold_classified_taps(taps: &[ClassifiedTap]) -> Vec<FoldedTurn> {
                         cooldown_ocr: None,
                     });
                 } else if let Some(enemy) = hit_enemy_target(tap.lx, tap.ly) {
-                    cur.actions.push(SemanticAction::SelectEnemyTarget { enemy });
+                    cur.actions
+                        .push(SemanticAction::SelectEnemyTarget { enemy });
                 } else if hit_attack_button(tap.lx, tap.ly) {
                     master_drawer_open = false;
                     cur.actions.push(SemanticAction::Attack);
@@ -521,9 +515,7 @@ pub fn fold_classified_taps(taps: &[ClassifiedTap]) -> Vec<FoldedTurn> {
                 }
             }
 
-            TapScreenKind::Other(_)
-            | TapScreenKind::BattleResult
-            | TapScreenKind::BattleDefeat => {
+            TapScreenKind::Other(_) | TapScreenKind::BattleResult | TapScreenKind::BattleDefeat => {
                 // Ignore clicks outside combat (BattleResult/BattleDefeat already handled above).
             }
         }
@@ -670,14 +662,7 @@ pub fn ocr_battle_turn_number(frame: &RgbImage) -> Option<u32> {
 /// Read dimmed skill cooldown turns (`剩余 N` at bottom half of skill icon `(cx-42..cx+46, cy+4..cy+46)`).
 fn ocr_skill_cooldown_turns(frame: &RgbImage, servant: usize, skill: usize) -> Option<u8> {
     let (cx, cy) = SKILL_ICON_CENTERS[servant][skill];
-    let boxes = ocr_roi(
-        frame,
-        cx.saturating_sub(42),
-        cy + 4,
-        cx + 46,
-        cy + 46,
-        3,
-    );
+    let boxes = ocr_roi(frame, cx.saturating_sub(42), cy + 4, cx + 46, cy + 46, 3);
     let combined: String = boxes.iter().map(|b| b.text.trim()).collect();
     if combined.is_empty() {
         return None;
@@ -879,11 +864,8 @@ pub fn extract_turn_state_from_frames(
             } else {
                 None
             };
-            let traits = if hp > 0 {
-                ocr_enemy_threat_trait(sf, e)
-            } else {
-                0
-            };
+            // The generic `高威胁单位` HUD badge does not identify an enemy trait.
+            let traits = 0;
             let en_buffs = if hp > 0 {
                 detect.get_enemy_buff_icons(sf, e)
             } else {
@@ -911,12 +893,8 @@ pub fn extract_turn_state_from_frames(
         let colors = detect.get_card_color(cf);
         let crits = detect.get_card_critical_rate(cf);
         let sup_cards = detect_support_command_cards_hybrid(detect, cf);
-        let groups = match_card_groups_to_slots_with_support(
-            cf,
-            &portraits,
-            support_slot,
-            Some(sup_cards),
-        );
+        let groups =
+            match_card_groups_to_slots_with_support(cf, &portraits, support_slot, Some(sup_cards));
         let mut np_ready = std::array::from_fn(|i| state.servants[i].np_ready);
         let mut np_sealed = [false; 3];
         for i in 0..3 {
@@ -1169,19 +1147,16 @@ pub fn reconstruct_session(
                     .map(|k| k.frame_file.clone())
             });
 
-        let best_cmd_rel = ft
-            .first_command_frame
-            .clone()
-            .or_else(|| {
-                verified_cmd_kfs
-                    .iter()
-                    .filter(|k| {
-                        ft.start_ts_ms == 0
-                            || (k.ts_ms + 500 >= ft.start_ts_ms && k.ts_ms <= ft.end_ts_ms + 2500)
-                    })
-                    .min_by_key(|k| k.ts_ms)
-                    .map(|k| k.frame_file.clone())
-            });
+        let best_cmd_rel = ft.first_command_frame.clone().or_else(|| {
+            verified_cmd_kfs
+                .iter()
+                .filter(|k| {
+                    ft.start_ts_ms == 0
+                        || (k.ts_ms + 500 >= ft.start_ts_ms && k.ts_ms <= ft.end_ts_ms + 2500)
+                })
+                .min_by_key(|k| k.ts_ms)
+                .map(|k| k.frame_file.clone())
+        });
 
         let skill_img = best_skill_rel
             .as_deref()
@@ -1331,7 +1306,10 @@ pub fn reconstruct_session(
 }
 
 /// Helper to look up raw tap event coordinates for overlay visualization in GUI.
-pub fn tap_markers_for_turn(session: &RecordedBattleSession, turn: &RecordedTurn) -> Vec<RawTapEvent> {
+pub fn tap_markers_for_turn(
+    session: &RecordedBattleSession,
+    turn: &RecordedTurn,
+) -> Vec<RawTapEvent> {
     session
         .manifest
         .raw_events
@@ -1363,21 +1341,12 @@ mod regression_20261209_tests {
             );
         }
 
-        // 2. tap_0003.png: center enemy (slot 1) displays red `高威胁单位` badge.
-        if let Ok(img03) = image::open(base.join("tap_0003.png")) {
-            let rgb03 = img03.to_rgb8();
-            assert_eq!(
-                ocr_enemy_threat_trait(&rgb03, 1),
-                fgo_battle::TRAIT_THREAT_TO_HUMANITY,
-                "tap_0003.png enemy slot 1 must detect TRAIT_THREAT_TO_HUMANITY"
-            );
-        }
-
-        // 3. tap_0037.png: Merlin (slot 0) HP is 13,559, must not misread as 413,559.
+        // 2. tap_0037.png: Merlin (slot 0) HP is 13,559, must not misread as 413,559.
         if let Ok(img37) = image::open(base.join("tap_0037.png")) {
             let rgb37 = img37.to_rgb8();
             let rois = OcrRoiConfig::default();
-            let hud = read_battle_numeric_hud_batched(&rgb37, &rois, NumericOcrMode::Accurate, true);
+            let hud =
+                read_battle_numeric_hud_batched(&rgb37, &rois, NumericOcrMode::Accurate, true);
             let hp = match hud.servant_hp[0] {
                 Some(v) if (1..=100_000).contains(&v) => v,
                 _ => {

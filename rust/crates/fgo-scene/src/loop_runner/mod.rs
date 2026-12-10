@@ -53,10 +53,9 @@ pub use self::battle_vision::parse_total_damage_from_ocr;
 pub use self::map_nav::{
     chaldea_gate_scroll_prefers_up, find_chaldea_category_banner, find_chaldea_gate_in_home_ocr,
     find_chapter_next_in_ocr, find_home_exit_in_ocr, find_home_menu_close_in_ocr,
-    find_latest_record_in_ocr, find_map_exit_in_ocr, find_map_quest_badges,
-    find_next_arrow_in_ocr, find_next_arrow_in_ocr_filtered,
-    home_scroll_prefers_up_for_chaldea_gate, in_solomon_sidebar, is_solomon_raid_map,
-    map_node_tap_y, pick_badged_spot_from_boxes, pick_map_node_from_boxes,
+    find_latest_record_in_ocr, find_map_exit_in_ocr, find_map_quest_badges, find_next_arrow_in_ocr,
+    find_next_arrow_in_ocr_filtered, home_scroll_prefers_up_for_chaldea_gate, in_solomon_sidebar,
+    is_solomon_raid_map, map_node_tap_y, pick_badged_spot_from_boxes, pick_map_node_from_boxes,
 };
 
 pub const DEFAULT_INTERVAL_MS: u64 = 450;
@@ -135,6 +134,11 @@ pub struct SceneConfig {
     pub auto_master_skill: bool,
     #[serde(default = "default_auto_switch_mystic_code")]
     pub auto_switch_mystic_code: bool,
+    /// Optional user-pinned Mystic Code ID. When `Some(id)`, overrides auto-selection:
+    /// Formation switches to this Mystic Code if not already equipped, and battle simulation
+    /// always uses this Mystic Code's skills.
+    #[serde(default)]
+    pub preferred_mystic_code_id: Option<u32>,
     #[serde(default = "default_use_lookahead")]
     pub use_lookahead: bool,
     #[serde(default = "default_peek_cards_before_skills")]
@@ -173,6 +177,7 @@ impl Default for SceneConfig {
             dry_run: false,
             auto_master_skill: false,
             auto_switch_mystic_code: default_auto_switch_mystic_code(),
+            preferred_mystic_code_id: None,
             use_lookahead: default_use_lookahead(),
             peek_cards_before_skills: default_peek_cards_before_skills(),
             numeric_ocr_mode: NumericOcrMode::Accurate,
@@ -202,6 +207,7 @@ pub struct TickResult {
     pub elapsed_ms: f64,
     pub stop: Option<String>,
     pub battle_turn: u32,
+    pub quests_completed: u32,
     pub battle_hud: Option<BattleHudSnapshot>,
     pub plan_summary: Option<TurnPlanSummary>,
     pub story_progress: String,
@@ -241,6 +247,8 @@ pub struct SceneRunner {
     pub(super) pending_skills: VecDeque<fgo_battle::SkillAction>,
     pub(super) last_skill_target: usize,
     pub(super) last_dispatched_skill: Option<(SkillKind, usize, usize)>,
+    pub(super) skill_resolution_pending: bool,
+    pub(super) skill_was_confirmed: bool,
     pub(super) skill_cd: [[u8; 3]; 3],
     pub(super) skill_ready_patches: [[Option<Vec<u8>>; 3]; 3],
     pub(super) master_skill_cd: [u8; 3],
@@ -376,6 +384,8 @@ impl SceneRunner {
             pending_skills: VecDeque::new(),
             last_skill_target: 0,
             last_dispatched_skill: None,
+            skill_resolution_pending: false,
+            skill_was_confirmed: false,
             skill_cd: [[0; 3]; 3],
             skill_ready_patches: Default::default(),
             master_skill_cd: [0; 3],
@@ -638,10 +648,24 @@ impl SceneRunner {
     }
 
     pub(super) fn active_mystic_code(&self) -> Option<(u32, u8)> {
-        self.equipped_mystic_code.or_else(|| {
-            self.roster
-                .equipped_mystic_code(self.story_progress.active_account())
-        })
+        let acct = self.story_progress.active_account();
+        if let Some(target_id) = self.config.preferred_mystic_code_id {
+            let level = self
+                .roster
+                .owned_mystic_codes(acct)
+                .into_iter()
+                .find(|m| m.id == target_id)
+                .map(|m| m.level)
+                .or_else(|| {
+                    self.equipped_mystic_code
+                        .filter(|&(id, _)| id == target_id)
+                        .map(|(_, lv)| lv)
+                })
+                .unwrap_or(1);
+            return Some((target_id, level));
+        }
+        self.equipped_mystic_code
+            .or_else(|| self.roster.equipped_mystic_code(acct))
     }
 
     pub(super) fn active_enemy_class(&self) -> Option<u8> {
@@ -650,7 +674,6 @@ impl SceneRunner {
             .dominant_enemy_class(&intel_key)
             .or_else(|| self.quest_intel.dominant_enemy_class(&self.current_quest))
     }
-
 
     /// Resolve the active account's optimal pre-battle strategy from `QuestPhysics × RosterCache`.
     pub(super) fn resolve_battle_plan(&self) -> BattlePlan {
@@ -714,10 +737,7 @@ impl SceneRunner {
             return String::new();
         }
         let base = self.current_quest.trim();
-        if self.active_quest_is_main
-            && !base.contains('/')
-            && !base.contains('／')
-        {
+        if self.active_quest_is_main && !base.contains('/') && !base.contains('／') {
             if let Some((_, q, phase)) = self.story_progress.current() {
                 if q.phase_count > 1 {
                     return format!(
@@ -1113,8 +1133,8 @@ impl SceneRunner {
                 .with_numeric_ocr_mode(self.config.numeric_ocr_mode)
                 .with_numeric_hud(snap_hud);
                 if screen == Screen::BattleCommand {
-                    vision =
-                        vision.with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np);
+                    vision = vision
+                        .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np);
                 }
                 hud.stage = vision.get_stage();
                 hud.stage_total = vision.get_stage_total();
@@ -1168,6 +1188,7 @@ impl SceneRunner {
                 elapsed_ms,
                 stop,
                 battle_turn: self.battle_turn,
+                quests_completed: self.quests_completed,
                 battle_hud,
                 plan_summary,
                 story_progress: self.story_progress.summary_label(),
@@ -1242,6 +1263,7 @@ impl SceneRunner {
             elapsed_ms: t0.elapsed().as_secs_f64() * 1000.0,
             stop,
             battle_turn: self.battle_turn,
+            quests_completed: self.quests_completed,
             battle_hud: None,
             plan_summary: None,
             story_progress: self.story_progress.summary_label(),
@@ -1397,6 +1419,8 @@ impl SceneRunner {
             self.pending_skills.clear();
             self.last_skill_target = 0;
             self.last_dispatched_skill = None;
+            self.skill_resolution_pending = false;
+            self.skill_was_confirmed = false;
             self.skill_cd = [[0; 3]; 3];
             self.skill_ready_patches = Default::default();
             self.master_skill_cd = [0; 3];
@@ -1441,6 +1465,8 @@ impl SceneRunner {
             self.pending_skills.clear();
             self.last_skill_target = 0;
             self.last_dispatched_skill = None;
+            self.skill_resolution_pending = false;
+            self.skill_was_confirmed = false;
             self.skill_cd = [[0; 3]; 3];
             self.skill_ready_patches = Default::default();
             self.master_skill_cd = [0; 3];
@@ -1470,6 +1496,8 @@ impl SceneRunner {
             self.pending_skills.clear();
             self.last_skill_target = 0;
             self.last_dispatched_skill = None;
+            self.skill_resolution_pending = false;
+            self.skill_was_confirmed = false;
             self.modal_confirm_attempts = 0;
             self.ally_modal_attempts = 0;
             self.turn_opened = false;
@@ -1486,8 +1514,7 @@ impl SceneRunner {
         ocr_tap: Option<(i32, i32)>,
         ocr_reason: Option<&'static str>,
         device: &mut dyn DeviceIo,
-    ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError>
-    {
+    ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError> {
         self.active_battle_hud_ocr = None;
         if matches!(
             screen,
@@ -1530,7 +1557,13 @@ impl SceneRunner {
                     !s.is_empty()
                         && !matches!(
                             *s,
-                            "上次执行" | "无战斗" | "主线关卡" | "主线" | "Main Quest" | "消耗" | "任务进行度"
+                            "上次执行"
+                                | "无战斗"
+                                | "主线关卡"
+                                | "主线"
+                                | "Main Quest"
+                                | "消耗"
+                                | "任务进行度"
                         )
                 })
                 .collect::<Vec<_>>()
@@ -1542,7 +1575,10 @@ impl SceneRunner {
 
         if screen == Screen::BattleSkill && !self.turn_opened {
             if self.config.max_turns > 0 && self.battle_turn >= self.config.max_turns {
-                warn!(max_turns = self.config.max_turns, "battle turn limit reached");
+                warn!(
+                    max_turns = self.config.max_turns,
+                    "battle turn limit reached"
+                );
                 return Ok((
                     "turn_limit".into(),
                     None,
@@ -1663,7 +1699,11 @@ impl SceneRunner {
                 let same_wave = stage == self.last_turn_stage;
                 let before_sum: i32 = self.last_turn_enemy_hp.iter().filter(|&&h| h > 0).sum();
                 let after_sum: i32 = enemy_hp.iter().filter(|&&h| h > 0).sum();
-                let actual_eff = if same_wave { (before_sum - after_sum).max(0) } else { 0 };
+                let actual_eff = if same_wave {
+                    (before_sum - after_sum).max(0)
+                } else {
+                    0
+                };
                 let pred_eff = self.last_turn_pred_eff_dmg;
                 let mut report = format_damage_check(
                     self.last_turn_pred_raw_dmg,
@@ -1759,10 +1799,15 @@ impl SceneRunner {
 
         match screen {
             Screen::ApEmpty => {
-                match self.ap_recovery.step(ocr_boxes, self.config.dry_run, device) {
-                    OperationRoundResult::Success { status, tap, detail } => {
-                        Ok((status.into(), tap, None, detail))
-                    }
+                match self
+                    .ap_recovery
+                    .step(ocr_boxes, self.config.dry_run, device)
+                {
+                    OperationRoundResult::Success {
+                        status,
+                        tap,
+                        detail,
+                    } => Ok((status.into(), tap, None, detail)),
                     OperationRoundResult::Retry { tap, detail, .. } => {
                         Ok(("ap_recovery".into(), tap, None, detail))
                     }
@@ -2118,8 +2163,9 @@ impl SceneRunner {
                             && !self.frontline_stats[slot].is_support
                             && (self.formation_scans > 0 || slot < 2);
                         if is_owned {
-                            if let Some(np_lv) =
-                                ocr_boxes.iter().find_map(|b| parse_np_banner_level(&b.text))
+                            if let Some(np_lv) = ocr_boxes
+                                .iter()
+                                .find_map(|b| parse_np_banner_level(&b.text))
                             {
                                 let acct = self.story_progress.active_account().to_string();
                                 self.frontline_stats[slot].np_level = Some(np_lv);
@@ -2206,7 +2252,8 @@ impl SceneRunner {
                         format!("streak={} still_on_battle_command", self.streak),
                     ));
                 }
-                if self.battle_turn > 0 && (self.streak <= 3 || self.streak == 6 || self.streak == 10)
+                if self.battle_turn > 0
+                    && (self.streak <= 3 || self.streak == 6 || self.streak == 10)
                 {
                     if let Some(action) = self.try_resolve_skill_modal(frame, device)? {
                         return Ok(action);
@@ -2313,13 +2360,14 @@ impl SceneRunner {
                         } else {
                             ocr_boxes
                         };
-                        let dir_hint = home_scroll_prefers_up_for_chaldea_gate(ref_boxes).map(
-                            |up| if up { ScrollDir::Up } else { ScrollDir::Down },
-                        );
-                        match self
-                            .home_scroll
-                            .next_action(frame, ref_boxes, dir_hint, ScrollDir::Up)
-                        {
+                        let dir_hint = home_scroll_prefers_up_for_chaldea_gate(ref_boxes)
+                            .map(|up| if up { ScrollDir::Up } else { ScrollDir::Down });
+                        match self.home_scroll.next_action(
+                            frame,
+                            ref_boxes,
+                            dir_hint,
+                            ScrollDir::Up,
+                        ) {
                             ScrollDecision::Swipe {
                                 dir,
                                 from,
@@ -2356,20 +2404,29 @@ impl SceneRunner {
                         }
                     } else {
                         let preview = summarize_ocr_boxes(ocr_boxes, 12);
-                        return Ok(("home_stuck".into(), None, Some("home_stuck".into()), preview));
+                        return Ok((
+                            "home_stuck".into(),
+                            None,
+                            Some("home_stuck".into()),
+                            preview,
+                        ));
                     }
                 }
 
                 // Lookup target in right-side chapter list: full-frame OCR first, then focused
                 // chapter-list ROI OCR (1x, then 2x upscale for stylized yellow `下一个` badges).
                 let mut chapter_next = find_chapter_next_in_ocr(ocr_boxes);
-                let mut chapter_named = self.story_progress.find_target_chapter_in_home_ocr(ocr_boxes);
+                let mut chapter_named = self
+                    .story_progress
+                    .find_target_chapter_in_home_ocr(ocr_boxes);
                 let mut roi_boxes: Vec<OcrBox> = Vec::new();
                 if chapter_next.is_none() && chapter_named.is_none() {
                     let (rx0, ry0, rx1, ry1) = HOME_CHAPTER_LIST_ROI;
                     roi_boxes = ocr_roi(frame, rx0, ry0, rx1, ry1, 1);
                     chapter_next = find_chapter_next_in_ocr(&roi_boxes);
-                    chapter_named = self.story_progress.find_target_chapter_in_home_ocr(&roi_boxes);
+                    chapter_named = self
+                        .story_progress
+                        .find_target_chapter_in_home_ocr(&roi_boxes);
                     if chapter_next.is_none() && chapter_named.is_none() {
                         let roi_2x = ocr_roi(frame, rx0, ry0, rx1, ry1, 2);
                         chapter_next = find_chapter_next_in_ocr(&roi_2x);
@@ -2437,9 +2494,10 @@ impl SceneRunner {
                     } else {
                         ocr_boxes
                     };
-                    let dir_hint = self.story_progress.home_scroll_prefers_up(ref_boxes).map(
-                        |up| if up { ScrollDir::Up } else { ScrollDir::Down },
-                    );
+                    let dir_hint = self
+                        .story_progress
+                        .home_scroll_prefers_up(ref_boxes)
+                        .map(|up| if up { ScrollDir::Up } else { ScrollDir::Down });
                     match self
                         .home_scroll
                         .next_action(frame, ref_boxes, dir_hint, ScrollDir::Down)
@@ -2488,7 +2546,12 @@ impl SceneRunner {
                             } else {
                                 summarize_ocr_boxes(&right_boxes, 16)
                             };
-                            Ok(("home_stuck".into(), None, Some("home_stuck".into()), preview))
+                            Ok((
+                                "home_stuck".into(),
+                                None,
+                                Some("home_stuck".into()),
+                                preview,
+                            ))
                         }
                     }
                 } else {
@@ -2506,7 +2569,12 @@ impl SceneRunner {
                     } else {
                         summarize_ocr_boxes(&right_boxes, 16)
                     };
-                    Ok(("home_stuck".into(), None, Some("home_stuck".into()), preview))
+                    Ok((
+                        "home_stuck".into(),
+                        None,
+                        Some("home_stuck".into()),
+                        preview,
+                    ))
                 }
             }
             Screen::ChaldeaGate => {
@@ -2552,7 +2620,11 @@ impl SceneRunner {
                 }
                 self.chaldea_scroll_settling = false;
 
-                let target_label = if want_rankup { "强化任务" } else { "幕间物语" };
+                let target_label = if want_rankup {
+                    "强化任务"
+                } else {
+                    "幕间物语"
+                };
                 let mut banner_pos = find_chaldea_category_banner(ocr_boxes, want_rankup);
                 let mut roi_boxes: Vec<OcrBox> = Vec::new();
                 if banner_pos.is_none() {
@@ -2585,13 +2657,14 @@ impl SceneRunner {
                     } else {
                         ocr_boxes
                     };
-                    let dir_hint = chaldea_gate_scroll_prefers_up(ref_boxes, want_rankup).map(
-                        |up| if up { ScrollDir::Up } else { ScrollDir::Down },
-                    );
-                    match self
-                        .chaldea_scroll
-                        .next_action(frame, ref_boxes, dir_hint, ScrollDir::Down)
-                    {
+                    let dir_hint = chaldea_gate_scroll_prefers_up(ref_boxes, want_rankup)
+                        .map(|up| if up { ScrollDir::Up } else { ScrollDir::Down });
+                    match self.chaldea_scroll.next_action(
+                        frame,
+                        ref_boxes,
+                        dir_hint,
+                        ScrollDir::Down,
+                    ) {
                         ScrollDecision::Swipe {
                             dir,
                             from,
@@ -2737,9 +2810,8 @@ impl SceneRunner {
                     device.tap(tap_pos.0, tap_pos.1)?;
                     Ok(("tap_next".into(), Some(tap_pos), None, detail))
                 } else if self.streak >= 3 {
-                    let mut combined_boxes: Vec<OcrBox> = Vec::with_capacity(
-                        ocr_boxes.len() + upscaled_map_boxes.len(),
-                    );
+                    let mut combined_boxes: Vec<OcrBox> =
+                        Vec::with_capacity(ocr_boxes.len() + upscaled_map_boxes.len());
                     combined_boxes.extend_from_slice(ocr_boxes);
                     combined_boxes.extend_from_slice(&upscaled_map_boxes);
 
@@ -2900,7 +2972,11 @@ impl SceneRunner {
                                 "pan_map".into(),
                                 None,
                                 None,
-                                format!("dir={dir} step={}/{}", self.map_pan_steps, MAP_PAN_SWIPES.len()),
+                                format!(
+                                    "dir={dir} step={}/{}",
+                                    self.map_pan_steps,
+                                    MAP_PAN_SWIPES.len()
+                                ),
                             ))
                         } else if self.streak >= MAP_RECENTER_AFTER {
                             if self.map_recenter_attempts >= MAX_MAP_RECENTER_ATTEMPTS {
@@ -2921,8 +2997,7 @@ impl SceneRunner {
                             }
                             self.map_cool = TAP_COOLDOWN;
                             self.map_recenter_attempts += 1;
-                            let pos =
-                                find_home_exit_in_ocr(ocr_boxes).unwrap_or(MAP_EXIT_FALLBACK);
+                            let pos = find_home_exit_in_ocr(ocr_boxes).unwrap_or(MAP_EXIT_FALLBACK);
                             device.tap(pos.0, pos.1)?;
                             Ok((
                                 "recenter_map_home".into(),
@@ -3129,9 +3204,8 @@ impl SceneRunner {
                     1 => base_tap
                         .map(|(x, ty)| ((x - 140).clamp(620, 1080), ty.clamp(160, 235)))
                         .or(progress_tap),
-                    2 => base_tap.map(|(x, ty)| {
-                        ((x - 60).clamp(620, 1080), (ty + 45).clamp(170, 245))
-                    }),
+                    2 => base_tap
+                        .map(|(x, ty)| ((x - 60).clamp(620, 1080), (ty + 45).clamp(170, 245))),
                     _ => base_tap
                         .map(|(x, ty)| ((x + 80).clamp(640, 1060), (ty - 25).clamp(160, 235)))
                         .or(ocr_tap),
@@ -3197,7 +3271,11 @@ impl SceneRunner {
                                 self.form_cool = 1;
                                 self.formation_scans = 0;
                                 if !self.config.dry_run {
-                                    let wait = if self.config.skill_wait_ms > 0 { 500 } else { 0 };
+                                    let wait = if self.config.skill_wait_ms > 0 {
+                                        500
+                                    } else {
+                                        0
+                                    };
                                     execute_formation_slot_swap(device, from_slot, to_slot, wait)?;
                                 }
                                 return Ok((
@@ -3228,7 +3306,11 @@ impl SceneRunner {
                             required_frontline_servants,
                             ..
                         } if !required_frontline_servants.is_empty() => {
-                            let wait = if self.config.skill_wait_ms > 0 { 650 } else { 0 };
+                            let wait = if self.config.skill_wait_ms > 0 {
+                                650
+                            } else {
+                                0
+                            };
                             // If `+ 助战` is still sitting in the backline (e.g. left over from a
                             // previous `SoloAnchor` run), bring it back to frontline slot 2 first.
                             if let Some(cur_sup) = detect_support_slot_in_formation(ocr_boxes) {
@@ -3237,7 +3319,12 @@ impl SceneRunner {
                                     self.form_cool = 1;
                                     self.formation_scans = 0;
                                     if !self.config.dry_run {
-                                        execute_formation_slot_swap(device, cur_sup, 2, wait.min(500))?;
+                                        execute_formation_slot_swap(
+                                            device,
+                                            cur_sup,
+                                            2,
+                                            wait.min(500),
+                                        )?;
                                     }
                                     return Ok((
                                         "tactic_swap_support".into(),
@@ -3262,7 +3349,10 @@ impl SceneRunner {
                                     wait,
                                 )? {
                                     FormationSubstituteOutcome::AlreadyPresent => {}
-                                    FormationSubstituteOutcome::Substituted { slot, servant_id } => {
+                                    FormationSubstituteOutcome::Substituted {
+                                        slot,
+                                        servant_id,
+                                    } => {
                                         self.formation_tactic_attempts += 1;
                                         self.form_cool = 1;
                                         self.formation_scans = 0;
@@ -3270,7 +3360,10 @@ impl SceneRunner {
                                             "tactic_substitute_servant".into(),
                                             None,
                                             None,
-                                            format!("anti_nuke slot={} sid=#{servant_id}", slot + 1),
+                                            format!(
+                                                "anti_nuke slot={} sid=#{servant_id}",
+                                                slot + 1
+                                            ),
                                         ));
                                     }
                                     FormationSubstituteOutcome::NotFound { servant_id } => {
@@ -3278,11 +3371,14 @@ impl SceneRunner {
                                             "tactic_blocked".into(),
                                             None,
                                             Some("anti_nuke_servant_not_found".into()),
-                                            format!("anti_nuke missing_sid=#{servant_id} in 选择从者"),
+                                            format!(
+                                                "anti_nuke missing_sid=#{servant_id} in 选择从者"
+                                            ),
                                         ));
                                     }
                                     FormationSubstituteOutcome::NoReplaceableSlot => {
-                                        self.formation_tactic_attempts = MAX_FORMATION_TACTIC_ATTEMPTS;
+                                        self.formation_tactic_attempts =
+                                            MAX_FORMATION_TACTIC_ATTEMPTS;
                                     }
                                 }
                             }
@@ -3319,10 +3415,12 @@ impl SceneRunner {
                     }
                     self.formation_scans += 1;
 
-                    let missing_owned_skills = self.frontline_stats.iter().any(|s| {
-                        !s.is_support && s.level.is_some() && s.skills.is_none()
-                    });
-                    let gained_new_info = self.formation_scans == 1 || self.frontline_stats != prev_stats;
+                    let missing_owned_skills = self
+                        .frontline_stats
+                        .iter()
+                        .any(|s| !s.is_support && s.level.is_some() && s.skills.is_none());
+                    let gained_new_info =
+                        self.formation_scans == 1 || self.frontline_stats != prev_stats;
                     if missing_owned_skills && self.formation_scans < 3 && gained_new_info {
                         let summary = format!(
                             "scan={}/3 front=[{}, {}, {}]",
@@ -3356,7 +3454,10 @@ impl SceneRunner {
                     }
 
                     let mut mc_note = String::new();
-                    if self.config.auto_switch_mystic_code && !self.formation_mc_checked {
+                    if (self.config.auto_switch_mystic_code
+                        || self.config.preferred_mystic_code_id.is_some())
+                        && !self.formation_mc_checked
+                    {
                         self.formation_mc_checked = true;
                         match self.maybe_auto_switch_mystic_code(frame, device, &acct) {
                             Ok((true, note)) => {

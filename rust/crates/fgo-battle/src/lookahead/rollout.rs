@@ -82,7 +82,7 @@ pub(crate) fn rollout_best_first_turns(
     auto_master_skill: bool,
     max_turns: u32,
 ) -> (bool, u32, usize, f64) {
-    let (cleared, turns, wave_idx, dmg_ratio, _) =
+    let (cleared, turns, wave_idx, dmg_ratio, _, _) =
         rollout_best_first_turns_with_probe(turn0_env, turn0_actions, auto_master_skill, max_turns);
     (cleared, turns, wave_idx, dmg_ratio)
 }
@@ -92,7 +92,8 @@ pub(super) fn rollout_best_first_turns_with_probe(
     turn0_actions: &[SkillAction],
     auto_master_skill: bool,
     max_turns: u32,
-) -> (bool, u32, usize, f64, Turn0Probe) {
+) -> (bool, u32, usize, f64, u32, Turn0Probe) {
+    let skills_before = turn0_env.total_skills_cast;
     let wave_before = turn0_env.wave_idx;
     let (hp_before, _) = wave_total_remaining_hp_and_bars(&turn0_env);
     turn0_env.turn += 1;
@@ -136,7 +137,14 @@ pub(super) fn rollout_best_first_turns_with_probe(
     };
 
     if turn0_env.is_cleared() {
-        return (true, turn0_env.turn, turn0_env.wave_idx, 1.0, t0_probe);
+        return (
+            true,
+            turn0_env.turn,
+            turn0_env.wave_idx,
+            1.0,
+            turn0_env.total_skills_cast.saturating_sub(skills_before),
+            t0_probe,
+        );
     }
     if turn0_env.is_defeated() {
         return (
@@ -144,6 +152,7 @@ pub(super) fn rollout_best_first_turns_with_probe(
             turn0_env.turn,
             turn0_env.wave_idx,
             wave_damage_ratio(&turn0_env),
+            turn0_env.total_skills_cast.saturating_sub(skills_before),
             t0_probe,
         );
     }
@@ -152,6 +161,7 @@ pub(super) fn rollout_best_first_turns_with_probe(
     let rem0 = total_waves.saturating_sub(turn0_env.wave_idx) as u32;
     let mut best_fail_wave = turn0_env.wave_idx;
     let mut best_fail_dmg = wave_damage_ratio(&turn0_env);
+    let mut best_fail_skills = turn0_env.total_skills_cast.saturating_sub(skills_before);
     let mut heap = BinaryHeap::new();
     heap.push(BfNode {
         f_bound: turn0_env.turn + rem0,
@@ -161,6 +171,7 @@ pub(super) fn rollout_best_first_turns_with_probe(
     });
 
     let mut best_clear_turns = max_turns + 1;
+    let mut best_clear_skills = u32::MAX;
     let mut expansions = 0u32;
     const MAX_BF_EXPANSIONS: u32 = 24;
 
@@ -171,6 +182,7 @@ pub(super) fn rollout_best_first_turns_with_probe(
         {
             best_fail_wave = env.wave_idx;
             best_fail_dmg = dmg_ratio;
+            best_fail_skills = env.total_skills_cast.saturating_sub(skills_before);
         }
     };
 
@@ -187,7 +199,11 @@ pub(super) fn rollout_best_first_turns_with_probe(
         expansions += 1;
 
         let is_final_wave = node.env.wave_idx + 1 >= total_waves;
-        let modes: &[bool] = if is_final_wave { &[true] } else { &[true, false] };
+        let modes: &[bool] = if is_final_wave {
+            &[true]
+        } else {
+            &[true, false]
+        };
         let mut prev_fp: Option<u64> = None;
 
         for &spend in modes {
@@ -200,8 +216,10 @@ pub(super) fn rollout_best_first_turns_with_probe(
             prev_fp = Some(fp);
 
             if next_env.is_cleared() {
-                if next_env.turn < best_clear_turns {
+                let skills_used = next_env.total_skills_cast.saturating_sub(skills_before);
+                if (next_env.turn, skills_used) < (best_clear_turns, best_clear_skills) {
                     best_clear_turns = next_env.turn;
+                    best_clear_skills = skills_used;
                 }
                 continue;
             }
@@ -230,8 +248,22 @@ pub(super) fn rollout_best_first_turns_with_probe(
     }
 
     if best_clear_turns <= max_turns {
-        (true, best_clear_turns, total_waves, 1.0, t0_probe)
+        (
+            true,
+            best_clear_turns,
+            total_waves,
+            1.0,
+            best_clear_skills,
+            t0_probe,
+        )
     } else {
-        (false, max_turns, best_fail_wave, best_fail_dmg, t0_probe)
+        (
+            false,
+            max_turns,
+            best_fail_wave,
+            best_fail_dmg,
+            best_fail_skills,
+            t0_probe,
+        )
     }
 }

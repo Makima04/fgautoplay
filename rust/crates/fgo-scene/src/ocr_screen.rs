@@ -499,8 +499,12 @@ fn match_dialog(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         ));
     }
 
-    // 2. Repeat quest prompt -> close to return to story map.
-    if full_text.contains("连续出击") {
+    // 2. Repeat quest prompt (`是否连续进行同一关卡？` / `连续出击`) -> handled by loop_runner
+    //    according to nav_mode (`FreeFarm` taps right-side `连续出击`, story closes to return to map).
+    if contains_any(
+        full_text,
+        &["连续出击", "连续进行同一关卡", "使用前次关卡的编队"],
+    ) {
         let tap = find_box_in(boxes, 200.0, 420.0, 680.0, 660.0, &["关闭", "取消"])
             .map(box_center)
             .or(Some((427, 560)));

@@ -5,8 +5,8 @@ use std::thread;
 use std::time::Duration;
 
 use fgo_battle::{
-    BattleVision, CePassiveEffect, ServantRuntimeStats, SkillKind, UNKNOWN, ce_passive_by_name,
-    master_skill_effect, servant_spec, skill_effect_for_form,
+    BattleVision, CePassiveEffect, ServantRuntimeStats, SkillAction, SkillKind, UNKNOWN,
+    ce_passive_by_name, master_skill_effect, servant_spec, skill_effect_for_form,
 };
 use fgo_detect::SKILL_ICON_CENTERS;
 use fgo_detect::{capture_skill_patch, skill_patch_diff};
@@ -80,7 +80,11 @@ impl SceneRunner {
         // on Turn 1 so a newly-entered backline servant of another class is never polluted by the
         // dead frontline servant's class.
         let mut battle_class = String::new();
-        for piece in [narrow_class.as_str(), wide_class_prefix.as_str(), wide_text.as_str()] {
+        for piece in [
+            narrow_class.as_str(),
+            wide_class_prefix.as_str(),
+            wide_text.as_str(),
+        ] {
             if !piece.is_empty() {
                 battle_class.push(' ');
                 battle_class.push_str(piece);
@@ -191,7 +195,35 @@ impl SceneRunner {
         // uncovered, so check for an open skill modal FIRST before casting or attacking.
         if self.skills_planned {
             if let Some(action) = self.try_resolve_skill_modal(frame, device)? {
+                if action.0 == "skill_cancel" {
+                    self.skill_resolution_pending = false;
+                    self.skill_was_confirmed = false;
+                    self.last_dispatched_skill = None;
+                } else if action.0 == "skill_confirm" || action.0 == "skill_select_ally" {
+                    self.skill_was_confirmed = true;
+                }
                 return Ok(action);
+            }
+            if self.skill_resolution_pending {
+                if self.skill_was_confirmed {
+                    if let Some((kind, servant, skill)) = self.last_dispatched_skill {
+                        let action = match kind {
+                            SkillKind::Servant => {
+                                Some(SkillAction::servant(servant, skill, self.last_skill_target))
+                            }
+                            SkillKind::Master => {
+                                Some(SkillAction::master(skill, self.last_skill_target))
+                            }
+                            _ => None,
+                        };
+                        if let Some(action) = action {
+                            self.policy.skill_confirmed(action);
+                        }
+                    }
+                }
+                self.skill_resolution_pending = false;
+                self.skill_was_confirmed = false;
+                self.last_dispatched_skill = None;
             }
         }
         if self.skills_done {
@@ -350,6 +382,8 @@ impl SceneRunner {
                         }
                     }
                     self.last_dispatched_skill = Some((SkillKind::Servant, act.servant, act.skill));
+                    self.skill_resolution_pending = true;
+                    self.skill_was_confirmed = false;
                     self.modal_confirm_attempts = 0;
                     self.ally_modal_attempts = 0;
                     self.last_skill_target = if act.target > 0 && act.target <= ALLY_KEYS.len() {
@@ -413,6 +447,8 @@ impl SceneRunner {
                         }
                     }
                     self.last_dispatched_skill = Some((SkillKind::Master, 0, act.skill));
+                    self.skill_resolution_pending = true;
+                    self.skill_was_confirmed = false;
                     self.modal_confirm_attempts = 0;
                     self.ally_modal_attempts = 0;
                     self.last_skill_target = if act.target > 0 && act.target <= ALLY_KEYS.len() {
@@ -515,10 +551,7 @@ impl SceneRunner {
                 self.last_planned_np = pre_np;
                 self.pending_skills = extra.into_iter().collect();
                 self.state = FlowState::InBattle(BattlePhase::SkillDispatching);
-                let detail = format!(
-                    "replan_np={pre_np:?} queued={}",
-                    self.pending_skills.len()
-                );
+                let detail = format!("replan_np={pre_np:?} queued={}", self.pending_skills.len());
                 return Ok(("replan_skills".into(), None, None, detail));
             }
         }
@@ -785,10 +818,17 @@ impl SceneRunner {
                             1 => 7.0,
                             _ => return None,
                         };
-                        let living = self.last_turn_enemy_hp.iter().filter(|&&h| h > 0).count().max(1);
+                        let living = self
+                            .last_turn_enemy_hp
+                            .iter()
+                            .filter(|&&h| h > 0)
+                            .count()
+                            .max(1);
                         let hits = if prof.np_type == 1 { living } else { 1 };
-                        let est = ((base_refund * (hits as f64) * self.calibration.np_refund_scale(sid)).round() as i32)
-                            .clamp(5, 100);
+                        let est =
+                            ((base_refund * (hits as f64) * self.calibration.np_refund_scale(sid))
+                                .round() as i32)
+                                .clamp(5, 100);
                         Some((slot, sid, est))
                     })
                 }
@@ -875,7 +915,10 @@ impl SceneRunner {
                     }
                 }
 
-                if self.skill_cd[s][k] == 0 && visual_ready && self.skill_ready_patches[s][k].is_none() {
+                if self.skill_cd[s][k] == 0
+                    && visual_ready
+                    && self.skill_ready_patches[s][k].is_none()
+                {
                     self.skill_ready_patches[s][k] = cur_patch;
                     continue;
                 }
@@ -959,7 +1002,8 @@ impl SceneRunner {
                 ),
             )));
         }
-        if text.contains("技能使用") || text.contains("使用技能") || text.contains("是否使用") {
+        if text.contains("技能使用") || text.contains("使用技能") || text.contains("是否使用")
+        {
             // Deterministically verify ascension-gated dual-form skill kits (e.g. #444 U-Olga Marie)
             // from the skill name printed in the modal header.
             let mut verified_form: Option<u8> = None;
@@ -1023,7 +1067,9 @@ impl SceneRunner {
                 thread::sleep(Duration::from_millis(450));
             }
             let cd_info = parsed_cd.map(|c| format!(" cd={c}")).unwrap_or_default();
-            let form_info = verified_form.map(|f| format!(" form={f}")).unwrap_or_default();
+            let form_info = verified_form
+                .map(|f| format!(" form={f}"))
+                .unwrap_or_default();
             return Ok(Some((
                 "skill_confirm".into(),
                 Some(pos),
@@ -1044,6 +1090,9 @@ impl SceneRunner {
             device.tap(close_pos.0, close_pos.1)?;
             self.modal_confirm_attempts = 0;
             self.record_last_dispatched_cd(1);
+            self.skill_resolution_pending = false;
+            self.skill_was_confirmed = false;
+            self.last_dispatched_skill = None;
             if self.config.skill_wait_ms > 0 {
                 thread::sleep(Duration::from_millis(350));
             }
@@ -1202,7 +1251,10 @@ pub(super) fn resolve_ally_modal_tap(
 
     let idx3 = ally_idx.min(2);
     let two_idx = if living.len() == 2 {
-        living.iter().position(|&s| s == idx3).unwrap_or(idx3.min(1))
+        living
+            .iter()
+            .position(|&s| s == idx3)
+            .unwrap_or(idx3.min(1))
     } else {
         usize::from(idx3 >= 1)
     };
@@ -1237,18 +1289,39 @@ mod tests {
         // Reproduces Part 2 Prologue 2-servant battle (Mashu + Da Vinci, slot 3 empty `np=-1`).
         let np_two = [0, 79, -1];
         let ghost_servants = [1, 127, 324];
-        assert_eq!(resolve_ally_modal_tap(0, np_two, ghost_servants, 1), (480, 390));
-        assert_eq!(resolve_ally_modal_tap(1, np_two, ghost_servants, 1), (800, 390));
+        assert_eq!(
+            resolve_ally_modal_tap(0, np_two, ghost_servants, 1),
+            (480, 390)
+        );
+        assert_eq!(
+            resolve_ally_modal_tap(1, np_two, ghost_servants, 1),
+            (800, 390)
+        );
 
         // 1-servant solo centers single portrait at (640, 390).
-        assert_eq!(resolve_ally_modal_tap(0, [50, -1, -1], [47, 0, 0], 1), (640, 390));
+        assert_eq!(
+            resolve_ally_modal_tap(0, [50, -1, -1], [47, 0, 0], 1),
+            (640, 390)
+        );
 
         // 3-servant frontline preserves standard ALLY1/2/3 coordinates on attempt 1,
         // and automatically falls back to 2-servant layout on attempt 2 if stale.
         let np_three = [0, 50, 100];
-        assert_eq!(resolve_ally_modal_tap(0, np_three, [1, 2, 3], 1), (320, 390));
-        assert_eq!(resolve_ally_modal_tap(1, np_three, [1, 2, 3], 1), (640, 390));
-        assert_eq!(resolve_ally_modal_tap(2, np_three, [1, 2, 3], 1), (950, 390));
-        assert_eq!(resolve_ally_modal_tap(1, np_three, [1, 2, 3], 2), (800, 390));
+        assert_eq!(
+            resolve_ally_modal_tap(0, np_three, [1, 2, 3], 1),
+            (320, 390)
+        );
+        assert_eq!(
+            resolve_ally_modal_tap(1, np_three, [1, 2, 3], 1),
+            (640, 390)
+        );
+        assert_eq!(
+            resolve_ally_modal_tap(2, np_three, [1, 2, 3], 1),
+            (950, 390)
+        );
+        assert_eq!(
+            resolve_ally_modal_tap(1, np_three, [1, 2, 3], 2),
+            (800, 390)
+        );
     }
 }

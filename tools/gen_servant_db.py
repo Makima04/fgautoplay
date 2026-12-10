@@ -277,6 +277,11 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
     def_up = 0
     offense_turns: list[int] = []
     utility_turns: list[int] = []
+    atk_turns = 0
+    card_turns = 0
+    np_dmg_turns = 0
+    crit_up_turns = 0
+    powermod_turns = 0
 
     raw_cds = skill.get("coolDown") or []
     cooldown = int(raw_cds[-1]) if raw_cds else 6
@@ -389,6 +394,8 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                             add_powermod(powermods, mask, pct)
                             if tmode == "TargetMode::SelfOnly":
                                 powermod_self = True
+                            if eff_turn > 0:
+                                powermod_turns = max(powermod_turns, eff_turn)
                             is_offense_buff = True
                 elif btype == "upAtk" and tkey is not None:
                     if pct > 0:
@@ -396,9 +403,13 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                             if fval_mask != 0:
                                 cond_trait_mask |= fval_mask
                                 cond_atk_up += pct
+                                if eff_turn > 0:
+                                    atk_turns = max(atk_turns, eff_turn)
                                 is_offense_buff = True
                         else:
                             atk_by_t[tkey] += pct
+                            if eff_turn > 0:
+                                atk_turns = max(atk_turns, eff_turn)
                             is_offense_buff = True
                 elif btype == "downDefence" and tmode == "TargetMode::Enemy":
                     if pct > 0:
@@ -489,6 +500,8 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                                     cond_card_up[1] += pct
                                 if TRAIT_BUSTER in traits:
                                     cond_card_up[2] += pct
+                                if eff_turn > 0:
+                                    card_turns = max(card_turns, eff_turn)
                                 is_offense_buff = True
                         else:
                             if TRAIT_ARTS in traits:
@@ -502,14 +515,20 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                             if not (traits & {TRAIT_ARTS, TRAIT_QUICK, TRAIT_BUSTER, TRAIT_EXTRA}):
                                 for c in range(3):
                                     card_by_t[tkey][c] += pct
+                            if eff_turn > 0:
+                                card_turns = max(card_turns, eff_turn)
                             is_offense_buff = True
                 elif btype == "upNpdamage" and tkey is not None:
                     if not has_fval and pct > 0:
                         np_dmg_by_t[tkey] += pct
+                        if eff_turn > 0:
+                            np_dmg_turns = max(np_dmg_turns, eff_turn)
                         is_offense_buff = True
                 elif btype == "upCriticaldamage" and tmode != "TargetMode::Enemy":
                     if not has_fval and pct > 0:
                         crit_up += pct
+                        if eff_turn > 0:
+                            crit_up_turns = max(crit_up_turns, eff_turn)
                         is_offense_buff = True
                 elif btype == "upChagetd" and tmode != "TargetMode::Enemy":
                     if val > 0:
@@ -716,6 +735,11 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
         "np_seal_turns": np_seal_turns,
         "end_turn_sleep": end_turn_sleep,
         "buff_turns": buff_turns,
+        "atk_turns": atk_turns,
+        "card_turns": card_turns,
+        "np_dmg_turns": np_dmg_turns,
+        "crit_up_turns": crit_up_turns,
+        "powermod_turns": powermod_turns,
         "card_lock": card_lock,
         "defense": defense,
         "heal": heal,
@@ -824,12 +848,16 @@ def parse_single_np(np_obj: dict) -> dict:
 
     atk_up = 0
     atk_up_party = False
+    atk_up_pre = False
     atk_up_oc_step = 0
     np_dmg_up = 0
+    np_dmg_up_pre = False
     np_dmg_up_oc_step = 0
     card_up = [0, 0, 0]
+    card_up_pre = False
     card_up_oc_step = [0, 0, 0]
     powermods: list[tuple[int, int]] = []
+    powermod_pre = False
     powermod_oc_step = 0
     enemy_def_down = 0
     enemy_def_down_pre = False
@@ -916,6 +944,26 @@ def parse_single_np(np_obj: dict) -> dict:
                 elif oc_corrs[0] > 100:
                     np_trait_muls = [c if c > 0 else oc_corrs[0] for c in oc_corrs]
                     np_trait_scales_with_lv = False
+            elif ftype == "damageNpIndividualSum":
+                s0 = svals[0] if svals else {}
+                target_side = int(s0.get("Target", 0) or 0)
+                param_max = int(s0.get("ParamAddMaxCount", 0) or 0)
+                oc_v2 = [int(sv[0].get("Value2", 0) or 0) // 10 if sv else 0 for sv in (svals, svals2, svals3, svals4, svals5)]
+                lv_v2 = [int(svals[min(i, len(svals) - 1)].get("Value2", 0) or 0) // 10 for i in range(5)] if svals else [0] * 5
+                if target_side == 1 and (param_max == 0 or oc_v2[0] > 100):
+                    tlist = s0.get("TargetList") or []
+                    mask = 0
+                    for tid in tlist:
+                        if isinstance(tid, int):
+                            mask |= ATLAS_TID_TO_BIT.get(tid, 0)
+                    if mask != 0:
+                        np_trait_mask = mask
+                        if len(set(lv_v2)) > 1 and lv_v2[0] > 100:
+                            np_trait_muls = lv_v2
+                            np_trait_scales_with_lv = True
+                        elif oc_v2[0] > 100:
+                            np_trait_muls = [c if c > 0 else oc_v2[0] for c in oc_v2]
+                            np_trait_scales_with_lv = False
             continue
 
         val1 = int(svals[0].get("Value", 0) or 0) if svals else 0
@@ -987,11 +1035,15 @@ def parse_single_np(np_obj: dict) -> dict:
                         atk_up_oc_step = max(atk_up_oc_step, oc_step)
                         if tmode == "TargetMode::Party":
                             atk_up_party = True
+                        if not seen_damage:
+                            atk_up_pre = True
                         buff_turns = max(buff_turns, eff_turn or 1)
                 elif btype == "upNpdamage" and tmode != "TargetMode::Enemy" and not has_narrow_fval:
                     if pct1 > 0:
                         np_dmg_up += pct1
                         np_dmg_up_oc_step = max(np_dmg_up_oc_step, oc_step)
+                        if not seen_damage:
+                            np_dmg_up_pre = True
                         buff_turns = max(buff_turns, eff_turn or 1)
                 elif btype == "upDamage" and tmode != "TargetMode::Enemy":
                     if pct1 > 0:
@@ -1000,6 +1052,8 @@ def parse_single_np(np_obj: dict) -> dict:
                         if mask != 0:
                             add_powermod(powermods, mask, pct1)
                             powermod_oc_step = max(powermod_oc_step, oc_step)
+                            if not seen_damage:
+                                powermod_pre = True
                             buff_turns = max(buff_turns, eff_turn or 1)
                 elif btype in ("upCommandall", "upCommandatk") and tmode != "TargetMode::Enemy" and not has_narrow_fval:
                     if pct1 > 0:
@@ -1017,6 +1071,8 @@ def parse_single_np(np_obj: dict) -> dict:
                         if TRAIT_BUSTER in traits:
                             card_up[2] += pct1
                             card_up_oc_step[2] = max(card_up_oc_step[2], oc_step)
+                        if not seen_damage:
+                            card_up_pre = True
                         buff_turns = max(buff_turns, eff_turn or 1)
                 elif btype == "upDropnp" and tmode != "TargetMode::Enemy":
                     if pct1 > 0:
@@ -1095,12 +1151,16 @@ def parse_single_np(np_obj: dict) -> dict:
         "np_effect": {
             "atk_up": min(atk_up, 200),
             "atk_up_party": atk_up_party,
+            "atk_up_pre": atk_up_pre,
             "atk_up_oc_step": min(atk_up_oc_step, 50),
             "np_dmg_up": min(np_dmg_up, 200),
+            "np_dmg_up_pre": np_dmg_up_pre,
             "np_dmg_up_oc_step": min(np_dmg_up_oc_step, 50),
             "card_up": [min(x, 200) for x in card_up],
+            "card_up_pre": card_up_pre,
             "card_up_oc_step": [min(x, 50) for x in card_up_oc_step],
             "powermods": powermods[:2],
+            "powermod_pre": powermod_pre,
             "powermod_oc_step": min(powermod_oc_step, 50),
             "enemy_def_down": min(enemy_def_down, 100),
             "enemy_def_down_pre": enemy_def_down_pre,
@@ -1396,9 +1456,9 @@ def main() -> int:
         co = e["card_up_oc_step"]
         er = e["enemy_card_res_down"]
         return (
-            f"np_ef({e['atk_up']}, {str(e['atk_up_party']).lower()}, {e['atk_up_oc_step']}, "
-            f"{e['np_dmg_up']}, {e['np_dmg_up_oc_step']}, [{c[0]}, {c[1]}, {c[2]}], [{co[0]}, {co[1]}, {co[2]}], "
-            f"{fmt_pm(e['powermods'])}, {e['powermod_oc_step']}, "
+            f"np_ef({e['atk_up']}, {str(e['atk_up_party']).lower()}, {str(e['atk_up_pre']).lower()}, {e['atk_up_oc_step']}, "
+            f"{e['np_dmg_up']}, {str(e['np_dmg_up_pre']).lower()}, {e['np_dmg_up_oc_step']}, [{c[0]}, {c[1]}, {c[2]}], {str(e['card_up_pre']).lower()}, [{co[0]}, {co[1]}, {co[2]}], "
+            f"{fmt_pm(e['powermods'])}, {str(e['powermod_pre']).lower()}, {e['powermod_oc_step']}, "
             f"{e['enemy_def_down']}, {str(e['enemy_def_down_pre']).lower()}, "
             f"[{er[0]}, {er[1]}, {er[2]}], {str(e['enemy_card_res_down_pre']).lower()}, "
             f"{e['np_gain_up']}, {str(e['np_gain_up_pre']).lower()}, {str(e['np_gain_up_party']).lower()}, {e['buff_turns']}, "
@@ -1461,6 +1521,7 @@ def main() -> int:
             f"{s['cooldown']}, {s['cooldown_lv1']}, "
             f"{s['cd_reduce']}, {str(s['cd_reduce_self']).lower()}, "
             f"{s['np_seal_turns']}, {str(s['end_turn_sleep']).lower()}, {s['buff_turns']}, "
+            f"{s['atk_turns']}, {s['card_turns']}, {s['np_dmg_turns']}, {s['crit_up_turns']}, {s['powermod_turns']}, "
             f"{str(s['card_lock']).lower()}, {str(s['defense']).lower()}, {str(s['heal']).lower()}, "
             f"{s['taunt_turns']}, {s['invul_turns']}, {s['guts_hp']}, {s['def_up']})"
         )
@@ -1567,6 +1628,11 @@ pub struct SkillEffect {
     pub np_seal_turns: u8,
     pub end_turn_sleep: bool,
     pub buff_turns: u8,
+    pub atk_turns: u8,
+    pub card_turns: u8,
+    pub np_dmg_turns: u8,
+    pub crit_up_turns: u8,
+    pub powermod_turns: u8,
     pub card_lock: bool,
     pub defense: bool,
     pub heal: bool,
@@ -1639,6 +1705,11 @@ impl SkillEffect {
         np_seal_turns: 0,
         end_turn_sleep: false,
         buff_turns: 0,
+        atk_turns: 0,
+        card_turns: 0,
+        np_dmg_turns: 0,
+        crit_up_turns: 0,
+        powermod_turns: 0,
         card_lock: false,
         defense: false,
         heal: false,
@@ -1918,12 +1989,16 @@ const fn ps(
 pub struct NpEffect {
     pub atk_up: i32,
     pub atk_up_party: bool,
+    pub atk_up_pre: bool,
     pub atk_up_oc_step: i32,
     pub np_dmg_up: i32,
+    pub np_dmg_up_pre: bool,
     pub np_dmg_up_oc_step: i32,
     pub card_up: [i32; 3],
+    pub card_up_pre: bool,
     pub card_up_oc_step: [i32; 3],
     pub powermods: [PowerMod; 2],
+    pub powermod_pre: bool,
     pub powermod_oc_step: i32,
     pub enemy_def_down: i32,
     pub enemy_def_down_pre: bool,
@@ -1967,12 +2042,16 @@ impl NpEffect {
     pub const EMPTY: Self = Self {
         atk_up: 0,
         atk_up_party: false,
+        atk_up_pre: false,
         atk_up_oc_step: 0,
         np_dmg_up: 0,
+        np_dmg_up_pre: false,
         np_dmg_up_oc_step: 0,
         card_up: [0, 0, 0],
+        card_up_pre: false,
         card_up_oc_step: [0, 0, 0],
         powermods: [PowerMod::ZERO; 2],
+        powermod_pre: false,
         powermod_oc_step: 0,
         enemy_def_down: 0,
         enemy_def_down_pre: false,
@@ -2017,12 +2096,16 @@ impl NpEffect {
 const fn np_ef(
     atk_up: i32,
     atk_up_party: bool,
+    atk_up_pre: bool,
     atk_up_oc_step: i32,
     np_dmg_up: i32,
+    np_dmg_up_pre: bool,
     np_dmg_up_oc_step: i32,
     card_up: [i32; 3],
+    card_up_pre: bool,
     card_up_oc_step: [i32; 3],
     powermods: [PowerMod; 2],
+    powermod_pre: bool,
     powermod_oc_step: i32,
     enemy_def_down: i32,
     enemy_def_down_pre: bool,
@@ -2064,12 +2147,16 @@ const fn np_ef(
     NpEffect {
         atk_up,
         atk_up_party,
+        atk_up_pre,
         atk_up_oc_step,
         np_dmg_up,
+        np_dmg_up_pre,
         np_dmg_up_oc_step,
         card_up,
+        card_up_pre,
         card_up_oc_step,
         powermods,
+        powermod_pre,
         powermod_oc_step,
         enemy_def_down,
         enemy_def_down_pre,
@@ -2241,6 +2328,11 @@ const fn sk(
     np_seal_turns: u8,
     end_turn_sleep: bool,
     buff_turns: u8,
+    atk_turns: u8,
+    card_turns: u8,
+    np_dmg_turns: u8,
+    crit_up_turns: u8,
+    powermod_turns: u8,
     card_lock: bool,
     defense: bool,
     heal: bool,
@@ -2311,6 +2403,11 @@ const fn sk(
         np_seal_turns,
         end_turn_sleep,
         buff_turns,
+        atk_turns,
+        card_turns,
+        np_dmg_turns,
+        crit_up_turns,
+        powermod_turns,
         card_lock,
         defense,
         heal,
@@ -2776,6 +2873,17 @@ mod tests {
         assert_eq!(olga.skills[2].card_up, [0, 0, 30]);
         assert_eq!(olga.skills[2].self_card_up, [0, 0, 20]);
         assert_eq!(olga.skills[2].extra_up, 100);
+        assert_eq!(olga.skills[2].card_turns, 3);
+        assert_eq!(olga.skills[2].powermod_turns, 1);
+        assert_eq!(olga.np_trait_mask, TRAIT_ATTR_MAN | TRAIT_ATTR_STAR);
+        assert_eq!(olga.np_trait_muls, [150, 162, 175, 187, 200]);
+        assert!(!olga.np_trait_scales_with_lv);
+        assert_eq!(olga.np_effect.atk_up, 10);
+        assert!(olga.np_effect.atk_up_party);
+        assert!(!olga.np_effect.atk_up_pre);
+        let merlin = find_exact_profile(150).unwrap();
+        assert_eq!(merlin.skills[2].card_turns, 3);
+        assert_eq!(merlin.skills[2].crit_up_turns, 1);
         let oberon = find_exact_profile(316).unwrap();
         assert!(oberon.skills[2].end_turn_sleep);
         assert_eq!(oberon.skills[2].np_dmg_boost, 100);

@@ -1724,10 +1724,23 @@ impl FgoGpuiApp {
                             div()
                                 .text_xs()
                                 .text_color(text_secondary())
-                                .child(format!(
-                                    "目标场次: {} (0=无限)",
-                                    self.settings.farm_max_runs
-                                )),
+                                .child({
+                                    let done = self
+                                        .last_tick
+                                        .as_ref()
+                                        .map(|t| t.quests_completed)
+                                        .unwrap_or(0);
+                                    let max_runs = self.settings.farm_max_runs;
+                                    if done > 0 || self.is_running() {
+                                        if max_runs > 0 {
+                                            format!("场次进度: 已完成 {done} / {max_runs} 场")
+                                        } else {
+                                            format!("场次进度: 已完成 {done} 场 (无限)")
+                                        }
+                                    } else {
+                                        format!("目标场次: {max_runs} (0=无限)")
+                                    }
+                                }),
                         )
                         .child(
                             div()
@@ -1790,7 +1803,54 @@ impl FgoGpuiApp {
                                     cx.notify();
                                 })),
                         ),
-                ),
+                )
+                .child({
+                    let acct = self.story_progress.active_account().to_string();
+                    let owned_mcs = self.roster_cache.owned_mystic_codes(&acct);
+                    let mc_label = match self.settings.preferred_mystic_code_id {
+                        Some(id) => owned_mcs
+                            .iter()
+                            .find(|m| m.id == id)
+                            .map(|m| format!("指定: {} Lv.{}", m.name, m.level))
+                            .unwrap_or_else(|| format!("指定: #{id}")),
+                        None if self.settings.auto_switch_mystic_code => "自动最优".to_string(),
+                        None => "保持游戏当前".to_string(),
+                    };
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(text_secondary())
+                                .child(format!("礼装: {mc_label}")),
+                        )
+                        .child(
+                            secondary_button("切换礼装 ↻", self.settings.preferred_mystic_code_id.is_some())
+                                .id("farm-mc-cycle")
+                                .on_click(cx.listener(move |this, _ev, _window, cx| {
+                                    let acct = this.story_progress.active_account().to_string();
+                                    let mcs = this.roster_cache.owned_mystic_codes(&acct);
+                                    if mcs.is_empty() {
+                                        this.settings.preferred_mystic_code_id = None;
+                                    } else {
+                                        this.settings.preferred_mystic_code_id = match this.settings.preferred_mystic_code_id {
+                                            None => Some(mcs[0].id),
+                                            Some(cur) => {
+                                                let pos = mcs.iter().position(|m| m.id == cur);
+                                                match pos {
+                                                    Some(i) if i + 1 < mcs.len() => Some(mcs[i + 1].id),
+                                                    _ => None,
+                                                }
+                                            }
+                                        };
+                                    }
+                                    this.save_settings();
+                                    cx.notify();
+                                })),
+                        )
+                }),
         };
 
         let (mission_outer, mission_body) = comic_banded_card(
@@ -1799,9 +1859,25 @@ impl FgoGpuiApp {
             ink_outline(),
             Some(badge(
                 match mode {
-                    QuestNavMode::MainStory => "主线",
-                    QuestNavMode::ChaldeaGate => "迦勒底之门",
-                    QuestNavMode::FreeFarm => "周回",
+                    QuestNavMode::MainStory => "主线".to_string(),
+                    QuestNavMode::ChaldeaGate => "迦勒底之门".to_string(),
+                    QuestNavMode::FreeFarm => {
+                        let done = self
+                            .last_tick
+                            .as_ref()
+                            .map(|t| t.quests_completed)
+                            .unwrap_or(0);
+                        let max_runs = self.settings.farm_max_runs;
+                        if done > 0 || self.is_running() {
+                            if max_runs > 0 {
+                                format!("周回 {done}/{max_runs}")
+                            } else {
+                                format!("周回 {done}场")
+                            }
+                        } else {
+                            "周回".to_string()
+                        }
+                    }
                 },
                 bg_surface(),
                 ink_outline(),
@@ -4638,6 +4714,7 @@ impl FgoGpuiApp {
             }
         }
 
+        let pinned_mc = self.settings.preferred_mystic_code_id;
         let mut mc_row = div().flex().flex_wrap().gap(px(6.0));
         if mcs.is_empty() {
             mc_row = mc_row.child(
@@ -4647,22 +4724,51 @@ impl FgoGpuiApp {
                     .child("暂无御主礼装缓存"),
             );
         } else {
+            let auto_selected = pinned_mc.is_none();
+            let auto_label = if self.settings.auto_switch_mystic_code {
+                if auto_selected { "✓ 自动选择最优" } else { "自动选择最优" }
+            } else if auto_selected {
+                "✓ 保持游戏当前"
+            } else {
+                "保持游戏当前"
+            };
+            mc_row = mc_row.child(
+                secondary_button(auto_label, auto_selected)
+                    .id("cfg-mc-auto")
+                    .on_click(cx.listener(|this, _ev, _window, cx| {
+                        this.settings.preferred_mystic_code_id = None;
+                        this.save_settings();
+                        cx.notify();
+                    })),
+            );
             for mc in mcs {
                 let is_eq = eq_mc.is_some_and(|(id, _)| id == mc.id);
-                mc_row = mc_row.child(badge(
-                    format!(
-                        "{} Lv.{}{}",
-                        mc.name,
-                        mc.level,
-                        if is_eq { " ★" } else { "" }
-                    ),
-                    if is_eq { ahoge_gold() } else { bg_elevated() },
-                    if is_eq {
-                        ink_outline()
-                    } else {
-                        text_secondary()
-                    },
-                ));
+                let is_pinned = pinned_mc == Some(mc.id);
+                let mc_id = mc.id;
+                mc_row = mc_row.child(
+                    secondary_button(
+                        format!(
+                            "{}{} Lv.{}{}",
+                            if is_pinned { "✓ " } else { "" },
+                            mc.name,
+                            mc.level,
+                            if is_eq { " ★" } else { "" }
+                        ),
+                        is_pinned,
+                    )
+                    .id(ElementId::Name(SharedString::from(format!(
+                        "cfg-mc-{mc_id}"
+                    ))))
+                    .on_click(cx.listener(move |this, _ev, _window, cx| {
+                        if this.settings.preferred_mystic_code_id == Some(mc_id) {
+                            this.settings.preferred_mystic_code_id = None;
+                        } else {
+                            this.settings.preferred_mystic_code_id = Some(mc_id);
+                        }
+                        this.save_settings();
+                        cx.notify();
+                    })),
+                );
             }
         }
 

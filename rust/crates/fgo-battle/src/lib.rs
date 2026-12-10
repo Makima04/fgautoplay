@@ -21,7 +21,7 @@ pub use mystic_codes::{
 };
 pub use policy::{
     BattlePolicy, BattleVision, CePassiveEffect, NullVision, ServantRuntimeStats, SkillAction,
-    SkillKind, TurnPlanSummary, UNKNOWN, ce_passive_by_name,
+    SkillKind, TurnPlanSummary, UNKNOWN, ce_passive_by_name, reconcile_np_observation,
 };
 pub use servants_data::{DEFAULT_SERVANT, ServantSpec, servant_spec};
 pub use sim_env::{
@@ -34,13 +34,13 @@ pub use skill_effects::{
     CLASS_AVENGER, CLASS_BEAST, CLASS_BEAST_I, CLASS_BEAST_II, CLASS_BEAST_III, CLASS_BEAST_IV,
     CLASS_BERSERKER, CLASS_CASTER, CLASS_FOREIGNER, CLASS_LANCER, CLASS_MOONCANCER,
     CLASS_PRETENDER, CLASS_RIDER, CLASS_RULER, CLASS_SABER, CLASS_SHIELDER, CLASS_UNBEAST,
-    ExactServantProfile, NpEffect, PassiveEffect, SkillEffect, TRAIT_ALIGN_CHAOTIC, TRAIT_ALIGN_EVIL,
-    TRAIT_ALIGN_LAWFUL, TRAIT_ARTHUR, TRAIT_ATTR_EARTH, TRAIT_ATTR_MAN, TRAIT_ATTR_SKY,
-    TRAIT_DEMONIC, TRAIT_DIVINE, TRAIT_DRAGON, TRAIT_FAE, TRAIT_FEMALE, TRAIT_GIANT,
-    TRAIT_HUMANOID, TRAIT_KING, TRAIT_MALE, TRAIT_MECHANICAL, TRAIT_RIDING, TRAIT_ROMAN,
-    TRAIT_SERVANT, TRAIT_THREAT_TO_HUMANITY, TRAIT_UNDEAD, TRAIT_WEAK_TO_ENUMA, TRAIT_WILD_BEAST,
-    TargetMode, attribute_advantage_mul, class_advantage_mul, counter_support_tab,
-    defensive_class_mul, find_exact_profile, lookup_servant_id_by_ocr, parse_class_id,
-    skill_effect_for, skill_effect_for_form,
+    ExactServantProfile, NpEffect, PassiveEffect, SkillEffect, TRAIT_ALIGN_CHAOTIC,
+    TRAIT_ALIGN_EVIL, TRAIT_ALIGN_LAWFUL, TRAIT_ARTHUR, TRAIT_ATTR_EARTH, TRAIT_ATTR_MAN,
+    TRAIT_ATTR_SKY, TRAIT_DEMONIC, TRAIT_DIVINE, TRAIT_DRAGON, TRAIT_FAE, TRAIT_FEMALE,
+    TRAIT_GIANT, TRAIT_HUMANOID, TRAIT_KING, TRAIT_MALE, TRAIT_MECHANICAL, TRAIT_RIDING,
+    TRAIT_ROMAN, TRAIT_SERVANT, TRAIT_THREAT_TO_HUMANITY, TRAIT_UNDEAD, TRAIT_WEAK_TO_ENUMA,
+    TRAIT_WILD_BEAST, TargetMode, attribute_advantage_mul, class_advantage_mul,
+    counter_support_tab, defensive_class_mul, find_exact_profile, lookup_servant_id_by_ocr,
+    parse_class_id, skill_effect_for, skill_effect_for_form,
 };
 pub use turn::{CardPlanHint, HeuristicPolicy, Turn};

@@ -1,6 +1,6 @@
 //! Bridge between live/mock `BattleVision` snapshots and `BattleSimEnv`.
 
-use crate::policy::{BattleVision, ServantRuntimeStats};
+use crate::policy::{BattleVision, ServantRuntimeStats, reconcile_np_observation};
 
 use super::{BattleSimEnv, SimEnemy, SimQuest, SimServant, TimedBuff};
 
@@ -82,18 +82,16 @@ impl BattleSimEnv {
                         .into_iter()
                         .enumerate()
                         .filter(|&(_, hp)| hp > 0)
-                        .map(|(e_i, hp)| SimEnemy::new(format!("W{}-E{}", idx + 2, e_i + 1), 0, hp, 4))
+                        .map(|(e_i, hp)| {
+                            SimEnemy::new(format!("W{}-E{}", idx + 2, e_i + 1), 0, hp, 4)
+                        })
                         .collect();
                     if !enemies.is_empty() {
                         waves.push(enemies);
                     }
                 }
             } else {
-                let cur_max_hp = waves[0]
-                    .iter()
-                    .map(|e| e.max_hp)
-                    .max()
-                    .unwrap_or(45_000);
+                let cur_max_hp = waves[0].iter().map(|e| e.max_hp).max().unwrap_or(45_000);
                 let cur_count = waves[0].len();
                 let fallback_hp = vision
                     .upcoming_wave_max_hp()
@@ -107,7 +105,12 @@ impl BattleSimEnv {
                         } else {
                             fallback_hp
                         };
-                        vec![SimEnemy::new(if is_last { "Boss" } else { "Mid" }, 0, hp, 4)]
+                        vec![SimEnemy::new(
+                            if is_last { "Boss" } else { "Mid" },
+                            0,
+                            hp,
+                            4,
+                        )]
                     } else if is_last {
                         vec![
                             SimEnemy::new("Boss", 0, fallback_hp, 4),
@@ -129,19 +132,12 @@ impl BattleSimEnv {
         let party: [SimServant; 3] = std::array::from_fn(|i| {
             let id = vision.get_field_servant(i);
             let np_raw = vision.get_field_servant_np(i);
-            let np = if np_raw >= 0 {
-                np_raw
-            } else if hougu_ready[i] {
-                100
-            } else {
-                0
-            };
+            let np =
+                reconcile_np_observation(np_raw, np_raw, hougu_ready[i], hougu_sealed[i]).max(0);
             let hp_raw = vision.get_field_servant_hp(i);
             let hp = if hp_raw > 0 { hp_raw } else { 14_000 };
             let max_hp = initial_hp[i].max(hp);
-            let skill_cd = std::array::from_fn(|k| {
-                if vision.is_skill_ready(i, k) { 0 } else { 3 }
-            });
+            let skill_cd = std::array::from_fn(|k| if vision.is_skill_ready(i, k) { 0 } else { 3 });
             let runtime = vision.get_field_servant_runtime(i);
             let mut s = SimServant::new(id, np)
                 .with_runtime(runtime)
@@ -198,12 +194,20 @@ impl BattleSimEnv {
         }
         env.mystic_code = vision.get_mystic_code();
         env.master_skill_cd = std::array::from_fn(|k| {
-            if vision.is_master_skill_ready(k) { 0 } else { 5 }
+            if vision.is_master_skill_ready(k) {
+                0
+            } else {
+                5
+            }
         });
         env.stars = vision.get_stars().clamp(0, 99);
         // Populate reinforcement reserves for multi-enemy reinforcement waves (`敌方单位 还剩N名`).
         let rem_total = vision.get_wave_remaining_enemies();
-        let living_now = env.current_enemies().iter().filter(|e| e.is_alive()).count();
+        let living_now = env
+            .current_enemies()
+            .iter()
+            .filter(|e| e.is_alive())
+            .count();
         if rem_total > living_now as i32 && living_now > 0 {
             let reserve_cnt = ((rem_total as usize) - living_now).min(24);
             let avg_hp: i32 = (env
@@ -267,7 +271,9 @@ impl BattleVision for BattleSimEnv {
     }
 
     fn get_field_servant_runtime(&self, pos: usize) -> ServantRuntimeStats {
-        self.party.get(pos).map_or_else(ServantRuntimeStats::default, |s| s.runtime)
+        self.party
+            .get(pos)
+            .map_or_else(ServantRuntimeStats::default, |s| s.runtime)
     }
 
     fn get_backline_len(&self) -> usize {
@@ -351,7 +357,9 @@ impl BattleVision for BattleSimEnv {
     }
 
     fn get_ally_pierce_invul(&self, pos: usize) -> bool {
-        self.party.get(pos).is_some_and(SimServant::has_pierce_invul)
+        self.party
+            .get(pos)
+            .is_some_and(SimServant::has_pierce_invul)
     }
 
     fn get_ally_sure_hit(&self, pos: usize) -> bool {

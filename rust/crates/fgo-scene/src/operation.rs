@@ -434,9 +434,25 @@ pub struct ApRecoveryOp {
     guard: OperationGuard,
     apples_used: u32,
     scrolled_bottom: bool,
+    /// Index in `policy.keyword_order()` of the apple tapped on the previous tick.
+    last_selected_order_idx: Option<usize>,
+    /// Canonical apple kind index (`0=青铜`, `1=赤铜`, `2=白银`, `3=黄金`) tapped on the previous tick.
+    last_selected_kind: Option<usize>,
+    /// Bitmask of `keyword_order()` indices that were tapped in this cycle without
+    /// opening a confirmation modal (e.g. greyed-out `0个持有` row missed by OCR).
+    unavailable_order_mask: u8,
+    /// Session-persistent observed stock counts for `[青铜, 赤铜, 白银, 黄金]`.
+    /// Preserved across refill cycles so empty lower-fold apples (e.g. 青铜=0, 赤铜=0)
+    /// do not trigger redundant downward scrolling on subsequent AP refills.
+    known_counts: [Option<u32>; 4],
 }
 
 impl ApRecoveryOp {
+    const KIND_BLUE: usize = 0;
+    const KIND_BRONZE: usize = 1;
+    const KIND_SILVER: usize = 2;
+    const KIND_GOLD: usize = 3;
+
     pub fn new(policy: ApplePolicy) -> Self {
         Self {
             policy,
@@ -444,6 +460,10 @@ impl ApRecoveryOp {
             guard: OperationGuard::new(8, 1),
             apples_used: 0,
             scrolled_bottom: false,
+            last_selected_order_idx: None,
+            last_selected_kind: None,
+            unavailable_order_mask: 0,
+            known_counts: [None; 4],
         }
     }
 
@@ -459,10 +479,51 @@ impl ApRecoveryOp {
         self.apples_used
     }
 
+    pub fn known_counts(&self) -> [Option<u32>; 4] {
+        self.known_counts
+    }
+
     pub fn reset_cycle(&mut self) {
         self.stage = ApRecoveryStage::SelectApple;
         self.guard.reset();
         self.scrolled_bottom = false;
+        self.last_selected_order_idx = None;
+        self.last_selected_kind = None;
+        self.unavailable_order_mask = 0;
+    }
+
+    fn kind_from_keywords(keywords: &[&str]) -> Option<usize> {
+        if keywords == ApplePolicy::BLUE_KEYWORDS {
+            Some(Self::KIND_BLUE)
+        } else if keywords == ApplePolicy::BRONZE_KEYWORDS {
+            Some(Self::KIND_BRONZE)
+        } else if keywords == ApplePolicy::SILVER_KEYWORDS {
+            Some(Self::KIND_SILVER)
+        } else if keywords == ApplePolicy::GOLD_KEYWORDS {
+            Some(Self::KIND_GOLD)
+        } else {
+            None
+        }
+    }
+
+    fn kind_keywords(kind: usize) -> &'static [&'static str] {
+        match kind {
+            Self::KIND_BLUE => ApplePolicy::BLUE_KEYWORDS,
+            Self::KIND_BRONZE => ApplePolicy::BRONZE_KEYWORDS,
+            Self::KIND_SILVER => ApplePolicy::SILVER_KEYWORDS,
+            _ => ApplePolicy::GOLD_KEYWORDS,
+        }
+    }
+
+    fn stock_summary(&self) -> String {
+        let fmt = |v: Option<u32>| v.map_or_else(|| "?".to_string(), |n| n.to_string());
+        format!(
+            "青{}/铜{}/银{}/金{}",
+            fmt(self.known_counts[Self::KIND_BLUE]),
+            fmt(self.known_counts[Self::KIND_BRONZE]),
+            fmt(self.known_counts[Self::KIND_SILVER]),
+            fmt(self.known_counts[Self::KIND_GOLD]),
+        )
     }
 
     fn is_excluded_apple_box(text: &str) -> bool {
@@ -475,15 +536,103 @@ impl ApRecoveryOp {
             || t.contains("圣晶石")
     }
 
+    /// Parse apple stock count from FGO CN count text (`0个持有`, `2个持有`, `199 持有`,
+    /// `持有0个`, `持有数0`, `0个`, `0`, including merged row text like `青铜果实0个持有`
+    /// or OCR misreads `O个持有`/`〇个持有`).
+    fn parse_count_text(text: &str) -> Option<u32> {
+        let t: String = text
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .map(|c| match c {
+                '０' => '0',
+                '１' => '1',
+                '２' => '2',
+                '３' => '3',
+                '４' => '4',
+                '５' => '5',
+                '６' => '6',
+                '７' => '7',
+                '８' => '8',
+                '９' => '9',
+                _ => c,
+            })
+            .collect();
+        if matches!(t.as_str(), "0" | "0个" | "O个" | "o个" | "〇个") {
+            return Some(0);
+        }
+        if let Some(num_str) = t.strip_suffix('个').or_else(|| t.strip_suffix('個')) {
+            if !num_str.is_empty() && num_str.chars().all(|c| c.is_ascii_digit()) {
+                return num_str.parse::<u32>().ok();
+            }
+        }
+        if let Some(pos) = t.find("持有") {
+            let before = t[..pos].trim_end_matches(['个', '個']);
+            if let Some(last_ch) = before.chars().last() {
+                if matches!(last_ch, 'O' | 'o' | '〇') {
+                    let prev = before[..before.len() - last_ch.len_utf8()].chars().last();
+                    if !prev.is_some_and(|c| c.is_ascii_digit()) {
+                        return Some(0);
+                    }
+                } else if last_ch.is_ascii_digit() {
+                    let digits: String = before
+                        .chars()
+                        .rev()
+                        .take_while(|c| c.is_ascii_digit())
+                        .collect::<String>()
+                        .chars()
+                        .rev()
+                        .collect();
+                    if let Ok(v) = digits.parse::<u32>() {
+                        return Some(v);
+                    }
+                }
+            }
+            let after = t[pos + "持有".len()..].trim_start_matches(['数', '數', ':', '：']);
+            if let Some(first_ch) = after.chars().next() {
+                if matches!(first_ch, 'O' | 'o' | '〇') {
+                    let next = after[first_ch.len_utf8()..].chars().next();
+                    if !next.is_some_and(|c| c.is_ascii_digit()) {
+                        return Some(0);
+                    }
+                } else if first_ch.is_ascii_digit() {
+                    let digits: String = after
+                        .chars()
+                        .take_while(|c| c.is_ascii_digit())
+                        .collect();
+                    if let Ok(v) = digits.parse::<u32>() {
+                        return Some(v);
+                    }
+                }
+            }
+        }
+        None
+    }
+
     fn is_zero_count_text(text: &str) -> bool {
-        let t = text.replace(' ', "");
-        t == "0"
-            || t == "0个"
-            || t == "0持有"
-            || t == "持有0"
-            || t == "持有0个"
-            || t.ends_with("持有数0")
-            || t.ends_with("持有数0个")
+        Self::parse_count_text(text) == Some(0)
+    }
+
+    /// Scan all visible apple rows on the current AP modal frame and record their stock counts.
+    fn observe_visible_counts(&mut self, boxes: &[OcrBox]) {
+        for kind in 0..4 {
+            let keywords = Self::kind_keywords(kind);
+            let Some(apple_box) = boxes.iter().find(|b| {
+                let cy = b.cy();
+                cy >= 160.0
+                    && cy <= 575.0
+                    && !Self::is_excluded_apple_box(&b.text)
+                    && keywords.iter().any(|k| b.text.contains(k))
+            }) else {
+                continue;
+            };
+            if let Some(cnt) = boxes
+                .iter()
+                .filter(|b| (b.cy() - apple_box.cy()).abs() <= 45.0)
+                .find_map(|b| Self::parse_count_text(&b.text))
+            {
+                self.known_counts[kind] = Some(cnt);
+            }
+        }
     }
 
     /// Detect the Bronze Sapling crafting sub-modal (`兑换青铜树苗` -> `需要 青铜树苗 / 交换 / 取消`)
@@ -616,21 +765,44 @@ impl ApRecoveryOp {
                     };
                 }
             }
+            if let Some(kind) = self.last_selected_kind {
+                if let Some(cnt) = self.known_counts[kind].as_mut() {
+                    let cost = if kind == Self::KIND_BRONZE { 2 } else { 1 };
+                    *cnt = cnt.saturating_sub(cost);
+                }
+            }
             self.apples_used += 1;
+            let stock = self.stock_summary();
             self.reset_cycle();
             return OperationRoundResult::Success {
                 status: "ap_refilled",
                 tap: Some(tap),
-                detail: format!("ap_refill_confirm total_apples={}", self.apples_used),
+                detail: format!(
+                    "ap_refill_confirm total_apples={} stock=[{stock}]",
+                    self.apples_used
+                ),
             };
         }
-        // Previous tap did not open the confirmation dialog -> drop back to selection.
+        // Observe all visible apple stock counts on the list page.
+        self.observe_visible_counts(boxes);
+
+        // Previous tap did not open the confirmation dialog -> mark that apple tier unavailable
+        // for this cycle AND record its stock as 0 so future refills skip scrolling to it.
         if self.stage == ApRecoveryStage::ConfirmUse {
+            if let Some(idx) = self.last_selected_order_idx.take() {
+                if idx < 8 {
+                    self.unavailable_order_mask |= 1u8 << idx;
+                }
+            }
+            if let Some(kind) = self.last_selected_kind.take() {
+                self.known_counts[kind] = Some(0);
+            }
             self.stage = ApRecoveryStage::SelectApple;
         }
 
         // For PreferSmall (青→铜→银→金), FGO CN places 黄金果实/白银果实 at the top and
-        // 赤铜果实/青铜果实 below the fold. Scroll down once first before falling back to Silver/Gold.
+        // 青铜果实/赤铜果实 below the fold. Scroll down once ONLY if lower-fold small apples
+        // are not already known to be empty (`青铜==0 && 赤铜==0`).
         let sees_blue_row = boxes.iter().any(|b| {
             let cy = b.cy();
             cy >= 160.0
@@ -638,7 +810,13 @@ impl ApRecoveryOp {
                 && !Self::is_excluded_apple_box(&b.text)
                 && ApplePolicy::BLUE_KEYWORDS.iter().any(|k| b.text.contains(k))
         });
-        if self.policy == ApplePolicy::PreferSmall && !self.scrolled_bottom && !sees_blue_row {
+        let lower_small_may_exist = self.known_counts[Self::KIND_BLUE] != Some(0)
+            || self.known_counts[Self::KIND_BRONZE] != Some(0);
+        if self.policy == ApplePolicy::PreferSmall
+            && !self.scrolled_bottom
+            && !sees_blue_row
+            && lower_small_may_exist
+        {
             if let Err(_) = self.guard.record_retry("ap_scroll") {
                 return OperationRoundResult::Fail {
                     reason: "ap_empty_no_apple".to_string(),
@@ -656,12 +834,19 @@ impl ApRecoveryOp {
             return OperationRoundResult::Retry {
                 wait_ms: 450,
                 tap: None,
-                detail: "ap_scroll_for_small_apple".to_string(),
+                detail: format!("ap_scroll_for_small_apple stock=[{}]", self.stock_summary()),
             };
         }
 
         // Select preferred apple from visible list.
-        for keywords in self.policy.keyword_order() {
+        for (order_idx, keywords) in self.policy.keyword_order().iter().enumerate() {
+            if order_idx < 8 && (self.unavailable_order_mask & (1u8 << order_idx)) != 0 {
+                continue;
+            }
+            let kind = Self::kind_from_keywords(keywords);
+            if kind.is_some_and(|k| self.known_counts[k] == Some(0)) {
+                continue;
+            }
             if let Some(hit) = Self::find_apple_box(boxes, keywords) {
                 let tap = (
                     (0.5 * (hit.x0 + hit.x1)).round() as i32,
@@ -677,12 +862,18 @@ impl ApRecoveryOp {
                         };
                     }
                 }
+                self.last_selected_order_idx = Some(order_idx);
+                self.last_selected_kind = kind;
                 self.stage = ApRecoveryStage::ConfirmUse;
                 self.guard.trigger_cooldown();
                 return OperationRoundResult::Retry {
                     wait_ms: 500,
                     tap: Some(tap),
-                    detail: format!("ap_select_apple({})", hit.text.trim()),
+                    detail: format!(
+                        "ap_select_apple({}) stock=[{}]",
+                        hit.text.trim(),
+                        self.stock_summary()
+                    ),
                 };
             }
         }
@@ -915,7 +1106,7 @@ mod tests {
                 tap: None,
                 ref detail,
                 ..
-            } if detail == "ap_scroll_for_small_apple"
+            } if detail.starts_with("ap_scroll_for_small_apple")
         ));
         assert_eq!(dev.swipes, 1);
         assert!(matches!(
@@ -982,5 +1173,133 @@ mod tests {
             matches!(r_fail, OperationRoundResult::Fail { ref reason } if reason.contains("goto_ASCENSION_unknown_screen") && reason.contains("未知弹窗")),
             "expected static unknown screen fail with OCR snippet, got {r_fail:?}"
         );
+    }
+
+    #[test]
+    fn ap_recovery_op_skips_zero_ge_chiyou_and_falls_back_when_tap_ignored() {
+        // Regression for FGO CN `0个持有` text (and non-zero `10个持有` / `2个持有` must NOT match).
+        assert!(ApRecoveryOp::is_zero_count_text("0个持有"));
+        assert!(ApRecoveryOp::is_zero_count_text("0 个持有"));
+        assert!(ApRecoveryOp::is_zero_count_text("O个持有"));
+        assert!(ApRecoveryOp::is_zero_count_text("青铜果实 0个持有"));
+        assert!(!ApRecoveryOp::is_zero_count_text("10个持有"));
+        assert!(!ApRecoveryOp::is_zero_count_text("2个持有"));
+        assert!(!ApRecoveryOp::is_zero_count_text("6个持有"));
+
+        let mut op = ApRecoveryOp::new(ApplePolicy::PreferSmall);
+        let mut dev = DummyDevice::new();
+        let ap_list_with_zero_text = vec![
+            ob("行动力回复", 540.0, 80.0, 720.0, 120.0),
+            ob("白银果实", 460.0, 220.0, 620.0, 260.0),
+            ob("2个持有", 780.0, 220.0, 900.0, 260.0),
+            ob("青铜果实", 460.0, 340.0, 620.0, 380.0),
+            ob("0个持有", 780.0, 340.0, 900.0, 380.0),
+            ob("赤铜果实", 460.0, 460.0, 620.0, 500.0),
+            ob("6个持有", 780.0, 460.0, 900.0, 500.0),
+        ];
+        // Blue is `0个持有` -> must immediately pick Bronze (`赤铜果实`) at (540, 480).
+        let r1 = op.step(&ap_list_with_zero_text, false, &mut dev);
+        assert!(matches!(
+            r1,
+            OperationRoundResult::Retry {
+                tap: Some((540, 480)),
+                ref detail,
+                ..
+            } if detail.contains("赤铜果实")
+        ));
+
+        // Fallback test: even if OCR completely misses the greyed-out `0个持有` text on Blue,
+        // tapping Blue once without a confirmation modal must mark Blue unavailable and move
+        // straight to Bronze on the next active tick instead of looping 8 times on Blue.
+        let mut op2 = ApRecoveryOp::new(ApplePolicy::PreferSmall);
+        let ap_list_ocr_missed_zero = vec![
+            ob("行动力回复", 540.0, 80.0, 720.0, 120.0),
+            ob("青铜果实", 460.0, 340.0, 620.0, 380.0),
+            ob("赤铜果实", 460.0, 460.0, 620.0, 500.0),
+            ob("6个持有", 780.0, 460.0, 900.0, 500.0),
+        ];
+        let first = op2.step(&ap_list_ocr_missed_zero, false, &mut dev);
+        assert!(matches!(
+            first,
+            OperationRoundResult::Retry {
+                tap: Some((540, 360)),
+                ..
+            }
+        ));
+        // Cooldown tick
+        assert!(matches!(
+            op2.step(&ap_list_ocr_missed_zero, false, &mut dev),
+            OperationRoundResult::Wait { .. }
+        ));
+        // Still on AP list (no confirm modal appeared) -> must fall back to Bronze at (540, 480).
+        let second = op2.step(&ap_list_ocr_missed_zero, false, &mut dev);
+        assert!(matches!(
+            second,
+            OperationRoundResult::Retry {
+                tap: Some((540, 480)),
+                ref detail,
+                ..
+            } if detail.contains("赤铜果实")
+        ));
+    }
+
+    #[test]
+    fn ap_recovery_op_remembers_empty_small_apples_and_skips_scroll() {
+        let mut op = ApRecoveryOp::new(ApplePolicy::PreferSmall);
+        let mut dev = DummyDevice::new();
+
+        // Cycle 1: saw bottom page where 青铜=0, 赤铜=0, 白银=2.
+        let bottom_empty_small = vec![
+            ob("行动力回复", 540.0, 80.0, 720.0, 120.0),
+            ob("白银果实", 460.0, 220.0, 620.0, 260.0),
+            ob("2个持有", 780.0, 220.0, 900.0, 260.0),
+            ob("青铜果实", 460.0, 340.0, 620.0, 380.0),
+            ob("0个持有", 780.0, 340.0, 900.0, 380.0),
+            ob("赤铜果实", 460.0, 460.0, 620.0, 500.0),
+            ob("0个持有", 780.0, 460.0, 900.0, 500.0),
+        ];
+        let r1 = op.step(&bottom_empty_small, false, &mut dev);
+        assert!(matches!(
+            r1,
+            OperationRoundResult::Retry {
+                tap: Some((540, 240)),
+                ref detail,
+                ..
+            } if detail.contains("白银果实")
+        ));
+        assert_eq!(op.known_counts(), [Some(0), Some(0), Some(2), None]);
+
+        // Cooldown + confirm Silver (consumes 1 -> Silver becomes 1).
+        let _ = op.step(&bottom_empty_small, false, &mut dev);
+        let confirm = vec![
+            ob("要使用白银果实回复行动力吗？", 400.0, 260.0, 880.0, 310.0),
+            ob("决定", 780.0, 530.0, 920.0, 580.0),
+        ];
+        assert!(matches!(
+            op.step(&confirm, false, &mut dev),
+            OperationRoundResult::Success { status: "ap_refilled", .. }
+        ));
+        assert_eq!(op.known_counts(), [Some(0), Some(0), Some(1), None]);
+
+        // Cycle 2: top page opens with Gold=199, Silver=0. Since 青铜=0 & 赤铜=0 are remembered,
+        // PreferSmall MUST NOT scroll down; it directly picks Gold at (540, 278).
+        let top_page_silver_empty = vec![
+            ob("行动力回复", 560.0, 125.0, 720.0, 160.0),
+            ob("黄金果实", 460.0, 260.0, 620.0, 295.0),
+            ob("199个持有", 760.0, 260.0, 880.0, 295.0),
+            ob("白银果实", 460.0, 415.0, 620.0, 450.0),
+            ob("0个持有", 760.0, 415.0, 880.0, 450.0),
+        ];
+        let swipes_before = dev.swipes;
+        let r2 = op.step(&top_page_silver_empty, false, &mut dev);
+        assert_eq!(dev.swipes, swipes_before, "must skip redundant downward scroll");
+        assert!(matches!(
+            r2,
+            OperationRoundResult::Retry {
+                tap: Some((540, 278)),
+                ref detail,
+                ..
+            } if detail.contains("黄金果实")
+        ));
     }
 }

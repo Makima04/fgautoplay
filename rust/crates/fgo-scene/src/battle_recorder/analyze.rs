@@ -121,19 +121,35 @@ impl BattleVision for RecordedTurnVision<'_> {
     }
 
     fn get_enemy_invul_turns(&self, pos: usize) -> u8 {
-        if self.state.enemies.get(pos).is_some_and(|e| e.invul) { 1 } else { 0 }
+        if self.state.enemies.get(pos).is_some_and(|e| e.invul) {
+            1
+        } else {
+            0
+        }
     }
 
     fn get_enemy_evade_turns(&self, pos: usize) -> u8 {
-        if self.state.enemies.get(pos).is_some_and(|e| e.evade) { 1 } else { 0 }
+        if self.state.enemies.get(pos).is_some_and(|e| e.evade) {
+            1
+        } else {
+            0
+        }
     }
 
     fn get_enemy_def_up_pct(&self, pos: usize) -> i32 {
-        if self.state.enemies.get(pos).is_some_and(|e| e.def_up) { 30 } else { 0 }
+        if self.state.enemies.get(pos).is_some_and(|e| e.def_up) {
+            30
+        } else {
+            0
+        }
     }
 
     fn get_enemy_guts(&self, pos: usize) -> i32 {
-        if self.state.enemies.get(pos).is_some_and(|e| e.guts) { 10_000 } else { 0 }
+        if self.state.enemies.get(pos).is_some_and(|e| e.guts) {
+            10_000
+        } else {
+            0
+        }
     }
 
     fn get_ally_observed_defense(&self, pos: usize) -> (bool, bool, bool) {
@@ -190,10 +206,7 @@ impl BattleVision for RecordedTurnVision<'_> {
     }
 
     fn get_card_color(&self) -> [i32; 5] {
-        self.state
-            .hand
-            .as_ref()
-            .map_or([-1; 5], |h| h.colors)
+        self.state.hand.as_ref().map_or([-1; 5], |h| h.colors)
     }
 
     fn get_card_groups(&self) -> [usize; 5] {
@@ -362,11 +375,7 @@ pub fn analyze_turn_with_buffs(
     _run_mcts: bool,
 ) -> (ShadowAiComparison, [Vec<TimedBuff>; 3]) {
     let mut cmp = ShadowAiComparison::default();
-    let has_any_servant = turn
-        .state_before
-        .servants
-        .iter()
-        .any(|s| s.servant_id > 0);
+    let has_any_servant = turn.state_before.servants.iter().any(|s| s.servant_id > 0);
     let has_any_enemy = turn.state_before.enemies.iter().any(|e| e.hp > 0);
     if !has_any_servant || !has_any_enemy {
         cmp.notes
@@ -394,7 +403,8 @@ pub fn analyze_turn_with_buffs(
         .filter(|e| e.is_alive())
         .map(|e| e.hp)
         .sum();
-    let break_bars_before: [u8; 3] = std::array::from_fn(|i| turn.state_before.enemies[i].break_bars);
+    let break_bars_before: [u8; 3] =
+        std::array::from_fn(|i| turn.state_before.enemies[i].break_bars);
     let mut human_target: i32 = 0;
     let mut human_used_order_change = false;
     let mut human_cards: Option<String> = None;
@@ -446,7 +456,8 @@ pub fn analyze_turn_with_buffs(
             if obs_hand.colors.iter().all(|&c| (0..=2).contains(&c)) {
                 human_sim.hand_colors = obs_hand.colors;
                 human_sim.hand_groups = obs_hand.groups;
-                human_sim.hand_crit = std::array::from_fn(|i| (obs_hand.crits[i] / 10).clamp(0, 10));
+                human_sim.hand_crit =
+                    std::array::from_fn(|i| recorded_crit_to_sim(obs_hand.crits[i]));
             }
         }
         human_sim.execute_cards(keys, human_target);
@@ -546,17 +557,14 @@ pub fn analyze_turn_with_buffs(
         cmp.lookahead_cards = Some(ai_cards.clone());
     }
 
-
     // 4. Compare Human vs Lookahead for divergence flagging.
     let mut human_skill_keys: Vec<String> = turn
         .actions
         .iter()
         .filter_map(normalized_skill_key_from_semantic)
         .collect();
-    let mut ai_skill_keys: Vec<String> = ai_skills
-        .iter()
-        .map(normalized_skill_key_from_ai)
-        .collect();
+    let mut ai_skill_keys: Vec<String> =
+        ai_skills.iter().map(normalized_skill_key_from_ai).collect();
     // Compare sorted skill sets (ignoring target differences when human didn't trigger ally modal).
     human_skill_keys.sort();
     ai_skill_keys.sort();
@@ -573,15 +581,12 @@ pub fn analyze_turn_with_buffs(
     };
     cmp.diverged = skills_differ || cards_differ;
 
-    if human_used_order_change
-        && !ai_skills
-            .iter()
-            .any(|a| a.kind == SkillKind::OrderChange)
-    {
+    if human_used_order_change && !ai_skills.iter().any(|a| a.kind == SkillKind::OrderChange) {
         cmp.notes
             .push("策略分歧：人类主动使用了战斗服换人，而 AI 未触发换人".into());
     } else if skills_differ {
-        cmp.notes.push("策略分歧：人类与 Lookahead 技能释放组合不同".into());
+        cmp.notes
+            .push("策略分歧：人类与 Lookahead 技能释放组合不同".into());
     }
     if cards_differ {
         cmp.notes.push(format!(
@@ -598,6 +603,23 @@ pub fn analyze_turn_with_buffs(
     }
 
     (cmp, next_buffs)
+}
+
+fn recorded_crit_to_sim(crit: i32) -> i32 {
+    crit.clamp(0, 10)
+}
+
+#[cfg(test)]
+mod recorded_crit_tests {
+    use super::recorded_crit_to_sim;
+
+    #[test]
+    fn recorded_crit_rate_is_already_on_the_zero_to_ten_scale() {
+        assert_eq!(recorded_crit_to_sim(10), 10);
+        assert_eq!(recorded_crit_to_sim(5), 5);
+        assert_eq!(recorded_crit_to_sim(0), 0);
+        assert_eq!(recorded_crit_to_sim(15), 10);
+    }
 }
 
 /// Backward-compatible single-turn analyzer with empty initial carried buffs.
@@ -820,10 +842,7 @@ pub fn render_markdown_report(session: &RecordedBattleSession) -> String {
                 } else {
                     s.name.clone()
                 };
-                format!(
-                    "{nm}(HP {} / NP {}% / CD {:?})",
-                    s.hp, s.np, s.skill_cd
-                )
+                format!("{nm}(HP {} / NP {}% / CD {:?})", s.hp, s.np, s.skill_cd)
             })
             .collect();
         out.push_str(&p_desc.join(" · "));

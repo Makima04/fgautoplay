@@ -428,6 +428,11 @@ impl BattleSimEnv {
                 });
                 let has_pm = scaled_pms[0].pct > 0 || scaled_pms[1].pct > 0;
                 let dur = eff.buff_turns.max(1);
+                let atk_dur = if eff.atk_turns > 0 { eff.atk_turns } else { dur };
+                let card_dur = if eff.card_turns > 0 { eff.card_turns } else { dur };
+                let np_dmg_dur = if eff.np_dmg_turns > 0 { eff.np_dmg_turns } else { dur };
+                let crit_dur = if eff.crit_up_turns > 0 { eff.crit_up_turns } else { dur };
+                let pm_dur = if eff.powermod_turns > 0 { eff.powermod_turns } else { dur };
 
                 if scaled_self_charge > 0 {
                     self.party[act.servant].add_np(scaled_self_charge);
@@ -497,16 +502,47 @@ impl BattleSimEnv {
                 } else {
                     [PowerMod::ZERO; 2]
                 };
-                if s_atk > 0 || s_card != [0, 0, 0] || s_np_dmg > 0 || (eff.powermod_self && has_pm)
-                {
-                    self.party[act.servant].buffs.push(TimedBuff {
-                        atk_up: s_atk,
-                        card_up: s_card,
-                        np_dmg_up: s_np_dmg,
-                        powermods: self_pm,
-                        turns_left: dur,
-                        ..Default::default()
-                    });
+                let has_self_pm = eff.powermod_self && has_pm;
+                if s_atk > 0 || s_card != [0, 0, 0] || s_np_dmg > 0 || has_self_pm {
+                    if atk_dur == dur && card_dur == dur && np_dmg_dur == dur && pm_dur == dur {
+                        self.party[act.servant].buffs.push(TimedBuff {
+                            atk_up: s_atk,
+                            card_up: s_card,
+                            np_dmg_up: s_np_dmg,
+                            powermods: self_pm,
+                            turns_left: dur,
+                            ..Default::default()
+                        });
+                    } else {
+                        if s_atk > 0 {
+                            self.party[act.servant].buffs.push(TimedBuff {
+                                atk_up: s_atk,
+                                turns_left: atk_dur,
+                                ..Default::default()
+                            });
+                        }
+                        if s_card != [0, 0, 0] {
+                            self.party[act.servant].buffs.push(TimedBuff {
+                                card_up: s_card,
+                                turns_left: card_dur,
+                                ..Default::default()
+                            });
+                        }
+                        if s_np_dmg > 0 {
+                            self.party[act.servant].buffs.push(TimedBuff {
+                                np_dmg_up: s_np_dmg,
+                                turns_left: np_dmg_dur,
+                                ..Default::default()
+                            });
+                        }
+                        if has_self_pm {
+                            self.party[act.servant].buffs.push(TimedBuff {
+                                powermods: self_pm,
+                                turns_left: pm_dur,
+                                ..Default::default()
+                            });
+                        }
+                    }
                 }
 
                 // Independent party-wide offense buffs on a SingleAlly/SelfOnly skill.
@@ -520,13 +556,37 @@ impl BattleSimEnv {
                 if p_atk > 0 || p_card != [0, 0, 0] || p_np_dmg > 0 {
                     for s in &mut self.party {
                         if s.hp > 0 {
-                            s.buffs.push(TimedBuff {
-                                atk_up: p_atk,
-                                card_up: p_card,
-                                np_dmg_up: p_np_dmg,
-                                turns_left: dur,
-                                ..Default::default()
-                            });
+                            if atk_dur == dur && card_dur == dur && np_dmg_dur == dur {
+                                s.buffs.push(TimedBuff {
+                                    atk_up: p_atk,
+                                    card_up: p_card,
+                                    np_dmg_up: p_np_dmg,
+                                    turns_left: dur,
+                                    ..Default::default()
+                                });
+                            } else {
+                                if p_atk > 0 {
+                                    s.buffs.push(TimedBuff {
+                                        atk_up: p_atk,
+                                        turns_left: atk_dur,
+                                        ..Default::default()
+                                    });
+                                }
+                                if p_card != [0, 0, 0] {
+                                    s.buffs.push(TimedBuff {
+                                        card_up: p_card,
+                                        turns_left: card_dur,
+                                        ..Default::default()
+                                    });
+                                }
+                                if p_np_dmg > 0 {
+                                    s.buffs.push(TimedBuff {
+                                        np_dmg_up: p_np_dmg,
+                                        turns_left: np_dmg_dur,
+                                        ..Default::default()
+                                    });
+                                }
+                            }
                         }
                     }
                 }
@@ -615,41 +675,124 @@ impl BattleSimEnv {
                 } else {
                     [PowerMod::ZERO; 2]
                 };
+                let has_recip_pm = recip_pms[0].pct > 0 || recip_pms[1].pct > 0;
+                let uniform_dur = atk_dur == dur
+                    && card_dur == dur
+                    && np_dmg_dur == dur
+                    && crit_dur == dur
+                    && pm_dur == dur;
                 for &r in &recipients {
                     let s = &mut self.party[r];
                     s.add_np(scaled_charge);
-                    if scaled_atk > 0
-                        || scaled_card != [0, 0, 0]
-                        || scaled_extra > 0
-                        || scaled_np_dmg > 0
-                        || scaled_np_dmg_boost > 0
-                        || scaled_crit > 0
-                        || recip_pms[0].pct > 0
-                        || recip_pms[1].pct > 0
-                        || local_np_gain > 0
-                        || scaled_def > 0
-                        || scaled_regen > 0
-                        || eff.oc_up > 0
-                        || eff.on_card_np_charge != [0, 0, 0]
-                        || eff.on_attack_np_charge != [0, 0, 0]
-                    {
-                        s.buffs.push(TimedBuff {
-                            atk_up: scaled_atk,
-                            card_up: scaled_card,
-                            extra_up: scaled_extra,
-                            np_dmg_up: scaled_np_dmg,
-                            np_dmg_boost: scaled_np_dmg_boost,
-                            crit_up: scaled_crit,
-                            powermods: recip_pms,
-                            np_gain_up: local_np_gain,
-                            def_up: scaled_def,
-                            np_per_turn: scaled_regen,
-                            oc_up: eff.oc_up,
-                            on_card_np_charge: eff.on_card_np_charge,
-                            on_attack_np_charge: eff.on_attack_np_charge,
-                            turns_left: dur,
-                            ..Default::default()
-                        });
+                    if uniform_dur {
+                        if scaled_atk > 0
+                            || scaled_card != [0, 0, 0]
+                            || scaled_extra > 0
+                            || scaled_np_dmg > 0
+                            || scaled_np_dmg_boost > 0
+                            || scaled_crit > 0
+                            || has_recip_pm
+                            || local_np_gain > 0
+                            || scaled_def > 0
+                            || scaled_regen > 0
+                            || eff.oc_up > 0
+                            || eff.on_card_np_charge != [0, 0, 0]
+                            || eff.on_attack_np_charge != [0, 0, 0]
+                        {
+                            s.buffs.push(TimedBuff {
+                                atk_up: scaled_atk,
+                                card_up: scaled_card,
+                                extra_up: scaled_extra,
+                                np_dmg_up: scaled_np_dmg,
+                                np_dmg_boost: scaled_np_dmg_boost,
+                                crit_up: scaled_crit,
+                                powermods: recip_pms,
+                                np_gain_up: local_np_gain,
+                                def_up: scaled_def,
+                                np_per_turn: scaled_regen,
+                                oc_up: eff.oc_up,
+                                on_card_np_charge: eff.on_card_np_charge,
+                                on_attack_np_charge: eff.on_attack_np_charge,
+                                turns_left: dur,
+                                ..Default::default()
+                            });
+                        }
+                    } else {
+                        let base_atk = if atk_dur == dur { scaled_atk } else { 0 };
+                        let base_card = if card_dur == dur { scaled_card } else { [0, 0, 0] };
+                        let base_extra = if card_dur == dur { scaled_extra } else { 0 };
+                        let base_np_dmg = if np_dmg_dur == dur { scaled_np_dmg } else { 0 };
+                        let base_crit = if crit_dur == dur { scaled_crit } else { 0 };
+                        let base_pms = if pm_dur == dur { recip_pms } else { [PowerMod::ZERO; 2] };
+                        if base_atk > 0
+                            || base_card != [0, 0, 0]
+                            || base_extra > 0
+                            || base_np_dmg > 0
+                            || scaled_np_dmg_boost > 0
+                            || base_crit > 0
+                            || base_pms[0].pct > 0
+                            || base_pms[1].pct > 0
+                            || local_np_gain > 0
+                            || scaled_def > 0
+                            || scaled_regen > 0
+                            || eff.oc_up > 0
+                            || eff.on_card_np_charge != [0, 0, 0]
+                            || eff.on_attack_np_charge != [0, 0, 0]
+                        {
+                            s.buffs.push(TimedBuff {
+                                atk_up: base_atk,
+                                card_up: base_card,
+                                extra_up: base_extra,
+                                np_dmg_up: base_np_dmg,
+                                np_dmg_boost: scaled_np_dmg_boost,
+                                crit_up: base_crit,
+                                powermods: base_pms,
+                                np_gain_up: local_np_gain,
+                                def_up: scaled_def,
+                                np_per_turn: scaled_regen,
+                                oc_up: eff.oc_up,
+                                on_card_np_charge: eff.on_card_np_charge,
+                                on_attack_np_charge: eff.on_attack_np_charge,
+                                turns_left: dur,
+                                ..Default::default()
+                            });
+                        }
+                        if atk_dur != dur && scaled_atk > 0 {
+                            s.buffs.push(TimedBuff {
+                                atk_up: scaled_atk,
+                                turns_left: atk_dur,
+                                ..Default::default()
+                            });
+                        }
+                        if card_dur != dur && (scaled_card != [0, 0, 0] || scaled_extra > 0) {
+                            s.buffs.push(TimedBuff {
+                                card_up: scaled_card,
+                                extra_up: scaled_extra,
+                                turns_left: card_dur,
+                                ..Default::default()
+                            });
+                        }
+                        if np_dmg_dur != dur && scaled_np_dmg > 0 {
+                            s.buffs.push(TimedBuff {
+                                np_dmg_up: scaled_np_dmg,
+                                turns_left: np_dmg_dur,
+                                ..Default::default()
+                            });
+                        }
+                        if crit_dur != dur && scaled_crit > 0 {
+                            s.buffs.push(TimedBuff {
+                                crit_up: scaled_crit,
+                                turns_left: crit_dur,
+                                ..Default::default()
+                            });
+                        }
+                        if pm_dur != dur && has_recip_pm {
+                            s.buffs.push(TimedBuff {
+                                powermods: recip_pms,
+                                turns_left: pm_dur,
+                                ..Default::default()
+                            });
+                        }
                     }
                     if eff.pierce_invul_turns > 0 {
                         s.pierce_invul_turns = s.pierce_invul_turns.max(eff.pierce_invul_turns);
@@ -974,7 +1117,7 @@ impl BattleSimEnv {
 
                 // Apply data-driven pre-damage / support NP buffs (extracted from Atlas Academy JSON).
                 let eff_atk_up = np_eff.atk_up + np_eff.atk_up_oc_step * oc_steps;
-                if eff_atk_up > 0 {
+                if np_eff.atk_up_pre && eff_atk_up > 0 {
                     let b = TimedBuff {
                         atk_up: eff_atk_up,
                         turns_left: np_eff.buff_turns.max(1),
@@ -1004,6 +1147,9 @@ impl BattleSimEnv {
                         0
                     },
                 });
+                let pre_np_dmg_up = if np_eff.np_dmg_up_pre { eff_np_dmg_up } else { 0 };
+                let pre_card_up = if np_eff.card_up_pre { eff_card_up } else { [0, 0, 0] };
+                let pre_pms = if np_eff.powermod_pre { eff_pms } else { [PowerMod::ZERO; 2] };
                 let pre_np_gain = if np_eff.np_gain_up_pre && !np_eff.np_gain_up_party {
                     np_eff.np_gain_up
                 } else {
@@ -1021,16 +1167,16 @@ impl BattleSimEnv {
                         }
                     }
                 }
-                if eff_np_dmg_up > 0
-                    || eff_card_up != [0, 0, 0]
-                    || eff_pms[0].pct > 0
-                    || eff_pms[1].pct > 0
+                if pre_np_dmg_up > 0
+                    || pre_card_up != [0, 0, 0]
+                    || pre_pms[0].pct > 0
+                    || pre_pms[1].pct > 0
                     || pre_np_gain > 0
                 {
                     self.party[s_idx].buffs.push(TimedBuff {
-                        np_dmg_up: eff_np_dmg_up,
-                        card_up: eff_card_up,
-                        powermods: eff_pms,
+                        np_dmg_up: pre_np_dmg_up,
+                        card_up: pre_card_up,
+                        powermods: pre_pms,
                         np_gain_up: pre_np_gain,
                         turns_left: np_eff.buff_turns.max(1),
                         ..Default::default()
@@ -1307,6 +1453,38 @@ impl BattleSimEnv {
                     }
                 }
                 // Post-damage / support NP debuffs / buffs / OC / CD reduce / sacrifice / retreat.
+                if !np_eff.atk_up_pre && eff_atk_up > 0 {
+                    let b = TimedBuff {
+                        atk_up: eff_atk_up,
+                        turns_left: np_eff.buff_turns.max(1),
+                        ..Default::default()
+                    };
+                    if np_eff.atk_up_party {
+                        for s in &mut self.party {
+                            if s.hp > 0 {
+                                s.buffs.push(b);
+                            }
+                        }
+                    } else {
+                        self.party[s_idx].buffs.push(b);
+                    }
+                }
+                let post_np_dmg_up = if !np_eff.np_dmg_up_pre { eff_np_dmg_up } else { 0 };
+                let post_card_up = if !np_eff.card_up_pre { eff_card_up } else { [0, 0, 0] };
+                let post_pms = if !np_eff.powermod_pre { eff_pms } else { [PowerMod::ZERO; 2] };
+                if post_np_dmg_up > 0
+                    || post_card_up != [0, 0, 0]
+                    || post_pms[0].pct > 0
+                    || post_pms[1].pct > 0
+                {
+                    self.party[s_idx].buffs.push(TimedBuff {
+                        np_dmg_up: post_np_dmg_up,
+                        card_up: post_card_up,
+                        powermods: post_pms,
+                        turns_left: np_eff.buff_turns.max(1),
+                        ..Default::default()
+                    });
+                }
                 if !np_eff.np_gain_up_pre && np_eff.np_gain_up > 0 {
                     let g_b = TimedBuff {
                         np_gain_up: np_eff.np_gain_up,

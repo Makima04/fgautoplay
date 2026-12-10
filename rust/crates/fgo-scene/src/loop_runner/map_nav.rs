@@ -197,10 +197,13 @@ impl SceneRunner {
                     }
                 }
 
-                // Physics-first simulation ranking: when multiple valid candidates appear on the
+                // Physics-first simulation ranking: whenever valid candidates appear on the
                 // current page and we know the quest waves + at least one own frontline servant,
-                // evaluate each candidate directly in `BattleSimEnv` (`win_rate >> -avg_turns`).
+                // evaluate each candidate directly in `BattleSimEnv` (`win_rate >> -avg_turns`)
+                // so high-HP single-target quests never blindly instant-pick slow AoE carries.
                 let mut sim_note = String::new();
+                let mut sim_top_perf: Option<(f64, f64)> = None;
+                let mut sim_wave_count: usize = 0;
                 let has_tactic_pref_match = !tactic_prefer_servants.is_empty()
                     && valid_rows.iter().any(|(r, _, _, _)| {
                         tactic_prefer_servants
@@ -208,10 +211,35 @@ impl SceneRunner {
                             .any(|want| servant_name_matches(&r.servant_name, want))
                     });
                 let best_pick: Option<(&crate::support::SupportRow, i32, i32, u8)> =
-                    if valid_rows.len() > 1 && !has_tactic_pref_match {
-                        let sim_waves = self.quest_intel.upcoming_waves(&intel_key, 0);
-                        let has_own_frontline =
-                            self.field_servants[0] > 0 || self.field_servants[1] > 0;
+                    if !valid_rows.is_empty() && !has_tactic_pref_match {
+                        let mut sim_waves = self.quest_intel.upcoming_waves(&intel_key, 0);
+                        if sim_waves.is_empty() && self.current_quest != intel_key {
+                            sim_waves = self.quest_intel.upcoming_waves(&self.current_quest, 0);
+                        }
+                        if sim_waves.is_empty()
+                            && self.config.nav_mode == crate::fsm::QuestNavMode::FreeFarm
+                            && !self.config.farm_quest_keyword.trim().is_empty()
+                        {
+                            sim_waves = self
+                                .quest_intel
+                                .upcoming_waves(self.config.farm_quest_keyword.trim(), 0);
+                        }
+                        let acct = self.story_progress.active_account();
+                        let cached_ids = self
+                            .roster
+                            .last_frontline_servant_ids(acct)
+                            .unwrap_or([0, 0, 0]);
+                        let own_s0 = if self.field_servants[0] > 0 {
+                            self.field_servants[0]
+                        } else {
+                            cached_ids[0]
+                        };
+                        let own_s1 = if self.field_servants[1] > 0 {
+                            self.field_servants[1]
+                        } else {
+                            cached_ids[1]
+                        };
+                        let has_own_frontline = own_s0 > 0 || own_s1 > 0;
                         if !sim_waves.is_empty() && has_own_frontline {
                             let waves: Vec<Vec<SimEnemy>> = sim_waves
                                 .into_iter()
@@ -234,6 +262,7 @@ impl SceneRunner {
                                 })
                                 .collect();
                             if !waves.is_empty() {
+                                sim_wave_count = waves.len();
                                 let quest = SimQuest {
                                     name: intel_key.clone(),
                                     waves,
@@ -241,12 +270,12 @@ impl SceneRunner {
                                 let rt = self.frontline_runtime_stats();
                                 let my_frontline = [
                                     {
-                                        let mut s = SimServant::new(self.field_servants[0], 50);
+                                        let mut s = SimServant::new(own_s0, 50);
                                         s.runtime = rt[0];
                                         s
                                     },
                                     {
-                                        let mut s = SimServant::new(self.field_servants[1], 50);
+                                        let mut s = SimServant::new(own_s1, 50);
                                         s.runtime = rt[1];
                                         s
                                     },
@@ -279,6 +308,7 @@ impl SceneRunner {
                                     ));
                                 }
                                 ranked.first().map(|top| {
+                                    sim_top_perf = Some((top.win_rate, top.avg_turns));
                                     sim_note = format!(
                                         " sim={:.0}%/{:.1}T",
                                         top.win_rate * 100.0,
@@ -356,7 +386,18 @@ impl SceneRunner {
                 } else {
                     let picked = best_pick.filter(|&(row, sc, _, _)| {
                         if strict_carry_pass {
-                            is_instant_pick_carry(row, sc)
+                            if !is_instant_pick_carry(row, sc) {
+                                return false;
+                            }
+                            // Physics-first gate: when we simulated this quest, only instant-pick
+                            // a carry during Pass 0 if it actually clears fast (`<= waves + 1.5T`
+                            // with >=95% win rate); otherwise keep scrolling for a faster carry.
+                            if let Some((win_rate, avg_turns)) = sim_top_perf {
+                                let fast_turn_cap = (sim_wave_count.max(1) as f64) + 1.5;
+                                win_rate >= 0.95 && avg_turns <= fast_turn_cap
+                            } else {
+                                true
+                            }
                         } else {
                             sc >= min_score
                         }
@@ -571,22 +612,78 @@ impl SceneRunner {
         account: &str,
     ) -> Result<(bool, String), String> {
         let owned = self.roster.owned_mystic_codes(account);
+
+        // User-pinned Mystic Code overrides automatic simulation selection.
+        if let Some(target_id) = self.config.preferred_mystic_code_id {
+            let owned_entry = owned.iter().find(|m| m.id == target_id);
+            let target_level = owned_entry.map(|m| m.level).unwrap_or(1);
+            let target_name = owned_entry
+                .map(|m| m.name.as_str())
+                .or_else(|| find_mystic_code(target_id).map(|m| m.name))
+                .unwrap_or("指定礼装")
+                .to_string();
+            let cur_id = self
+                .equipped_mystic_code
+                .or_else(|| self.roster.equipped_mystic_code(account))
+                .map(|(id, _)| id);
+            if cur_id == Some(target_id) {
+                self.equipped_mystic_code = Some((target_id, target_level));
+                return Ok((
+                    false,
+                    format!("礼装锁定={target_name} Lv.{target_level}"),
+                ));
+            }
+            let max_steps = owned.len().max(10) + 2;
+            return match equip_mystic_code_from_formation(device, frame, target_id, max_steps)? {
+                Some(equipped_id) => {
+                    self.equipped_mystic_code = Some((equipped_id, target_level));
+                    self.roster.set_equipped_mystic_code(account, equipped_id);
+                    if let Some(path) = &self.roster_path {
+                        let _ = self.roster.save(path);
+                    }
+                    Ok((
+                        true,
+                        format!("礼装切换(指定)={target_name} Lv.{target_level}"),
+                    ))
+                }
+                None => Ok((false, format!("礼装未找到(指定)={target_name}"))),
+            };
+        }
+
         if owned.len() <= 1 {
             return Ok((false, String::new()));
         }
 
-        let quest_key = if self.current_quest == "default" {
+        let mut quest_key = if self.current_quest == "default" {
             self.story_progress
                 .current()
                 .map(|(_, q, _)| q.name.clone())
+                .filter(|name| !name.is_empty())
+                .or_else(|| {
+                    (self.config.nav_mode == crate::fsm::QuestNavMode::FreeFarm
+                        && !self.config.farm_quest_keyword.trim().is_empty())
+                    .then(|| self.config.farm_quest_keyword.trim().to_string())
+                })
                 .unwrap_or_else(|| self.current_quest.clone())
         } else {
             self.current_quest.clone()
         };
-        let upcoming = self.quest_intel.upcoming_waves(&quest_key, 0);
-        if upcoming.is_empty() {
-            return Ok((false, format!("mc_skip=no_waves({quest_key})")));
+        let mut upcoming = self.quest_intel.upcoming_waves(&quest_key, 0);
+        if upcoming.is_empty()
+            && self.config.nav_mode == crate::fsm::QuestNavMode::FreeFarm
+            && !self.config.farm_quest_keyword.trim().is_empty()
+        {
+            let kw = self.config.farm_quest_keyword.trim().to_string();
+            let kw_waves = self.quest_intel.upcoming_waves(&kw, 0);
+            if !kw_waves.is_empty() {
+                quest_key = kw;
+                upcoming = kw_waves;
+            }
         }
+        if upcoming.is_empty() {
+            return Ok((false, format!("礼装跳过(无波次情报: {quest_key})")));
+        }
+        let enemy_class = self.quest_intel.dominant_enemy_class(&quest_key).unwrap_or(0);
         let waves: Vec<Vec<SimEnemy>> = upcoming
             .into_iter()
             .enumerate()
@@ -595,13 +692,15 @@ impl SceneRunner {
                     .into_iter()
                     .enumerate()
                     .filter(|&(_, hp)| hp > 0)
-                    .map(|(e_i, hp)| SimEnemy::new(format!("W{}-E{}", w_idx + 1, e_i + 1), 0, hp, 4))
+                    .map(|(e_i, hp)| {
+                        SimEnemy::new(format!("W{}-E{}", w_idx + 1, e_i + 1), enemy_class, hp, 4)
+                    })
                     .collect();
                 if ens.is_empty() { None } else { Some(ens) }
             })
             .collect();
         if waves.is_empty() {
-            return Ok((false, format!("mc_skip=empty_waves({quest_key})")));
+            return Ok((false, format!("礼装跳过(波次为空: {quest_key})")));
         }
 
         let rt = self.frontline_runtime_stats();
@@ -614,21 +713,23 @@ impl SceneRunner {
                 sids[i] = self
                     .roster
                     .find_servant_id_for_slot(account, slot)
+                    .or_else(|| self.roster.last_frontline_servant_id(account, i, slot))
                     .unwrap_or(0);
             }
         }
         if sids.iter().any(|&id| id <= 0) {
-            return Ok((false, format!("mc_skip=sids({sids:?})")));
+            return Ok((false, format!("礼装跳过(未识别从者: {sids:?})")));
         }
 
         let party: [SimServant; 3] = std::array::from_fn(|i| {
             let hp = self.frontline_stats[i].hp.unwrap_or(14_000);
-            SimServant::new(sids[i], 0)
+            let start_np = rt[i].ce_effect.start_np;
+            SimServant::new(sids[i], start_np)
                 .with_hp(hp, hp)
                 .with_runtime(rt[i])
         });
         let quest = SimQuest {
-            name: self.current_quest.clone(),
+            name: quest_key,
             waves,
         };
         let candidates: Vec<(u32, u8)> = owned.iter().map(|m| (m.id, m.level)).collect();
@@ -647,7 +748,7 @@ impl SceneRunner {
         if cur_id == Some(best.mc_id) || best.score <= cur_score + 50.0 {
             return Ok((
                 false,
-                format!("mc_keep={best_name} Lv.{} ({:.1}T)", best.level, best.avg_turns),
+                format!("礼装保持={best_name} Lv.{} ({:.1}T)", best.level, best.avg_turns),
             ));
         }
 
@@ -661,12 +762,12 @@ impl SceneRunner {
                 Ok((
                     true,
                     format!(
-                        "mc_switched={} Lv.{} ({:.1}T)",
+                        "礼装切换={} Lv.{} ({:.1}T)",
                         best_name, best.level, best.avg_turns
                     ),
                 ))
             }
-            None => Ok((false, format!("mc_not_found={best_name}"))),
+            None => Ok((false, format!("礼装未找到={best_name}"))),
         }
     }
 }

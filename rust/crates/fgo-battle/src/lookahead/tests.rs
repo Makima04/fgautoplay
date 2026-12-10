@@ -1781,3 +1781,178 @@ fn select_cards_evaluates_all_three_ready_nps_and_logs_top3_and_replan_label() {
         summary.chain_label
     );
 }
+
+#[test]
+fn confirmed_skills_and_command_screen_occlusion_preserve_full_physics_state() {
+    use crate::skill_effects::{TRAIT_CLASS_SEVEN, TRAIT_THREAT_TO_HUMANITY};
+
+    // Reproduces T063/T067/T340:
+    // 1. On BattleSkill screen, skills are planned and confirmed one by one via `skill_confirmed`.
+    // 2. On BattleCommand screen, cards occlude skill icons (`is_skill_ready == false` for all 9)
+    //    and NP OCR misreads slot 2 as `0` while `is_hougu_ready()[2] == true`.
+    // `build_command_phase_env` must retain uncast skill CDs (0), reconcile NP to 300%,
+    // preserve all confirmed physics buffs (self Buster, Seven Knights powermod, +2 OC),
+    // and select U-Olga NP ('8') with full damage prediction.
+    struct SkillPhaseVision;
+    impl BattleVision for SkillPhaseVision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 1 }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 1_803_370 } else { 0 } }
+        fn get_enemy_class(&self, pos: usize) -> Option<u8> { if pos == 0 { Some(7) } else { None } }
+        fn get_enemy_traits(&self, pos: usize) -> u64 {
+            if pos == 0 { TRAIT_CLASS_SEVEN | TRAIT_THREAT_TO_HUMANITY } else { 0 }
+        }
+        fn get_field_servant(&self, pos: usize) -> i32 { [150, 284, 444][pos] }
+        fn get_field_servant_runtime(&self, pos: usize) -> ServantRuntimeStats {
+            match pos {
+                0 => ServantRuntimeStats {
+                    real_atk: Some(11_484),
+                    np_level: Some(1),
+                    skill_levels: Some([10, 10, 10]),
+                    ..Default::default()
+                },
+                1 => ServantRuntimeStats {
+                    real_atk: Some(11_860),
+                    np_level: Some(1),
+                    skill_levels: Some([10, 10, 10]),
+                    ..Default::default()
+                },
+                2 => ServantRuntimeStats {
+                    real_atk: Some(18_531),
+                    np_level: Some(5),
+                    skill_levels: Some([10, 10, 10]),
+                    ce_effect: ce_passive_by_name("黑之圣杯", true).unwrap(),
+                    skill_form: 0,
+                    ..Default::default()
+                },
+                _ => ServantRuntimeStats::default(),
+            }
+        }
+        fn get_field_servant_np(&self, pos: usize) -> i32 { [50, 50, 100][pos] }
+        fn get_field_servant_hp(&self, _pos: usize) -> i32 { 16_000 }
+        fn is_skill_ready(&self, _servant: usize, _skill: usize) -> bool { true }
+        fn is_hougu_ready(&self) -> [bool; 3] { [false, false, true] }
+    }
+
+    struct OccludedCommandVision;
+    impl BattleVision for OccludedCommandVision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 1 }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { if pos == 0 { 1_803_370 } else { 0 } }
+        fn get_enemy_class(&self, pos: usize) -> Option<u8> { if pos == 0 { Some(7) } else { None } }
+        fn get_enemy_traits(&self, pos: usize) -> u64 {
+            if pos == 0 { TRAIT_CLASS_SEVEN | TRAIT_THREAT_TO_HUMANITY } else { 0 }
+        }
+        fn get_field_servant(&self, pos: usize) -> i32 { [150, 284, 444][pos] }
+        fn get_field_servant_runtime(&self, pos: usize) -> ServantRuntimeStats {
+            SkillPhaseVision.get_field_servant_runtime(pos)
+        }
+        // Simulates T063 OCR misreading slot 2 NP as 0 despite pixel_ready == true.
+        fn get_field_servant_np(&self, pos: usize) -> i32 { [50, 50, 0][pos] }
+        fn get_field_servant_hp(&self, _pos: usize) -> i32 { 16_000 }
+        // Simulates BattleCommand card occlusion: all 9 skill icons read false.
+        fn is_skill_ready(&self, _servant: usize, _skill: usize) -> bool { false }
+        fn is_hougu_ready(&self) -> [bool; 3] { [false, false, true] }
+        fn get_card_color(&self) -> [i32; 5] { [2, 2, 0, 1, 0] }
+        fn get_card_groups(&self) -> [usize; 5] { [2, 2, 2, 0, 1] }
+        fn get_card_critical_rate(&self) -> [i32; 5] { [10, 10, 10, 0, 0] }
+        fn get_stars(&self) -> i32 { 50 }
+    }
+
+    let mut policy = LookaheadPolicy::new().with_rollout_seeds(2);
+    policy.begin_turn(&SkillPhaseVision, 1);
+    let _planned = policy.skill_actions(&SkillPhaseVision);
+
+    // Only confirmed skills advance `live_env`: S3-3 (drain 100->0), S3-2 (+300 NP, +2 OC), S1-3(T3).
+    policy.skill_confirmed(SkillAction::servant(2, 2, 0));
+    policy.skill_confirmed(SkillAction::servant(2, 1, 0));
+    policy.skill_confirmed(SkillAction::servant(0, 2, 3));
+
+    let cmd_env = policy.build_command_phase_env(&OccludedCommandVision);
+    assert_eq!(cmd_env.party[0].skill_cd[0], 0, "uncast Merlin S1 must remain CD=0 despite command occlusion");
+    assert_eq!(cmd_env.party[1].skill_cd[0], 0, "uncast Castoria S1 must remain CD=0 despite command occlusion");
+    assert_eq!(cmd_env.party[2].skill_cd[0], 0, "uncast Olga S1 must remain CD=0 despite command occlusion");
+    assert!(cmd_env.party[2].skill_cd[2] > 0 && cmd_env.party[2].skill_cd[1] > 0, "confirmed S3-3/S3-2 must be on CD");
+    assert!(cmd_env.party[0].skill_cd[2] > 0, "confirmed S1-3 must be on CD");
+    assert_eq!(
+        cmd_env.party[2].np, 300,
+        "reconcile_np_observation must preserve 300% NP prior when OCR misreads 0 with pixel_ready=true"
+    );
+    assert!(
+        cmd_env.party[2].total_card_up(2) >= 100,
+        "live_env must retain Merlin +50% & Olga +50% self Buster without shadow-recorder loss, got {}",
+        cmd_env.party[2].total_card_up(2)
+    );
+    assert!(
+        cmd_env.party[2].total_powermod(TRAIT_CLASS_SEVEN) >= 50,
+        "live_env must retain Olga +50% Seven Knights powermod, got {}",
+        cmd_env.party[2].total_powermod(TRAIT_CLASS_SEVEN)
+    );
+    assert!(
+        cmd_env.party[2].total_oc_up() >= 2,
+        "live_env must retain Olga S2 +2 OC, got {}",
+        cmd_env.party[2].total_oc_up()
+    );
+
+    let keys = policy.select_cards(&OccludedCommandVision);
+    let top3: String = keys.chars().take(3).collect();
+    assert!(
+        top3.contains('8'),
+        "Command phase with preserved buffs & reconciled 300% NP must fire Olga NP ('8'), got top3={top3}"
+    );
+    let summary = policy.plan_summary().expect("TurnPlanSummary");
+    assert!(
+        summary.sim_expected_raw_dmg > 300_000,
+        "Full physics state should yield >300k expected burst damage, got {}",
+        summary.sim_expected_raw_dmg
+    );
+}
+
+#[test]
+fn macro_eval_scores_cross_turn_skills_symmetrically_and_tracks_worst_turns() {
+    let quest = SimQuest {
+        name: "跨回合技能成本对称与最坏回合统计校验".into(),
+        waves: vec![
+            vec![SimEnemy::new("W1", 1, 30_000, 3)],
+            vec![SimEnemy::new("W2", 1, 140_000, 4)],
+        ],
+    };
+    let party = [
+        SimServant::new(2, 50).with_skill_cd([0, 5, 5]),
+        SimServant::new(284, 50).with_skill_cd([0, 5, 5]),
+        SimServant::new(355, 100).with_skill_cd([5, 5, 5]),
+    ];
+    let env = BattleSimEnv::new(quest, party, 11);
+    let mut policy = LookaheadPolicy::new().with_rollout_seeds(4);
+    policy.begin_turn(&env, 1);
+
+    let e_save = policy.evaluate_atomic_sequence(&env, false, &[], 4);
+    let e_t0 = policy.evaluate_atomic_sequence(&env, false, &[SkillAction::servant(0, 0, 0)], 4);
+
+    assert!(e_save.worst_turns >= 1 && e_t0.worst_turns >= 1);
+    assert!(
+        (e_save.worst_turns as f64) >= e_save.avg_turns - 1e-6,
+        "worst_turns ({}) must be >= avg_turns ({:.2})",
+        e_save.worst_turns,
+        e_save.avg_turns
+    );
+    assert!(
+        e_t0.avg_total_skills >= 1.0,
+        "avg_total_skills ({:.2}) must count Turn-0 actions",
+        e_t0.avg_total_skills
+    );
+    // When both lines tie on win_rate, avg_turns, worst_turns, and avg_total_skills,
+    // score gap must only reflect the microscopic remaining_cd_t0 tie-breaker (no -5.0 T0 penalty).
+    if (e_save.win_rate - e_t0.win_rate).abs() < 1e-6
+        && (e_save.avg_turns - e_t0.avg_turns).abs() < 1e-6
+        && e_save.worst_turns == e_t0.worst_turns
+        && (e_save.avg_total_skills - e_t0.avg_total_skills).abs() < 1e-6
+    {
+        assert!(
+            (e_save.score - e_t0.score).abs() < 1.0,
+            "Equal-outcome cross-turn skill lines must be scored symmetrically without -5.0 T0 bias: save={:.2}, t0={:.2}",
+            e_save.score,
+            e_t0.score
+        );
+    }
+}
