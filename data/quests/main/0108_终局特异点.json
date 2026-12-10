@@ -1,0 +1,799 @@
+{
+  "war_id": 108,
+  "name": "终局特异点",
+  "long_name": "终局特异点 冠位时间神殿 所罗门",
+  "category": "main_story",
+  "quest_count": 23,
+  "quests": [
+    {
+      "quest_id": 1000801,
+      "name": "兽之宙域",
+      "spot_name": "仪式原始圣门",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 550000,
+          "enemy_hp": [
+            550000,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "魔神フラウロス",
+              "class_id": 0,
+              "attribute": 1,
+              "traits": 7405568,
+              "bar_hps": [
+                550000
+              ],
+              "atk": 5575,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      },
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 550000,
+            "enemy_hp": [
+              550000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔神フラウロス",
+                "class_id": 0,
+                "attribute": 1,
+                "traits": 7405568,
+                "bar_hps": [
+                  550000
+                ],
+                "atk": 5575,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000802,
+      "name": "Ⅰ／熔矿炉纳贝流士",
+      "spot_name": "Ⅰ之座",
+      "quest_type": "main",
+      "recommend_lv": 82,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 550000,
+          "enemy_hp": [
+            550000,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "溶鉱炉ナベリウス",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 7405568,
+              "bar_hps": [
+                550000
+              ],
+              "atk": 6013,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          0
+        ],
+        "3": [
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 480000,
+            "enemy_hp": [
+              480000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "溶鉱炉ナベリウス",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 7405568,
+                "bar_hps": [
+                  480000
+                ],
+                "atk": 6013,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 550000,
+            "enemy_hp": [
+              550000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "溶鉱炉ナベリウス",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 7405568,
+                "bar_hps": [
+                  550000
+                ],
+                "atk": 6013,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000803,
+      "name": "Ⅱ／情报室佛劳洛斯",
+      "spot_name": "Ⅱ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000804,
+      "name": "情报室，终结",
+      "spot_name": "Ⅱ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000805,
+      "name": "Ⅲ／观测所佛钮司",
+      "spot_name": "Ⅲ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000806,
+      "name": "观测所，闭馆",
+      "spot_name": "Ⅲ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000807,
+      "name": "Ⅳ／管制塔巴巴妥司",
+      "spot_name": "Ⅳ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000808,
+      "name": "管制塔，瓦解",
+      "spot_name": "Ⅳ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000809,
+      "name": "Ⅴ／兵装舍哈帕斯",
+      "spot_name": "Ⅴ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000810,
+      "name": "兵装舍，停止",
+      "spot_name": "Ⅴ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000811,
+      "name": "Ⅵ／窥觉星亚蒙",
+      "spot_name": "Ⅵ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000812,
+      "name": "窥觉星，熄灯",
+      "spot_name": "Ⅵ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000813,
+      "name": "Ⅶ／生命院斯伯纳克",
+      "spot_name": "Ⅶ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000814,
+      "name": "生命院，临终",
+      "spot_name": "Ⅶ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000815,
+      "name": "Ｘ／废弃孔安杜马利乌士",
+      "spot_name": "Ⅹ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000816,
+      "name": "废弃孔，封闭",
+      "spot_name": "Ⅹ之座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000817,
+      "name": "身在玉座",
+      "spot_name": "dummy点",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000818,
+      "name": "光带玉座",
+      "spot_name": "仪式原始圣门",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 900000,
+          "enemy_hp": [
+            900000,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ソロモン",
+              "class_id": 5,
+              "attribute": 5,
+              "traits": 5243008,
+              "bar_hps": [
+                900000
+              ],
+              "atk": 8000,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 900000,
+            "enemy_hp": [
+              900000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ソロモン",
+                "class_id": 5,
+                "attribute": 5,
+                "traits": 5243008,
+                "bar_hps": [
+                  900000
+                ],
+                "atk": 8000,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000819,
+      "name": "未来",
+      "spot_name": "玉座",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 1500000,
+          "enemy_hp": [
+            1500000,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "魔神王ゲーティア",
+              "class_id": 20,
+              "attribute": 5,
+              "traits": 1048704,
+              "bar_hps": [
+                1500000
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ]
+      },
+      "enemy_class": 20,
+      "enemy_np_resist_pct": 100,
+      "enemy_np_resist_turns": 3,
+      "enemy_t1_pierce_nuke": true,
+      "tactic": {
+        "kind": "solo_anchor",
+        "support_slot": 3,
+        "support_class": "berserker",
+        "prefer_servants": [
+          "赫拉克勒斯"
+        ],
+        "party_preset": 2,
+        "clear_backline": true
+      },
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 1000000,
+            "enemy_hp": [
+              1000000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔神王ゲーティア",
+                "class_id": 20,
+                "attribute": 5,
+                "traits": 1048704,
+                "bar_hps": [
+                  1000000
+                ],
+                "atk": 9000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 1500000,
+            "enemy_hp": [
+              1500000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔神王ゲーティア",
+                "class_id": 20,
+                "attribute": 5,
+                "traits": 1048704,
+                "bar_hps": [
+                  1500000
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000820,
+      "name": "特异点，崩溃",
+      "spot_name": "玉座",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000821,
+      "name": "Fate/Grand Order",
+      "spot_name": "仪式原始圣门",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 1000000,
+          "enemy_hp": [
+            1000000,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "人王ゲーティア",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 1310848,
+              "bar_hps": [
+                1000000
+              ],
+              "atk": 9168,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 1000000,
+            "enemy_hp": [
+              1000000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "人王ゲーティア",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 1310848,
+                "bar_hps": [
+                  1000000
+                ],
+                "atk": 9168,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000822,
+      "name": "回归",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 0,
+      "waves": []
+    },
+    {
+      "quest_id": 1000825,
+      "name": "未来",
+      "spot_name": "玉座",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 1500000,
+          "enemy_hp": [
+            1500000,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "魔神王ゲーティア",
+              "class_id": 20,
+              "attribute": 5,
+              "traits": 1048704,
+              "bar_hps": [
+                1500000
+              ],
+              "atk": 10000,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0
+        ],
+        "2": [
+          1
+        ]
+      },
+      "enemy_class": 20,
+      "enemy_np_resist_pct": 100,
+      "enemy_np_resist_turns": 3,
+      "enemy_t1_pierce_nuke": true,
+      "tactic": {
+        "kind": "solo_anchor",
+        "support_slot": 3,
+        "support_class": "berserker",
+        "prefer_servants": [
+          "赫拉克勒斯"
+        ],
+        "party_preset": 2,
+        "clear_backline": true
+      },
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 1500000,
+            "enemy_hp": [
+              1500000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔神王ゲーティア",
+                "class_id": 20,
+                "attribute": 5,
+                "traits": 1048704,
+                "bar_hps": [
+                  1500000
+                ],
+                "atk": 10000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    }
+  ]
+}

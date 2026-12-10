@@ -1,0 +1,674 @@
+{
+  "war_id": 300,
+  "name": "序／2018年 12月26日",
+  "long_name": "序／2018年 12月26日",
+  "category": "main_story",
+  "quest_count": 8,
+  "quests": [
+    {
+      "quest_id": 3000001,
+      "name": "序／2018年 12月26日",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000002,
+      "name": "序／2018年 12月26日",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000003,
+      "name": "序／2018年 12月31日",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000004,
+      "name": "序／2018年 12月31日",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 0,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 31498,
+          "enemy_hp": [
+            31498,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "殺戮猟兵",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                31498
+              ],
+              "atk": 4143,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 31498,
+            "enemy_hp": [
+              31498,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "殺戮猟兵",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  31498
+                ],
+                "atk": 4143,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000005,
+      "name": "序／2018年 12月31日",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 0,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 38045,
+          "enemy_hp": [
+            38045,
+            26030,
+            26030
+          ],
+          "enemies": [
+            {
+              "name": "殺戮猟兵Ａ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                26030
+              ],
+              "atk": 9500,
+              "charge_turn": 3
+            },
+            {
+              "name": "殺戮猟兵Ｂ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                38045
+              ],
+              "atk": 9500,
+              "charge_turn": 3
+            },
+            {
+              "name": "殺戮猟兵Ｃ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                26030
+              ],
+              "atk": 9500,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 38045,
+            "enemy_hp": [
+              38045,
+              26030,
+              26030
+            ],
+            "enemies": [
+              {
+                "name": "殺戮猟兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  26030
+                ],
+                "atk": 9500,
+                "charge_turn": 3
+              },
+              {
+                "name": "殺戮猟兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  38045
+                ],
+                "atk": 9500,
+                "charge_turn": 3
+              },
+              {
+                "name": "殺戮猟兵Ｃ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  26030
+                ],
+                "atk": 9500,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000006,
+      "name": "序／2018年 12月31日",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 0,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 21288,
+          "enemy_hp": [
+            21288,
+            20563,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "殺戮猟兵Ａ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                20563
+              ],
+              "atk": 9500,
+              "charge_turn": 3
+            },
+            {
+              "name": "殺戮猟兵Ｂ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                21288
+              ],
+              "atk": 9500,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 38695,
+          "enemy_hp": [
+            38695,
+            32795,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "殺戮猟兵Ａ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                32795
+              ],
+              "atk": 9500,
+              "charge_turn": 3
+            },
+            {
+              "name": "殺戮猟兵Ｂ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                38695
+              ],
+              "atk": 9500,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 21288,
+            "enemy_hp": [
+              21288,
+              20563,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "殺戮猟兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  20563
+                ],
+                "atk": 9500,
+                "charge_turn": 3
+              },
+              {
+                "name": "殺戮猟兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  21288
+                ],
+                "atk": 9500,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 38695,
+            "enemy_hp": [
+              38695,
+              32795,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "殺戮猟兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  32795
+                ],
+                "atk": 9500,
+                "charge_turn": 3
+              },
+              {
+                "name": "殺戮猟兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  38695
+                ],
+                "atk": 9500,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000007,
+      "name": "序／2018年 12月31日",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 0,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 103118,
+          "enemy_hp": [
+            103118,
+            55179,
+            55179
+          ],
+          "enemies": [
+            {
+              "name": "殺戮猟兵Ａ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                55179
+              ],
+              "atk": 15000,
+              "charge_turn": 3
+            },
+            {
+              "name": "皇女",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 262722,
+              "bar_hps": [
+                103118,
+                78436,
+                68894,
+                59735
+              ],
+              "atk": 20000,
+              "charge_turn": 3,
+              "can_charge_np": true
+            },
+            {
+              "name": "殺戮猟兵Ｂ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                55179
+              ],
+              "atk": 30000,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 103118,
+            "enemy_hp": [
+              103118,
+              55179,
+              55179
+            ],
+            "enemies": [
+              {
+                "name": "殺戮猟兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  55179
+                ],
+                "atk": 15000,
+                "charge_turn": 3
+              },
+              {
+                "name": "皇女",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 262722,
+                "bar_hps": [
+                  103118,
+                  78436,
+                  68894,
+                  59735
+                ],
+                "atk": 20000,
+                "charge_turn": 3,
+                "can_charge_np": true
+              },
+              {
+                "name": "殺戮猟兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 2359330,
+                "bar_hps": [
+                  55179
+                ],
+                "atk": 30000,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000008,
+      "name": "人类未踏之旅",
+      "spot_name": "第二部序章",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

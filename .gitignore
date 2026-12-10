@@ -1,21 +1,20 @@
+# Local environment & IDE/index caches
 .venv/
 __pycache__/
 *.py[cod]
-*.egg-info/
-.pytest_cache/
-.mypy_cache/
 .codegraph/
 .DS_Store
-assets/debug/*
-!assets/debug/.gitkeep
-# Atlas 全从者 Face 图库子目录（体积大，用脚本重新拉取；保留 index/lookup/README）
-assets/templates/servants/all/*/
-# 关卡完整 raw JSON 体积大
-data/quests/*_raw.json
-data/servants/*.json
-!data/servants/index.json
-*.log
 
-# 项目级 ADB（由 scripts/setup_adb.py 下载，勿提交二进制）
+# Rust build & macOS bundle output
+rust/target/
+dist/
+
+# Runtime logs, regression dumps & per-account state
+*.log
+logs/
+artifacts/
+config/*.json
+
+# Offline Atlas Academy caches & bundled ADB
+tools/.cache/
 tools/platform-tools/
-assets/cache/

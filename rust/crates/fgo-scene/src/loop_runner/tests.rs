@@ -1,0 +1,3353 @@
+    use super::*;
+    use fgo_detect::{Template, probe_by_name};
+    use fgo_device::{DeviceError, key_pos};
+    use image::Rgb;
+    use std::collections::HashMap;
+
+    struct FakeDevice {
+        frames: Vec<Result<RgbImage, String>>,
+        idx: usize,
+        taps: Vec<(i32, i32)>,
+        swipes: Vec<(i32, i32, i32, i32)>,
+        reconnects: u32,
+    }
+
+    impl FakeDevice {
+        fn new(frames: Vec<Result<RgbImage, String>>) -> Self {
+            Self {
+                frames,
+                idx: 0,
+                taps: Vec::new(),
+                swipes: Vec::new(),
+                reconnects: 0,
+            }
+        }
+    }
+
+    impl DeviceIo for FakeDevice {
+        fn screenshot(&mut self) -> Result<RgbImage, DeviceError> {
+            let i = self.idx.min(self.frames.len().saturating_sub(1));
+            self.idx += 1;
+            match &self.frames[i] {
+                Ok(im) => Ok(im.clone()),
+                Err(msg) => Err(DeviceError::Screenshot(msg.clone())),
+            }
+        }
+
+        fn tap(&mut self, lx: i32, ly: i32) -> Result<(), DeviceError> {
+            self.taps.push((lx, ly));
+            Ok(())
+        }
+
+        fn swipe(&mut self, x1: i32, y1: i32, x2: i32, y2: i32, _: u32) -> Result<(), DeviceError> {
+            self.swipes.push((x1, y1, x2, y2));
+            Ok(())
+        }
+
+        fn reconnect(&mut self) -> Result<(), DeviceError> {
+            self.reconnects += 1;
+            Ok(())
+        }
+    }
+
+    fn painted_probe_frame(name: &str, color: [u8; 3]) -> (Template, RgbImage) {
+        let probe = probe_by_name(name).unwrap();
+        let tmpl = Template::from_rgb(name, 20, 20, color.repeat(20 * 20));
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        for y in 0..20 {
+            for x in 0..20 {
+                frame.put_pixel(probe.rect.x1 + x, probe.rect.y1 + y, Rgb(color));
+            }
+        }
+        (tmpl, frame)
+    }
+
+    fn painted_command_frame() -> RgbImage {
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([10, 10, 10]));
+        for slot in 0..5usize {
+            let rgb = if slot < 2 {
+                Rgb([20, 80, 240])
+            } else {
+                Rgb([240, 30, 20])
+            };
+            let x0 = (55 + 257 * slot) as u32;
+            for y in 520..592u32 {
+                for x in x0..(x0 + 60) {
+                    frame.put_pixel(x, y, rgb);
+                }
+            }
+        }
+        for y in 640..675u32 {
+            for x in 1080..1210u32 {
+                frame.put_pixel(x, y, Rgb([40, 180, 245]));
+            }
+        }
+        frame
+    }
+
+    #[test]
+    fn overlay_preserves_battle_turn_and_stops_at_max_turns() {
+        let (atk_t, atk_f) = painted_probe_frame("attack", [210, 80, 40]);
+        let cmd_f = painted_command_frame();
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+
+        let mut bank = HashMap::new();
+        bank.insert("attack".into(), atk_t);
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                max_turns: 2,
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![
+            Ok(atk_f.clone()),
+            Ok(cmd_f.clone()),
+            Ok(blank.clone()), // animation frame between turns
+            Ok(atk_f.clone()),
+            Ok(cmd_f.clone()),
+            Ok(blank),
+            Ok(atk_f), // turn 3 > max_turns=2 -> stop before tapping
+        ]);
+
+        let mut last = None;
+        for _ in 0..7 {
+            let (t, _) = runner.tick(&mut dev);
+            let done = t.stop.is_some();
+            last = Some(t);
+            if done {
+                break;
+            }
+        }
+        let last = last.unwrap();
+        assert_eq!(last.stop.as_deref(), Some("turn_limit"));
+        assert_eq!(runner.battle_turn(), 2);
+        // 2 turns * (1 ATTACK + 3 cards) = 8 taps; turn 3 issued 0 taps.
+        assert_eq!(dev.taps.len(), 8);
+    }
+
+    #[test]
+    fn device_error_recovers_then_stops_at_limit() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                device_error_limit: 2,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Err("lost".into()), Err("lost".into())]);
+        let (t1, _) = runner.tick(&mut dev);
+        assert_eq!(t1.act, "device_recover");
+        assert!(t1.stop.is_none());
+        assert_eq!(dev.reconnects, 1);
+
+        let (t2, _) = runner.tick(&mut dev);
+        assert_eq!(t2.stop.as_deref(), Some("device_error"));
+    }
+
+    #[test]
+    fn parses_skill_modal_cooldown_and_tracks_turns() {
+        assert_eq!(parse_skill_modal_cooldown("充能时间 6"), Some(6));
+        assert_eq!(parse_skill_modal_cooldown("沙滩启示录 A+ 等级10 充能时间 7"), Some(7));
+        assert_eq!(parse_skill_modal_cooldown("无冷却文本"), None);
+        assert_eq!(parse_skill_modal_cooldown("1回合内无法选择"), None);
+        assert_eq!(parse_skill_modal_cooldown("充能时间 1"), None);
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.skill_cd[0][0] = 6;
+        runner.master_skill_cd[0] = 10;
+        runner.tick_skill_cooldowns();
+        assert_eq!(runner.skill_cd[0][0], 5);
+        assert_eq!(runner.master_skill_cd[0], 9);
+        for _ in 0..5 {
+            runner.tick_skill_cooldowns();
+        }
+        assert_eq!(runner.skill_cd[0][0], 0);
+        assert_eq!(runner.master_skill_cd[0], 4);
+    }
+
+    #[test]
+    fn battle_animating_suppresses_unknown_close_taps() {
+        let (close_t, close_f) = painted_probe_frame("confirm_close", [220, 190, 90]);
+        let mut bank = HashMap::new();
+        bank.insert("confirm_close".into(), close_t);
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                unknown_limit: 20,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::InBattle(BattlePhase::Animating);
+        runner.battle_turn = 1;
+
+        let mut dev = FakeDevice::new(vec![Ok(close_f); 8]);
+        for _ in 0..8 {
+            let (t, _) = runner.tick(&mut dev);
+            assert_eq!(t.act, "wait");
+        }
+        assert!(dev.taps.is_empty(), "should not tap unknown_close during Battle:Anim");
+    }
+
+    #[test]
+    fn default_ally_target_prefers_highest_atk_slot_over_self() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.frontline_stats[0].atk = Some(14_647);
+        runner.frontline_stats[1].atk = Some(9_669);
+        runner.frontline_stats[2].atk = Some(19_687);
+        assert_eq!(runner.default_ally_target(), 3);
+    }
+
+    #[test]
+    fn battle_animating_survives_past_45_unknown_frames_into_next_turn() {
+        let (atk_t, atk_f) = painted_probe_frame("attack", [210, 80, 40]);
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut bank = HashMap::new();
+        bank.insert("attack".into(), atk_t);
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                unknown_limit: 35,
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::InBattle(BattlePhase::Animating);
+        runner.battle_turn = 1;
+
+        let mut frames = vec![Ok(blank); 60];
+        frames.push(Ok(atk_f));
+        let mut dev = FakeDevice::new(frames);
+
+        for i in 0..60 {
+            let (t, _) = runner.tick(&mut dev);
+            assert!(t.stop.is_none(), "unexpectedly stopped at tick {i}: {t:?}");
+            assert_eq!(t.act, "wait");
+        }
+        let (next_turn, _) = runner.tick(&mut dev);
+        assert_eq!(next_turn.screen, Screen::BattleSkill);
+        assert!(next_turn.stop.is_none());
+    }
+
+    #[test]
+    fn battle_animating_throttles_heavy_probes_and_resets_on_attack() {
+        let (atk_t, atk_f) = painted_probe_frame("attack", [210, 80, 40]);
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut bank = HashMap::new();
+        bank.insert("attack".into(), atk_t);
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                unknown_limit: 20,
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::InBattle(BattlePhase::Animating);
+        runner.battle_turn = 1;
+
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()), Ok(blank.clone()), Ok(blank), Ok(atk_f)]);
+        for i in 1..=3u32 {
+            let (t, _) = runner.tick(&mut dev);
+            assert_eq!(t.screen, Screen::Unknown);
+            assert_eq!(runner.anim_ocr_counter, i);
+        }
+        // Next frame shows ATTACK: Layer 1 catches it immediately even on a throttled tick!
+        let (t4, _) = runner.tick(&mut dev);
+        assert_eq!(t4.screen, Screen::BattleSkill);
+        assert_eq!(runner.anim_ocr_counter, 0);
+    }
+
+    #[test]
+    fn battle_skill_fadein_high_score_waits_one_tick_before_opening_turn() {
+        let (atk_t, atk_f) = painted_probe_frame("attack", [210, 80, 40]);
+        // Slightly dimmed fade-in frame: matches `attack` (<0.05) but with score > 0.03.
+        let mut dim_f = atk_f.clone();
+        let probe = probe_by_name("attack").unwrap();
+        for y in 0..20 {
+            for x in 0..20 {
+                dim_f.put_pixel(probe.rect.x1 + x, probe.rect.y1 + y, Rgb([170, 65, 32]));
+            }
+        }
+        let mut bank = HashMap::new();
+        bank.insert("attack".into(), atk_t);
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(dim_f), Ok(atk_f)]);
+
+        let (t1, _) = runner.tick(&mut dev);
+        assert_eq!(t1.screen, Screen::BattleSkill);
+        assert_eq!(t1.act, "wait");
+        assert!(t1.detail.contains("battle_fadein_wait"), "got: {}", t1.detail);
+        assert_eq!(runner.battle_turn(), 0);
+        assert!(dev.taps.is_empty());
+
+        let (t2, _) = runner.tick(&mut dev);
+        assert_eq!(t2.screen, Screen::BattleSkill);
+        assert_eq!(runner.battle_turn(), 1);
+        assert!(!dev.taps.is_empty());
+    }
+
+    #[test]
+    fn picks_map_node_plaque_below_next_arrow_montgomery_layout() {
+        let arrow_boxes = vec![OcrBox {
+            text: "下一个".into(),
+            score: 0.99,
+            x0: 716.0,
+            y0: 192.0,
+            x1: 796.0,
+            y1: 224.0,
+        }];
+        let anchor = find_next_arrow_in_ocr(&arrow_boxes).unwrap();
+        assert_eq!(anchor, (756, 208));
+
+        let local_boxes = vec![
+            OcrBox { text: "1".into(), score: 0.99, x0: 785.0, y0: 320.0, x1: 805.0, y1: 344.0 },
+            OcrBox { text: "蒙哥马利".into(), score: 0.99, x0: 710.0, y0: 392.0, x1: 802.0, y1: 418.0 },
+            OcrBox { text: "亚历山德里亚".into(), score: 0.99, x0: 460.0, y0: 420.0, x1: 580.0, y1: 446.0 },
+        ];
+        let (tap, name) = pick_map_node_from_boxes(anchor, &local_boxes).unwrap();
+        assert_eq!(name, "蒙哥马利");
+        assert_eq!(tap, (756, 370));
+    }
+
+    #[test]
+    fn quest_detail_shifts_taps_and_stops_instead_of_looping() {
+        let (quest_t, quest_f) = painted_probe_frame("quest", [220, 170, 60]);
+        let mut bank = HashMap::new();
+        bank.insert("quest".into(), quest_t);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig { skill_wait_ms: 0, card_wait_ms: 0, ..Default::default() },
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(quest_f.clone()); 25]);
+
+        // Tick 1: fade-in debounce waits before first tap.
+        let (t0, _) = runner.tick(&mut dev);
+        assert_eq!(t0.screen, Screen::QuestDetail);
+        assert_eq!(t0.act, "wait");
+        assert_eq!(t0.detail, "quest_fadein_wait");
+        assert!(dev.taps.is_empty());
+
+        for expected in 1..=4 {
+            let (t, _) = runner.tick(&mut dev);
+            assert_eq!(t.screen, Screen::QuestDetail);
+            assert_eq!(t.act, "decide");
+            assert!(t.stop.is_none());
+            assert_eq!(runner.quest_tap_attempts, expected);
+            for _ in 0..TAP_COOLDOWN {
+                let (tw, _) = runner.tick(&mut dev);
+                assert_eq!(tw.act, "wait");
+                assert_eq!(tw.detail, "quest_cooldown");
+            }
+        }
+        // Retries must vary coordinates and stay inside the top quest card (`y <= 245`).
+        assert_eq!(dev.taps.len(), 4);
+        for &(tx, ty) in &dev.taps {
+            assert!((500..=1200).contains(&tx) && (140..=250).contains(&ty), "tap out of card: ({tx},{ty})");
+        }
+        assert_ne!(dev.taps[0], dev.taps[1]);
+        assert_ne!(dev.taps[1], dev.taps[2]);
+        assert_ne!(dev.taps[2], dev.taps[3]);
+        assert_ne!(dev.taps[0], dev.taps[3]);
+
+        // 5th attempt after cooldown expires stops cleanly with quest_stuck.
+        let (t_stuck, _) = runner.tick(&mut dev);
+        assert_eq!(t_stuck.act, "quest_stuck");
+        assert_eq!(t_stuck.stop.as_deref(), Some("quest_stuck"));
+    }
+
+    #[test]
+    fn battle_animating_recovers_from_accidental_status_modal() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::InBattle(BattlePhase::Animating);
+        runner.battle_turn = 1;
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone())]);
+        let status_boxes = vec![OcrBox {
+            text: "状态数值".into(),
+            score: 0.99,
+            x0: 240.0,
+            y0: 110.0,
+            x1: 360.0,
+            y1: 145.0,
+        }];
+        let (act, pos, stop, _) = runner
+            .apply(Screen::Unknown, &blank, &status_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "close_status_modal");
+        assert_eq!(pos, Some((1090, 80)));
+        assert!(stop.is_none());
+        assert_eq!(dev.taps, vec![(1090, 80)]);
+    }
+
+    #[test]
+    fn empty_spot_taps_close_with_cooldown_and_resets_quest_attempts() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::InStory;
+        runner.quest_tap_attempts = 2;
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 4]);
+
+        // Tick 1: taps top-left close button and resets quest_tap_attempts.
+        runner.streak = 1;
+        runner.state = runner.state.on_screen(Screen::EmptySpot);
+        let (act1, pos1, stop1, _) = runner
+            .apply(Screen::EmptySpot, &blank, &[], Some((95, 42)), Some("ocr_empty_spot_close"), &mut dev)
+            .unwrap();
+        assert_eq!(runner.state, FlowState::Navigating);
+        assert_eq!(runner.quest_tap_attempts, 0);
+        assert_eq!(act1, "close_empty_spot");
+        assert_eq!(pos1, Some((95, 42)));
+        assert!(stop1.is_none());
+
+        // Ticks 2-3: cooldown suppresses double-taps during drawer close fade-out.
+        for s in 2..=3 {
+            runner.streak = s;
+            let (act, pos, _, _) = runner
+                .apply(Screen::EmptySpot, &blank, &[], Some((95, 42)), Some("ocr_empty_spot_close"), &mut dev)
+                .unwrap();
+            assert_eq!(act, "wait");
+            assert!(pos.is_none());
+        }
+
+        // Tick 4: retries if drawer is still open.
+        runner.streak = 4;
+        let (act4, pos4, _, _) = runner
+            .apply(Screen::EmptySpot, &blank, &[], Some((95, 42)), Some("ocr_empty_spot_close"), &mut dev)
+            .unwrap();
+        assert_eq!(act4, "close_empty_spot");
+        assert_eq!(pos4, Some((95, 42)));
+        assert_eq!(dev.taps, vec![(95, 42), (95, 42)]);
+    }
+
+    #[test]
+    fn empty_spot_does_not_cancel_quest_entry_during_post_tap_transition() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 6]);
+
+        // Simulate QuestDetail having just tapped `光带玉座` (sets quest_cool = TAP_COOLDOWN = 3).
+        runner.quest_cool = 3;
+        runner.quest_tap_attempts = 1;
+        runner.streak = 1;
+        let transition_boxes = vec![OcrBox {
+            text: "关闭".into(),
+            score: 0.99,
+            x0: 68.0,
+            y0: 24.0,
+            x1: 148.0,
+            y1: 64.0,
+        }];
+
+        // Ticks 1..=3 right after quest tap must WAIT instead of tapping `关闭` or resetting attempts.
+        for _ in 0..3 {
+            let (act, pos, stop, detail) = runner
+                .apply(
+                    Screen::EmptySpot,
+                    &blank,
+                    &transition_boxes,
+                    Some((108, 44)),
+                    Some("ocr_empty_spot_close"),
+                    &mut dev,
+                )
+                .unwrap();
+            assert_eq!(act, "wait");
+            assert!(pos.is_none());
+            assert!(stop.is_none());
+            assert!(detail.contains("post_quest_tap_wait"), "got: {detail}");
+            assert_eq!(runner.quest_tap_attempts, 1);
+        }
+        assert!(dev.taps.is_empty(), "must never tap close during quest entry transition");
+
+        // Once cooldown expires on a genuinely persistent empty drawer, close normally.
+        runner.streak = 1;
+        let (act, pos, _, detail) = runner
+            .apply(
+                Screen::EmptySpot,
+                &blank,
+                &transition_boxes,
+                Some((108, 44)),
+                Some("ocr_empty_spot_close"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act, "close_empty_spot");
+        assert_eq!(pos, Some((108, 44)));
+        assert!(detail.contains("关闭"), "close detail should carry OCR preview: {detail}");
+    }
+
+    struct MockSupportOcr {
+        pages: Vec<Vec<crate::support::SupportRow>>,
+        idx: usize,
+    }
+
+    impl SupportOcr for MockSupportOcr {
+        fn read_rows(&mut self, _frame: &RgbImage) -> Vec<crate::support::SupportRow> {
+            let i = self.idx.min(self.pages.len().saturating_sub(1));
+            self.idx += 1;
+            self.pages[i].clone()
+        }
+    }
+
+    fn mock_row(name: &str, click: (i32, i32)) -> crate::support::SupportRow {
+        crate::support::SupportRow {
+            anchor_y: click.1,
+            servant_name: name.to_string(),
+            level: Some(120),
+            np_level: Some(5),
+            skills: Some([10, 10, 10]),
+            click,
+        }
+    }
+
+    #[test]
+    fn support_two_phase_search_prefers_primary_across_scrolls_and_falls_back_after_refresh() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let cfg = SupportConfig {
+            smart_selection: false,
+            class_filter: String::new(),
+            servant_names: vec!["伊吹童子".into(), "阿尔托莉雅·卡斯特".into()],
+            max_scrolls_per_refresh: 1,
+            max_list_refresh: 2,
+            ..Default::default()
+        };
+
+        // Case 1 (multi-enemy): Page 1 has secondary Castoria, Page 2 has primary Ibuki.
+        // Must scroll past Castoria on Page 1 and pick Ibuki on Page 2.
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            cfg.clone(),
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![
+                vec![mock_row("阿尔托莉雅。卡斯特", (480, 299))],
+                vec![mock_row("伊吹童子", (480, 380))],
+            ],
+            idx: 0,
+        }));
+        runner.quest_intel.record_wave("multi", 1, 1, [10_000, 10_000, 10_000]);
+        runner.current_quest = "multi".into();
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 2]);
+
+        let (act1, _, _, d1) = runner.step_support(&blank, &mut dev).unwrap();
+        assert_eq!(act1, "scroll_support");
+        assert!(d1.contains("phase=primary"), "got: {d1}");
+
+        let (act2, pos2, _, d2) = runner.step_support(&blank, &mut dev).unwrap();
+        assert_eq!(act2, "pick_friend");
+        assert_eq!(pos2, Some((480, 380)));
+        assert!(d2.contains("picked=伊吹童子") && d2.contains("phase=primary"), "got: {d2}");
+
+        // Case 2 (single-enemy): Page 1 has Ibuki, Page 2 has primary Castoria.
+        let mut runner_st = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            cfg.clone(),
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![
+                vec![mock_row("伊吹童子", (480, 299))],
+                vec![mock_row("阿尔托莉雅。卡斯特", (480, 410))],
+            ],
+            idx: 0,
+        }));
+        runner_st.quest_intel.record_wave("single", 1, 1, [200_000, 0, 0]);
+        runner_st.current_quest = "single".into();
+        let mut dev_st = FakeDevice::new(vec![Ok(blank.clone()); 2]);
+
+        let (a1, _, _, _) = runner_st.step_support(&blank, &mut dev_st).unwrap();
+        assert_eq!(a1, "scroll_support");
+        let (a2, p2, _, d_st) = runner_st.step_support(&blank, &mut dev_st).unwrap();
+        assert_eq!(a2, "pick_friend");
+        assert_eq!(p2, Some((480, 410)));
+        assert!(d_st.contains("picked=阿尔托莉雅。卡斯特") && d_st.contains("mode=single_enemy"));
+
+        // Case 3 (fallback after refresh): No primary anywhere in Pass 0 -> refresh -> pick secondary.
+        let mut runner_fb = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            cfg,
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![
+                vec![mock_row("阿尔托莉雅。卡斯特", (480, 299))],
+                vec![mock_row("摩根", (480, 320))],
+                vec![mock_row("阿尔托莉雅。卡斯特", (480, 299))],
+            ],
+            idx: 0,
+        }));
+        runner_fb.quest_intel.record_wave("multi", 1, 1, [10_000, 10_000, 10_000]);
+        runner_fb.current_quest = "multi".into();
+        let mut dev_fb = FakeDevice::new(vec![Ok(blank.clone()); 3]);
+
+        assert_eq!(runner_fb.step_support(&blank, &mut dev_fb).unwrap().0, "scroll_support");
+        assert_eq!(runner_fb.step_support(&blank, &mut dev_fb).unwrap().0, "refresh_support");
+        let (afb, pfb, _, dfb) = runner_fb.step_support(&blank, &mut dev_fb).unwrap();
+        assert_eq!(afb, "pick_friend");
+        assert_eq!(pfb, Some((480, 299)));
+        assert!(
+            dfb.contains("picked=阿尔托莉雅。卡斯特") && dfb.contains("phase=fallback"),
+            "got: {dfb}"
+        );
+    }
+
+    #[test]
+    fn support_ranks_same_page_candidates_by_np_level_and_logs_skipped_stats() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let cfg = SupportConfig {
+            smart_selection: false,
+            class_filter: String::new(),
+            servant_names: vec!["伊吹童子".into()],
+            min_level: 90,
+            skill_min: [6, 6, 6],
+            max_scrolls_per_refresh: 2,
+            max_list_refresh: 1,
+            ..Default::default()
+        };
+
+        // Case 1: Same page has NP1 Lv100 above NP5 Lv120 -> must pick NP5 Lv120.
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            cfg.clone(),
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![vec![
+                crate::support::SupportRow {
+                    anchor_y: 260,
+                    servant_name: "伊吹童子".into(),
+                    level: Some(100),
+                    np_level: Some(1),
+                    skills: Some([10, 10, 10]),
+                    click: (480, 260),
+                },
+                crate::support::SupportRow {
+                    anchor_y: 440,
+                    servant_name: "伊吹童子".into(),
+                    level: Some(120),
+                    np_level: Some(5),
+                    skills: Some([10, 10, 10]),
+                    click: (480, 440),
+                },
+            ]],
+            idx: 0,
+        }));
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone())]);
+        let (act, pos, _, detail) = runner.step_support(&blank, &mut dev).unwrap();
+        assert_eq!(act, "pick_friend");
+        assert_eq!(pos, Some((480, 440)));
+        assert!(detail.contains("np=Some(5)") && detail.contains("lv=Some(120)"), "got: {detail}");
+
+        // Case 2: Target row fails min_level -> scroll log records compact (lv/np/sk).
+        let mut runner_skip = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            cfg,
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![vec![crate::support::SupportRow {
+                anchor_y: 260,
+                servant_name: "伊吹童子".into(),
+                level: Some(70),
+                np_level: Some(1),
+                skills: Some([4, 4, 4]),
+                click: (480, 260),
+            }]],
+            idx: 0,
+        }));
+        let mut dev_skip = FakeDevice::new(vec![Ok(blank.clone())]);
+        let (act_s, _, _, detail_s) = runner_skip.step_support(&blank, &mut dev_skip).unwrap();
+        assert_eq!(act_s, "scroll_support");
+        assert!(
+            detail_s.contains("伊吹童子(lv70/np1/sk4-4-4)"),
+            "expected skipped target stats in log, got: {detail_s}"
+        );
+    }
+
+    #[test]
+    fn support_waits_one_tick_on_first_frame_before_selecting_class() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let cfg = SupportConfig {
+            smart_selection: false,
+            class_filter: "berserker".into(),
+            ..Default::default()
+        };
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig { skill_wait_ms: 0, ..Default::default() },
+            cfg,
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 2]);
+
+        runner.streak = 1;
+        let (act1, pos1, _, d1) = runner.step_support(&blank, &mut dev).unwrap();
+        assert_eq!(act1, "wait");
+        assert!(pos1.is_none());
+        assert!(d1.contains("support_fadein_wait"), "got: {d1}");
+        assert!(dev.taps.is_empty());
+
+        runner.streak = 2;
+        let (act2, pos2, _, d2) = runner.step_support(&blank, &mut dev).unwrap();
+        assert_eq!(act2, "select_class");
+        assert_eq!(pos2, Some((576, 128)));
+        assert!(d2.contains("attempt=1/3"), "got: {d2}");
+        assert_eq!(dev.taps, vec![(576, 128)]);
+    }
+
+    #[test]
+    fn smart_support_uses_recommend_tab_instant_picks_lv120_np5_and_refreshes_with_confirm() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut cfg = SupportConfig::default();
+        cfg.max_scrolls_per_refresh = 1;
+        cfg.max_list_refresh = 3;
+
+        // Paint cyan glow on Recommend tab (cx=90, cy=128).
+        let mut rec_frame = blank.clone();
+        for y in 132..152u32 {
+            for x in 80..100u32 {
+                rec_frame.put_pixel(x, y, Rgb([70, 195, 250]));
+            }
+        }
+
+        let mut kama_np2 = mock_row("迦摩", (480, 420));
+        kama_np2.np_level = Some(2);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig { skill_wait_ms: 0, ..Default::default() },
+            cfg,
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![
+                vec![mock_row("阿尔托莉雅·卡斯特", (480, 260)), kama_np2.clone()],
+                vec![kama_np2],
+                vec![mock_row("迦摩", (480, 420))],
+            ],
+            idx: 0,
+        }));
+        runner.current_quest = "你好，太阳女神".into();
+        runner.quest_intel.record_wave("你好，太阳女神", 1, 1, [521_060, 0, 0]);
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 6]);
+
+        // Tick 1: fade-in wait targets `recommend` ("推荐").
+        runner.streak = 1;
+        let (a1, _, _, d1) = runner.step_support(&blank, &mut dev).unwrap();
+        assert_eq!(a1, "wait");
+        assert!(d1.contains("class=recommend"), "got: {d1}");
+
+        // Tick 2: taps Recommend tab (90, 128).
+        runner.streak = 2;
+        let (a2, p2, _, d2) = runner.step_support(&blank, &mut dev).unwrap();
+        assert_eq!(a2, "select_class");
+        assert_eq!(p2, Some((90, 128)));
+        assert!(d2.contains("class=recommend"), "got: {d2}");
+
+        // Tick 3: Page 1 has Good Castoria (filtered) + Lv.120 NP2 Kama (not NP5) -> keeps scrolling.
+        runner.streak = 3;
+        let (a3, _, _, _) = runner.step_support(&rec_frame, &mut dev).unwrap();
+        assert_eq!(a3, "scroll_support");
+
+        // Tick 4: Scroll budget exhausted without Lv.120 NP5 -> taps 列表更新 (932,128) + 是 (837,563).
+        dev.taps.clear();
+        runner.streak = 4;
+        let (a4, _, _, _) = runner.step_support(&rec_frame, &mut dev).unwrap();
+        assert_eq!(a4, "refresh_support");
+        assert_eq!(dev.taps, vec![(932, 128), (837, 563)]);
+
+        // Tick 5: Refreshed recommend page has Lv.120 NP5 Kama -> picks immediately (Plan A
+        // relaxes into `phase=smart` after 1 refresh while preserving best-seen score memory).
+        runner.streak = 5;
+        let (a5, p5, _, d5) = runner.step_support(&rec_frame, &mut dev).unwrap();
+        assert_eq!(a5, "pick_friend");
+        assert_eq!(p5, Some((480, 420)));
+        assert!(
+            d5.contains("picked=迦摩") && d5.contains("phase=smart") && d5.contains("avoid_good=true"),
+            "got: {d5}"
+        );
+    }
+
+    #[test]
+    fn story_map_recenters_via_home_after_stall_and_stops_at_limit() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 5]);
+        let map_boxes = vec![
+            OcrBox {
+                text: "管理室".into(),
+                score: 0.99,
+                x0: 90.0,
+                y0: 28.0,
+                x1: 160.0,
+                y1: 56.0,
+            },
+            OcrBox {
+                text: "管理室".into(),
+                score: 0.99,
+                x0: 800.0,
+                y0: 400.0,
+                x1: 870.0,
+                y1: 428.0,
+            },
+        ];
+        assert_eq!(find_home_exit_in_ocr(&map_boxes), Some((125, 42)));
+
+        // Once 2D pan sweep has exhausted all directions, stall falls back to `recenter_map_home`.
+        runner.map_pan_steps = MAP_PAN_SWIPES.len() as u32;
+
+        // Below threshold (streak=7) -> still wait.
+        runner.streak = 7;
+        let (a0, p0, s0, _) = runner
+            .apply(Screen::StoryMap, &blank, &map_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(a0, "wait");
+        assert!(p0.is_none() && s0.is_none());
+
+        // Streak=8 -> taps `管理室` to exit to Home (attempt 1/2).
+        runner.streak = 8;
+        let (a1, p1, s1, d1) = runner
+            .apply(Screen::StoryMap, &blank, &map_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(a1, "recenter_map_home");
+        assert_eq!(p1, Some((125, 42)));
+        assert!(s1.is_none() && d1.contains("attempt=1/2"), "got: {d1}");
+
+        // Transitioning through Home must preserve `map_recenter_attempts`.
+        runner.remember(Screen::Home);
+        assert_eq!(runner.map_recenter_attempts, 1);
+
+        // Second stall -> attempt 2/2.
+        runner.streak = 8;
+        let (a2, p2, s2, d2) = runner
+            .apply(Screen::StoryMap, &blank, &map_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(a2, "recenter_map_home");
+        assert_eq!(p2, Some((125, 42)));
+        assert!(s2.is_none() && d2.contains("attempt=2/2"), "got: {d2}");
+
+        // Third stall -> cleanly stops with `map_stuck`.
+        runner.remember(Screen::Home);
+        runner.streak = 8;
+        let (a3, p3, s3, _) = runner
+            .apply(Screen::StoryMap, &blank, &map_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(a3, "map_stuck");
+        assert!(p3.is_none());
+        assert_eq!(s3.as_deref(), Some("map_stuck"));
+    }
+
+    #[test]
+    fn np_unusable_modal_dismisses_seals_slot_and_finishes_remaining_cards() {
+        // Reproduces live log [T4163]-[T4174]:
+        // 1. First BattleCommand taps `284` (card 2 selected as 行动一, NP 8 triggers "无法使用宝具").
+        // 2. Dialog `ocr_dialog_np_unusable` taps 关闭, seals slot 2 for this turn, and switches
+        //    FSM back to `BattlePhase::AwaitingCommand`.
+        // 3. Recovery BattleCommand masks slot 2 NP, skips already-selected card `2`, and taps
+        //    only the remaining 2 unselected normal cards.
+        struct FixedPolicy;
+        impl BattlePolicy for FixedPolicy {
+            fn reset(&mut self) {}
+            fn begin_turn(&mut self, _: &dyn BattleVision, _: u32) {}
+            fn skill_actions(&mut self, _: &dyn BattleVision) -> Vec<fgo_battle::SkillAction> {
+                Vec::new()
+            }
+            fn select_cards(&mut self, vision: &dyn BattleVision) -> String {
+                if vision.is_hougu_ready()[2] {
+                    "28413".into()
+                } else {
+                    "24135".into()
+                }
+            }
+        }
+
+        let cmd_f = painted_command_frame();
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        )
+        .with_policy(Box::new(FixedPolicy));
+
+        runner.battle_turn = 5;
+        runner.pre_attack_hougu_ready = Some([false, false, true]);
+        runner.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
+        let mut dev = FakeDevice::new(vec![Ok(cmd_f.clone()); 3]);
+
+        // Step 1: Initial BattleCommand taps `2`, `8`, `4` and remembers `2` preceded NP `8`.
+        runner.streak = 1;
+        let (act1, _, _, d1) = runner
+            .apply(Screen::BattleCommand, &cmd_f, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act1, "select_card");
+        assert!(d1.contains("keys=284"), "got: {d1}");
+        assert_eq!(runner.last_turn_np_slots, vec![2]);
+        assert_eq!(runner.pre_seal_cmd_cards, vec!['2']);
+        assert_eq!(runner.state, FlowState::InBattle(BattlePhase::Animating));
+
+        // Step 2: "无法使用宝具" modal -> closes modal, marks slot 2 sealed, returns to AwaitingCommand.
+        let (act2, pos2, stop2, _) = runner
+            .apply(
+                Screen::Dialog,
+                &cmd_f,
+                &[],
+                Some((575, 455)),
+                Some("ocr_dialog_np_unusable"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act2, "dismiss_np_unusable");
+        assert_eq!(pos2, Some((575, 455)));
+        assert!(stop2.is_none());
+        assert_eq!(runner.turn_sealed_np, [false, false, true]);
+        assert_eq!(runner.state, FlowState::InBattle(BattlePhase::AwaitingCommand));
+
+        // Step 3: Recovery BattleCommand skips already-selected `2` and taps only `4` and `1`.
+        dev.taps.clear();
+        runner.streak = 1;
+        let (act3, _, _, d3) = runner
+            .apply(Screen::BattleCommand, &cmd_f, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act3, "select_card");
+        assert!(d3.contains("keys=41"), "got: {d3}");
+        assert!(d3.contains("np_ready=[false, false, false]"), "got: {d3}");
+        assert_eq!(dev.taps, vec![key_pos("4").unwrap(), key_pos("1").unwrap()]);
+        assert_eq!(runner.state, FlowState::InBattle(BattlePhase::Animating));
+    }
+
+    #[test]
+    fn mid_battle_takeover_respects_turn_sealed_np_without_pre_attack_cache() {
+        // Reproduces live log [T001]-[T009]: starting mid-battle directly on `BATTLE_COMMAND`
+        // (`turn=0`, `pre_attack_hougu_ready = None`) with slot 2 NP bar bright/full.
+        // After `dismiss_np_unusable` marks slot 2 sealed, the recovery `BATTLE_COMMAND` must
+        // mask slot 2 to `false` instead of looping on `keys=824`.
+        struct FixedPolicy;
+        impl BattlePolicy for FixedPolicy {
+            fn reset(&mut self) {}
+            fn begin_turn(&mut self, _: &dyn BattleVision, _: u32) {}
+            fn skill_actions(&mut self, _: &dyn BattleVision) -> Vec<fgo_battle::SkillAction> {
+                Vec::new()
+            }
+            fn select_cards(&mut self, vision: &dyn BattleVision) -> String {
+                if vision.is_hougu_ready()[2] {
+                    "82413".into()
+                } else {
+                    "24513".into()
+                }
+            }
+        }
+
+        let mut cmd_f = painted_command_frame();
+        // Brighten slot 2's right-end NP bar (`x: 245+319*2..+17, y: 678..684`) so `pixel_ready[2]` is true.
+        for y in 678..684u32 {
+            for x in (245 + 319 * 2)..(262 + 319 * 2) {
+                cmd_f.put_pixel(x, y, Rgb([240, 220, 120]));
+            }
+        }
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        )
+        .with_policy(Box::new(FixedPolicy));
+
+        // Mid-battle takeover: `battle_turn == 0` and `pre_attack_hougu_ready == None`.
+        runner.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
+        let mut dev = FakeDevice::new(vec![Ok(cmd_f.clone()); 3]);
+
+        // Tick 1: tries `824`, pops "无法使用宝具".
+        runner.streak = 1;
+        let (_, _, _, d1) = runner
+            .apply(Screen::BattleCommand, &cmd_f, &[], None, None, &mut dev)
+            .unwrap();
+        assert!(d1.contains("keys=824"), "got: {d1}");
+
+        // Tick 2: dismisses modal and marks slot 2 sealed.
+        let (act2, _, _, _) = runner
+            .apply(
+                Screen::Dialog,
+                &cmd_f,
+                &[],
+                Some((641, 447)),
+                Some("ocr_dialog_np_unusable"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act2, "dismiss_np_unusable");
+        assert_eq!(runner.turn_sealed_np, [false, false, true]);
+
+        // Tick 3: recovery must report `np_ready=[false, false, false]` and pick normal cards `245`.
+        runner.streak = 1;
+        let (_, _, _, d3) = runner
+            .apply(Screen::BattleCommand, &cmd_f, &[], None, None, &mut dev)
+            .unwrap();
+        assert!(d3.contains("np_ready=[false, false, false]"), "got: {d3}");
+        assert!(d3.contains("keys=245"), "got: {d3}");
+    }
+
+    #[test]
+    fn empty_spot_blacklists_stale_progress_spot_and_allows_recenter() {
+        // Reproduces live log [T3845]-[T3846]: tapping a stale `progress_spot` (`大神殿`) that
+        // opens to `EMPTY_SPOT (ocr_empty_spot_only_free_quest)` must blacklist it so the next
+        // `STORY_MAP` pass skips Tier 3 and reaches Tier 4 `recenter_map_home`.
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 3]);
+
+        // Simulate Tier 3 having just tapped `大神殿`, then landing on `EMPTY_SPOT`.
+        runner.last_progress_spot = Some("大神殿".into());
+        runner.streak = 1;
+        let (act, _, _, detail) = runner
+            .apply(
+                Screen::EmptySpot,
+                &blank,
+                &[],
+                Some((108, 44)),
+                Some("ocr_empty_spot_only_free_quest"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act, "close_empty_spot");
+        assert!(detail.contains("blacklisted=大神殿"), "got: {detail}");
+        assert!(runner.empty_progress_spots.contains("大神殿"));
+        assert!(runner.last_progress_spot.is_none());
+
+        // Returning to `STORY_MAP` and reaching streak=8 must now trigger `recenter_map_home`.
+        let map_boxes = vec![OcrBox {
+            text: "管理室".into(),
+            score: 0.99,
+            x0: 80.0,
+            y0: 28.0,
+            x1: 150.0,
+            y1: 56.0,
+        }];
+        runner.streak = 8;
+        let (act2, pos2, stop2, _) = runner
+            .apply(Screen::StoryMap, &blank, &map_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act2, "recenter_map_home");
+        assert_eq!(pos2, Some((115, 42)));
+        assert!(stop2.is_none());
+    }
+
+    #[test]
+    fn home_closes_bottom_menu_drawer_then_opens_chapter_via_ocr_next() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 4]);
+
+        // Frame 1: Live Babylonia HOME screenshot with bottom menu drawer accidentally open.
+        // Even though "下一个" is visible, the open menu drawer must be closed first.
+        let home_with_menu = vec![
+            OcrBox { text: "下一个".into(), score: 0.99, x0: 575.0, y0: 120.0, x1: 645.0, y1: 156.0 },
+            OcrBox { text: "巴比伦尼亚".into(), score: 0.99, x0: 760.0, y0: 210.0, x1: 960.0, y1: 255.0 },
+            OcrBox { text: "关闭".into(), score: 0.99, x0: 1120.0, y0: 465.0, x1: 1210.0, y1: 505.0 },
+            OcrBox { text: "终端".into(), score: 0.99, x0: 100.0, y0: 580.0, x1: 180.0, y1: 625.0 },
+            OcrBox { text: "编队".into(), score: 0.99, x0: 260.0, y0: 580.0, x1: 340.0, y1: 625.0 },
+        ];
+        // Streak 1: fade-in debounce waits before tapping.
+        runner.streak = 1;
+        let (act0, pos0, stop0, d0) = runner
+            .apply(Screen::Home, &blank, &home_with_menu, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act0, "wait");
+        assert!(pos0.is_none() && stop0.is_none());
+        assert_eq!(d0, "home_fadein_wait");
+
+        runner.streak = 2;
+        let (act1, pos1, stop1, d1) = runner
+            .apply(Screen::Home, &blank, &home_with_menu, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act1, "close_home_menu");
+        assert_eq!(pos1, Some((1165, 485)));
+        assert!(stop1.is_none());
+        assert_eq!(d1, "ocr_home_menu_close");
+
+        // Frame 3 (after cooldown expires): Menu closed, template bank empty (simulating
+        // `chapter_next.png` mismatch on Babylonia dark crest) -> Tier 1 OCR opens chapter.
+        let home_clean = vec![
+            OcrBox { text: "下一个".into(), score: 0.99, x0: 575.0, y0: 120.0, x1: 645.0, y1: 156.0 },
+            OcrBox { text: "巴比伦尼亚".into(), score: 0.99, x0: 760.0, y0: 210.0, x1: 960.0, y1: 255.0 },
+        ];
+        runner.home_cool = 0;
+        runner.streak = 3;
+        let (act2, pos2, stop2, d2) = runner
+            .apply(Screen::Home, &blank, &home_clean, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act2, "open_chapter");
+        assert_eq!(pos2, Some((730, 208)));
+        assert!(stop2.is_none());
+        assert!(d2.contains("ocr_chapter_next=(610,138)"), "got: {d2}");
+    }
+
+    #[test]
+    fn home_opens_chapter_by_progress_name_when_next_art_text_is_missed() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let quests_dir = root.join("data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.story_progress = StoryProgressTracker::load(&quests_dir, None);
+        runner.story_progress.set_position(107, 0, 0); // 第七特异点 巴比伦尼亚
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone())]);
+
+        // Reproduces live Babylonia HOME where stylized "下一个" art text is missed by OCR,
+        // while printed chapter banner text ("第七特异点" / "巴比伦尼亚") is clean.
+        let babylonia_boxes = vec![
+            OcrBox { text: "蓝图".into(), score: 0.99, x0: 460.0, y0: 210.0, x1: 505.0, y1: 240.0 },
+            OcrBox { text: "第七特异点".into(), score: 0.99, x0: 980.0, y0: 145.0, x1: 1120.0, y1: 178.0 },
+            OcrBox { text: "巴比伦尼亚".into(), score: 0.99, x0: 860.0, y0: 220.0, x1: 1020.0, y1: 258.0 },
+        ];
+        runner.streak = 1;
+        let (w_act, w_pos, _, w_detail) = runner
+            .apply(Screen::Home, &blank, &babylonia_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(w_act, "wait");
+        assert!(w_pos.is_none() && w_detail == "home_fadein_wait");
+
+        runner.streak = 2;
+        let (act, pos, stop, detail) = runner
+            .apply(Screen::Home, &blank, &babylonia_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "open_chapter");
+        assert!(pos.is_some());
+        assert!(stop.is_none());
+        assert!(detail.contains("ocr_chapter_name=第七特异点"), "got: {detail}");
+    }
+
+    #[test]
+    fn home_scrolls_chapter_list_down_and_up_then_stops_with_home_stuck() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 10]);
+
+        let other_boxes = vec![
+            OcrBox { text: "第四特异点".into(), score: 0.99, x0: 720.0, y0: 420.0, x1: 880.0, y1: 455.0 },
+        ];
+
+        // Streak 1 -> 1-frame debounce wait.
+        runner.streak = 1;
+        let (a0, _, s0, _) = runner
+            .apply(Screen::Home, &blank, &other_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(a0, "wait");
+        assert!(s0.is_none());
+
+        // Closed-loop ScrollListOp sweeps down until synthetic edge confirmation, flips up,
+        // sweeps up until synthetic top edge confirmation, then stops cleanly with `home_stuck`.
+        let mut saw_down = 0u32;
+        let mut saw_up = 0u32;
+        let mut stuck_res = None;
+        for step in 1..=16u32 {
+            runner.home_cool = 0;
+            runner.home_scroll_settling = false;
+            runner.streak = step + 1;
+            let (act, pos, stop, detail) = runner
+                .apply(Screen::Home, &blank, &other_boxes, None, None, &mut dev)
+                .unwrap();
+            if act == "home_stuck" {
+                stuck_res = Some((pos, stop, detail));
+                break;
+            }
+            assert_eq!(act, "home_scroll");
+            assert!(stop.is_none());
+            if detail.contains("dir=down") {
+                saw_down += 1;
+            } else if detail.contains("dir=up") {
+                saw_up += 1;
+            } else {
+                panic!("unexpected home_scroll detail: {detail}");
+            }
+        }
+        assert!(saw_down >= 3, "expected downward sweep before flip, got {saw_down}");
+        assert!(saw_up >= 3, "expected upward sweep after flip, got {saw_up}");
+        assert!(dev.swipes[0].1 > dev.swipes[0].3, "expected initial downward swipe");
+        assert!(
+            dev.swipes.last().unwrap().1 < dev.swipes.last().unwrap().3,
+            "expected final upward swipe"
+        );
+        let (p_end, s_end, d_end) = stuck_res.expect("must exhaust cleanly with home_stuck");
+        assert!(p_end.is_none());
+        assert_eq!(s_end.as_deref(), Some("home_stuck"));
+        assert!(d_end.contains("第四特异点"), "got: {d_end}");
+    }
+
+    #[test]
+    fn home_scrolls_up_immediately_when_target_chapter_is_newer_than_visible_banners() {
+        let quests_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.story_progress = crate::story_progress::StoryProgressTracker::load(&quests_dir, None);
+        runner.story_progress.set_position(108, 17, 0); // 终局特异点
+
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 4]);
+        // Reproduces live screenshot: 7th/6th/5th singularities visible while target is Solomon (above).
+        let mid_list_boxes = vec![
+            OcrBox { text: "第七特异点".into(), score: 0.99, x0: 880.0, y0: 140.0, x1: 1020.0, y1: 170.0 },
+            OcrBox { text: "巴比伦尼亚".into(), score: 0.99, x0: 760.0, y0: 210.0, x1: 980.0, y1: 250.0 },
+            OcrBox { text: "第六特异点".into(), score: 0.99, x0: 660.0, y0: 310.0, x1: 820.0, y1: 340.0 },
+            OcrBox { text: "卡美洛".into(), score: 0.99, x0: 760.0, y0: 360.0, x1: 920.0, y1: 400.0 },
+        ];
+
+        runner.streak = 2;
+        let (act, _, stop, detail) = runner
+            .apply(Screen::Home, &blank, &mid_list_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "home_scroll");
+        assert!(stop.is_none());
+        assert!(detail.contains("dir=up"), "must immediately scroll up toward Solomon: {detail}");
+        assert!(dev.swipes[0].1 < dev.swipes[0].3, "swipe must drag downwards to scroll list up");
+    }
+
+    #[test]
+    fn movie_cutscene_waits_calmly_during_subtitles_and_probes_skip_on_silent_video() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 4]);
+
+        // Subtitled cutscene (e.g. Goetia opening monologue): must wait calmly, never tap.
+        runner.last_liveness = Some(crate::liveness::LivenessReport {
+            is_alive: true,
+            is_movie: true,
+            has_bottom_subtitle: true,
+            step_mad: 12.0,
+            window_mad: 20.0,
+            text_changed: true,
+            static_streak: 0,
+            total_streak: 8,
+        });
+        runner.streak = 8;
+        let (act1, pos1, stop1, detail1) = runner
+            .apply(Screen::Movie, &blank, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act1, "movie_wait");
+        assert!(pos1.is_none());
+        assert!(stop1.is_none());
+        assert!(detail1.contains("sub=true"), "got: {detail1}");
+        assert!(dev.taps.is_empty());
+
+        // Pure video PV without subtitles: at streak=8, taps center once to reveal hidden SKIP.
+        runner.last_liveness.as_mut().unwrap().has_bottom_subtitle = false;
+        let (act2, pos2, stop2, detail2) = runner
+            .apply(Screen::Movie, &blank, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act2, "movie_probe_skip");
+        assert_eq!(pos2, Some((640, 360)));
+        assert!(stop2.is_none());
+        assert!(detail2.contains("sub=false"), "got: {detail2}");
+        assert_eq!(dev.taps, vec![(640, 360)]);
+    }
+
+    #[test]
+    fn loading_frames_do_not_exhaust_unknown_limit_for_post_load_transition() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                unknown_limit: 35,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        let loading_boxes = vec![OcrBox {
+            text: "连接中..".into(),
+            score: 0.99,
+            x0: 960.0,
+            y0: 650.0,
+            x1: 1100.0,
+            y1: 690.0,
+        }];
+
+        // 14 frames black fade-out + 20 frames "连接中.." + 15 frames blue map-entry cutscene
+        // (total 49 frames > unknown_limit=35) must NOT trigger `unknown_limit`.
+        for _ in 0..14 {
+            assert!(runner.advance_unknown_counters(&[]).is_none());
+        }
+        for _ in 0..20 {
+            assert!(runner.advance_unknown_counters(&loading_boxes).is_none());
+        }
+        assert_eq!(runner.unknown_streak, 0);
+        assert_eq!(runner.loading_streak, 20);
+
+        for _ in 0..15 {
+            assert!(runner.advance_unknown_counters(&[]).is_none());
+        }
+        assert_eq!(runner.unknown_streak, 15);
+
+        // Frozen infinite loading still stops cleanly at LOADING_STOP_LIMIT (100).
+        let mut frozen_stop = None;
+        for _ in 0..85 {
+            if let Some(reason) = runner.advance_unknown_counters(&loading_boxes) {
+                frozen_stop = Some(reason);
+                break;
+            }
+        }
+        assert_eq!(frozen_stop.as_deref(), Some("unknown_limit"));
+    }
+
+    #[test]
+    fn loading_streak_still_widens_scoped_fsm_to_init_for_resync() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::Navigating;
+        let bg_battle_hud = vec![OcrBox {
+            text: "战斗场次".into(),
+            score: 0.99,
+            x0: 620.0,
+            y0: 15.0,
+            x1: 720.0,
+            y1: 42.0,
+        }];
+        for _ in 0..12 {
+            assert!(runner.advance_unknown_counters(&bg_battle_hud).is_none());
+        }
+        assert_eq!(
+            runner.state,
+            FlowState::Init,
+            "Navigating seeing background battle HUD should widen to Init after 12 frames"
+        );
+    }
+
+    #[test]
+    fn peek_cards_before_skills_feeds_real_hand_without_double_ticking_turn() {
+        use std::sync::{Arc, Mutex};
+
+        struct SpyPolicy {
+            seen_colors: Arc<Mutex<Vec<[i32; 5]>>>,
+        }
+        impl BattlePolicy for SpyPolicy {
+            fn reset(&mut self) {}
+            fn begin_turn(&mut self, _: &dyn BattleVision, _: u32) {}
+            fn skill_actions(&mut self, vision: &dyn BattleVision) -> Vec<fgo_battle::SkillAction> {
+                self.seen_colors.lock().unwrap().push(vision.get_card_color());
+                Vec::new()
+            }
+            fn select_cards(&mut self, _: &dyn BattleVision) -> String {
+                "123".into()
+            }
+        }
+
+        let (atk_t, atk_f) = painted_probe_frame("attack", [210, 80, 40]);
+        let cmd_f = painted_command_frame();
+        let mut bank = HashMap::new();
+        bank.insert("attack".into(), atk_t);
+
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                auto_master_skill: true,
+                peek_cards_before_skills: true,
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        )
+        .with_policy(Box::new(SpyPolicy {
+            seen_colors: Arc::clone(&seen),
+        }));
+        runner.skill_cd[0][0] = 4;
+
+        let mut dev = FakeDevice::new(vec![
+            Ok(atk_f.clone()),
+            Ok(cmd_f.clone()),
+            Ok(atk_f),
+            Ok(cmd_f),
+        ]);
+
+        // Tick 1: BattleSkill -> peeks cards via ATTACK (turn opens once: turn=1).
+        let (t1, _) = runner.tick(&mut dev);
+        assert_eq!(t1.act, "peek_cards");
+        assert_eq!(t1.tap, key_pos("ATTACK"));
+        assert_eq!(runner.battle_turn(), 1);
+        assert_eq!(runner.skill_cd[0][0], 4);
+
+        // Tick 2: BattleCommand -> captures 5 cards and taps 返回 (1150, 658).
+        let (t2, _) = runner.tick(&mut dev);
+        assert_eq!(t2.act, "peek_cards_back");
+        assert_eq!(t2.tap, Some((1150, 658)));
+        assert_eq!(runner.battle_turn(), 1);
+        assert!(runner.peeked_hand.is_some());
+
+        // Tick 3: Back on BattleSkill -> turn must stay 1, CD must not double-tick,
+        // and policy::skill_actions must receive the exact peeked 5-card colors.
+        let (t3, _) = runner.tick(&mut dev);
+        assert_eq!(t3.act, "attack");
+        assert_eq!(runner.battle_turn(), 1);
+        assert_eq!(runner.skill_cd[0][0], 4);
+        let recorded = seen.lock().unwrap();
+        assert_eq!(recorded.len(), 1);
+        // painted_command_frame(): slots 0..2 are blue (Arts=0), slots 2..5 are red (Buster=2).
+        assert_eq!(recorded[0], [0, 0, 2, 2, 2]);
+
+        // Tick 4: Real BattleCommand -> selects cards and clears peeked_hand.
+        let (t4, _) = runner.tick(&mut dev);
+        assert_eq!(t4.act, "select_card");
+        assert!(runner.peeked_hand.is_none());
+    }
+
+    #[test]
+    fn detects_sealed_np_slots_and_selected_command_cards_from_ocr() {
+        let boxes = vec![
+            OcrBox { text: "宝具封印".into(), score: 0.99, x0: 360.0, y0: 190.0, x1: 500.0, y1: 235.0 },
+            OcrBox { text: "宝具封印".into(), score: 0.99, x0: 780.0, y0: 190.0, x1: 920.0, y1: 235.0 },
+            OcrBox { text: "行动一".into(), score: 0.99, x0: 820.0, y0: 470.0, x1: 930.0, y1: 515.0 },
+        ];
+        assert_eq!(
+            super::battle_exec::detect_sealed_np_slots(&boxes),
+            [true, false, true]
+        );
+        assert_eq!(
+            super::battle_exec::detect_selected_cmd_cards(&boxes),
+            vec!['4']
+        );
+    }
+
+    #[test]
+    fn battle_animating_recovers_when_stuck_on_command_screen_with_selected_card() {
+        // Reproduces live log [T6694]-[T7011]: NP3 sealed popup was dismissed by tap #2 ('3'),
+        // leaving Card 4 selected as 行动一 on BattleCommand while FSM is in Battle:Anim.
+        let cmd_f = painted_command_frame();
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.battle_turn = 3;
+        runner.state = FlowState::InBattle(BattlePhase::Animating);
+        runner.last_turn_np_slots = vec![2];
+        runner.streak = 8;
+
+        let stuck_boxes = vec![
+            OcrBox { text: "充能".into(), score: 0.99, x0: 420.0, y0: 55.0, x1: 470.0, y1: 80.0 },
+            OcrBox { text: "宝具封印".into(), score: 0.99, x0: 360.0, y0: 190.0, x1: 500.0, y1: 235.0 },
+            OcrBox { text: "宝具封印".into(), score: 0.99, x0: 780.0, y0: 190.0, x1: 920.0, y1: 235.0 },
+            OcrBox { text: "行动一".into(), score: 0.99, x0: 820.0, y0: 470.0, x1: 930.0, y1: 515.0 },
+            OcrBox { text: "返回".into(), score: 0.99, x0: 1100.0, y0: 635.0, x1: 1200.0, y1: 680.0 },
+        ];
+        assert!(!is_loading_or_battle_transition(&stuck_boxes));
+
+        let mut dev = FakeDevice::new(vec![Ok(cmd_f.clone())]);
+        let (act, pos, stop, detail) = runner
+            .apply(Screen::Unknown, &cmd_f, &stuck_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "recover_battle_command");
+        assert!(pos.is_none() && stop.is_none());
+        assert_eq!(runner.state, FlowState::InBattle(BattlePhase::AwaitingCommand));
+        assert_eq!(runner.turn_sealed_np, [true, false, true]);
+        assert_eq!(runner.pre_seal_cmd_cards, vec!['4']);
+        assert!(detail.contains("sealed=[true, false, true]"), "got: {detail}");
+    }
+
+    #[test]
+    fn battle_animating_unknown_counter_ignores_charge_hud_and_stops_at_200() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                unknown_limit: 35,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::InBattle(BattlePhase::Animating);
+        let charge_hud = vec![OcrBox {
+            text: "充能".into(),
+            score: 0.99,
+            x0: 420.0,
+            y0: 55.0,
+            x1: 470.0,
+            y1: 80.0,
+        }];
+
+        let mut stopped_at = None;
+        for tick in 1..=205 {
+            let boxes = if tick % 4 == 1 { &charge_hud[..] } else { &[] };
+            if runner.advance_unknown_counters(boxes).is_some() {
+                stopped_at = Some(tick);
+                break;
+            }
+        }
+        assert_eq!(stopped_at, Some(200));
+    }
+
+    #[test]
+    fn reinforcement_spawn_hp_increase_does_not_pollute_facecard_calibration() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.field_servants = [418, 284, 444];
+        runner.last_turn_stage = 1;
+        runner.last_turn_enemy_hp = [80_000, 60_000, 0];
+        runner.last_turn_pred_raw_dmg = 80_000;
+        runner.last_turn_pred_eff_dmg = 80_000;
+        runner.last_turn_np_slots.clear();
+
+        // Slot 2 spawned a fresh 65_000 HP reinforcement while Slot 0 dropped to 50_000:
+        // total HP delta is a misleading +25_000 (0.31x), which would pass 0.30..=3.00 without the guard.
+        runner.update_calibration_from_last_turn(Some((1, [50_000, 0, 65_000])), None);
+        assert_eq!(runner.calibration.facecard_samples, 0);
+        assert_eq!(runner.calibration.facecard_scale(), 1.0);
+
+        // Single-NP turn with reinforcement still calibrates cleanly when animation OCR captured total damage.
+        runner.last_turn_np_slots = vec![2];
+        runner.last_turn_pred_raw_dmg = 180_000;
+        runner.last_turn_pred_eff_dmg = 180_000;
+        runner.last_turn_ocr_total_dmg = Some(198_000);
+        runner.update_calibration_from_last_turn(Some((1, [50_000, 0, 120_000])), None);
+        assert!(runner.calibration.np_dmg_scale(444) > 1.0);
+    }
+
+    #[test]
+    fn support_np_plus_single_dps_facecards_calibrates_dps_only_with_min_roll_alignment() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.field_servants = [418, 284, 444];
+        runner.last_turn_stage = 1;
+        runner.last_turn_enemy_hp = [200_000, 0, 0];
+        // Castoria support NP (slot 1) + 2 facecards by #444 (e.g. `keys=735`).
+        runner.last_turn_np_slots = vec![1];
+        runner.last_turn_facecard_servants = vec![444];
+
+        // If `pred_eff = 27_000` (at 0.90 min-roll), exact 1.00 mean-roll observation (`30_000`)
+        // should align to 30_000 / (27_000 / 0.90) = 1.00x and keep scale at 1.00!
+        runner.last_turn_pred_raw_dmg = 27_000;
+        runner.last_turn_pred_eff_dmg = 27_000;
+        runner.update_calibration_from_last_turn(Some((1, [170_000, 0, 0])), None);
+        assert!(
+            (runner.calibration.facecard_scale_for(444) - 1.0).abs() < 1e-6,
+            "exact mean roll after MIN_ROLL alignment must not inflate fc_scale: {}",
+            runner.calibration.facecard_scale_for(444)
+        );
+
+        // If #444 actually hits 60_000 against mean 30_000 (2.0x unmodeled crit/Grail), only #444 rises;
+        // Ciel (#418) and Castoria (#284) stay isolated when #444 later queries its own scale vs theirs.
+        runner.last_turn_enemy_hp = [200_000, 0, 0];
+        runner.update_calibration_from_last_turn(Some((1, [140_000, 0, 0])), None);
+        assert!(runner.calibration.facecard_scale_for(444) > 1.15);
+        assert!(
+            runner.calibration.facecard_scale_for(444) > runner.calibration.facecard_scale_for(418),
+            "per-servant facecard scale for #444 should exceed #418"
+        );
+    }
+
+    #[test]
+    fn story_map_waits_fadein_then_taps_badged_boss_node_when_next_arrow_missing() {
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([28, 18, 22]));
+        // Draw orange quest badge `1` on the Boss node around (1080, 538) with a white digit hole.
+        for y in 520..=556 {
+            for x in 1063..=1097 {
+                let dx = x as i32 - 1080;
+                let dy = y as i32 - 538;
+                if dx * dx + dy * dy <= 17 * 17 {
+                    let is_digit = (dx.abs() <= 2) && (dy.abs() <= 9);
+                    let px = if is_digit {
+                        Rgb([250, 248, 240])
+                    } else {
+                        Rgb([235, 72, 22])
+                    };
+                    frame.put_pixel(x, y, px);
+                }
+            }
+        }
+        // Draw decoy Final Order HUD orange badge `2` in bottom-left (430, 565) — must be ignored!
+        for y in 548..=582 {
+            for x in 413..=447 {
+                let dx = x as i32 - 430;
+                let dy = y as i32 - 565;
+                if dx * dx + dy * dy <= 16 * 16 {
+                    frame.put_pixel(x, y, Rgb([235, 72, 22]));
+                }
+            }
+        }
+
+        let badges = find_map_quest_badges(&frame);
+        assert_eq!(badges.len(), 1, "should detect only the map quest badge, got {badges:?}");
+        assert!((badges[0].0 - 1080).abs() <= 2 && (badges[0].1 - 538).abs() <= 2);
+
+        let boxes = vec![
+            OcrBox { text: "管理室".into(), score: 0.99, x0: 80.0, y0: 28.0, x1: 150.0, y1: 56.0 },
+            OcrBox { text: "波斯湾".into(), score: 0.99, x0: 985.0, y0: 570.0, x1: 1075.0, y1: 605.0 },
+            OcrBox { text: "完成 5/9".into(), score: 0.95, x0: 360.0, y0: 540.0, x1: 425.0, y1: 580.0 },
+        ];
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(frame.clone()); 4]);
+
+        // Frame 1 (`streak=1`): must wait cleanly for map transition to settle.
+        runner.streak = 1;
+        let (act1, pos1, stop1, d1) = runner
+            .apply(Screen::StoryMap, &frame, &boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act1, "wait");
+        assert!(pos1.is_none() && stop1.is_none() && d1 == "map_fadein_wait");
+
+        // Frame 3 (`streak=3`): even with 0px `"下一个"`, pairs orange badge with `波斯湾` plaque.
+        runner.streak = 3;
+        let (act3, pos3, stop3, d3) = runner
+            .apply(Screen::StoryMap, &frame, &boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act3, "tap_badged_spot");
+        assert_eq!(pos3, Some((1030, 553)));
+        assert!(stop3.is_none() && d3.contains("badge_spot=波斯湾"), "got: {d3}");
+
+        // Next retry with `map_cool=0` shifts tap_y upward (`cy - 50 = 538`) for tall Boss hitboxes.
+        runner.map_cool = 0;
+        let (act4, pos4, _, _) = runner
+            .apply(Screen::StoryMap, &frame, &boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act4, "tap_badged_spot");
+        assert_eq!(pos4, Some((1030, 538)));
+    }
+
+    #[test]
+    fn find_map_quest_badges_matches_real_03_map_nodes() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../artifacts/raw/03_map.png");
+        let Ok(img) = image::open(&path) else {
+            return;
+        };
+        let rgb = img.to_rgb8();
+        let badges = find_map_quest_badges(&rgb);
+        assert!(
+            badges.iter().any(|&(bx, by)| (bx - 684).abs() <= 10 && (by - 321).abs() <= 10),
+            "expected main-node badge near (684,321) in 03_map.png, got {badges:?}"
+        );
+        assert!(
+            !badges
+                .iter()
+                .any(|&(bx, by)| (375..=635).contains(&bx) && by >= 520),
+            "bottom Master Mission HUD must never emit a quest badge, got {badges:?}"
+        );
+    }
+
+    #[test]
+    fn master_mission_hud_badge_and_garbled_countdown_never_trigger_map_tap() {
+        use super::map_nav::is_countdown_label;
+        // Regression from live log [T1712]: orange Master Mission badge near (575, 565) paired with
+        // OCR typo `縣余16日` (from `剩余16日`) at (535, 607) must be excluded both geometrically and
+        // semantically so StoryMap never clicks into the Master Mission menu.
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([20, 25, 35]));
+        for dy in -12..=12i32 {
+            for dx in -12..=12i32 {
+                if dx * dx + dy * dy <= 144 {
+                    frame.put_pixel((575 + dx) as u32, (565 + dy) as u32, Rgb([225, 85, 25]));
+                }
+            }
+        }
+        assert!(
+            find_map_quest_badges(&frame).is_empty(),
+            "orange badge inside bottom Master Mission HUD (575, 565) must be ignored"
+        );
+
+        let hud_boxes = vec![
+            OcrBox {
+                text: "縣余16日".into(),
+                score: 0.90,
+                x0: 495.0,
+                y0: 595.0,
+                x1: 575.0,
+                y1: 619.0,
+            },
+            OcrBox {
+                text: "举办期间 剩余14小时".into(),
+                score: 0.95,
+                x0: 700.0,
+                y0: 360.0,
+                x1: 860.0,
+                y1: 385.0,
+            },
+        ];
+        assert!(
+            pick_badged_spot_from_boxes(
+                &[(575, 565), (820, 320)],
+                &hud_boxes,
+                &HashSet::new(),
+                None,
+                0,
+            )
+            .is_none(),
+            "countdown labels (`縣余16日`, `剩余14小时`) must never be chosen as map spots"
+        );
+        assert!(is_countdown_label("縣余16日"));
+        assert!(is_countdown_label("剩余 128日"));
+        assert!(is_countdown_label("剩余14小时"));
+        assert!(!is_countdown_label("IV之座"));
+        assert!(!is_countdown_label("第2节"));
+        assert!(!is_countdown_label("得梅因"));
+    }
+
+    #[test]
+    fn peek_cards_captures_sealed_np_for_skill_planning_and_masks_ready() {
+        use std::sync::{Arc, Mutex};
+        struct CaptureSealPolicy {
+            seen_sealed: Arc<Mutex<Vec<[bool; 3]>>>,
+            seen_ready: Arc<Mutex<Vec<[bool; 3]>>>,
+        }
+        impl BattlePolicy for CaptureSealPolicy {
+            fn reset(&mut self) {}
+            fn begin_turn(&mut self, _: &dyn BattleVision, _: u32) {}
+            fn skill_actions(&mut self, vision: &dyn BattleVision) -> Vec<fgo_battle::SkillAction> {
+                self.seen_sealed.lock().unwrap().push(vision.is_hougu_sealed());
+                self.seen_ready.lock().unwrap().push(vision.is_hougu_ready());
+                Vec::new()
+            }
+            fn select_cards(&mut self, _: &dyn BattleVision) -> String { "123".into() }
+            fn target(&self) -> i32 { 0 }
+        }
+
+        let (atk_t, mut atk_f) = painted_probe_frame("attack", [210, 80, 40]);
+        // Paint slot 2 NP bar bright white (y: 678..684, x: 883..900) -> pre_attack_hougu_ready[2] = true.
+        for y in 678..684u32 {
+            for x in (245 + 319 * 2)..(262 + 319 * 2) {
+                atk_f.put_pixel(x, y, Rgb([245, 245, 245]));
+            }
+        }
+        // Paint a 16x16 textured `hougusealed` badge on slot 2 NP banner (x=785, y=190).
+        let mut seal_bytes = Vec::with_capacity(16 * 16 * 3);
+        let mut cmd_f = painted_command_frame();
+        for dy in 0..16u32 {
+            for dx in 0..16u32 {
+                let c = if (dx + dy) % 2 == 0 { [245u8, 40, 40] } else { [60u8, 15, 15] };
+                seal_bytes.extend_from_slice(&c);
+                cmd_f.put_pixel(315 + 225 * 2 + 20 + dx, 190 + dy, Rgb(c));
+            }
+        }
+        let seal_t = Template::from_rgb("hougusealed", 16, 16, seal_bytes);
+
+        let mut bank = HashMap::new();
+        bank.insert("attack".into(), atk_t);
+        bank.insert("hougusealed".into(), seal_t);
+
+        let seen_sealed = Arc::new(Mutex::new(Vec::new()));
+        let seen_ready = Arc::new(Mutex::new(Vec::new()));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                peek_cards_before_skills: true,
+                auto_master_skill: true,
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        )
+        .with_policy(Box::new(CaptureSealPolicy {
+            seen_sealed: Arc::clone(&seen_sealed),
+            seen_ready: Arc::clone(&seen_ready),
+        }));
+        runner.skill_cd[0][0] = 4;
+
+        let mut dev = FakeDevice::new(vec![
+            Ok(atk_f.clone()),
+            Ok(cmd_f.clone()),
+            Ok(atk_f),
+            Ok(cmd_f),
+        ]);
+
+        let (t1, _) = runner.tick(&mut dev);
+        assert_eq!(t1.act, "peek_cards");
+        let (t2, _) = runner.tick(&mut dev);
+        assert_eq!(t2.act, "peek_cards_back");
+        assert!(t2.detail.contains("sealed=[false, false, true]"), "got: {}", t2.detail);
+        assert_eq!(runner.turn_sealed_np, [false, false, true]);
+
+        let (t3, _) = runner.tick(&mut dev);
+        assert_eq!(t3.act, "attack");
+        let sealed_log = seen_sealed.lock().unwrap();
+        let ready_log = seen_ready.lock().unwrap();
+        assert_eq!(sealed_log[0], [false, false, true]);
+        assert!(!ready_log[0][2], "SkillPlanning vision must mask sealed slot 2 NP");
+    }
+
+    #[test]
+    fn battle_command_waits_on_streak1_when_any_card_color_is_missing() {
+        let mut partial_cmd = painted_command_frame();
+        // Wipe card slot 4 (x0 = 55 + 257*4 = 1083) so `get_card_color` returns `-1` at idx 4.
+        for y in 520..592u32 {
+            for x in (55 + 257 * 4)..(55 + 257 * 4 + 60) {
+                partial_cmd.put_pixel(x, y, Rgb([10, 10, 10]));
+            }
+        }
+        let settled_cmd = painted_command_frame();
+
+        // 1) Normal card selection: streak=1 with partial `-1` hand must wait (`card_flyout_wait`),
+        // then streak=2 with settled hand selects cards cleanly.
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                skill_wait_ms: 0,
+                card_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
+        let mut dev = FakeDevice::new(vec![Ok(partial_cmd.clone()), Ok(settled_cmd.clone())]);
+        runner.streak = 1;
+        let (act1, pos1, _, d1) = runner
+            .apply(Screen::BattleCommand, &partial_cmd, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act1, "wait");
+        assert!(pos1.is_none() && d1 == "card_flyout_wait");
+
+        runner.streak = 2;
+        let (act2, _, _, _) = runner
+            .apply(Screen::BattleCommand, &settled_cmd, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act2, "select_card");
+
+        // 2) `peeking_cards` on streak=1 with partial `-1` hand must also wait before backing out.
+        runner.peeking_cards = true;
+        runner.streak = 1;
+        let (pact, ppos, _, pd) = runner
+            .apply(Screen::BattleCommand, &partial_cmd, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(pact, "wait");
+        assert!(ppos.is_none() && pd == "card_flyout_wait");
+        assert!(runner.peeking_cards, "must keep peeking_cards=true while waiting");
+    }
+
+    #[test]
+    fn unknown_close_falls_back_to_banner_close_and_last_unknown_sample() {
+        // Synthetic frame with FGO's standard top-right diamond `×` badge (no text OCR hit).
+        let mut banner_frame = RgbImage::from_pixel(1280, 720, Rgb([45, 55, 75]));
+        let (cx, cy) = (1245i32, 32i32);
+        for y in (cy - 20)..=(cy + 20) {
+            for x in (cx - 20)..=(cx + 20) {
+                if (x - cx).abs() + (y - cy).abs() <= 20 {
+                    banner_frame.put_pixel(x as u32, y as u32, Rgb([235, 238, 245]));
+                }
+            }
+        }
+        for d in -11..=11 {
+            for dy in -2..=2 {
+                banner_frame.put_pixel((cx + d) as u32, (cy + d + dy) as u32, Rgb([20, 35, 65]));
+                banner_frame.put_pixel((cx + d) as u32, (cy - d + dy) as u32, Rgb([20, 35, 65]));
+            }
+        }
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(banner_frame.clone())]);
+        runner.streak = 6; // UNKNOWN_CLOSE_AFTER
+        let (act, pos, stop, detail) = runner
+            .apply(Screen::Unknown, &banner_frame, &[], None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "unknown_close");
+        assert!(stop.is_none());
+        assert_eq!(detail, "banner_close_x");
+        let tap = pos.expect("must tap top-right diamond X");
+        assert!((tap.0 - cx).abs() <= 2 && (tap.1 - cy).abs() <= 2);
+        assert_eq!(dev.taps.len(), 1);
+
+        // When loading text is present, `unknown_close` must NOT tap `banner_close_x`.
+        let mut dev_load = FakeDevice::new(vec![Ok(banner_frame.clone())]);
+        let loading_ocr = vec![OcrBox {
+            text: "加载中".into(),
+            score: 0.99,
+            x0: 900.0,
+            y0: 650.0,
+            x1: 1000.0,
+            y1: 690.0,
+        }];
+        let (act_load, pos_load, _, _) = runner
+            .apply(Screen::Unknown, &banner_frame, &loading_ocr, None, None, &mut dev_load)
+            .unwrap();
+        assert_eq!(act_load, "unknown_close_miss");
+        assert!(pos_load.is_none());
+        assert!(dev_load.taps.is_empty());
+
+        // Servant Detail screen (`能力 / 资料 / 战斗形象 / 语音`) with top-left `关闭` missed by OCR
+        // must auto-close via fallback `(42, 42)` instead of timing out on `unknown_limit`.
+        let servant_detail_ocr = vec![
+            crate::vision_ocr::OcrBox { text: "能力".into(), score: 0.99, x0: 450.0, y0: 110.0, x1: 530.0, y1: 145.0 },
+            crate::vision_ocr::OcrBox { text: "资料".into(), score: 0.99, x0: 570.0, y0: 110.0, x1: 650.0, y1: 145.0 },
+            crate::vision_ocr::OcrBox { text: "战斗形象".into(), score: 0.99, x0: 690.0, y0: 110.0, x1: 790.0, y1: 145.0 },
+            crate::vision_ocr::OcrBox { text: "语音".into(), score: 0.99, x0: 820.0, y0: 110.0, x1: 900.0, y1: 145.0 },
+        ];
+        let mut dev_sd = FakeDevice::new(vec![]);
+        let (act_sd, pos_sd, _, detail_sd) = runner
+            .apply(
+                Screen::Unknown,
+                &RgbImage::new(1280, 720),
+                &servant_detail_ocr,
+                None,
+                None,
+                &mut dev_sd,
+            )
+            .unwrap();
+        assert_eq!(act_sd, "unknown_close");
+        assert_eq!(pos_sd, Some((42, 42)));
+        assert_eq!(detail_sd, "servant_detail_close");
+
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+
+        for rel in [
+            "artifacts/raw/01_home.png",
+            "artifacts/raw/03_map.png",
+            "artifacts/raw/05_skip.png",
+            "artifacts/raw/07_quest.png",
+            "artifacts/raw/08_support.png",
+            "artifacts/raw/09_formation.png",
+            "artifacts/raw/10_attack.png",
+            "artifacts/raw/11_result.png",
+            "artifacts/raw/13_master_equip.png",
+        ] {
+            let p = root.join(rel);
+            if p.is_file() {
+                let im = image::open(&p).expect("open raw sample").to_rgb8();
+                assert_eq!(
+                    runner.detect.find_banner_close(&im),
+                    None,
+                    "false positive on {rel}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn quest_detail_stays_in_navigating_and_retries_without_support_lockout() {
+        let (quest_t, quest_f) = painted_probe_frame("quest", [220, 170, 60]);
+        let mut bank = HashMap::new();
+        bank.insert("quest".into(), quest_t);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig { skill_wait_ms: 0, card_wait_ms: 0, ..Default::default() },
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(quest_f); 25]);
+
+        // Without manually resetting state to Init, QuestDetail must stay in Navigating
+        // and retry attempts 1..=4 (respecting quest_fadein_wait + TAP_COOLDOWN) before quest_stuck.
+        let (tw, _) = runner.tick(&mut dev);
+        assert_eq!(tw.act, "wait");
+        assert_eq!(tw.detail, "quest_fadein_wait");
+        for expected in 1..=4 {
+            let (t, _) = runner.tick(&mut dev);
+            assert_eq!(t.screen, Screen::QuestDetail);
+            assert_eq!(t.act, "decide");
+            assert_eq!(runner.state, FlowState::Navigating);
+            assert_eq!(runner.quest_tap_attempts, expected);
+            for _ in 0..TAP_COOLDOWN {
+                let (tc, _) = runner.tick(&mut dev);
+                assert_eq!(tc.act, "wait");
+                assert_eq!(tc.detail, "quest_cooldown");
+            }
+        }
+        let (t_stuck, _) = runner.tick(&mut dev);
+        assert_eq!(t_stuck.act, "quest_stuck");
+        assert_eq!(t_stuck.stop.as_deref(), Some("quest_stuck"));
+    }
+
+    #[test]
+    fn unknown_streak_plus_loading_flicker_still_resyncs_to_init_at_threshold() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::SelectingSupport;
+        let flicker_loading = vec![OcrBox {
+            text: "充能".into(),
+            score: 0.99,
+            x0: 300.0,
+            y0: 50.0,
+            x1: 360.0,
+            y1: 80.0,
+        }];
+        for tick in 1..=12u32 {
+            runner.streak = tick;
+            let boxes = if tick == 6 || tick == 10 {
+                &flicker_loading[..]
+            } else {
+                &[]
+            };
+            assert!(runner.advance_unknown_counters(boxes).is_none());
+        }
+        assert_eq!(
+            runner.state,
+            FlowState::Init,
+            "SelectingSupport must still widen to Init at streak=12 despite loading OCR flicker"
+        );
+    }
+
+    #[test]
+    fn solomon_raid_map_ignores_left_pillar_sidebar_and_picks_center_node() {
+        let sidebar_boxes = vec![
+            OcrBox { text: "冠位时间神殿 所罗门".into(), score: 0.99, x0: 872.0, y0: 22.0, x1: 1278.0, y1: 72.0 },
+            OcrBox { text: "情报室 佛劳洛斯".into(), score: 0.99, x0: 30.0, y0: 110.0, x1: 180.0, y1: 135.0 },
+            OcrBox { text: "下一个".into(), score: 0.99, x0: 85.0, y0: 110.0, x1: 135.0, y1: 135.0 },
+            OcrBox { text: "下一个".into(), score: 0.99, x0: 615.0, y0: 195.0, x1: 675.0, y1: 220.0 },
+            OcrBox { text: "II之座".into(), score: 0.99, x0: 604.0, y0: 416.0, x1: 682.0, y1: 442.0 },
+        ];
+        assert!(is_solomon_raid_map(&sidebar_boxes));
+        assert_eq!(
+            find_next_arrow_in_ocr_filtered(&sidebar_boxes, true),
+            Some((645, 208)),
+            "must skip left-sidebar arrow at (110, 123) and pick center map arrow"
+        );
+
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([20, 25, 40]));
+        // Left-sidebar pillar badge inside x<235 (should be filtered out) + real II之座 badge at (752, 379).
+        for (bx, by) in [(158u32, 182u32), (752u32, 379u32)] {
+            for y in (by - 12)..=(by + 12) {
+                for x in (bx - 12)..=(bx + 12) {
+                    frame.put_pixel(x, y, Rgb([235, 72, 22]));
+                }
+            }
+        }
+        let mut badges = find_map_quest_badges(&frame);
+        badges.retain(|&(bx, by)| !in_solomon_sidebar(bx, by));
+        assert_eq!(badges.len(), 1);
+        assert!((badges[0].0 - 752).abs() <= 2 && (badges[0].1 - 379).abs() <= 2);
+    }
+
+    #[test]
+    fn chapter_clear_flicker_advances_chapter_only_once() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let quests_dir = root.join("data/quests/main");
+        if !quests_dir.is_dir() {
+            return;
+        }
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.story_progress = StoryProgressTracker::load(&quests_dir, None);
+        runner.story_progress.set_position(107, 21, 0);
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 6]);
+
+        // Reproduces live log [T486]/[T492]/[T614]: RESULT(ocr_result_chapter_clear) flickering
+        // across UNKNOWN frames must advance 107 -> 108 strictly ONCE (never jumping to 201/202/203).
+        for _ in 0..3 {
+            runner.streak = 1;
+            let (act, _, stop, _) = runner
+                .apply(
+                    Screen::Result,
+                    &blank,
+                    &[],
+                    Some((640, 400)),
+                    Some("ocr_result_chapter_clear"),
+                    &mut dev,
+                )
+                .unwrap();
+            assert_eq!(act, "tap_through");
+            assert!(stop.is_none());
+            runner.remember(Screen::Unknown);
+        }
+        assert_eq!(runner.story_progress.current_progress().unwrap().war_id, 108);
+        assert!(runner.chapter_advanced_this_clear);
+
+        // Entering StoryMap clears the idempotency guard for the next chapter.
+        runner.remember(Screen::StoryMap);
+        assert!(!runner.chapter_advanced_this_clear);
+    }
+
+    #[test]
+    fn story_map_pans_in_2d_spiral_when_target_offscreen_then_taps_found_node() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 16]);
+
+        // Reproduces live Solomon map where II之座 is cleared and all uncleared seats are off-screen.
+        let offscreen_boxes = vec![
+            OcrBox { text: "管理室".into(), score: 0.99, x0: 30.0, y0: 20.0, x1: 150.0, y1: 60.0 },
+            OcrBox { text: "冠位时间神殿 所罗门".into(), score: 0.99, x0: 872.0, y0: 22.0, x1: 1278.0, y1: 72.0 },
+            OcrBox { text: "终局特异点".into(), score: 0.99, x0: 1000.0, y0: 74.0, x1: 1140.0, y1: 100.0 },
+            OcrBox { text: "II之座".into(), score: 0.99, x0: 604.0, y0: 416.0, x1: 682.0, y1: 442.0 },
+            OcrBox { text: "仪式原始圣门".into(), score: 0.99, x0: 1060.0, y0: 465.0, x1: 1210.0, y1: 495.0 },
+        ];
+
+        // Streak 1..3: fade-in & initial checks wait before panning.
+        for s in 1..=3u32 {
+            runner.streak = s;
+            let (act, tap, stop, _) = runner
+                .apply(Screen::StoryMap, &blank, &offscreen_boxes, None, None, &mut dev)
+                .unwrap();
+            assert_eq!(act, "wait");
+            assert!(tap.is_none() && stop.is_none());
+        }
+
+        // Streak 4: first 2D pan step (`dir=up`), drags safely inside central canvas (x >= 360).
+        runner.streak = 4;
+        let (act, tap, stop, detail) = runner
+            .apply(Screen::StoryMap, &blank, &offscreen_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "pan_map");
+        assert!(tap.is_none() && stop.is_none());
+        assert!(detail.contains("dir=up") && detail.contains("step=1/"), "detail={detail}");
+        assert_eq!(dev.swipes.len(), 1);
+        assert!(dev.swipes[0].0 >= 360 && dev.swipes[0].2 >= 360);
+
+        // Streak 5..6: cooldown waits for camera inertia to settle (`map_pan_wait`).
+        for s in 5..=6u32 {
+            runner.streak = s;
+            let (act, _, _, detail) = runner
+                .apply(Screen::StoryMap, &blank, &offscreen_boxes, None, None, &mut dev)
+                .unwrap();
+            assert_eq!(act, "wait");
+            assert_eq!(detail, "map_pan_wait");
+        }
+
+        // Streak 7: second pan step (`dir=left`) moves horizontally across map.
+        runner.streak = 7;
+        let (act, _, _, detail) = runner
+            .apply(Screen::StoryMap, &blank, &offscreen_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "pan_map");
+        assert!(detail.contains("dir=left") && detail.contains("step=2/"), "detail={detail}");
+        assert_eq!(dev.swipes.len(), 2);
+
+        // Once panning reveals an active node with `下一个`, Phase A immediately taps it & resets pan counter.
+        runner.map_cool = 0;
+        runner.streak = 8;
+        let mut panned_boxes = offscreen_boxes.clone();
+        panned_boxes.push(OcrBox {
+            text: "下一个".into(),
+            score: 0.99,
+            x0: 615.0,
+            y0: 195.0,
+            x1: 675.0,
+            y1: 220.0,
+        });
+        let (act, tap, _, _) = runner
+            .apply(Screen::StoryMap, &blank, &panned_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act, "tap_next");
+        assert!(tap.unwrap().0 >= 235);
+        assert_eq!(runner.map_pan_steps, 0);
+
+        // Regression from live pan screenshot: `限时`/`限日` gift badge at (423, 595) must NEVER
+        // hijack `arrow=(340, 387)` over `IV之座` at (340, 560).
+        let near_hud = vec![
+            OcrBox { text: "限日".into(), score: 0.90, x0: 385.0, y0: 575.0, x1: 461.0, y1: 615.0 },
+            OcrBox { text: "IV之座".into(), score: 0.95, x0: 300.0, y0: 545.0, x1: 380.0, y1: 575.0 },
+        ];
+        let (picked_pos, picked_name) = pick_map_node_from_boxes((340, 387), &near_hud).unwrap();
+        assert_eq!(picked_name, "IV之座");
+        assert_eq!(picked_pos.0, 340);
+        assert!(picked_pos.1 <= 525 && picked_pos.1 >= 460, "got {picked_pos:?}");
+    }
+
+    #[test]
+    fn solo_anchor_strict_tactic_scrolls_past_lv120_ibuki_to_find_heracles() {
+        use std::sync::{Arc, Mutex};
+        use crate::support::{SupportOcr, SupportRow};
+
+        struct PagedOcr {
+            page: Arc<Mutex<usize>>,
+        }
+        impl SupportOcr for PagedOcr {
+            fn read_rows(&mut self, _frame: &RgbImage) -> Vec<SupportRow> {
+                let mut p = self.page.lock().unwrap();
+                let cur = *p;
+                *p += 1;
+                if cur == 0 {
+                    // Page 1: Lv.120 NP5 Summer Ibuki only -> must NOT instant-pick under SoloAnchor!
+                    vec![SupportRow {
+                        anchor_y: 297,
+                        servant_name: "伊吹童子".into(),
+                        level: Some(120),
+                        np_level: Some(5),
+                        skills: Some([10, 10, 10]),
+                        click: (480, 297),
+                    }]
+                } else {
+                    // Page 2: Lv.120 NP5 Heracles appears alongside Ibuki -> must pick Heracles!
+                    vec![
+                        SupportRow {
+                            anchor_y: 240,
+                            servant_name: "伊吹童子".into(),
+                            level: Some(120),
+                            np_level: Some(5),
+                            skills: Some([10, 10, 10]),
+                            click: (480, 240),
+                        },
+                        SupportRow {
+                            anchor_y: 460,
+                            servant_name: "赫拉克勒斯".into(),
+                            level: Some(120),
+                            np_level: Some(5),
+                            skills: Some([10, 10, 10]),
+                            click: (480, 460),
+                        },
+                    ]
+                }
+            }
+        }
+
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut cfg = SceneConfig::default();
+        cfg.skill_wait_ms = 0;
+        let page = Arc::new(Mutex::new(0));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            cfg,
+            SupportConfig::default(),
+        )
+        .with_static_quests_dir(&root.join("data/quests/main"))
+        .with_support_ocr(Box::new(PagedOcr { page }));
+        runner.current_quest = "未来".to_string();
+
+        // Paint cyan highlight on Berserker tab `(576, 128)` so step_support proceeds directly to OCR.
+        let mut frame = RgbImage::from_pixel(1280, 720, Rgb([30, 35, 50]));
+        for y in 132..152u32 {
+            for x in 566..586u32 {
+                frame.put_pixel(x, y, Rgb([70, 195, 250]));
+            }
+        }
+        let mut dev = FakeDevice::new(vec![Ok(frame.clone())]);
+
+        // Tick 1: sees Lv.120 NP5 Ibuki, must scroll_support instead of pick_friend!
+        let (act1, _, _, detail1) = runner.step_support(&frame, &mut dev).unwrap();
+        assert_eq!(act1, "scroll_support", "must scroll past Ibuki to find Heracles; detail={detail1}");
+        assert_eq!(runner.picked_support_id, None);
+
+        // Tick 2: sees Heracles on page 2 -> picks Heracles!
+        let (act2, tap2, _, detail2) = runner.step_support(&frame, &mut dev).unwrap();
+        assert_eq!(act2, "pick_friend", "must pick Heracles on page 2; detail={detail2}");
+        assert_eq!(tap2, Some((480, 460)));
+        assert_eq!(runner.picked_support_id, Some(47));
+    }
+
+    #[test]
+    fn solo_anchor_scrolls_to_scrollbar_bottom_relaxes_lv100_and_never_swaps_servant() {
+        use std::sync::{Arc, Mutex};
+        use crate::support::{SupportOcr, SupportRow};
+
+        struct TieredOcr {
+            rows: Arc<Mutex<Vec<SupportRow>>>,
+        }
+        impl SupportOcr for TieredOcr {
+            fn read_rows(&mut self, _frame: &RgbImage) -> Vec<SupportRow> {
+                self.rows.lock().unwrap().clone()
+            }
+        }
+
+        let make_frame = |bar_y: std::ops::RangeInclusive<u32>| {
+            let mut frame = RgbImage::from_pixel(1280, 720, Rgb([30, 35, 50]));
+            // Active cyan highlight on Berserker tab `(576, 128)`.
+            for y in 132..152u32 {
+                for x in 566..586u32 {
+                    frame.put_pixel(x, y, Rgb([70, 195, 250]));
+                }
+            }
+            // Right-edge scrollbar thumb.
+            for y in bar_y {
+                for x in 1246..=1263u32 {
+                    frame.put_pixel(x, y, Rgb([245, 245, 248]));
+                }
+            }
+            frame
+        };
+
+        let top_frame = make_frame(180..=240);
+        let mid_frame = make_frame(420..=480);
+        let bot_frame = make_frame(640..=700);
+
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut cfg = SceneConfig::default();
+        cfg.skill_wait_ms = 0;
+        let mut sup_cfg = SupportConfig::default();
+        sup_cfg.max_list_refresh = 2;
+        let shared_rows = Arc::new(Mutex::new(vec![
+            SupportRow {
+                anchor_y: 240,
+                servant_name: "伊吹童子".into(),
+                level: Some(120),
+                np_level: Some(5),
+                skills: Some([10, 10, 10]),
+                click: (480, 240),
+            },
+            SupportRow {
+                anchor_y: 460,
+                servant_name: "赫拉克勒斯".into(),
+                level: Some(100),
+                np_level: Some(5),
+                skills: Some([10, 10, 10]),
+                click: (480, 460),
+            },
+        ]));
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            cfg.clone(),
+            sup_cfg.clone(),
+        )
+        .with_static_quests_dir(&root.join("data/quests/main"))
+        .with_support_ocr(Box::new(TieredOcr {
+            rows: shared_rows.clone(),
+        }));
+        runner.current_quest = "未来".to_string();
+        let mut dev = FakeDevice::new(vec![]);
+
+        // Pass 0 top & mid: Lv.100 Heracles does NOT meet Pass 0's Lv.120 bar, and scrollbar is NOT at bottom -> keep scrolling!
+        let (a1, _, _, d1) = runner.step_support(&top_frame, &mut dev).unwrap();
+        assert_eq!(a1, "scroll_support", "pass 0 top must scroll; d1={d1}");
+        let (a2, _, _, d2) = runner.step_support(&mid_frame, &mut dev).unwrap();
+        assert_eq!(a2, "scroll_support", "pass 0 mid must keep scrolling until real bottom; d2={d2}");
+
+        // Pass 0 reaches real scrollbar bottom -> triggers refresh_support (NOT premature before bottom!).
+        let (a3, _, _, d3) = runner.step_support(&bot_frame, &mut dev).unwrap();
+        assert_eq!(a3, "refresh_support", "scrollbar bottom must trigger refresh; d3={d3}");
+        assert!(d3.contains("bottom=scrollbar"), "d3={d3}");
+
+        // Refresh 1 relaxes level bar from Lv.120 -> Lv.100 (NP5 10/10/10, same servant only) -> picks Lv.100 Heracles!
+        let (a4, tap4, _, d4) = runner.step_support(&top_frame, &mut dev).unwrap();
+        assert_eq!(a4, "pick_friend", "refresh 1 must pick Lv.100 NP5 310 Heracles; d4={d4}");
+        assert_eq!(tap4, Some((480, 460)));
+        assert!(d4.contains("phase=tactic_strict_100"), "d4={d4}");
+        assert_eq!(runner.picked_support_id, Some(47));
+
+        // Exhaustion guard: when NO Heracles appears across all refreshes, NEVER degrade to Ibuki/Arjuna or tap first!
+        *shared_rows.lock().unwrap() = vec![
+            SupportRow {
+                anchor_y: 240,
+                servant_name: "伊吹童子".into(),
+                level: Some(120),
+                np_level: Some(5),
+                skills: Some([10, 10, 10]),
+                click: (480, 240),
+            },
+            SupportRow {
+                anchor_y: 460,
+                servant_name: "阿周那 ［Alter］".into(),
+                level: Some(120),
+                np_level: Some(5),
+                skills: Some([10, 10, 10]),
+                click: (480, 460),
+            },
+        ];
+        sup_cfg.max_list_refresh = 1;
+        let mut runner2 = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            cfg,
+            sup_cfg,
+        )
+        .with_static_quests_dir(&root.join("data/quests/main"))
+        .with_support_ocr(Box::new(TieredOcr { rows: shared_rows }));
+        runner2.current_quest = "未来".to_string();
+        let mut dev2 = FakeDevice::new(vec![]);
+
+        let (b1, _, _, _) = runner2.step_support(&bot_frame, &mut dev2).unwrap();
+        assert_eq!(b1, "refresh_support");
+        let (b2, tap2, stop2, d2) = runner2.step_support(&bot_frame, &mut dev2).unwrap();
+        assert_eq!(b2, "support_target_not_found", "must never degrade to non-target; d2={d2}");
+        assert_eq!(tap2, None);
+        assert_eq!(stop2.as_deref(), Some("support_target_not_found"));
+        assert_eq!(runner2.picked_support_id, None);
+    }
+
+    #[test]
+    fn dynamic_field_slot_change_clears_empty_slots_and_binds_backline_support() {
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        // Simulate Turn 1: 3 Lv.1 fodder servants on field, borrowed Lv.120 NP5 310 Heracles in backline.
+        runner.battle_turn = 1;
+        runner.picked_support_id = Some(47);
+        runner.picked_support_stats = Some((Some(120), Some(5), Some([10, 10, 10])));
+        runner.field_servants = [53, 50, 260];
+        runner.skill_cd = [[5, 0, 0], [0, 0, 0], [0, 0, 0]];
+        runner.last_known_np = [50, 50, 50];
+        runner.frontline_stats[0].level = Some(1);
+        runner.frontline_stats[0].atk = Some(1097);
+        runner.frontline_stats[1].level = Some(1);
+
+        // Turn 2: Front 3 fodder wiped -> Heracles (#47) enters slot 0, slots 1 & 2 empty (0).
+        runner.battle_turn = 2;
+        runner.apply_field_slot_change(0, 47);
+        runner.apply_field_slot_change(1, 0);
+        runner.apply_field_slot_change(2, 0);
+
+        assert_eq!(runner.field_servants, [47, 0, 0]);
+        assert_eq!(runner.skill_cd[0], [0, 0, 0]);
+        assert_eq!(runner.last_known_np, [UNKNOWN, UNKNOWN, UNKNOWN]);
+        assert!(runner.frontline_stats[0].is_support);
+        assert_eq!(runner.frontline_stats[0].level, Some(120));
+        assert_eq!(runner.frontline_stats[0].np_level, Some(5));
+        assert_eq!(runner.frontline_stats[0].skills, Some([10, 10, 10]));
+        assert_eq!(runner.frontline_stats[0].atk, None);
+        assert_eq!(runner.frontline_stats[1].level, None);
+        assert!(!runner.frontline_stats[1].is_support);
+    }
+
+    #[test]
+    fn lostbelt_snow_battle_command_regression_recovers_and_support_never_false_positives() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let assets = root.join("assets/cn");
+        let snow_cmd_path = root.join("artifacts/regression/1796484661_unknown/frame.png");
+        if !assets.is_dir() || !snow_cmd_path.is_file() {
+            return;
+        }
+        let snow_cmd = image::open(&snow_cmd_path).expect("open 1796484661_unknown").to_rgb8();
+
+        // 1) In `Battle:Cmd` during `peek_cards` (exact T528->T529 failure state), first tick must
+        // immediately recognize `BattleCommand` and tap back instead of spinning 450 UNKNOWN ticks.
+        let mut cfg = SceneConfig::default();
+        cfg.skill_wait_ms = 0;
+        cfg.card_wait_ms = 0;
+        let mut runner = SceneRunner::new(Detect::from_dir(&assets), cfg.clone(), SupportConfig::default());
+        runner.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
+        runner.peeking_cards = true;
+        runner.battle_turn = 2;
+        let mut dev = FakeDevice::new(vec![Ok(snow_cmd.clone())]);
+        let (res, _) = runner.tick(&mut dev);
+        assert_eq!(res.screen, Screen::BattleCommand, "detail={}", res.detail);
+        assert_eq!(res.act, "peek_cards_back");
+        assert_eq!(res.stop, None);
+
+        // 2) Tier 2 single targeted bottom-right ROI OCR fallback: desaturate the cyan back pill
+        // so `back_cyan_frac == 0.0` (Tier 1 graphic probe misses) while preserving white `返回` text.
+        let mut desaturated_pill = snow_cmd.clone();
+        for y in 632..684u32 {
+            for x in 1070..1235u32 {
+                let p = desaturated_pill.get_pixel(x, y).0;
+                let g = ((77u32 * p[0] as u32 + 150u32 * p[1] as u32 + 29u32 * p[2] as u32) >> 8) as u8;
+                desaturated_pill.put_pixel(x, y, image::Rgb([g, g, g]));
+            }
+        }
+        assert!(
+            !fgo_detect::cardstrip::has_command_cards(&desaturated_pill),
+            "cyan pill should be desaturated so Tier 1 misses"
+        );
+        let mut runner_t2 = SceneRunner::new(Detect::from_dir(&assets), cfg.clone(), SupportConfig::default());
+        runner_t2.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
+        runner_t2.peeking_cards = true;
+        runner_t2.battle_turn = 2;
+        let mut dev_t2 = FakeDevice::new(vec![Ok(desaturated_pill)]);
+        let (res_t2, _) = runner_t2.tick(&mut dev_t2);
+        assert_eq!(
+            res_t2.screen,
+            Screen::BattleCommand,
+            "Tier 2 bottom-right `返回` anchor must recover BattleCommand; detail={}",
+            res_t2.detail
+        );
+        assert_eq!(res_t2.act, "peek_cards_back");
+
+        // 3) From `FlowState::Init` (mid-battle takeover), the real snowy frame also classifies
+        // cleanly as `BattleCommand`, while real `08_support.png` still classifies as `Support`.
+        let mut runner_init = SceneRunner::new(Detect::from_dir(&assets), cfg.clone(), SupportConfig::default());
+        runner_init.state = FlowState::Init;
+        runner_init.peeking_cards = true;
+        let mut dev_init = FakeDevice::new(vec![Ok(snow_cmd)]);
+        let (res_init, _) = runner_init.tick(&mut dev_init);
+        assert_eq!(res_init.screen, Screen::BattleCommand, "detail={}", res_init.detail);
+
+        let support_path = root.join("artifacts/raw/08_support.png");
+        if support_path.is_file() {
+            let support_frame = image::open(&support_path).expect("open 08_support.png").to_rgb8();
+            let mut runner_sup = SceneRunner::new(Detect::from_dir(&assets), cfg, SupportConfig::default());
+            runner_sup.state = FlowState::Init;
+            let mut dev_sup = FakeDevice::new(vec![Ok(support_frame)]);
+            let (res_sup, _) = runner_sup.tick(&mut dev_sup);
+            assert_eq!(res_sup.screen, Screen::Support, "detail={}", res_sup.detail);
+        }
+    }
+
+    #[test]
+    fn stall_through_modal_penetration_catches_dialog_over_command_cards() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let assets = root.join("assets/cn");
+        let snow_cmd_path = root.join("artifacts/regression/1796484661_unknown/frame.png");
+        let dialog_path = root.join("artifacts/raw/06_close.png");
+        if !assets.is_dir() || !snow_cmd_path.is_file() || !dialog_path.is_file() {
+            return;
+        }
+        let mut composite = image::open(&snow_cmd_path).expect("open snow cmd").to_rgb8();
+        let dialog = image::open(&dialog_path).expect("open 06_close.png").to_rgb8();
+        // Overlay the upper-center modal prompt (`是否跳过该段剧情?`) while leaving all 5 card
+        // banners (y: 520..592) and bottom-right cyan `返回` pill untouched.
+        for y in 260..400u32 {
+            for x in 340..940u32 {
+                composite.put_pixel(x, y, *dialog.get_pixel(x, y));
+            }
+        }
+        assert!(
+            fgo_detect::cardstrip::has_command_cards(&composite),
+            "underlying BattleCommand graphic anchor must still be visible"
+        );
+
+        let mut cfg = SceneConfig::default();
+        cfg.skill_wait_ms = 0;
+        cfg.card_wait_ms = 0;
+        let mut runner = SceneRunner::new(Detect::from_dir(&assets), cfg, SupportConfig::default());
+        runner.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
+        runner.last_screen = Some(Screen::BattleCommand);
+        runner.streak = 2; // Stalled on BattleCommand -> force_modal_check penetrates to Tier 3 OCR!
+        let mut dev = FakeDevice::new(vec![Ok(composite)]);
+        let (res, _) = runner.tick(&mut dev);
+        assert_eq!(
+            res.screen,
+            Screen::Dialog,
+            "stalled BattleCommand must penetrate Tier 1 to catch overlaid Dialog; detail={}",
+            res.detail
+        );
+    }
+
+    #[test]
+    fn plan_a_support_instant_picks_lv118_np5_and_remembers_best_seen_across_refresh() {
+        let blank = RgbImage::from_pixel(1280, 720, Rgb([0, 0, 0]));
+        let mut rec_frame = blank.clone();
+        for y in 132..152u32 {
+            for x in 80..100u32 {
+                rec_frame.put_pixel(x, y, Rgb([70, 195, 250]));
+            }
+        }
+
+        // Case A: Lv.118 NP5 10/10/10 U-Olga Marie instant-picks on Pass 0 with ZERO refreshes!
+        let mut olga_118 = mock_row("U-奥尔加玛丽", (480, 300));
+        olga_118.level = Some(118);
+        olga_118.np_level = Some(5);
+        let mut cfg_a = SupportConfig::default();
+        cfg_a.max_scrolls_per_refresh = 2;
+        cfg_a.max_list_refresh = 3;
+        let mut runner_a = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig { skill_wait_ms: 0, ..Default::default() },
+            cfg_a,
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![vec![olga_118]],
+            idx: 0,
+        }));
+        let mut dev_a = FakeDevice::new(vec![Ok(rec_frame.clone()); 3]);
+        runner_a.streak = 2;
+        let (act_a, tap_a, _, det_a) = runner_a.step_support(&rec_frame, &mut dev_a).unwrap();
+        assert_eq!(act_a, "pick_friend");
+        assert_eq!(tap_a, Some((480, 300)));
+        assert!(det_a.contains("phase=carry_115_np5"), "got: {det_a}");
+        assert_eq!(runner_a.support_refreshes, 0);
+
+        // Case B: Pass 0 sees strong Lv.110 NP5 Morgan (sc >= 210, below Lv.115 fast bar) ->
+        // refreshes ONCE -> Pass 1 Page 1 has weak Lv.100 NP1 Arcueid (sc >= 175) -> must NOT
+        // settle for weak Lv.100 immediately thanks to `support_best_seen_score`, scrolls to Page 2
+        // and picks the strong Lv.110 NP5 Morgan!
+        let mut morgan_110_np5 = mock_row("摩根", (480, 320));
+        morgan_110_np5.level = Some(110);
+        morgan_110_np5.np_level = Some(5);
+        let mut arc_100_np1 = mock_row("爱尔奎特·布伦史塔德", (480, 320));
+        arc_100_np1.level = Some(100);
+        arc_100_np1.np_level = Some(1);
+
+        let mut cfg_b = SupportConfig::default();
+        cfg_b.max_scrolls_per_refresh = 1;
+        cfg_b.max_list_refresh = 3;
+        let mut runner_b = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig { skill_wait_ms: 0, ..Default::default() },
+            cfg_b,
+        )
+        .with_support_ocr(Box::new(MockSupportOcr {
+            pages: vec![
+                vec![morgan_110_np5.clone()],
+                vec![arc_100_np1.clone()],
+                vec![arc_100_np1],
+                vec![morgan_110_np5],
+            ],
+            idx: 0,
+        }));
+        // Multi-enemy AoE quest so Arcueid Lv.100 NP1 scores >= 175 (SMART_PICK_THRESHOLD)
+        // while Morgan Lv.110 NP5 scores >= 220.
+        runner_b.current_quest = "多敌测试关".into();
+        runner_b.quest_intel.record_wave("多敌测试关", 1, 3, [50_000, 50_000, 50_000]);
+        let mut dev_b = FakeDevice::new(vec![Ok(rec_frame.clone()); 6]);
+        runner_b.streak = 2;
+        // Pass 0 Page 1: records high `support_best_seen_score` from Lv.110 NP5 Morgan, scrolls.
+        let (b1, _, _, d1) = runner_b.step_support(&rec_frame, &mut dev_b).unwrap();
+        assert_eq!(b1, "scroll_support", "d1={d1}");
+        assert!(runner_b.support_best_seen_score >= 200, "best_seen={}", runner_b.support_best_seen_score);
+
+        // Pass 0 Page 2: bottom reached -> triggers single refresh.
+        let (b2, _, _, _) = runner_b.step_support(&rec_frame, &mut dev_b).unwrap();
+        assert_eq!(b2, "refresh_support");
+        assert_eq!(runner_b.support_refreshes, 1);
+
+        // Pass 1 Page 1: weak Lv.100 NP1 Arcueid must be skipped (below dynamic best_seen floor!).
+        let (b3, _, _, d3) = runner_b.step_support(&rec_frame, &mut dev_b).unwrap();
+        assert_eq!(b3, "scroll_support", "must skip weak Lv.100 NP1 on Pass 1 Page 1, got d3={d3}");
+
+        // Pass 1 Page 2: strong Lv.110 NP5 Morgan meets floor -> picked!
+        let (b4, _, _, d4) = runner_b.step_support(&rec_frame, &mut dev_b).unwrap();
+        assert_eq!(b4, "pick_friend", "d4={d4}");
+        assert!(d4.contains("picked=摩根") && d4.contains("phase=smart"), "got: {d4}");
+    }
+
+    #[test]
+    fn chaldea_gate_mode_navigates_rankup_then_interlude_quick_link_without_touching_story_progress()
+    {
+        let blank = RgbImage::new(1280, 720);
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 24]);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                nav_mode: QuestNavMode::ChaldeaGate,
+                chaldea_gate_scope: ChaldeaGateScope::Both,
+                skill_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        let initial_progress = runner.story_progress.current_progress().cloned();
+
+        let mk = |text: &str, x0: f64, y0: f64, x1: f64, y1: f64| OcrBox {
+            text: text.to_string(),
+            score: 0.99,
+            x0,
+            y0,
+            x1,
+            y1,
+        };
+
+        // 1. Home scrolled down on `主线记录 1` -> must scroll UP to reach `迦勒底之门`.
+        let home_bottom = vec![
+            mk("通知", 40.0, 20.0, 140.0, 60.0),
+            mk("主线记录 1", 760.0, 210.0, 1020.0, 270.0),
+            mk("主线物语", 760.0, 380.0, 1020.0, 440.0),
+        ];
+        runner.streak = 2;
+        let (act1, _, stop1, det1) = runner
+            .apply(Screen::Home, &blank, &home_bottom, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act1, "home_scroll");
+        assert!(stop1.is_none());
+        assert!(det1.contains("dir=up"), "det1={det1}");
+
+        // 2. Home shows `迦勒底之门` -> tap it.
+        let home_gate = vec![
+            mk("通知", 40.0, 20.0, 140.0, 60.0),
+            mk("迦勒底之门", 720.0, 440.0, 960.0, 500.0),
+        ];
+        runner.home_cool = 0;
+        runner.streak = 2;
+        let (act2, tap2, _, _) = runner
+            .apply(Screen::Home, &blank, &home_gate, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act2, "open_chaldea_gate");
+        assert!(tap2.is_some());
+
+        // 3. `ChaldeaGate` menu (`Both` scope): targets `强化任务` first; scrolls down when
+        //    only `每日任务` + `幕间物语` are visible, then taps `强化任务` once scrolled into view.
+        runner.remember(Screen::ChaldeaGate);
+        runner.streak = 2;
+        let gate_top = vec![
+            mk("关闭", 40.0, 20.0, 140.0, 60.0),
+            mk("迦勒底之门", 980.0, 14.0, 1260.0, 65.0),
+            mk("每日任务", 840.0, 340.0, 1050.0, 400.0),
+            mk("幕间物语", 840.0, 510.0, 1050.0, 560.0),
+        ];
+        let (act3, _, _, det3) = runner
+            .apply(Screen::ChaldeaGate, &blank, &gate_top, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act3, "chaldea_scroll");
+        assert!(det3.contains("target=强化任务") && det3.contains("dir=down"), "det3={det3}");
+
+        runner.chaldea_cool = 0;
+        let gate_mid = vec![
+            mk("关闭", 40.0, 20.0, 140.0, 60.0),
+            mk("迦勒底之门", 980.0, 14.0, 1260.0, 65.0),
+            mk("强化任务", 840.0, 280.0, 1050.0, 340.0),
+            mk("进阶关卡", 840.0, 460.0, 1050.0, 520.0),
+        ];
+        let (act4, tap4, _, det4) = runner
+            .apply(Screen::ChaldeaGate, &blank, &gate_mid, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act4, "open_chaldea_category");
+        assert_eq!(det4, "target=强化任务");
+        assert!(tap4.is_some());
+
+        // 4. `强化任务` is exhausted (`ocr_rankup_list_done`): tick 1 must wait via `SettleGate`
+        //    without poisoning `chaldea_rankup_done`; tick 2 confirms settled and closes.
+        runner.remember(Screen::EmptySpot);
+        runner.streak = 1;
+        let (act5a, tap5a, _, det5a) = runner
+            .apply(
+                Screen::EmptySpot,
+                &blank,
+                &[],
+                Some((95, 42)),
+                Some("ocr_rankup_list_done"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act5a, "wait");
+        assert!(tap5a.is_none());
+        assert!(det5a.contains("empty_spot_settle_wait"), "det5a={det5a}");
+        assert!(!runner.chaldea_rankup_done, "must not poison done flag on slide-in tick 1");
+
+        runner.streak = 2;
+        let (act5, _, _, _) = runner
+            .apply(
+                Screen::EmptySpot,
+                &blank,
+                &[],
+                Some((95, 42)),
+                Some("ocr_rankup_list_done"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act5, "close_empty_spot");
+        assert!(runner.chaldea_rankup_done);
+        assert!(!runner.chaldea_interlude_done);
+
+        // 5. Back on `ChaldeaGate` -> automatically switches target to `幕间物语`!
+        runner.remember(Screen::ChaldeaGate);
+        runner.streak = 2;
+        let (act6, _, _, det6) = runner
+            .apply(Screen::ChaldeaGate, &blank, &gate_top, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act6, "open_chaldea_category");
+        assert_eq!(det6, "target=幕间物语");
+
+        // 6. `幕间物语` Quick Link (`ocr_interlude_list`) -> Singularity spot (`ocr_chaldea_spot_interlude`)
+        //    must reset `quest_tap_attempts` on reason change and tap the OCR card cleanly.
+        runner.remember(Screen::QuestDetail);
+        runner.streak = 2;
+        let (act7, tap7, _, _) = runner
+            .apply(
+                Screen::QuestDetail,
+                &blank,
+                &[],
+                Some((910, 270)),
+                Some("ocr_interlude_list"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act7, "decide");
+        assert_eq!(tap7, Some((910, 270)));
+        assert_eq!(runner.quest_tap_attempts, 1);
+
+        runner.quest_cool = 0;
+        let (act8, tap8, _, _) = runner
+            .apply(
+                Screen::QuestDetail,
+                &blank,
+                &[],
+                Some((860, 190)),
+                Some("ocr_chaldea_spot_interlude"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act8, "decide");
+        assert_eq!(tap8, Some((860, 190)));
+        assert_eq!(runner.quest_tap_attempts, 1);
+        assert!(!runner.active_quest_is_main);
+
+        // 7. After battle lands on Singularity `StoryMap` with `◀ 前往幕间物语` -> jumps right back!
+        runner.remember(Screen::StoryMap);
+        runner.streak = 2;
+        let map_with_goto = vec![
+            mk("返回", 40.0, 20.0, 140.0, 60.0),
+            mk("前往幕间物语", 45.0, 112.0, 175.0, 154.0),
+        ];
+        let (act9, tap9, _, _) = runner
+            .apply(Screen::StoryMap, &blank, &map_with_goto, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act9, "chaldea_map_goto_interlude");
+        assert_eq!(tap9, Some((110, 133)));
+
+        // 8. `幕间物语` exhausted -> settle tick 1 waits, tick 2 marks done -> `chaldea_gate_done`.
+        runner.remember(Screen::EmptySpot);
+        runner.streak = 1;
+        let (act8a, _, _, _) = runner
+            .apply(
+                Screen::EmptySpot,
+                &blank,
+                &[],
+                Some((95, 42)),
+                Some("ocr_interlude_list_done"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act8a, "wait");
+        assert!(!runner.chaldea_interlude_done);
+
+        runner.streak = 2;
+        let (act8b, _, _, _) = runner
+            .apply(
+                Screen::EmptySpot,
+                &blank,
+                &[],
+                Some((95, 42)),
+                Some("ocr_interlude_list_done"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(act8b, "close_empty_spot");
+        assert!(runner.chaldea_interlude_done);
+
+        runner.remember(Screen::ChaldeaGate);
+        runner.streak = 2;
+        let (act10, _, stop10, _) = runner
+            .apply(Screen::ChaldeaGate, &blank, &gate_top, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act10, "chaldea_gate_done");
+        assert_eq!(stop10.as_deref(), Some("chaldea_gate_done"));
+        assert_eq!(runner.story_progress.current_progress().cloned(), initial_progress);
+    }
+
+    #[test]
+    fn servant_detail_real_regression_pack_closes_immediately_without_movie_oscillation() {
+        let pack_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/regression/1796697886_unknown");
+        if !pack_dir.is_dir() {
+            return;
+        }
+        let sample = crate::regression_pack::load_regression_pack(&pack_dir)
+            .expect("load 1796697886_unknown");
+        let frame = image::open(sample.frame_path()).expect("open frame.png").to_rgb8();
+        // Skip only when running on non-macOS CI where native Vision OCR is unavailable.
+        if crate::vision_ocr::ocr_image_logical(&frame).is_empty() {
+            return;
+        }
+
+        for start_state in [FlowState::Init, FlowState::PostBattle] {
+            let mut cfg = SceneConfig::default();
+            cfg.nav_mode = QuestNavMode::ChaldeaGate;
+            cfg.chaldea_gate_scope = ChaldeaGateScope::Both;
+            let mut runner = SceneRunner::new(
+                Detect::from_bank(HashMap::new()),
+                cfg,
+                SupportConfig::default(),
+            );
+            runner.state = start_state;
+            let mut dev = FakeDevice::new(vec![Ok(frame.clone())]);
+            let (res, _) = runner.tick(&mut dev);
+            assert_eq!(
+                res.screen,
+                Screen::Dialog,
+                "state={start_state:?} must classify Servant Detail as Dialog on tick 1, got {res:?}"
+            );
+            assert_eq!(res.act, "confirm");
+            assert_eq!(res.detail, "ocr_dialog_servant_profile_close");
+            assert!(res.stop.is_none());
+            assert_eq!(dev.taps.len(), 1);
+            let tap = dev.taps[0];
+            assert!(
+                tap.0 <= 140 && tap.1 <= 95,
+                "expected top-left close tap near (42, 42), got {tap:?}"
+            );
+            assert_eq!(runner.state, start_state, "Dialog must preserve FSM state");
+        }
+    }
+
+    #[test]
+    fn chaldea_gate_reproduces_run239_event_banners_scrolls_past_step3_and_settles_zero_ocr() {
+        // Reproduces live Run #239 screenshot: 4+ limited-time Mystic Code / Arcade / Trial banners
+        // stacked above `每日任务` -> `幕间物语` -> `强化任务`. `ScrollListOp` must keep scrolling
+        // DOWN past step 3 as long as the list moves, use 1-tick fast settle, and tap `强化任务`
+        // once it scrolls into view on step 5.
+        let make_page = |page: u32| {
+            let mut im = RgbImage::from_pixel(1280, 720, Rgb([20, 18, 28]));
+            let y0 = 130 + (page % 4) * 95;
+            let color = match page % 4 {
+                0 => Rgb([40, 160, 220]),
+                1 => Rgb([220, 180, 45]),
+                2 => Rgb([195, 65, 195]),
+                _ => Rgb([75, 200, 100]),
+            };
+            for y in y0..(y0 + 75).min(555) {
+                for x in 560..1180u32 {
+                    im.put_pixel(x, y, color);
+                }
+            }
+            im
+        };
+        let mk = |text: &str, x0: f64, y0: f64, x1: f64, y1: f64| OcrBox {
+            text: text.to_string(),
+            score: 0.99,
+            x0,
+            y0,
+            x1,
+            y1,
+        };
+
+        let event_top = vec![
+            mk("关闭", 40.0, 20.0, 140.0, 60.0),
+            mk("迦勒底之门", 980.0, 14.0, 1260.0, 65.0),
+            mk("魔术礼装任务·华美的新年", 680.0, 150.0, 1020.0, 190.0),
+            mk("Mystic Code", 760.0, 195.0, 920.0, 225.0),
+            mk("Fate/Grand Order Arcade", 720.0, 310.0, 1040.0, 345.0),
+            mk("举办期间 11日", 860.0, 405.0, 1080.0, 435.0),
+        ];
+        // Verify semantic direction hint recognizes top Mystic Code / Arcade banners as above both targets!
+        assert_eq!(chaldea_gate_scroll_prefers_up(&event_top, true), Some(false));
+        assert_eq!(chaldea_gate_scroll_prefers_up(&event_top, false), Some(false));
+
+        let mut dev = FakeDevice::new(vec![Ok(make_page(0)); 16]);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                nav_mode: QuestNavMode::ChaldeaGate,
+                chaldea_gate_scope: ChaldeaGateScope::Both,
+                skill_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.remember(Screen::ChaldeaGate);
+
+        // 5 consecutive moving pages: scrolls 1..=5 MUST ALL go `dir=down` (never reversing at 3!),
+        // with 1-tick `chaldea_scroll_settle` wait between each swipe.
+        for page in 0..5u32 {
+            let f = make_page(page);
+            runner.streak = page * 2 + 2;
+            let (act, _, stop, det) = runner
+                .apply(Screen::ChaldeaGate, &f, &event_top, None, None, &mut dev)
+                .unwrap();
+            assert_eq!(act, "chaldea_scroll", "page {page} det={det}");
+            assert!(stop.is_none());
+            assert!(
+                det.contains("dir=down"),
+                "page {page} must keep scrolling down past step 3: {det}"
+            );
+            assert!(runner.chaldea_scroll_settling && runner.chaldea_cool == 1);
+
+            // Next tick: 1-tick fast settle wait (no extra swipe, clears settle flag).
+            runner.streak += 1;
+            let (w_act, _, _, w_det) = runner
+                .apply(Screen::ChaldeaGate, &f, &[], None, None, &mut dev)
+                .unwrap();
+            assert_eq!(w_act, "wait");
+            assert_eq!(w_det, "chaldea_scroll_settle");
+            assert!(!runner.chaldea_scroll_settling && runner.chaldea_cool == 0);
+        }
+        assert_eq!(dev.swipes.len(), 5);
+        assert!(dev.swipes.iter().all(|s| s.1 > s.3), "all 5 swipes must drag bottom->top");
+
+        // Page 5 finally reveals `强化任务` -> taps it cleanly!
+        let rankup_boxes = vec![
+            mk("关闭", 40.0, 20.0, 140.0, 60.0),
+            mk("迦勒底之门", 980.0, 14.0, 1260.0, 65.0),
+            mk("强化任务", 840.0, 300.0, 1050.0, 355.0),
+        ];
+        let f5 = make_page(5);
+        runner.streak = 12;
+        let (act_hit, tap_hit, stop_hit, det_hit) = runner
+            .apply(Screen::ChaldeaGate, &f5, &rankup_boxes, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(act_hit, "open_chaldea_category");
+        assert!(tap_hit.is_some());
+        assert!(stop_hit.is_none());
+        assert_eq!(det_hit, "target=强化任务");
+        assert!(!runner.chaldea_rankup_done);
+    }
+
+    #[test]
+    fn chaldea_empty_spot_slidein_transition_never_poisons_rankup_done() {
+        // Reproduces Runs #208/#209/#210 (L105666-L105668): 1 tick after tapping `强化任务`,
+        // cards are still sliding in -> `EmptySpot (ocr_rankup_list_done)` must wait on tick 1
+        // so tick 2 (`QuestDetail`) enters the quest with `chaldea_rankup_done` still `false`!
+        let mut gate_frame = RgbImage::from_pixel(1280, 720, Rgb([20, 20, 30]));
+        for y in 150..500u32 {
+            for x in 560..1180u32 {
+                gate_frame.put_pixel(x, y, Rgb([190, 50, 50]));
+            }
+        }
+        let mut slide_frame = RgbImage::from_pixel(1280, 720, Rgb([20, 20, 30]));
+        for y in 150..500u32 {
+            for x in 760..1180u32 {
+                slide_frame.put_pixel(x, y, Rgb([50, 150, 210]));
+            }
+        }
+        let mut dev = FakeDevice::new(vec![Ok(gate_frame.clone()); 6]);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig {
+                nav_mode: QuestNavMode::ChaldeaGate,
+                chaldea_gate_scope: ChaldeaGateScope::Both,
+                skill_wait_ms: 0,
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        let mk = |text: &str, x0: f64, y0: f64, x1: f64, y1: f64| OcrBox {
+            text: text.to_string(),
+            score: 0.99,
+            x0,
+            y0,
+            x1,
+            y1,
+        };
+        let rankup_banner = vec![mk("强化任务", 840.0, 260.0, 1040.0, 315.0)];
+        runner.remember(Screen::ChaldeaGate);
+        runner.streak = 2;
+        let (a1, _, _, _) = runner
+            .apply(Screen::ChaldeaGate, &gate_frame, &rankup_banner, None, None, &mut dev)
+            .unwrap();
+        assert_eq!(a1, "open_chaldea_category");
+        let taps_after_open = dev.taps.len();
+
+        // Tick 2: transient slide-in misclassified as `EmptySpot (ocr_rankup_list_done)`.
+        runner.streak = 1;
+        let (a2, tap2, _, det2) = runner
+            .apply(
+                Screen::EmptySpot,
+                &slide_frame,
+                &[],
+                Some((108, 44)),
+                Some("ocr_rankup_list_done"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(a2, "wait");
+        assert!(tap2.is_none());
+        assert!(det2.contains("empty_spot_settle_wait"), "det2={det2}");
+        assert_eq!(dev.taps.len(), taps_after_open, "must NOT tap 关闭 during slide-in");
+        assert!(!runner.chaldea_rankup_done, "must NOT poison chaldea_rankup_done");
+
+        // Tick 3: cards finish sliding in -> `QuestDetail (ocr_rankup_list)` enters quest!
+        runner.streak = 2;
+        let (a3, tap3, _, _) = runner
+            .apply(
+                Screen::QuestDetail,
+                &slide_frame,
+                &[],
+                Some((931, 145)),
+                Some("ocr_rankup_list"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(a3, "decide");
+        assert_eq!(tap3, Some((931, 145)));
+        assert!(!runner.chaldea_rankup_done);
+    }
+
+    #[test]
+    fn loading_screen_classified_first_class_without_unknown_close_miss() {
+        let tips_boxes = vec![
+            OcrBox {
+                text: "小贴士".into(),
+                score: 0.99,
+                x0: 140.0,
+                y0: 540.0,
+                x1: 230.0,
+                y1: 575.0,
+            },
+            OcrBox {
+                text: "【属性】".into(),
+                score: 0.99,
+                x0: 140.0,
+                y0: 585.0,
+                x1: 260.0,
+                y1: 615.0,
+            },
+            OcrBox {
+                text: "加载中...".into(),
+                score: 0.99,
+                x0: 960.0,
+                y0: 660.0,
+                x1: 1120.0,
+                y1: 695.0,
+            },
+        ];
+        let allowed = FlowState::FormingParty.allowed_screens();
+        let hit = classify_ocr_boxes_for_mode(&tips_boxes, allowed, QuestNavMode::ChaldeaGate)
+            .expect("loading tips must classify as Screen::Loading");
+        assert_eq!(hit.screen, Screen::Loading);
+        assert_eq!(hit.reason, "ocr_loading");
+        assert_eq!(FlowState::FormingParty.on_screen(Screen::Loading), FlowState::FormingParty);
+
+        let blank = RgbImage::new(1280, 720);
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 2]);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+        runner.state = FlowState::FormingParty;
+        runner.streak = 10;
+        let (act, tap, stop, det) = runner
+            .apply(Screen::Loading, &blank, &tips_boxes, None, Some("ocr_loading"), &mut dev)
+            .unwrap();
+        assert_eq!(act, "loading_wait");
+        assert!(tap.is_none());
+        assert!(stop.is_none());
+        assert!(det.contains("ocr_loading"), "det={det}");
+        assert!(dev.taps.is_empty());
+    }
+
+    #[test]
+    fn peek_cards_waits_for_visual_card_settle_under_live_card_wait_config() {
+        let (atk_t, atk_f) = painted_probe_frame("attack", [210, 80, 40]);
+        let cmd_f = painted_command_frame();
+        let mut bank = HashMap::new();
+        bank.insert("attack".into(), atk_t);
+
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(bank),
+            SceneConfig {
+                auto_master_skill: true,
+                peek_cards_before_skills: true,
+                skill_wait_ms: 0,
+                card_wait_ms: 1, // enables live visual SettleGate without slow sleep
+                ..Default::default()
+            },
+            SupportConfig::default(),
+        );
+        runner.skill_cd[0][0] = 4;
+
+        let mut dev = FakeDevice::new(vec![
+            Ok(atk_f.clone()),
+            Ok(cmd_f.clone()), // tick 2: first frame after ATTACK transition -> must settle-wait
+            Ok(cmd_f.clone()), // tick 3: visually identical settled frame -> peek_cards_back!
+        ]);
+
+        let (t1, _) = runner.tick(&mut dev);
+        assert_eq!(t1.act, "peek_cards");
+
+        let (t2, _) = runner.tick(&mut dev);
+        assert_eq!(t2.screen, Screen::BattleCommand);
+        assert_eq!(t2.act, "wait");
+        assert!(t2.detail.contains("card_flyout_settle_wait"), "t2={t2:?}");
+        assert!(runner.peeking_cards, "must remain peeking_cards while settling");
+
+        let (t3, _) = runner.tick(&mut dev);
+        assert_eq!(t3.screen, Screen::BattleCommand);
+        assert_eq!(t3.act, "peek_cards_back");
+        assert_eq!(t3.tap, Some((1150, 658)));
+        assert!(runner.peeked_hand.is_some());
+    }
+
+    #[test]
+    fn result_tap_through_avoids_friend_apply_zone_and_debounces_bottom_right_next() {
+        let blank = RgbImage::new(1280, 720);
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 8]);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+
+        // 1. Bond/EXP title screens without explicit `下一步` OCR tap must stay in safe center
+        //    `(640, 360)` / `(640, 400)` — never blind-tapping bottom-right `(1105, 650)`.
+        for s in 1..=3u32 {
+            runner.streak = s;
+            let (act, tap, stop, _) = runner
+                .apply(Screen::Result, &blank, &[], None, Some("ocr_result_title"), &mut dev)
+                .unwrap();
+            assert_eq!(act, "tap_through");
+            assert!(stop.is_none());
+            let (tx, ty) = tap.expect("must tap safe center");
+            assert!(
+                !(tx >= 775 && ty >= 580),
+                "streak {s} tap ({tx}, {ty}) must never overlap FriendRequest 申请好友 button"
+            );
+        }
+
+        // 2. Drop screen with explicit bottom-right `下一步` (1112, 642): taps ONCE then waits
+        //    2 cooldown ticks so a stale frame during transition cannot double-tap `申请好友`.
+        runner.streak = 4;
+        let (a1, t1, _, _) = runner
+            .apply(
+                Screen::Result,
+                &blank,
+                &[],
+                Some((1112, 642)),
+                Some("ocr_result_drop"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(a1, "tap_through");
+        assert_eq!(t1, Some((1112, 642)));
+
+        for s in 5..=6u32 {
+            runner.streak = s;
+            let (aw, tw, _, dw) = runner
+                .apply(
+                    Screen::Result,
+                    &blank,
+                    &[],
+                    Some((1112, 642)),
+                    Some("ocr_result_drop"),
+                    &mut dev,
+                )
+                .unwrap();
+            assert_eq!(aw, "wait");
+            assert!(tw.is_none());
+            assert!(dw.contains("result_next_cooldown"), "dw={dw}");
+        }
+
+        // Tick 7: cooldown expired -> retries cleanly if drop screen is genuinely still up.
+        runner.streak = 7;
+        let (a2, t2, _, _) = runner
+            .apply(
+                Screen::Result,
+                &blank,
+                &[],
+                Some((1112, 642)),
+                Some("ocr_result_drop"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(a2, "tap_through");
+        assert_eq!(t2, Some((1112, 642)));
+    }
+
+    #[test]
+    fn friend_request_probes_centered_close_on_stall_and_stops_cleanly_at_limit() {
+        let blank = RgbImage::new(1280, 720);
+        let mut dev = FakeDevice::new(vec![Ok(blank.clone()); 6]);
+        let mut runner = SceneRunner::new(
+            Detect::from_bank(HashMap::new()),
+            SceneConfig::default(),
+            SupportConfig::default(),
+        );
+
+        // Early streak -> declines normally via left `结束`.
+        runner.streak = 1;
+        let (a1, t1, s1, _) = runner
+            .apply(
+                Screen::FriendRequest,
+                &blank,
+                &[],
+                Some((329, 616)),
+                Some("ocr_friend_request"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(a1, "decline_friend");
+        assert_eq!(t1, Some((329, 616)));
+        assert!(s1.is_none());
+
+        // Stalled streak=6 -> probes centered notice `关闭` at (640, 560).
+        runner.streak = 6;
+        let (a6, t6, s6, _) = runner
+            .apply(
+                Screen::FriendRequest,
+                &blank,
+                &[],
+                Some((329, 616)),
+                Some("ocr_friend_request"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(a6, "friend_request_probe_close");
+        assert_eq!(t6, Some((640, 560)));
+        assert!(s6.is_none());
+
+        // Hard safety limit at streak=20 -> stops cleanly instead of looping 3,322 ticks!
+        runner.streak = 20;
+        let (a20, t20, s20, _) = runner
+            .apply(
+                Screen::FriendRequest,
+                &blank,
+                &[],
+                Some((329, 616)),
+                Some("ocr_friend_request"),
+                &mut dev,
+            )
+            .unwrap();
+        assert_eq!(a20, "friend_request_stuck");
+        assert!(t20.is_none());
+        assert_eq!(s20.as_deref(), Some("friend_request_stuck"));
+    }

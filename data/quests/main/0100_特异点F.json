@@ -1,0 +1,3052 @@
+{
+  "war_id": 100,
+  "name": "特异点F",
+  "long_name": "特异点F 燃烧污染都市 冬木",
+  "category": "main_story",
+  "quest_count": 12,
+  "quests": [
+    {
+      "quest_id": 1000000,
+      "name": "序章",
+      "spot_name": "未确认坐标Ｘ－Ａ",
+      "quest_type": "main",
+      "recommend_lv": 0,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 100000,
+          "enemy_hp": [
+            100000,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "訓練用ゴーレム",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                100000
+              ],
+              "atk": 900,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 100000,
+            "enemy_hp": [
+              100000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "訓練用ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  100000
+                ],
+                "atk": 900,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000001,
+      "name": "燃烧的城市",
+      "spot_name": "未确认坐标Ｘ－Ａ",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 920,
+          "enemy_hp": [
+            920,
+            920,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                920
+              ],
+              "atk": 404,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                920
+              ],
+              "atk": 404,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 920,
+            "enemy_hp": [
+              920,
+              920,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  920
+                ],
+                "atk": 404,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  920
+                ],
+                "atk": 404,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000002,
+      "name": "前往灵脉之地",
+      "spot_name": "未确认坐标Ｘ－Ｂ",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 986,
+          "enemy_hp": [
+            986,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スケルトン",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                986
+              ],
+              "atk": 513,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 986,
+          "enemy_hp": [
+            986,
+            920,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                920
+              ],
+              "atk": 404,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                986
+              ],
+              "atk": 513,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          2
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 986,
+            "enemy_hp": [
+              986,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトン",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  986
+                ],
+                "atk": 513,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 986,
+            "enemy_hp": [
+              986,
+              920,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  920
+                ],
+                "atk": 404,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  986
+                ],
+                "atk": 513,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000003,
+      "name": "调查大桥",
+      "spot_name": "未确认坐标Ｘ－Ｃ",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 1017,
+          "enemy_hp": [
+            1017,
+            1007,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1007
+              ],
+              "atk": 513,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1017
+              ],
+              "atk": 519,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 1807,
+          "enemy_hp": [
+            1807,
+            1017,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1017
+              ],
+              "atk": 519,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1807
+              ],
+              "atk": 953,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          2
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          2,
+          2
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 910,
+            "enemy_hp": [
+              910,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトン",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  910
+                ],
+                "atk": 733,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 640,
+            "enemy_hp": [
+              640,
+              640,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  640
+                ],
+                "atk": 513,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  640
+                ],
+                "atk": 513,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1017,
+            "enemy_hp": [
+              1017,
+              1017,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1017
+                ],
+                "atk": 519,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1017
+                ],
+                "atk": 519,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 1421,
+            "enemy_hp": [
+              1421,
+              816,
+              816
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  816
+                ],
+                "atk": 408,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  816
+                ],
+                "atk": 408,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1421
+                ],
+                "atk": 741,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1017,
+            "enemy_hp": [
+              1017,
+              1007,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1007
+                ],
+                "atk": 513,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1017
+                ],
+                "atk": 519,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 1807,
+            "enemy_hp": [
+              1807,
+              1017,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1017
+                ],
+                "atk": 519,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1807
+                ],
+                "atk": 953,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000004,
+      "name": "调查港口残迹",
+      "spot_name": "未确认坐标Ｘ－Ｄ",
+      "quest_type": "main",
+      "recommend_lv": 2,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 1366,
+          "enemy_hp": [
+            1366,
+            1007,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1007
+              ],
+              "atk": 513,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1366
+              ],
+              "atk": 712,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 1807,
+          "enemy_hp": [
+            1807,
+            1172,
+            1172
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1807
+              ],
+              "atk": 953,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1172
+              ],
+              "atk": 605,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＣ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1172
+              ],
+              "atk": 605,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          2,
+          3
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1172,
+            "enemy_hp": [
+              1172,
+              1172,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1172
+                ],
+                "atk": 605,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1172
+                ],
+                "atk": 605,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 1754,
+            "enemy_hp": [
+              1754,
+              978,
+              978
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  978
+                ],
+                "atk": 498,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  978
+                ],
+                "atk": 498,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1754
+                ],
+                "atk": 925,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1366,
+            "enemy_hp": [
+              1366,
+              1007,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1007
+                ],
+                "atk": 513,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1366
+                ],
+                "atk": 712,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 1807,
+            "enemy_hp": [
+              1807,
+              1172,
+              1172
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1807
+                ],
+                "atk": 953,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1172
+                ],
+                "atk": 605,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1172
+                ],
+                "atk": 605,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000005,
+      "name": "调查教会残迹",
+      "spot_name": "未确认坐标Ｘ－Ｅ",
+      "quest_type": "main",
+      "recommend_lv": 2,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 6214,
+          "enemy_hp": [
+            6214,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "シャドウライダー",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 9568843,
+              "bar_hps": [
+                6214
+              ],
+              "atk": 2351,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 1407,
+            "enemy_hp": [
+              1407,
+              978,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1407
+                ],
+                "atk": 733,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  978
+                ],
+                "atk": 498,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2229,
+            "enemy_hp": [
+              2229,
+              1407,
+              1366
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1407
+                ],
+                "atk": 733,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2229
+                ],
+                "atk": 1185,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1366
+                ],
+                "atk": 712,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 6214,
+            "enemy_hp": [
+              6214,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウライダー",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 9568843,
+                "bar_hps": [
+                  6214
+                ],
+                "atk": 2351,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000006,
+      "name": "影从者",
+      "spot_name": "未确认坐标Ｘ－Ｃ",
+      "quest_type": "main",
+      "recommend_lv": 4,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 6533,
+          "enemy_hp": [
+            6533,
+            5121,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "シャドウアサシン",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                6533
+              ],
+              "atk": 2162,
+              "charge_turn": 3
+            },
+            {
+              "name": "シャドウランサー",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9699874,
+              "bar_hps": [
+                5121
+              ],
+              "atk": 2255,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          2
+        ],
+        "3": [
+          2,
+          3,
+          2
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 6533,
+            "enemy_hp": [
+              6533,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウアサシン",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 11272738,
+                "bar_hps": [
+                  6533
+                ],
+                "atk": 2162,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 6533,
+            "enemy_hp": [
+              6533,
+              5121,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウアサシン",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 11272738,
+                "bar_hps": [
+                  6533
+                ],
+                "atk": 2162,
+                "charge_turn": 3
+              },
+              {
+                "name": "シャドウランサー",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9699874,
+                "bar_hps": [
+                  5121
+                ],
+                "atk": 2255,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2607,
+            "enemy_hp": [
+              2607,
+              1607,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1607
+                ],
+                "atk": 843,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2607
+                ],
+                "atk": 1393,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2431,
+            "enemy_hp": [
+              2431,
+              1825,
+              1825
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1825
+                ],
+                "atk": 963,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1825
+                ],
+                "atk": 963,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2431
+                ],
+                "atk": 1296,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 3027,
+            "enemy_hp": [
+              3027,
+              2207,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3027
+                ],
+                "atk": 1624,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000007,
+      "name": "目标是大圣杯",
+      "spot_name": "未确认坐标Ｘ－Ｂ",
+      "quest_type": "main",
+      "recommend_lv": 5,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 3057,
+          "enemy_hp": [
+            3057,
+            2431,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                2431
+              ],
+              "atk": 1296,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                3057
+              ],
+              "atk": 1640,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 2336,
+          "enemy_hp": [
+            2336,
+            1948,
+            1948
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1948
+              ],
+              "atk": 1032,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                1948
+              ],
+              "atk": 1032,
+              "charge_turn": 3
+            },
+            {
+              "name": "スケルトンＣ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                2336
+              ],
+              "atk": 1245,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 1566,
+          "enemy_hp": [
+            1566,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1566
+              ],
+              "atk": 1370,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          1
+        ],
+        "2": [
+          2,
+          3,
+          3
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3057,
+            "enemy_hp": [
+              3057,
+              2431,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2431
+                ],
+                "atk": 1296,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3057
+                ],
+                "atk": 1640,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2336,
+            "enemy_hp": [
+              2336,
+              1948,
+              1948
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1948
+                ],
+                "atk": 1032,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1948
+                ],
+                "atk": 1032,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2336
+                ],
+                "atk": 1245,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 1566,
+            "enemy_hp": [
+              1566,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黎明の手",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1566
+                ],
+                "atk": 1370,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2530,
+            "enemy_hp": [
+              2530,
+              1560,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1560
+                ],
+                "atk": 818,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2530
+                ],
+                "atk": 1352,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 2607,
+            "enemy_hp": [
+              2607,
+              1807,
+              1807
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1807
+                ],
+                "atk": 953,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1807
+                ],
+                "atk": 953,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2607
+                ],
+                "atk": 1393,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 2229,
+            "enemy_hp": [
+              2229,
+              2207,
+              1528
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2229
+                ],
+                "atk": 1185,
+                "charge_turn": 4
+              },
+              {
+                "name": "黎明の手",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1528
+                ],
+                "atk": 1348,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000008,
+      "name": "玛修的特训",
+      "spot_name": "未确认坐标Ｘ－Ｆ",
+      "quest_type": "main",
+      "recommend_lv": 6,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 12118,
+          "enemy_hp": [
+            12118,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "キャスター",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 8978979,
+              "bar_hps": [
+                12118
+              ],
+              "atk": 3091,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          6
+        ],
+        "2": [
+          6
+        ],
+        "3": [
+          6
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 3227,
+            "enemy_hp": [
+              3227,
+              2207,
+              2207
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  1807
+                ],
+                "atk": 953,
+                "charge_turn": 4
+              },
+              {
+                "name": "黎明の手",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1004
+                ],
+                "atk": 802,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＤ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＥ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3227
+                ],
+                "atk": 1734,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 3461,
+            "enemy_hp": [
+              3461,
+              2431,
+              2431
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2229
+                ],
+                "atk": 1185,
+                "charge_turn": 4
+              },
+              {
+                "name": "黎明の手",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1216
+                ],
+                "atk": 1012,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2431
+                ],
+                "atk": 1296,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2431
+                ],
+                "atk": 1296,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＤ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2431
+                ],
+                "atk": 1296,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＥ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3461
+                ],
+                "atk": 1863,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 3519,
+            "enemy_hp": [
+              3519,
+              2937,
+              2937
+            ],
+            "enemies": [
+              {
+                "name": "黎明の手Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1169
+                ],
+                "atk": 973,
+                "charge_turn": 5
+              },
+              {
+                "name": "黎明の手Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1145
+                ],
+                "atk": 953,
+                "charge_turn": 5
+              },
+              {
+                "name": "黎明の手Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1133
+                ],
+                "atk": 943,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2937
+                ],
+                "atk": 1576,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  3519
+                ],
+                "atk": 1896,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 12118,
+            "enemy_hp": [
+              12118,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キャスター",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 8978979,
+                "bar_hps": [
+                  12118
+                ],
+                "atk": 3091,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 12118,
+            "enemy_hp": [
+              12118,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キャスター",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 8978979,
+                "bar_hps": [
+                  12118
+                ],
+                "atk": 3091,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000009,
+      "name": "昏暗的洞窟",
+      "spot_name": "变动坐标点０号",
+      "quest_type": "main",
+      "recommend_lv": 6,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3763,
+          "enemy_hp": [
+            3763,
+            3763,
+            3763
+          ],
+          "enemies": [
+            {
+              "name": "竜牙兵Ａ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                3763
+              ],
+              "atk": 1190,
+              "charge_turn": 4
+            },
+            {
+              "name": "竜牙兵Ｂ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                3763
+              ],
+              "atk": 1190,
+              "charge_turn": 4
+            },
+            {
+              "name": "竜牙兵Ｃ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                3763
+              ],
+              "atk": 1190,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 15222,
+          "enemy_hp": [
+            15222,
+            5907,
+            5907
+          ],
+          "enemies": [
+            {
+              "name": "シャドウアーチャー",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 8651298,
+              "bar_hps": [
+                15222
+              ],
+              "atk": 2521,
+              "charge_turn": 3,
+              "can_evade": true
+            },
+            {
+              "name": "竜牙兵Ａ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                5907
+              ],
+              "atk": 1664,
+              "charge_turn": 4
+            },
+            {
+              "name": "竜牙兵Ｂ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                5907
+              ],
+              "atk": 1664,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          3
+        ],
+        "2": [
+          2,
+          2,
+          2
+        ],
+        "3": [
+          3,
+          3
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 5907,
+            "enemy_hp": [
+              5907,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 9187,
+            "enemy_hp": [
+              9187,
+              2207,
+              2207
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9187
+                ],
+                "atk": 2412,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2207
+                ],
+                "atk": 1173,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 7033,
+            "enemy_hp": [
+              7033,
+              2607,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトン",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2607
+                ],
+                "atk": 1393,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7033
+                ],
+                "atk": 1913,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 7255,
+            "enemy_hp": [
+              7255,
+              2530,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトン",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  2530
+                ],
+                "atk": 1352,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7255
+                ],
+                "atk": 1973,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 9757,
+            "enemy_hp": [
+              9757,
+              6280,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9757
+                ],
+                "atk": 2538,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  6280
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3763,
+            "enemy_hp": [
+              3763,
+              3763,
+              3763
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  3763
+                ],
+                "atk": 1190,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  3763
+                ],
+                "atk": 1190,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  3763
+                ],
+                "atk": 1190,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 15222,
+            "enemy_hp": [
+              15222,
+              5907,
+              5907
+            ],
+            "enemies": [
+              {
+                "name": "シャドウアーチャー",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 8651298,
+                "bar_hps": [
+                  15222
+                ],
+                "atk": 2521,
+                "charge_turn": 3,
+                "can_evade": true
+              },
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000010,
+      "name": "大圣杯近在眼前",
+      "spot_name": "变动坐标点０号",
+      "quest_type": "main",
+      "recommend_lv": 7,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 4000,
+          "enemy_hp": [
+            4000,
+            4000,
+            4000
+          ],
+          "enemies": [
+            {
+              "name": "竜牙兵Ａ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                4000
+              ],
+              "atk": 1265,
+              "charge_turn": 4
+            },
+            {
+              "name": "竜牙兵Ｂ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                4000
+              ],
+              "atk": 1265,
+              "charge_turn": 4
+            },
+            {
+              "name": "竜牙兵Ｃ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                4000
+              ],
+              "atk": 1265,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 1266,
+          "enemy_hp": [
+            1266,
+            1266,
+            1266
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1266
+              ],
+              "atk": 1070,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1266
+              ],
+              "atk": 1070,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1266
+              ],
+              "atk": 1070,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 2,
+          "max_hp": 9467,
+          "enemy_hp": [
+            9467,
+            7255,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "竜牙兵Ａ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                7255
+              ],
+              "atk": 1973,
+              "charge_turn": 3
+            },
+            {
+              "name": "竜牙兵Ｂ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                9467
+              ],
+              "atk": 2462,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          2
+        ],
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          3,
+          2,
+          3
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 4000,
+            "enemy_hp": [
+              4000,
+              4000,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  4000
+                ],
+                "atk": 1265,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  4000
+                ],
+                "atk": 1265,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 6094,
+            "enemy_hp": [
+              6094,
+              4988,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  4988
+                ],
+                "atk": 1472,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  6094
+                ],
+                "atk": 1717,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 9177,
+            "enemy_hp": [
+              9177,
+              5907,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9177
+                ],
+                "atk": 2387,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4000,
+            "enemy_hp": [
+              4000,
+              4000,
+              4000
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  4000
+                ],
+                "atk": 1265,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  4000
+                ],
+                "atk": 1265,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  4000
+                ],
+                "atk": 1265,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 1266,
+            "enemy_hp": [
+              1266,
+              1266,
+              1266
+            ],
+            "enemies": [
+              {
+                "name": "黎明の手Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1266
+                ],
+                "atk": 1070,
+                "charge_turn": 5
+              },
+              {
+                "name": "黎明の手Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1266
+                ],
+                "atk": 1070,
+                "charge_turn": 5
+              },
+              {
+                "name": "黎明の手Ｃ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  1266
+                ],
+                "atk": 1070,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 9467,
+            "enemy_hp": [
+              9467,
+              7255,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7255
+                ],
+                "atk": 1973,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9467
+                ],
+                "atk": 2462,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3763,
+            "enemy_hp": [
+              3763,
+              3763,
+              3763
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  3763
+                ],
+                "atk": 1190,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  3763
+                ],
+                "atk": 1190,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  3763
+                ],
+                "atk": 1190,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 6280,
+            "enemy_hp": [
+              6280,
+              6280,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  6280
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  6280
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 6280,
+            "enemy_hp": [
+              6280,
+              5907,
+              3519
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  5907
+                ],
+                "atk": 1664,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  6280
+                ],
+                "atk": 1769,
+                "charge_turn": 4
+              },
+              {
+                "name": "黎明の腕",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  3519
+                ],
+                "atk": 1896,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000011,
+      "name": "Grand Order",
+      "spot_name": "变动坐标点０号",
+      "quest_type": "main",
+      "recommend_lv": 9,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 22416,
+          "enemy_hp": [
+            22416,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "セイバーオルタ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 11281094,
+              "bar_hps": [
+                22416
+              ],
+              "atk": 2980,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 22416,
+            "enemy_hp": [
+              22416,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "セイバーオルタ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 11281094,
+                "bar_hps": [
+                  22416
+                ],
+                "atk": 2980,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    }
+  ]
+}

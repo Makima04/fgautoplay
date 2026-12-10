@@ -1,0 +1,4242 @@
+{
+  "war_id": 303,
+  "name": "Lostbelt No.3",
+  "long_name": "Lostbelt No.3 人智统合真国 SIN",
+  "category": "main_story",
+  "quest_count": 21,
+  "quests": [
+    {
+      "quest_id": 3000300,
+      "name": "intro.3-1",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000301,
+      "name": "intro.3-2",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000302,
+      "name": "intro.3-3",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000303,
+      "name": "intro.3-4",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000304,
+      "name": "『冲向风暴』",
+      "spot_name": "0",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000305,
+      "name": "第三异闻带",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 11946,
+          "enemy_hp": [
+            11946,
+            10558,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "クリチャーチＡ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                10558
+              ],
+              "atk": 5807,
+              "charge_turn": 4
+            },
+            {
+              "name": "クリチャーチＢ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                11946
+              ],
+              "atk": 6037,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 20087,
+          "enemy_hp": [
+            20087,
+            16037,
+            15719
+          ],
+          "enemies": [
+            {
+              "name": "クリチャーチＡ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                20087
+              ],
+              "atk": 6509,
+              "charge_turn": 4
+            },
+            {
+              "name": "クリチャーチＢ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                15719
+              ],
+              "atk": 6037,
+              "charge_turn": 4
+            },
+            {
+              "name": "クリチャーチＣ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                16037
+              ],
+              "atk": 6152,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0
+        ],
+        "2": [
+          2,
+          3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 11946,
+            "enemy_hp": [
+              11946,
+              10558,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  10558
+                ],
+                "atk": 5807,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11946
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 20087,
+            "enemy_hp": [
+              20087,
+              16037,
+              15719
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  20087
+                ],
+                "atk": 6509,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15719
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16037
+                ],
+                "atk": 6152,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000306,
+      "name": "永世帝国",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 70279,
+          "enemy_hp": [
+            70279,
+            52621,
+            52621
+          ],
+          "enemies": [
+            {
+              "name": "傀儡兵Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                70279
+              ],
+              "atk": 7942,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                52621
+              ],
+              "atk": 7361,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                52621
+              ],
+              "atk": 7361,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 164125,
+          "enemy_hp": [
+            164125,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "？？？",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9175594,
+              "bar_hps": [
+                164125,
+                202000
+              ],
+              "atk": 9400,
+              "charge_turn": 4,
+              "can_invul": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3,
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 315625,
+            "enemy_hp": [
+              315625,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  315625
+                ],
+                "atk": 9400,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 70279,
+            "enemy_hp": [
+              70279,
+              52621,
+              52621
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  70279
+                ],
+                "atk": 7942,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  52621
+                ],
+                "atk": 7361,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  52621
+                ],
+                "atk": 7361,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 164125,
+            "enemy_hp": [
+              164125,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  164125,
+                  202000
+                ],
+                "atk": 9400,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000307,
+      "name": "异形之影",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 0,
+          "max_hp": 0,
+          "enemy_hp": [
+            0,
+            0,
+            0
+          ],
+          "enemies": [],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          0
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000308,
+      "name": "异境的魔兽",
+      "spot_name": "邻村",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 318065,
+          "enemy_hp": [
+            318065,
+            270444,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "火の巨人",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325410,
+              "bar_hps": [
+                270444
+              ],
+              "atk": 10000,
+              "charge_turn": 5
+            },
+            {
+              "name": "ジャヴォル・トローン",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 4327440,
+              "bar_hps": [
+                318065
+              ],
+              "atk": 11000,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          3
+        ],
+        "4": [
+          10
+        ],
+        "5": [
+          2
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 39217,
+            "enemy_hp": [
+              39217,
+              38389,
+              35908
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  38389
+                ],
+                "atk": 5692,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  39217
+                ],
+                "atk": 5807,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  35908
+                ],
+                "atk": 5346,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 100236,
+            "enemy_hp": [
+              100236,
+              80010,
+              78515
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  78515
+                ],
+                "atk": 6394,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  100236
+                ],
+                "atk": 8593,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  80010
+                ],
+                "atk": 6509,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 57131,
+            "enemy_hp": [
+              57131,
+              46433,
+              45093
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴルＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  45093
+                ],
+                "atk": 5263,
+                "charge_turn": 3
+              },
+              {
+                "name": "イースウルヴルＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  46433
+                ],
+                "atk": 5401,
+                "charge_turn": 3
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  57131
+                ],
+                "atk": 5884,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 110356,
+            "enemy_hp": [
+              110356,
+              58467,
+              54475
+            ],
+            "enemies": [
+              {
+                "name": "イースウルヴル",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 67584,
+                "bar_hps": [
+                  54475
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  110356
+                ],
+                "atk": 7545,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  58467
+                ],
+                "atk": 6008,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 37939,
+            "enemy_hp": [
+              37939,
+              22537,
+              22041
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  22041
+                ],
+                "atk": 5462,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  22537
+                ],
+                "atk": 5577,
+                "charge_turn": 4
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  37939
+                ],
+                "atk": 5759,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 62224,
+            "enemy_hp": [
+              62224,
+              52035,
+              31675
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  31675
+                ],
+                "atk": 5807,
+                "charge_turn": 4
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  62224
+                ],
+                "atk": 6177,
+                "charge_turn": 5
+              },
+              {
+                "name": "霜の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  52035
+                ],
+                "atk": 6008,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 110152,
+            "enemy_hp": [
+              110152,
+              60139,
+              58879
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  58879
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "山の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  110152
+                ],
+                "atk": 8100,
+                "charge_turn": 5
+              },
+              {
+                "name": "クリチャーチＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  60139
+                ],
+                "atk": 6394,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 10,
+            "max_hp": 107093,
+            "enemy_hp": [
+              107093,
+              75801,
+              55236
+            ],
+            "enemies": [
+              {
+                "name": "クリチャーチＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  21670
+                ],
+                "atk": 5577,
+                "charge_turn": 4
+              },
+              {
+                "name": "クリチャーチＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  22625
+                ],
+                "atk": 5807,
+                "charge_turn": 4
+              },
+              {
+                "name": "霜の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  45038
+                ],
+                "atk": 5497,
+                "charge_turn": 5
+              },
+              {
+                "name": "クリチャーチＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  24133
+                ],
+                "atk": 5807,
+                "charge_turn": 4
+              },
+              {
+                "name": "霜の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  50521
+                ],
+                "atk": 5622,
+                "charge_turn": 5
+              },
+              {
+                "name": "クリチャーチＤ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  28658
+                ],
+                "atk": 5807,
+                "charge_turn": 4
+              },
+              {
+                "name": "山の巨人Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  75801
+                ],
+                "atk": 6177,
+                "charge_turn": 5
+              },
+              {
+                "name": "クリチャーチＥ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  29878
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "霜の巨人Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  55236
+                ],
+                "atk": 5759,
+                "charge_turn": 5
+              },
+              {
+                "name": "山の巨人Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  107093
+                ],
+                "atk": 8100,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 318065,
+            "enemy_hp": [
+              318065,
+              270444,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "火の巨人",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325410,
+                "bar_hps": [
+                  270444
+                ],
+                "atk": 10000,
+                "charge_turn": 5
+              },
+              {
+                "name": "ジャヴォル・トローン",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  318065
+                ],
+                "atk": 11000,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000309,
+      "name": "白杆之女杰，国士无双",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 40500,
+          "enemy_hp": [
+            40500,
+            40500,
+            40500
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 56700,
+          "enemy_hp": [
+            56700,
+            40500,
+            40500
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 198000,
+          "enemy_hp": [
+            198000,
+            60750,
+            60750
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000310,
+      "name": "魔将降临",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 605880,
+          "enemy_hp": [
+            605880,
+            183062,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "蘭陵王",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9175594,
+              "bar_hps": [
+                183062,
+                214625
+              ],
+              "atk": 9400,
+              "charge_turn": 4,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "項羽",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 13402658,
+              "bar_hps": [
+                605880,
+                607257,
+                481950
+              ],
+              "atk": 13000,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 564570,
+            "enemy_hp": [
+              564570,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 13402658,
+                "bar_hps": [
+                  564570,
+                  605880,
+                  481950
+                ],
+                "atk": 14000,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 605880,
+            "enemy_hp": [
+              605880,
+              183062,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "蘭陵王",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  183062,
+                  214625
+                ],
+                "atk": 9400,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "項羽",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 13402658,
+                "bar_hps": [
+                  605880,
+                  607257,
+                  481950
+                ],
+                "atk": 13000,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000311,
+      "name": "祖政",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 27980,
+          "enemy_hp": [
+            27980,
+            26551,
+            25941
+          ],
+          "enemies": [
+            {
+              "name": "傀儡兵Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                25941
+              ],
+              "atk": 6449,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                27980
+              ],
+              "atk": 6563,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                26551
+              ],
+              "atk": 6449,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 183062,
+          "enemy_hp": [
+            183062,
+            50055,
+            48345
+          ],
+          "enemies": [
+            {
+              "name": "傀儡兵Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                48345
+              ],
+              "atk": 6791,
+              "charge_turn": 5
+            },
+            {
+              "name": "蘭陵王",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9175594,
+              "bar_hps": [
+                183062,
+                227250
+              ],
+              "atk": 9400,
+              "charge_turn": 4,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "傀儡兵Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                50055
+              ],
+              "atk": 7019,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 27980,
+            "enemy_hp": [
+              27980,
+              26551,
+              25941
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  25941
+                ],
+                "atk": 6449,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27980
+                ],
+                "atk": 6563,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  26551
+                ],
+                "atk": 6449,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 183062,
+            "enemy_hp": [
+              183062,
+              50055,
+              48345
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  48345
+                ],
+                "atk": 6791,
+                "charge_turn": 5
+              },
+              {
+                "name": "蘭陵王",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  183062,
+                  227250
+                ],
+                "atk": 9400,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  50055
+                ],
+                "atk": 7019,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000312,
+      "name": "泰平的大地",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 3000313,
+      "name": "反叛的晨星",
+      "spot_name": "播种地",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 47488,
+          "enemy_hp": [
+            47488,
+            46633,
+            45778
+          ],
+          "enemies": [
+            {
+              "name": "傀儡兵Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                47488
+              ],
+              "atk": 6677,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                45778
+              ],
+              "atk": 6449,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                46633
+              ],
+              "atk": 6563,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 378675,
+          "enemy_hp": [
+            378675,
+            78062,
+            75440
+          ],
+          "enemies": [
+            {
+              "name": "傀儡兵Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                75440
+              ],
+              "atk": 6905,
+              "charge_turn": 5
+            },
+            {
+              "name": "項羽",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 13402658,
+              "bar_hps": [
+                378675,
+                481950,
+                481950
+              ],
+              "atk": 10000,
+              "charge_turn": 5,
+              "can_evade": true
+            },
+            {
+              "name": "傀儡兵Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                78062
+              ],
+              "atk": 7133,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 330597,
+            "enemy_hp": [
+              330597,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スパルタクス",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 8655394,
+                "bar_hps": [
+                  330597,
+                  362970
+                ],
+                "atk": 9400,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 47488,
+            "enemy_hp": [
+              47488,
+              46633,
+              45778
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  47488
+                ],
+                "atk": 6677,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  45778
+                ],
+                "atk": 6449,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  46633
+                ],
+                "atk": 6563,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 378675,
+            "enemy_hp": [
+              378675,
+              78062,
+              75440
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  75440
+                ],
+                "atk": 6905,
+                "charge_turn": 5
+              },
+              {
+                "name": "項羽",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 13402658,
+                "bar_hps": [
+                  378675,
+                  481950,
+                  481950
+                ],
+                "atk": 10000,
+                "charge_turn": 5,
+                "can_evade": true
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  78062
+                ],
+                "atk": 7133,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11480,
+            "enemy_hp": [
+              11480,
+              11280,
+              11080
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11280
+                ],
+                "atk": 6791,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11080
+                ],
+                "atk": 6677,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  11480
+                ],
+                "atk": 6905,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 15529,
+            "enemy_hp": [
+              15529,
+              15273,
+              15016
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15273
+                ],
+                "atk": 7133,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15529
+                ],
+                "atk": 7247,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15016
+                ],
+                "atk": 7019,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 200353,
+            "enemy_hp": [
+              200353,
+              108575,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "蘭陵王",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  108575,
+                  126250
+                ],
+                "atk": 9400,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "項羽",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 13402658,
+                "bar_hps": [
+                  200353,
+                  206550,
+                  213435
+                ],
+                "atk": 10000,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000314,
+      "name": "驱驰千里",
+      "spot_name": "景阳原",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 257820,
+          "enemy_hp": [
+            257820,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "赤兎馬",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 8522282,
+              "bar_hps": [
+                257820,
+                331134
+              ],
+              "atk": 8500,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          2,
+          2
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 38655,
+            "enemy_hp": [
+              38655,
+              37856,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  38655
+                ],
+                "atk": 5867,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  37856
+                ],
+                "atk": 5753,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 88279,
+            "enemy_hp": [
+              88279,
+              56903,
+              55709
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  55709
+                ],
+                "atk": 6209,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  56903
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  88279
+                ],
+                "atk": 8752,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 257820,
+            "enemy_hp": [
+              257820,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "赤兎馬",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 8522282,
+                "bar_hps": [
+                  257820,
+                  331134
+                ],
+                "atk": 8500,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 50021,
+            "enemy_hp": [
+              50021,
+              40035,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  50021
+                ],
+                "atk": 5981,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  40035
+                ],
+                "atk": 5867,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 105095,
+            "enemy_hp": [
+              105095,
+              64506,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  64506
+                ],
+                "atk": 6209,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  105095
+                ],
+                "atk": 8752,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000315,
+      "name": "雏芥子之女",
+      "spot_name": "收容所",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12278,
+          "enemy_hp": [
+            12278,
+            10681,
+            10482
+          ],
+          "enemies": [
+            {
+              "name": "傀儡兵Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                10482
+              ],
+              "atk": 6335,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                10681
+              ],
+              "atk": 6449,
+              "charge_turn": 5
+            },
+            {
+              "name": "傀儡兵Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                12278
+              ],
+              "atk": 7361,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 136350,
+          "enemy_hp": [
+            136350,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "蘭陵王",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9175594,
+              "bar_hps": [
+                136350,
+                183062,
+                236087
+              ],
+              "atk": 12000,
+              "charge_turn": 4,
+              "can_invul": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 32408,
+            "enemy_hp": [
+              32408,
+              29117,
+              28490
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  28490
+                ],
+                "atk": 5525,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  32408
+                ],
+                "atk": 5981,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  29117
+                ],
+                "atk": 5639,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 85216,
+            "enemy_hp": [
+              85216,
+              48876,
+              48379
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  85216
+                ],
+                "atk": 8866,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  48379
+                ],
+                "atk": 6209,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  48876
+                ],
+                "atk": 6095,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 16126,
+            "enemy_hp": [
+              16126,
+              12168,
+              12168
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12168
+                ],
+                "atk": 5753,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12168
+                ],
+                "atk": 5753,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  16126
+                ],
+                "atk": 6209,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 27073,
+            "enemy_hp": [
+              27073,
+              26750,
+              24922
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27073
+                ],
+                "atk": 6791,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  26750
+                ],
+                "atk": 6791,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  24922
+                ],
+                "atk": 6209,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 86177,
+            "enemy_hp": [
+              86177,
+              37334,
+              36707
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  86177
+                ],
+                "atk": 8752,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  37334
+                ],
+                "atk": 7133,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  36707
+                ],
+                "atk": 7019,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12278,
+            "enemy_hp": [
+              12278,
+              10681,
+              10482
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10482
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10681
+                ],
+                "atk": 6449,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  12278
+                ],
+                "atk": 7361,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 136350,
+            "enemy_hp": [
+              136350,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "蘭陵王",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  136350,
+                  183062,
+                  236087
+                ],
+                "atk": 12000,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000316,
+      "name": "百代之过客",
+      "spot_name": "收容所",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 672438,
+          "enemy_hp": [
+            672438,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "虞美人",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 11141714,
+              "bar_hps": [
+                672438,
+                767305
+              ],
+              "atk": 12000,
+              "charge_turn": 3,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 672438,
+            "enemy_hp": [
+              672438,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "虞美人",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11141714,
+                "bar_hps": [
+                  672438,
+                  767305
+                ],
+                "atk": 12000,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000317,
+      "name": "魔王的肖像",
+      "spot_name": "石泉峡",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 371134,
+          "enemy_hp": [
+            371134,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "多多益善号",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                371134,
+                342585
+              ],
+              "atk": 12000,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          8
+        ],
+        "3": [
+          2,
+          3,
+          3
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 371134,
+            "enemy_hp": [
+              371134,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  371134,
+                  342585
+                ],
+                "atk": 12000,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 8,
+            "max_hp": 80237,
+            "enemy_hp": [
+              80237,
+              45507,
+              43140
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号Ａ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  24829
+                ],
+                "atk": 5722,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｂ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  28488
+                ],
+                "atk": 6063,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｃ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  25709
+                ],
+                "atk": 5893,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｄ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  31494
+                ],
+                "atk": 6251,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｅ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  32500
+                ],
+                "atk": 6422,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｆ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  43140
+                ],
+                "atk": 6763,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｇ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  45507
+                ],
+                "atk": 6934,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｈ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  80237
+                ],
+                "atk": 8830,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 50220,
+            "enemy_hp": [
+              50220,
+              10708,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  50220
+                ],
+                "atk": 7105,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  10708
+                ],
+                "atk": 5981,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 60986,
+            "enemy_hp": [
+              60986,
+              15869,
+              15246
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  60986
+                ],
+                "atk": 7276,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15869
+                ],
+                "atk": 6449,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15246
+                ],
+                "atk": 6209,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 104321,
+            "enemy_hp": [
+              104321,
+              66233,
+              66233
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号Ａ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  66233
+                ],
+                "atk": 7446,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｂ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  104321
+                ],
+                "atk": 9000,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｃ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  66233
+                ],
+                "atk": 7446,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 52776,
+            "enemy_hp": [
+              52776,
+              15813,
+              15499
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  52776
+                ],
+                "atk": 7276,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15813
+                ],
+                "atk": 6095,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  15499
+                ],
+                "atk": 5981,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 60212,
+            "enemy_hp": [
+              60212,
+              58758,
+              58641
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号Ａ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  60212
+                ],
+                "atk": 7446,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｂ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  58641
+                ],
+                "atk": 7276,
+                "charge_turn": 3
+              },
+              {
+                "name": "多多益善号Ｃ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  58758
+                ],
+                "atk": 7276,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 131147,
+            "enemy_hp": [
+              131147,
+              39360,
+              37436
+            ],
+            "enemies": [
+              {
+                "name": "多多益善号",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  131147
+                ],
+                "atk": 9000,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  39360
+                ],
+                "atk": 6905,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  37436
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000318,
+      "name": "咸阳攻防战",
+      "spot_name": "咸阳",
+      "quest_type": "main",
+      "recommend_lv": 86,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 36786,
+          "enemy_hp": [
+            36786,
+            23451,
+            23451
+          ],
+          "enemies": [
+            {
+              "name": "近衛兵Ａ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                23451
+              ],
+              "atk": 6659,
+              "charge_turn": 3
+            },
+            {
+              "name": "近衛兵Ｂ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                36786
+              ],
+              "atk": 6936,
+              "charge_turn": 3
+            },
+            {
+              "name": "近衛兵Ｃ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                23451
+              ],
+              "atk": 6659,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 236218,
+          "enemy_hp": [
+            236218,
+            89701,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "近衛兵",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                89701
+              ],
+              "atk": 9023,
+              "charge_turn": 3
+            },
+            {
+              "name": "秦良玉",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9175618,
+              "bar_hps": [
+                236218,
+                249025
+              ],
+              "atk": 10600,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          3,
+          2
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 67423,
+            "enemy_hp": [
+              67423,
+              57198,
+              57198
+            ],
+            "enemies": [
+              {
+                "name": "近衛兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  67423
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  57198
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｃ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  57198
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 145693,
+            "enemy_hp": [
+              145693,
+              81613,
+              81613
+            ],
+            "enemies": [
+              {
+                "name": "近衛兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  145693
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  81613
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｃ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  81613
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 69319,
+            "enemy_hp": [
+              69319,
+              67698,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "近衛兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  69319
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  67698
+                ],
+                "atk": 6383,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 156067,
+            "enemy_hp": [
+              156067,
+              98796,
+              98796
+            ],
+            "enemies": [
+              {
+                "name": "近衛兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  98796
+                ],
+                "atk": 8332,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  156067
+                ],
+                "atk": 9314,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｃ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  98796
+                ],
+                "atk": 8332,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 28064,
+            "enemy_hp": [
+              28064,
+              20304,
+              20304
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  28064
+                ],
+                "atk": 7361,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  20304
+                ],
+                "atk": 6791,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  20304
+                ],
+                "atk": 6791,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 220565,
+            "enemy_hp": [
+              220565,
+              56983,
+              56983
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  56983
+                ],
+                "atk": 7942,
+                "charge_turn": 5
+              },
+              {
+                "name": "秦良玉",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175618,
+                "bar_hps": [
+                  220565,
+                  234795
+                ],
+                "atk": 10600,
+                "charge_turn": 4,
+                "can_charge_np": true
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  56983
+                ],
+                "atk": 7942,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 36786,
+            "enemy_hp": [
+              36786,
+              23451,
+              23451
+            ],
+            "enemies": [
+              {
+                "name": "近衛兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  23451
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  36786
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｃ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  23451
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 236218,
+            "enemy_hp": [
+              236218,
+              89701,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "近衛兵",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  89701
+                ],
+                "atk": 9023,
+                "charge_turn": 3
+              },
+              {
+                "name": "秦良玉",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175618,
+                "bar_hps": [
+                  236218,
+                  249025
+                ],
+                "atk": 10600,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000319,
+      "name": "人理之所在",
+      "spot_name": "咸阳",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 212925,
+          "enemy_hp": [
+            212925,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "衛士長",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 10748450,
+              "bar_hps": [
+                212925,
+                237975,
+                275550
+              ],
+              "atk": 11000,
+              "charge_turn": 3,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          16
+        ],
+        "3": [
+          1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 16,
+            "max_hp": 61781,
+            "enemy_hp": [
+              61781,
+              61312,
+              61312
+            ],
+            "enemies": [
+              {
+                "name": "傀儡兵Ａ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  60127
+                ],
+                "atk": 8638,
+                "charge_turn": 5
+              },
+              {
+                "name": "近衛兵Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  21425
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ｂ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  60955
+                ],
+                "atk": 8752,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｃ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  60955
+                ],
+                "atk": 8752,
+                "charge_turn": 5
+              },
+              {
+                "name": "近衛兵Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  21425
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ｄ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  61781
+                ],
+                "atk": 8866,
+                "charge_turn": 5
+              },
+              {
+                "name": "近衛兵Ｃ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  22282
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｄ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  23996
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ｅ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  61312
+                ],
+                "atk": 8980,
+                "charge_turn": 5
+              },
+              {
+                "name": "近衛兵Ｅ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  25710
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ｆ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  61312
+                ],
+                "atk": 8980,
+                "charge_turn": 5
+              },
+              {
+                "name": "近衛兵Ｆ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  25710
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "傀儡兵Ｇ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  61247
+                ],
+                "atk": 9094,
+                "charge_turn": 5
+              },
+              {
+                "name": "傀儡兵Ｈ",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  61247
+                ],
+                "atk": 9094,
+                "charge_turn": 5
+              },
+              {
+                "name": "近衛兵Ｇ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  34280
+                ],
+                "atk": 9452,
+                "charge_turn": 3
+              },
+              {
+                "name": "近衛兵Ｈ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  35888
+                ],
+                "atk": 9867,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 212925,
+            "enemy_hp": [
+              212925,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "衛士長",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 10748450,
+                "bar_hps": [
+                  212925,
+                  237975,
+                  275550
+                ],
+                "atk": 11000,
+                "charge_turn": 3,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 3000320,
+      "name": "红之月下美人",
+      "spot_name": "咸阳",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 250082,
+          "enemy_hp": [
+            250082,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "始皇帝",
+              "class_id": 8,
+              "attribute": 3,
+              "traits": 9175682,
+              "bar_hps": [
+                250082,
+                270658,
+                300732
+              ],
+              "atk": 12000,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 8,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 200353,
+            "enemy_hp": [
+              200353,
+              121373,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "項羽",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 13402658,
+                "bar_hps": [
+                  200353,
+                  203796,
+                  205173
+                ],
+                "atk": 9000,
+                "charge_turn": 5,
+                "can_evade": true
+              },
+              {
+                "name": "虞美人",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11141714,
+                "bar_hps": [
+                  121373,
+                  125559
+                ],
+                "atk": 10500,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 250082,
+            "enemy_hp": [
+              250082,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "始皇帝",
+                "class_id": 8,
+                "attribute": 3,
+                "traits": 9175682,
+                "bar_hps": [
+                  250082,
+                  270658,
+                  300732
+                ],
+                "atk": 12000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 675418,
+            "enemy_hp": [
+              675418,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "項羽",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 13402658,
+                "bar_hps": [
+                  675418
+                ],
+                "atk": 8800,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 188372,
+            "enemy_hp": [
+              188372,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "空想樹メイオール",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 7078160,
+                "bar_hps": [
+                  188372,
+                  210798,
+                  325167
+                ],
+                "atk": 11000,
+                "charge_turn": 3,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    }
+  ]
+}

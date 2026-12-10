@@ -1,0 +1,6400 @@
+{
+  "war_id": 103,
+  "name": "第三特异点",
+  "long_name": "第三特异点 封锁终局四海 俄刻阿诺斯",
+  "category": "main_story",
+  "quest_count": 14,
+  "quests": [
+    {
+      "quest_id": 1000301,
+      "name": "迦勒底海盗",
+      "spot_name": "海盗船",
+      "quest_type": "main",
+      "recommend_lv": 25,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 2744,
+          "enemy_hp": [
+            2744,
+            2744,
+            2744
+          ],
+          "enemies": [
+            {
+              "name": "海賊Ａ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                2744
+              ],
+              "atk": 2544,
+              "charge_turn": 3
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                2744
+              ],
+              "atk": 2544,
+              "charge_turn": 3
+            },
+            {
+              "name": "海賊Ｃ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                2744
+              ],
+              "atk": 2544,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 3232,
+          "enemy_hp": [
+            3232,
+            3232,
+            3232
+          ],
+          "enemies": [
+            {
+              "name": "海賊Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3232
+              ],
+              "atk": 3022,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3232
+              ],
+              "atk": 3022,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊Ｃ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3232
+              ],
+              "atk": 3022,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 7200,
+          "enemy_hp": [
+            7200,
+            3060,
+            3060
+          ],
+          "enemies": [
+            {
+              "name": "海賊頭",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                7200
+              ],
+              "atk": 3415,
+              "charge_turn": 5
+            },
+            {
+              "name": "海賊Ａ",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3060
+              ],
+              "atk": 2871,
+              "charge_turn": 5
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3060
+              ],
+              "atk": 2871,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 2744,
+            "enemy_hp": [
+              2744,
+              2744,
+              2744
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2744
+                ],
+                "atk": 2544,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2744
+                ],
+                "atk": 2544,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2744
+                ],
+                "atk": 2544,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3232,
+            "enemy_hp": [
+              3232,
+              3232,
+              3232
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3232
+                ],
+                "atk": 3022,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3232
+                ],
+                "atk": 3022,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3232
+                ],
+                "atk": 3022,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 7200,
+            "enemy_hp": [
+              7200,
+              3060,
+              3060
+            ],
+            "enemies": [
+              {
+                "name": "海賊頭",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  7200
+                ],
+                "atk": 3415,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3060
+                ],
+                "atk": 2871,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3060
+                ],
+                "atk": 2871,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000302,
+      "name": "开拓行星的海盗女王",
+      "spot_name": "海盗岛",
+      "quest_type": "main",
+      "recommend_lv": 25,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 114066,
+          "enemy_hp": [
+            114066,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ドレイク",
+              "class_id": 4,
+              "attribute": 4,
+              "traits": 3146314,
+              "bar_hps": [
+                114066
+              ],
+              "atk": 6566,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          3,
+          3
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 2700,
+            "enemy_hp": [
+              2700,
+              2700,
+              2700
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2700
+                ],
+                "atk": 2515,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2700
+                ],
+                "atk": 2515,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2700
+                ],
+                "atk": 2515,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 4040,
+            "enemy_hp": [
+              4040,
+              3060,
+              3060
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3060
+                ],
+                "atk": 2871,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3060
+                ],
+                "atk": 2871,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4040
+                ],
+                "atk": 3832,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 8484,
+            "enemy_hp": [
+              8484,
+              7056,
+              7056
+            ],
+            "enemies": [
+              {
+                "name": "海賊頭",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  8484
+                ],
+                "atk": 4032,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  7056
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  7056
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 114066,
+            "enemy_hp": [
+              114066,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ドレイク",
+                "class_id": 4,
+                "attribute": 4,
+                "traits": 3146314,
+                "bar_hps": [
+                  114066
+                ],
+                "atk": 6566,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12120,
+            "enemy_hp": [
+              12120,
+              6464,
+              6464
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  6464
+                ],
+                "atk": 3022,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  6464
+                ],
+                "atk": 3022,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  12120
+                ],
+                "atk": 3832,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 11340,
+            "enemy_hp": [
+              11340,
+              5040,
+              5040
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  5040
+                ],
+                "atk": 2337,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  5040
+                ],
+                "atk": 2337,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  11340
+                ],
+                "atk": 3593,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000303,
+      "name": "幽灵船与新岛",
+      "spot_name": "王者的居岛",
+      "quest_type": "main",
+      "recommend_lv": 28,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 4242,
+          "enemy_hp": [
+            4242,
+            4242,
+            4242
+          ],
+          "enemies": [
+            {
+              "name": "海賊ゾンビＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                4242
+              ],
+              "atk": 2284,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊ゾンビＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                4242
+              ],
+              "atk": 2284,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊ゾンビＣ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                4242
+              ],
+              "atk": 2284,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 126920,
+          "enemy_hp": [
+            126920,
+            19998,
+            19998
+          ],
+          "enemies": [
+            {
+              "name": "エイリーク",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 9700002,
+              "bar_hps": [
+                126920
+              ],
+              "atk": 4670,
+              "charge_turn": 5
+            },
+            {
+              "name": "海賊ゾンビＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                19998
+              ],
+              "atk": 3615,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊ゾンビＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                19998
+              ],
+              "atk": 3615,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          2
+        ],
+        "3": [
+          3,
+          3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6076,
+            "enemy_hp": [
+              6076,
+              6076,
+              5580
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6076
+                ],
+                "atk": 3294,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5580
+                ],
+                "atk": 3025,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊ゾンビＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6076
+                ],
+                "atk": 3294,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 6666,
+            "enemy_hp": [
+              6666,
+              5940,
+              5940
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5940
+                ],
+                "atk": 3221,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6666
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＣ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5940
+                ],
+                "atk": 3221,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 15288,
+            "enemy_hp": [
+              15288,
+              5858,
+              5858
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5858
+                ],
+                "atk": 3175,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  15288
+                ],
+                "atk": 4159,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  5858
+                ],
+                "atk": 3175,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 6262,
+            "enemy_hp": [
+              6262,
+              6262,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6262
+                ],
+                "atk": 3395,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6262
+                ],
+                "atk": 3395,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 6860,
+            "enemy_hp": [
+              6860,
+              6860,
+              6860
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6860
+                ],
+                "atk": 3732,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6860
+                ],
+                "atk": 3732,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊ゾンビＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6860
+                ],
+                "atk": 3732,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 22140,
+            "enemy_hp": [
+              22140,
+              7020,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  7020
+                ],
+                "atk": 3819,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  22140
+                ],
+                "atk": 4015,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4242,
+            "enemy_hp": [
+              4242,
+              4242,
+              4242
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4242
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4242
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  4242
+                ],
+                "atk": 2284,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 126920,
+            "enemy_hp": [
+              126920,
+              19998,
+              19998
+            ],
+            "enemies": [
+              {
+                "name": "エイリーク",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 9700002,
+                "bar_hps": [
+                  126920
+                ],
+                "atk": 4670,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  19998
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  19998
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000304,
+      "name": "雷光与女神",
+      "spot_name": "地图上标记的岛",
+      "quest_type": "main",
+      "recommend_lv": 28,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 11358,
+          "enemy_hp": [
+            11358,
+            11358,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ラミアＡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                11358
+              ],
+              "atk": 3547,
+              "charge_turn": 5
+            },
+            {
+              "name": "ラミアＢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                11358
+              ],
+              "atk": 3547,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 15826,
+          "enemy_hp": [
+            15826,
+            13592,
+            13592
+          ],
+          "enemies": [
+            {
+              "name": "ラミアＡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                13592
+              ],
+              "atk": 4131,
+              "charge_turn": 5
+            },
+            {
+              "name": "ラミアＢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                15826
+              ],
+              "atk": 4702,
+              "charge_turn": 5
+            },
+            {
+              "name": "ラミアＣ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131154,
+              "bar_hps": [
+                13592
+              ],
+              "atk": 4131,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 58320,
+          "enemy_hp": [
+            58320,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ホワイトキメラ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                58320
+              ],
+              "atk": 4276,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          2
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          2,
+          3,
+          3
+        ],
+        "4": [
+          2,
+          3,
+          1
+        ],
+        "5": [
+          0
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 2828,
+            "enemy_hp": [
+              2828,
+              2744,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2828
+                ],
+                "atk": 2622,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2744
+                ],
+                "atk": 2544,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 5760,
+            "enemy_hp": [
+              5760,
+              2828,
+              2828
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  5760
+                ],
+                "atk": 2693,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2828
+                ],
+                "atk": 2622,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2828
+                ],
+                "atk": 2622,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 14400,
+            "enemy_hp": [
+              14400,
+              5488,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  5488
+                ],
+                "atk": 2544,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  14400
+                ],
+                "atk": 3415,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11060,
+            "enemy_hp": [
+              11060,
+              5292,
+              5292
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  11060
+                ],
+                "atk": 4443,
+                "charge_turn": 3
+              },
+              {
+                "name": "黎明の腕Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5292
+                ],
+                "atk": 2867,
+                "charge_turn": 5
+              },
+              {
+                "name": "黎明の腕Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  5292
+                ],
+                "atk": 2867,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 8820,
+            "enemy_hp": [
+              8820,
+              7944,
+              7708
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7944
+                ],
+                "atk": 3306,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7708
+                ],
+                "atk": 3208,
+                "charge_turn": 3
+              },
+              {
+                "name": "黎明の剛腕",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  8820
+                ],
+                "atk": 3288,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 14161,
+            "enemy_hp": [
+              14161,
+              8635,
+              8635
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  8635
+                ],
+                "atk": 3558,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  14161
+                ],
+                "atk": 5587,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  8635
+                ],
+                "atk": 3558,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 5292,
+            "enemy_hp": [
+              5292,
+              5292,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5292
+                ],
+                "atk": 2867,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  5292
+                ],
+                "atk": 2867,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 12475,
+            "enemy_hp": [
+              12475,
+              6076,
+              6076
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6076
+                ],
+                "atk": 3294,
+                "charge_turn": 3
+              },
+              {
+                "name": "ラミア",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  12475
+                ],
+                "atk": 3846,
+                "charge_turn": 5
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6076
+                ],
+                "atk": 3294,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 39567,
+            "enemy_hp": [
+              39567,
+              12475,
+              7252
+            ],
+            "enemies": [
+              {
+                "name": "スケルトン",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  7252
+                ],
+                "atk": 3945,
+                "charge_turn": 3
+              },
+              {
+                "name": "ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  12475
+                ],
+                "atk": 3846,
+                "charge_turn": 5
+              },
+              {
+                "name": "ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  39567
+                ],
+                "atk": 4702,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 11358,
+            "enemy_hp": [
+              11358,
+              11358,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  11358
+                ],
+                "atk": 3547,
+                "charge_turn": 5
+              },
+              {
+                "name": "ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  11358
+                ],
+                "atk": 3547,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 15826,
+            "enemy_hp": [
+              15826,
+              13592,
+              13592
+            ],
+            "enemies": [
+              {
+                "name": "ラミアＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  13592
+                ],
+                "atk": 4131,
+                "charge_turn": 5
+              },
+              {
+                "name": "ラミアＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  15826
+                ],
+                "atk": 4702,
+                "charge_turn": 5
+              },
+              {
+                "name": "ラミアＣ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 131154,
+                "bar_hps": [
+                  13592
+                ],
+                "atk": 4131,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 58320,
+            "enemy_hp": [
+              58320,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ホワイトキメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  58320
+                ],
+                "atk": 4276,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000305,
+      "name": "黑胡子惨状",
+      "spot_name": "潮眼之海",
+      "quest_type": "main",
+      "recommend_lv": 30,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 13524,
+          "enemy_hp": [
+            13524,
+            3528,
+            3528
+          ],
+          "enemies": [
+            {
+              "name": "海賊Ａ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3528
+              ],
+              "atk": 3330,
+              "charge_turn": 3
+            },
+            {
+              "name": "海賊頭",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                13524
+              ],
+              "atk": 4310,
+              "charge_turn": 3
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3528
+              ],
+              "atk": 3330,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 152251,
+          "enemy_hp": [
+            152251,
+            12936,
+            12936
+          ],
+          "enemies": [
+            {
+              "name": "エイリーク",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 9700002,
+              "bar_hps": [
+                152251
+              ],
+              "atk": 4913,
+              "charge_turn": 5
+            },
+            {
+              "name": "海賊Ａ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                12936
+              ],
+              "atk": 4106,
+              "charge_turn": 3
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                12936
+              ],
+              "atk": 4106,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3,
+          2
+        ],
+        "3": [
+          2,
+          2,
+          3
+        ],
+        "4": [
+          3,
+          3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3600,
+            "enemy_hp": [
+              3600,
+              3600,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3600
+                ],
+                "atk": 3415,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3600
+                ],
+                "atk": 3415,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 3636,
+            "enemy_hp": [
+              3636,
+              3636,
+              3528
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3636
+                ],
+                "atk": 3432,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3636
+                ],
+                "atk": 3432,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 12936,
+            "enemy_hp": [
+              12936,
+              3724,
+              3724
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3724
+                ],
+                "atk": 3524,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  12936
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3724
+                ],
+                "atk": 3524,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3434,
+            "enemy_hp": [
+              3434,
+              3434,
+              3434
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3434
+                ],
+                "atk": 3222,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3434
+                ],
+                "atk": 3222,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3434
+                ],
+                "atk": 3222,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 29767,
+            "enemy_hp": [
+              29767,
+              3528,
+              3528
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  29767
+                ],
+                "atk": 3895,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 13332,
+            "enemy_hp": [
+              13332,
+              3332,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊頭",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  13332
+                ],
+                "atk": 4232,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3332
+                ],
+                "atk": 3126,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3636,
+            "enemy_hp": [
+              3636,
+              3528,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3636
+                ],
+                "atk": 3432,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 4242,
+            "enemy_hp": [
+              4242,
+              4242,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4242
+                ],
+                "atk": 4032,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4242
+                ],
+                "atk": 4032,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 31468,
+            "enemy_hp": [
+              31468,
+              14112,
+              3724
+            ],
+            "enemies": [
+              {
+                "name": "海賊",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3724
+                ],
+                "atk": 3524,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  31468
+                ],
+                "atk": 4098,
+                "charge_turn": 5
+              },
+              {
+                "name": "甲板長",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  14112
+                ],
+                "atk": 4504,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 13524,
+            "enemy_hp": [
+              13524,
+              3528,
+              3528
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  13524
+                ],
+                "atk": 4310,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 152251,
+            "enemy_hp": [
+              152251,
+              12936,
+              12936
+            ],
+            "enemies": [
+              {
+                "name": "エイリーク",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 9700002,
+                "bar_hps": [
+                  152251
+                ],
+                "atk": 4913,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  12936
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  12936
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000306,
+      "name": "三星的猎手",
+      "spot_name": "翼龙之岛",
+      "quest_type": "main",
+      "recommend_lv": 30,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 11126,
+          "enemy_hp": [
+            11126,
+            11126,
+            11126
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッドＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                11126
+              ],
+              "atk": 3474,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                11126
+              ],
+              "atk": 3474,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンドレッドＣ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                11126
+              ],
+              "atk": 3474,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 126748,
+          "enemy_hp": [
+            126748,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "グレートドラゴン",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 4325380,
+              "bar_hps": [
+                126748
+              ],
+              "atk": 4814,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          3
+        ],
+        "2": [
+          3,
+          2
+        ],
+        "3": [
+          2,
+          3,
+          2
+        ],
+        "4": [
+          2,
+          3
+        ],
+        "5": [
+          3,
+          1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11513,
+            "enemy_hp": [
+              11513,
+              11513,
+              11513
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  11513
+                ],
+                "atk": 3558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  11513
+                ],
+                "atk": 3558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＣ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  11513
+                ],
+                "atk": 3558,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 18130,
+            "enemy_hp": [
+              18130,
+              18130,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアジャガーＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  18130
+                ],
+                "atk": 4815,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガーＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  18130
+                ],
+                "atk": 4815,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 19316,
+            "enemy_hp": [
+              19316,
+              11627,
+              11627
+            ],
+            "enemies": [
+              {
+                "name": "ウェアジャガー",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  19316
+                ],
+                "atk": 5076,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  11627
+                ],
+                "atk": 3593,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  11627
+                ],
+                "atk": 3593,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 18748,
+            "enemy_hp": [
+              18748,
+              18748,
+              18748
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 26539,
+            "enemy_hp": [
+              26539,
+              19958,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  19958
+                ],
+                "atk": 3938,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26539
+                ],
+                "atk": 5178,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 13910,
+            "enemy_hp": [
+              13910,
+              13910,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13910
+                ],
+                "atk": 2843,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  13910
+                ],
+                "atk": 2843,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 17539,
+            "enemy_hp": [
+              17539,
+              17539,
+              15504
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  17539
+                ],
+                "atk": 3493,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15504
+                ],
+                "atk": 4606,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  17539
+                ],
+                "atk": 3493,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 26539,
+            "enemy_hp": [
+              26539,
+              16598,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16598
+                ],
+                "atk": 4885,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26539
+                ],
+                "atk": 5178,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 17539,
+            "enemy_hp": [
+              17539,
+              15504,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  17539
+                ],
+                "atk": 3493,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15504
+                ],
+                "atk": 4606,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 49766,
+            "enemy_hp": [
+              49766,
+              18748,
+              18748
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  49766
+                ],
+                "atk": 6291,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11126,
+            "enemy_hp": [
+              11126,
+              11126,
+              11126
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11126
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11126
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  11126
+                ],
+                "atk": 3474,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 126748,
+            "enemy_hp": [
+              126748,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "グレートドラゴン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  126748
+                ],
+                "atk": 4814,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000307,
+      "name": "向安妮女王的复仇",
+      "spot_name": "潮眼之海",
+      "quest_type": "main",
+      "recommend_lv": 30,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 22410,
+          "enemy_hp": [
+            22410,
+            4312,
+            4312
+          ],
+          "enemies": [
+            {
+              "name": "海賊Ａ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                4312
+              ],
+              "atk": 4106,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーレム",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22410
+              ],
+              "atk": 4301,
+              "charge_turn": 5
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                4312
+              ],
+              "atk": 4106,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 14580,
+          "enemy_hp": [
+            14580,
+            9696,
+            9696
+          ],
+          "enemies": [
+            {
+              "name": "海賊Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                9696
+              ],
+              "atk": 4642,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                9696
+              ],
+              "atk": 4642,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊頭",
+              "class_id": 7,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                14580
+              ],
+              "atk": 4671,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          3
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 3434,
+            "enemy_hp": [
+              3434,
+              3434,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3434
+                ],
+                "atk": 3222,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3434
+                ],
+                "atk": 3222,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 3838,
+            "enemy_hp": [
+              3838,
+              3724,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3838
+                ],
+                "atk": 3632,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3724
+                ],
+                "atk": 3524,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 12936,
+            "enemy_hp": [
+              12936,
+              7200,
+              7200
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  7200
+                ],
+                "atk": 3415,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  12936
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  7200
+                ],
+                "atk": 3415,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 4312,
+            "enemy_hp": [
+              4312,
+              3960,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4312
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3960
+                ],
+                "atk": 3771,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 15756,
+            "enemy_hp": [
+              15756,
+              9292,
+              9016
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  9292
+                ],
+                "atk": 4442,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  15756
+                ],
+                "atk": 5042,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  9016
+                ],
+                "atk": 4310,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 22410,
+            "enemy_hp": [
+              22410,
+              4312,
+              4312
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4312
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  22410
+                ],
+                "atk": 4301,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4312
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 14580,
+            "enemy_hp": [
+              14580,
+              9696,
+              9696
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  9696
+                ],
+                "atk": 4642,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  9696
+                ],
+                "atk": 4642,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  14580
+                ],
+                "atk": 4671,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000308,
+      "name": "激战",
+      "spot_name": "潮眼之海",
+      "quest_type": "main",
+      "recommend_lv": 32,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3636,
+          "enemy_hp": [
+            3636,
+            3636,
+            3636
+          ],
+          "enemies": [
+            {
+              "name": "海賊Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3636
+              ],
+              "atk": 3432,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3636
+              ],
+              "atk": 3432,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊Ｃ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3636
+              ],
+              "atk": 3432,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 168380,
+          "enemy_hp": [
+            168380,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘクトール",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9175594,
+              "bar_hps": [
+                168380
+              ],
+              "atk": 5782,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          3,
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 153760,
+            "enemy_hp": [
+              153760,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アン＆メアリー",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 11797058,
+                "bar_hps": [
+                  153760
+                ],
+                "atk": 6410,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 2940,
+            "enemy_hp": [
+              2940,
+              2940,
+              2940
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2940
+                ],
+                "atk": 2738,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2940
+                ],
+                "atk": 2738,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  2940
+                ],
+                "atk": 2738,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 8624,
+            "enemy_hp": [
+              8624,
+              3528,
+              3528
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  8624
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3528
+                ],
+                "atk": 3330,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 152877,
+            "enemy_hp": [
+              152877,
+              10192,
+              9800
+            ],
+            "enemies": [
+              {
+                "name": "ティーチ",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  152877
+                ],
+                "atk": 5938,
+                "charge_turn": 5
+              },
+              {
+                "name": "操舵長",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  10192
+                ],
+                "atk": 4892,
+                "charge_turn": 3
+              },
+              {
+                "name": "航海長",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  9800
+                ],
+                "atk": 4698,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3636,
+            "enemy_hp": [
+              3636,
+              3636,
+              3636
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3636
+                ],
+                "atk": 3432,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3636
+                ],
+                "atk": 3432,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3636
+                ],
+                "atk": 3432,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 168380,
+            "enemy_hp": [
+              168380,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘクトール",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  168380
+                ],
+                "atk": 5782,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000309,
+      "name": "追踪帅哥",
+      "spot_name": "暴风雨海域",
+      "quest_type": "main",
+      "recommend_lv": 32,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3838,
+          "enemy_hp": [
+            3838,
+            3838,
+            3838
+          ],
+          "enemies": [
+            {
+              "name": "海賊Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3838
+              ],
+              "atk": 3632,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3838
+              ],
+              "atk": 3632,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊Ｃ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                3838
+              ],
+              "atk": 3632,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 173378,
+          "enemy_hp": [
+            173378,
+            9696,
+            9696
+          ],
+          "enemies": [
+            {
+              "name": "海賊頭Ａ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                9696
+              ],
+              "atk": 4642,
+              "charge_turn": 4
+            },
+            {
+              "name": "海賊頭Ｂ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                9696
+              ],
+              "atk": 4642,
+              "charge_turn": 4
+            },
+            {
+              "name": "ヘクトール",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9175594,
+              "bar_hps": [
+                173378
+              ],
+              "atk": 5946,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2,
+          2
+        ],
+        "2": [
+          3,
+          2,
+          2
+        ],
+        "3": [
+          3,
+          3,
+          2
+        ],
+        "4": [
+          3,
+          3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 4242,
+            "enemy_hp": [
+              4242,
+              3780,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3780
+                ],
+                "atk": 3593,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4242
+                ],
+                "atk": 4032,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 4444,
+            "enemy_hp": [
+              4444,
+              3960,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4444
+                ],
+                "atk": 4232,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3960
+                ],
+                "atk": 3771,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 13230,
+            "enemy_hp": [
+              13230,
+              7560,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  7560
+                ],
+                "atk": 3593,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  13230
+                ],
+                "atk": 4226,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 8772,
+            "enemy_hp": [
+              8772,
+              8772,
+              8772
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8772
+                ],
+                "atk": 3584,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8772
+                ],
+                "atk": 3584,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＣ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8772
+                ],
+                "atk": 3584,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 12319,
+            "enemy_hp": [
+              12319,
+              8772,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8772
+                ],
+                "atk": 3584,
+                "charge_turn": 3
+              },
+              {
+                "name": "テラーゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12319
+                ],
+                "atk": 4834,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 15568,
+            "enemy_hp": [
+              15568,
+              12319,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "テラーゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12319
+                ],
+                "atk": 4834,
+                "charge_turn": 3
+              },
+              {
+                "name": "テラーゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  15568
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3920,
+            "enemy_hp": [
+              3920,
+              3920,
+              3920
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3920
+                ],
+                "atk": 3718,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3920
+                ],
+                "atk": 3718,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3920
+                ],
+                "atk": 3718,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 36713,
+            "enemy_hp": [
+              36713,
+              4040,
+              4040
+            ],
+            "enemies": [
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  36713
+                ],
+                "atk": 4098,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4040
+                ],
+                "atk": 3832,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4040
+                ],
+                "atk": 3832,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 51502,
+            "enemy_hp": [
+              51502,
+              16362,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アイアンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  51502
+                ],
+                "atk": 4867,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  16362
+                ],
+                "atk": 5242,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 3838,
+            "enemy_hp": [
+              3838,
+              3838,
+              3838
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3838
+                ],
+                "atk": 3632,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3838
+                ],
+                "atk": 3632,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3838
+                ],
+                "atk": 3632,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 173378,
+            "enemy_hp": [
+              173378,
+              9696,
+              9696
+            ],
+            "enemies": [
+              {
+                "name": "海賊頭Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  9696
+                ],
+                "atk": 4642,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊頭Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  9696
+                ],
+                "atk": 4642,
+                "charge_turn": 4
+              },
+              {
+                "name": "ヘクトール",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  173378
+                ],
+                "atk": 5946,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000310,
+      "name": "世界最古老的海盗船",
+      "spot_name": "暴风雨海域",
+      "quest_type": "main",
+      "recommend_lv": 35,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 7944,
+          "enemy_hp": [
+            7944,
+            7944,
+            7944
+          ],
+          "enemies": [
+            {
+              "name": "竜牙兵Ａ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                7944
+              ],
+              "atk": 3306,
+              "charge_turn": 4
+            },
+            {
+              "name": "竜牙兵Ｂ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                7944
+              ],
+              "atk": 3306,
+              "charge_turn": 4
+            },
+            {
+              "name": "竜牙兵Ｃ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                7944
+              ],
+              "atk": 3306,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 9049,
+          "enemy_hp": [
+            9049,
+            9049,
+            9049
+          ],
+          "enemies": [
+            {
+              "name": "竜牙兵Ａ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                9049
+              ],
+              "atk": 3697,
+              "charge_turn": 3
+            },
+            {
+              "name": "竜牙兵Ｂ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                9049
+              ],
+              "atk": 3697,
+              "charge_turn": 3
+            },
+            {
+              "name": "竜牙兵Ｃ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                9049
+              ],
+              "atk": 3697,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 124382,
+          "enemy_hp": [
+            124382,
+            23603,
+            23603
+          ],
+          "enemies": [
+            {
+              "name": "竜牙兵Ａ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                23603
+              ],
+              "atk": 5587,
+              "charge_turn": 4
+            },
+            {
+              "name": "メディア・リリィ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 9044546,
+              "bar_hps": [
+                124382
+              ],
+              "atk": 5047,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "竜牙兵Ｂ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 131072,
+              "bar_hps": [
+                23603
+              ],
+              "atk": 5587,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          1
+        ],
+        "2": [
+          3,
+          2,
+          2
+        ],
+        "3": [
+          2,
+          3,
+          3
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ],
+        "5": [
+          3,
+          2
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 4242,
+            "enemy_hp": [
+              4242,
+              4116,
+              3780
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3780
+                ],
+                "atk": 3593,
+                "charge_turn": 5
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4116
+                ],
+                "atk": 3912,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4242
+                ],
+                "atk": 4032,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 8888,
+            "enemy_hp": [
+              8888,
+              7920,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  8888
+                ],
+                "atk": 4232,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  7920
+                ],
+                "atk": 3771,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 15876,
+            "enemy_hp": [
+              15876,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海賊頭",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  15876
+                ],
+                "atk": 5086,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 10016,
+            "enemy_hp": [
+              10016,
+              10016,
+              9719
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  10016
+                ],
+                "atk": 4062,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  10016
+                ],
+                "atk": 4062,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9719
+                ],
+                "atk": 3941,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 12065,
+            "enemy_hp": [
+              12065,
+              12065,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  12065
+                ],
+                "atk": 4809,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  12065
+                ],
+                "atk": 4809,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 15543,
+            "enemy_hp": [
+              15543,
+              14161,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  14161
+                ],
+                "atk": 5587,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  15543
+                ],
+                "atk": 6103,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 10389,
+            "enemy_hp": [
+              10389,
+              10389,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  10389
+                ],
+                "atk": 4186,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  10389
+                ],
+                "atk": 4186,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 13741,
+            "enemy_hp": [
+              13741,
+              4312,
+              3960
+            ],
+            "enemies": [
+              {
+                "name": "海賊Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  3960
+                ],
+                "atk": 3771,
+                "charge_turn": 5
+              },
+              {
+                "name": "竜牙兵",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  13741
+                ],
+                "atk": 5421,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊Ｂ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  4312
+                ],
+                "atk": 4106,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 15876,
+            "enemy_hp": [
+              15876,
+              15543,
+              15543
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  15543
+                ],
+                "atk": 6103,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊頭",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  15876
+                ],
+                "atk": 5086,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  15543
+                ],
+                "atk": 6103,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 7944,
+            "enemy_hp": [
+              7944,
+              7944,
+              7944
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7944
+                ],
+                "atk": 3306,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7944
+                ],
+                "atk": 3306,
+                "charge_turn": 4
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7944
+                ],
+                "atk": 3306,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 9049,
+            "enemy_hp": [
+              9049,
+              9049,
+              9049
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9049
+                ],
+                "atk": 3697,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9049
+                ],
+                "atk": 3697,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  9049
+                ],
+                "atk": 3697,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 124382,
+            "enemy_hp": [
+              124382,
+              23603,
+              23603
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  23603
+                ],
+                "atk": 5587,
+                "charge_turn": 4
+              },
+              {
+                "name": "メディア・リリィ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 9044546,
+                "bar_hps": [
+                  124382
+                ],
+                "atk": 5047,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  23603
+                ],
+                "atk": 5587,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 7038,
+            "enemy_hp": [
+              7038,
+              7038,
+              7038
+            ],
+            "enemies": [
+              {
+                "name": "竜牙兵Ａ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7038
+                ],
+                "atk": 2951,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7038
+                ],
+                "atk": 2951,
+                "charge_turn": 3
+              },
+              {
+                "name": "竜牙兵Ｃ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  7038
+                ],
+                "atk": 2951,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 121524,
+            "enemy_hp": [
+              121524,
+              116848,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘラクレス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  121524
+                ],
+                "atk": 6215,
+                "charge_turn": 5,
+                "can_evade": true
+              },
+              {
+                "name": "メディア・リリィ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 9044546,
+                "bar_hps": [
+                  116848
+                ],
+                "atk": 5047,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000311,
+      "name": "遗失的圣柜",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 35,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 20576,
+          "enemy_hp": [
+            20576,
+            8447,
+            8447
+          ],
+          "enemies": [
+            {
+              "name": "ゴーストＡ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                8447
+              ],
+              "atk": 3465,
+              "charge_turn": 3
+            },
+            {
+              "name": "テラーゴースト",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                20576
+              ],
+              "atk": 4143,
+              "charge_turn": 3
+            },
+            {
+              "name": "ゴーストＢ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                8447
+              ],
+              "atk": 3465,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 51983,
+          "enemy_hp": [
+            51983,
+            10721,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ゴースト",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                10721
+              ],
+              "atk": 4307,
+              "charge_turn": 3
+            },
+            {
+              "name": "エンシェントゴースト",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                51983
+              ],
+              "atk": 5942,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          0,
+          0,
+          0
+        ],
+        "3": [
+          3,
+          2
+        ],
+        "4": [
+          1,
+          2,
+          3
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6666,
+            "enemy_hp": [
+              6666,
+              6666,
+              6666
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6666
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6666
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              },
+              {
+                "name": "海賊ゾンビＣ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  6666
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 19494,
+            "enemy_hp": [
+              19494,
+              17372,
+              17372
+            ],
+            "enemies": [
+              {
+                "name": "海賊ゾンビＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  17372
+                ],
+                "atk": 4726,
+                "charge_turn": 4
+              },
+              {
+                "name": "ゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  19494
+                ],
+                "atk": 4662,
+                "charge_turn": 3
+              },
+              {
+                "name": "海賊ゾンビＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263218,
+                "bar_hps": [
+                  17372
+                ],
+                "atk": 4726,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 20576,
+            "enemy_hp": [
+              20576,
+              8447,
+              8447
+            ],
+            "enemies": [
+              {
+                "name": "ゴーストＡ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8447
+                ],
+                "atk": 3465,
+                "charge_turn": 3
+              },
+              {
+                "name": "テラーゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  20576
+                ],
+                "atk": 4143,
+                "charge_turn": 3
+              },
+              {
+                "name": "ゴーストＢ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  8447
+                ],
+                "atk": 3465,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 51983,
+            "enemy_hp": [
+              51983,
+              10721,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10721
+                ],
+                "atk": 4307,
+                "charge_turn": 3
+              },
+              {
+                "name": "エンシェントゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  51983
+                ],
+                "atk": 5942,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 13241,
+            "enemy_hp": [
+              13241,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  13241
+                ],
+                "atk": 3306,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 18023,
+            "enemy_hp": [
+              18023,
+              18023,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウェアウルフＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  18023
+                ],
+                "atk": 4357,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアウルフＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  18023
+                ],
+                "atk": 4357,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 23638,
+            "enemy_hp": [
+              23638,
+              19316,
+              19316
+            ],
+            "enemies": [
+              {
+                "name": "ウェアジャガーＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  19316
+                ],
+                "atk": 5076,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガーＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  19316
+                ],
+                "atk": 5076,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガーＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  23638
+                ],
+                "atk": 6075,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000312,
+      "name": "打倒赫拉克勒斯",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 35,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12700,
+          "enemy_hp": [
+            12700,
+            12700,
+            12700
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                12700
+              ],
+              "atk": 2616,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                12700
+              ],
+              "atk": 2616,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーンＣ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                12700
+              ],
+              "atk": 2616,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 34992,
+          "enemy_hp": [
+            34992,
+            34992,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "キメラＡ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                34992
+              ],
+              "atk": 4627,
+              "charge_turn": 5
+            },
+            {
+              "name": "キメラＢ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                34992
+              ],
+              "atk": 4627,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 54432,
+          "enemy_hp": [
+            54432,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ホワイトキメラ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                54432
+              ],
+              "atk": 5586,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          2
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          3,
+          2,
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 15724,
+            "enemy_hp": [
+              15724,
+              15724,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15724
+                ],
+                "atk": 3168,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15724
+                ],
+                "atk": 3168,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 52488,
+            "enemy_hp": [
+              52488,
+              21772,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーン",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  21772
+                ],
+                "atk": 4263,
+                "charge_turn": 5
+              },
+              {
+                "name": "キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  52488
+                ],
+                "atk": 4627,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 18748,
+            "enemy_hp": [
+              18748,
+              18748,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 28180,
+            "enemy_hp": [
+              28180,
+              18748,
+              18748
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  28180
+                ],
+                "atk": 5458,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  18748
+                ],
+                "atk": 3710,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12700,
+            "enemy_hp": [
+              12700,
+              12700,
+              12700
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  12700
+                ],
+                "atk": 2616,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  12700
+                ],
+                "atk": 2616,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  12700
+                ],
+                "atk": 2616,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 34992,
+            "enemy_hp": [
+              34992,
+              34992,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キメラＡ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34992
+                ],
+                "atk": 4627,
+                "charge_turn": 5
+              },
+              {
+                "name": "キメラＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34992
+                ],
+                "atk": 4627,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 54432,
+            "enemy_hp": [
+              54432,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ホワイトキメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  54432
+                ],
+                "atk": 5586,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000313,
+      "name": "全额胜负",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 38,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 6666,
+          "enemy_hp": [
+            6666,
+            6666,
+            6468
+          ],
+          "enemies": [
+            {
+              "name": "スケルトンＡ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                6666
+              ],
+              "atk": 3615,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＢ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                6666
+              ],
+              "atk": 3615,
+              "charge_turn": 4
+            },
+            {
+              "name": "スケルトンＣ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 263184,
+              "bar_hps": [
+                6468
+              ],
+              "atk": 3508,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 239088,
+          "enemy_hp": [
+            239088,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 9503267,
+              "bar_hps": [
+                239088
+              ],
+              "atk": 6410,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          3,
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 86852,
+            "enemy_hp": [
+              86852,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘラクレス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  86852
+                ],
+                "atk": 6232,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 105844,
+            "enemy_hp": [
+              105844,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘラクレス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  105844
+                ],
+                "atk": 6250,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 124279,
+            "enemy_hp": [
+              124279,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘラクレス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  124279
+                ],
+                "atk": 6312,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 6666,
+            "enemy_hp": [
+              6666,
+              6666,
+              6468
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6666
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6666
+                ],
+                "atk": 3615,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  6468
+                ],
+                "atk": 3508,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 239088,
+            "enemy_hp": [
+              239088,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヘラクレス",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 9503267,
+                "bar_hps": [
+                  239088
+                ],
+                "atk": 6410,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000314,
+      "name": "星之开拓者",
+      "spot_name": "群岛",
+      "quest_type": "main",
+      "recommend_lv": 40,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 232900,
+          "enemy_hp": [
+            232900,
+            120864,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "メディア・リリィ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 9044546,
+              "bar_hps": [
+                120864
+              ],
+              "atk": 5047,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "魔神フォルネウス",
+              "class_id": 0,
+              "attribute": 1,
+              "traits": 7405568,
+              "bar_hps": [
+                232900
+              ],
+              "atk": 6625,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          2,
+          2
+        ],
+        "3": [
+          2
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 77035,
+            "enemy_hp": [
+              77035,
+              74497,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウサーヴァントＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665954,
+                "bar_hps": [
+                  77035
+                ],
+                "atk": 4705,
+                "charge_turn": 3
+              },
+              {
+                "name": "シャドウサーヴァントＢ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11801250,
+                "bar_hps": [
+                  74497
+                ],
+                "atk": 6190,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 18924,
+            "enemy_hp": [
+              18924,
+              14985,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウサーヴァントＡ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9699874,
+                "bar_hps": [
+                  14985
+                ],
+                "atk": 3644,
+                "charge_turn": 4
+              },
+              {
+                "name": "シャドウサーヴァントＢ",
+                "class_id": 3,
+                "attribute": 4,
+                "traits": 1053346,
+                "bar_hps": [
+                  18924
+                ],
+                "atk": 5016,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 183858,
+            "enemy_hp": [
+              183858,
+              27028,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "シャドウサーヴァント",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8978979,
+                "bar_hps": [
+                  27028
+                ],
+                "atk": 5275,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "ヘクトール",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  183858
+                ],
+                "atk": 6109,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 232900,
+            "enemy_hp": [
+              232900,
+              120864,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "メディア・リリィ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 9044546,
+                "bar_hps": [
+                  120864
+                ],
+                "atk": 5047,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "魔神フォルネウス",
+                "class_id": 0,
+                "attribute": 1,
+                "traits": 7405568,
+                "bar_hps": [
+                  232900
+                ],
+                "atk": 6625,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    }
+  ]
+}

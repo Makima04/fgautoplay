@@ -1,0 +1,4330 @@
+{
+  "war_id": 203,
+  "name": "亚种平行世界",
+  "long_name": "亚种平行世界 尸山血河舞台 下总国",
+  "category": "main_story",
+  "quest_count": 18,
+  "quests": [
+    {
+      "quest_id": 2000300,
+      "name": "前置标题",
+      "spot_name": "农田",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 2000301,
+      "name": "第一歌 净罪炼狱（序）",
+      "spot_name": "农田",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 20469,
+          "enemy_hp": [
+            20469,
+            17119,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "忌霊Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                20469
+              ],
+              "atk": 4834,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                17119
+              ],
+              "atk": 4143,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 54413,
+          "enemy_hp": [
+            54413,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黒武者",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 66578,
+              "bar_hps": [
+                54413
+              ],
+              "atk": 8027,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          1
+        ],
+        "2": [
+          2,
+          3
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 20469,
+            "enemy_hp": [
+              20469,
+              17119,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  20469
+                ],
+                "atk": 4834,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  17119
+                ],
+                "atk": 4143,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 54413,
+            "enemy_hp": [
+              54413,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黒武者",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  54413
+                ],
+                "atk": 8027,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 13695,
+            "enemy_hp": [
+              13695,
+              12622,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  13695
+                ],
+                "atk": 4143,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12622
+                ],
+                "atk": 3867,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 31076,
+            "enemy_hp": [
+              31076,
+              15303,
+              15303
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  31076
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  15303
+                ],
+                "atk": 4558,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  15303
+                ],
+                "atk": 4558,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000302,
+      "name": "第一歌 净罪炼狱（破）",
+      "spot_name": "路中途",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 12948,
+          "enemy_hp": [
+            12948,
+            9554,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "忌霊Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                12948
+              ],
+              "atk": 5954,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                9554
+              ],
+              "atk": 5539,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 28644,
+          "enemy_hp": [
+            28644,
+            27237,
+            27237
+          ],
+          "enemies": [
+            {
+              "name": "忌霊Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                27237
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                28644
+              ],
+              "atk": 6521,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                27237
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 275758,
+          "enemy_hp": [
+            275758,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黒武者",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 66578,
+              "bar_hps": [
+                275758
+              ],
+              "atk": 8748,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2,
+          3,
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 12948,
+            "enemy_hp": [
+              12948,
+              9554,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12948
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  9554
+                ],
+                "atk": 5539,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 28644,
+            "enemy_hp": [
+              28644,
+              27237,
+              27237
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  27237
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  28644
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  27237
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 275758,
+            "enemy_hp": [
+              275758,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黒武者",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  275758
+                ],
+                "atk": 8748,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000303,
+      "name": "第一歌 净罪炼狱（急）",
+      "spot_name": "路中途",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 432740,
+          "enemy_hp": [
+            432740,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ランサー・プルガトリオ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                432740,
+                309100
+              ],
+              "atk": 9691,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          2,
+          1
+        ],
+        "2": [
+          0,
+          0
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11725,
+            "enemy_hp": [
+              11725,
+              10895,
+              10895
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11725
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10895
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10895
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 76178,
+            "enemy_hp": [
+              76178,
+              24524,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  24524
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "黒武者",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  76178
+                ],
+                "atk": 8027,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 449943,
+            "enemy_hp": [
+              449943,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ランサー・プルガトリオ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  449943
+                ],
+                "atk": 9591,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 432740,
+            "enemy_hp": [
+              432740,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ランサー・プルガトリオ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  432740,
+                  309100
+                ],
+                "atk": 9691,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000304,
+      "name": "第二歌 无尽火狱（序）",
+      "spot_name": "草庵",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 23953,
+          "enemy_hp": [
+            23953,
+            18839,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "穢猪Ａ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                23953
+              ],
+              "atk": 6355,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｂ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                18839
+              ],
+              "atk": 5749,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 161452,
+          "enemy_hp": [
+            161452,
+            43615,
+            43615
+          ],
+          "enemies": [
+            {
+              "name": "穢猪Ａ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                43615
+              ],
+              "atk": 6597,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｂ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                161452
+              ],
+              "atk": 8439,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｃ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                43615
+              ],
+              "atk": 6597,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 23953,
+            "enemy_hp": [
+              23953,
+              18839,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  23953
+                ],
+                "atk": 6355,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  18839
+                ],
+                "atk": 5749,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 161452,
+            "enemy_hp": [
+              161452,
+              43615,
+              43615
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  43615
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  161452
+                ],
+                "atk": 8439,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  43615
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000305,
+      "name": "第二歌 无尽火狱（破）",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 12970,
+          "enemy_hp": [
+            12970,
+            12461,
+            12461
+          ],
+          "enemies": [
+            {
+              "name": "穢猪Ａ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                12461
+              ],
+              "atk": 6597,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｂ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                12970
+              ],
+              "atk": 6852,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｃ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                12461
+              ],
+              "atk": 6597,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 2,
+          "max_hp": 27395,
+          "enemy_hp": [
+            27395,
+            26910,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "穢猪Ａ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                26910
+              ],
+              "atk": 7094,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｂ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                27395
+              ],
+              "atk": 7215,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 494111,
+          "enemy_hp": [
+            494111,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アーチャー・インフェルノ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 11666002,
+              "bar_hps": [
+                494111
+              ],
+              "atk": 9680,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "3": [
+          2,
+          2,
+          3
+        ],
+        "4": [
+          3,
+          2,
+          1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 242280,
+            "enemy_hp": [
+              242280,
+              230420,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "おたま",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 10814019,
+                "bar_hps": [
+                  230420
+                ],
+                "atk": 8539,
+                "charge_turn": 5
+              },
+              {
+                "name": "清姫",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11928134,
+                "bar_hps": [
+                  242280
+                ],
+                "atk": 5859,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 11457,
+            "enemy_hp": [
+              11457,
+              10358,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10358
+                ],
+                "atk": 5954,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11457
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 18795,
+            "enemy_hp": [
+              18795,
+              17991,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  17991
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  18795
+                ],
+                "atk": 7074,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 157734,
+            "enemy_hp": [
+              157734,
+              35931,
+              35931
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  35931
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  157734
+                ],
+                "atk": 8747,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  35931
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12970,
+            "enemy_hp": [
+              12970,
+              12461,
+              12461
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12461
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12970
+                ],
+                "atk": 6852,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12461
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 27395,
+            "enemy_hp": [
+              27395,
+              26910,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  26910
+                ],
+                "atk": 7094,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  27395
+                ],
+                "atk": 7215,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 494111,
+            "enemy_hp": [
+              494111,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アーチャー・インフェルノ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 11666002,
+                "bar_hps": [
+                  494111
+                ],
+                "atk": 9680,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000306,
+      "name": "第二歌 无尽火狱（急）",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 382304,
+          "enemy_hp": [
+            382304,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アーチャー・インフェルノ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 11666002,
+              "bar_hps": [
+                382304,
+                334516
+              ],
+              "atk": 9680,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          3,
+          3,
+          3
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 13618,
+            "enemy_hp": [
+              13618,
+              12278,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  13618
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12278
+                ],
+                "atk": 5678,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 24524,
+            "enemy_hp": [
+              24524,
+              23451,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  24524
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  23451
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 141960,
+            "enemy_hp": [
+              141960,
+              38394,
+              38394
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  38394
+                ],
+                "atk": 7212,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  141960
+                ],
+                "atk": 8747,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  38394
+                ],
+                "atk": 7212,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11250,
+            "enemy_hp": [
+              11250,
+              10765,
+              10765
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11250
+                ],
+                "atk": 5991,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  10765
+                ],
+                "atk": 5749,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  10765
+                ],
+                "atk": 5749,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 23953,
+            "enemy_hp": [
+              23953,
+              12530,
+              11492
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  23953
+                ],
+                "atk": 6355,
+                "charge_turn": 4
+              },
+              {
+                "name": "忌霊",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12530
+                ],
+                "atk": 7074,
+                "charge_turn": 3
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11492
+                ],
+                "atk": 6113,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 134979,
+            "enemy_hp": [
+              134979,
+              33335,
+              33335
+            ],
+            "enemies": [
+              {
+                "name": "穢猪",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  134979
+                ],
+                "atk": 8803,
+                "charge_turn": 4
+              },
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  33335
+                ],
+                "atk": 7489,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  33335
+                ],
+                "atk": 7489,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 382304,
+            "enemy_hp": [
+              382304,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アーチャー・インフェルノ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 11666002,
+                "bar_hps": [
+                  382304,
+                  334516
+                ],
+                "atk": 9680,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000307,
+      "name": "第三歌 乐园天国（序）",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 108768,
+          "enemy_hp": [
+            108768,
+            10872,
+            10872
+          ],
+          "enemies": [
+            {
+              "name": "分身Ａ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                10872
+              ],
+              "atk": 5820,
+              "charge_turn": 3,
+              "can_evade": true
+            },
+            {
+              "name": "風魔小太郎",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                108768
+              ],
+              "atk": 6438,
+              "charge_turn": 3,
+              "can_evade": true
+            },
+            {
+              "name": "分身Ｂ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11797026,
+              "bar_hps": [
+                10872
+              ],
+              "atk": 5820,
+              "charge_turn": 3,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 108768,
+            "enemy_hp": [
+              108768,
+              10872,
+              10872
+            ],
+            "enemies": [
+              {
+                "name": "分身Ａ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  10872
+                ],
+                "atk": 5820,
+                "charge_turn": 3,
+                "can_evade": true
+              },
+              {
+                "name": "風魔小太郎",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  108768
+                ],
+                "atk": 6438,
+                "charge_turn": 3,
+                "can_evade": true
+              },
+              {
+                "name": "分身Ｂ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  10872
+                ],
+                "atk": 5820,
+                "charge_turn": 3,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000308,
+      "name": "第三歌 乐园天国（破）",
+      "spot_name": "土气城",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 643400,
+          "enemy_hp": [
+            643400,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アサシン・パライソ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 11665986,
+              "bar_hps": [
+                643400
+              ],
+              "atk": 10050,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          2,
+          3
+        ],
+        "3": [
+          1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 198990,
+            "enemy_hp": [
+              198990,
+              177672,
+              115311
+            ],
+            "enemies": [
+              {
+                "name": "大陸の虎",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  115311
+                ],
+                "atk": 7631,
+                "charge_turn": 3
+              },
+              {
+                "name": "加藤段蔵",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 8553026,
+                "bar_hps": [
+                  198990
+                ],
+                "atk": 8935,
+                "charge_turn": 3,
+                "can_evade": true
+              },
+              {
+                "name": "清姫",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11928134,
+                "bar_hps": [
+                  177672
+                ],
+                "atk": 5859,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 11725,
+            "enemy_hp": [
+              11725,
+              10895,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11725
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10895
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 186062,
+            "enemy_hp": [
+              186062,
+              35931,
+              35931
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  35931
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  186062
+                ],
+                "atk": 8609,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  35931
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 643400,
+            "enemy_hp": [
+              643400,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アサシン・パライソ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665986,
+                "bar_hps": [
+                  643400
+                ],
+                "atk": 10050,
+                "charge_turn": 3,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000309,
+      "name": "第三歌 乐园天国（急）",
+      "spot_name": "土气城",
+      "quest_type": "main",
+      "recommend_lv": 87,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 321700,
+          "enemy_hp": [
+            321700,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アサシン・パライソ",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 11665986,
+              "bar_hps": [
+                321700,
+                437512
+              ],
+              "atk": 9550,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3,
+          2,
+          1
+        ],
+        "3": [
+          2
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11734,
+            "enemy_hp": [
+              11734,
+              11250,
+              11250
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11734
+                ],
+                "atk": 6234,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11250
+                ],
+                "atk": 5991,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11250
+                ],
+                "atk": 5991,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 22698,
+            "enemy_hp": [
+              22698,
+              21807,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  21807
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  22698
+                ],
+                "atk": 6852,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 446926,
+            "enemy_hp": [
+              446926,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "おろち",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  446926
+                ],
+                "atk": 6402,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 366044,
+            "enemy_hp": [
+              366044,
+              229150,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "清姫",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11928134,
+                "bar_hps": [
+                  229150
+                ],
+                "atk": 6644,
+                "charge_turn": 5
+              },
+              {
+                "name": "おろち",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  366044
+                ],
+                "atk": 6884,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 321700,
+            "enemy_hp": [
+              321700,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "アサシン・パライソ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 11665986,
+                "bar_hps": [
+                  321700,
+                  437512
+                ],
+                "atk": 9550,
+                "charge_turn": 3,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000310,
+      "name": "第四歌 黑绳众合地狱（序）",
+      "spot_name": "街道",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 486000,
+          "enemy_hp": [
+            486000,
+            432000,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ライダー・黒縄地獄",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 11600459,
+              "bar_hps": [
+                432000,
+                432000
+              ],
+              "atk": 9291,
+              "charge_turn": 5,
+              "can_evade": true
+            },
+            {
+              "name": "バーサーカー・衆合地獄",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666007,
+              "bar_hps": [
+                486000,
+                486000
+              ],
+              "atk": 8657,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3,
+          1
+        ],
+        "3": [
+          2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 11734,
+            "enemy_hp": [
+              11734,
+              11250,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11250
+                ],
+                "atk": 5991,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11734
+                ],
+                "atk": 6234,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 14971,
+            "enemy_hp": [
+              14971,
+              14365,
+              14365
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  14365
+                ],
+                "atk": 6113,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  14971
+                ],
+                "atk": 6355,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  14365
+                ],
+                "atk": 6113,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 300705,
+            "enemy_hp": [
+              300705,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "黒武者",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  300705
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 486000,
+            "enemy_hp": [
+              486000,
+              432000,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ライダー・黒縄地獄",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 11600459,
+                "bar_hps": [
+                  432000,
+                  432000
+                ],
+                "atk": 9291,
+                "charge_turn": 5,
+                "can_evade": true
+              },
+              {
+                "name": "バーサーカー・衆合地獄",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666007,
+                "bar_hps": [
+                  486000,
+                  486000
+                ],
+                "atk": 8657,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000311,
+      "name": "第四歌 黑绳众合地狱（破）",
+      "spot_name": "山路",
+      "quest_type": "main",
+      "recommend_lv": 84,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 22698,
+          "enemy_hp": [
+            22698,
+            20959,
+            20959
+          ],
+          "enemies": [
+            {
+              "name": "穢猪Ａ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                22698
+              ],
+              "atk": 6852,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｂ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                20959
+              ],
+              "atk": 6355,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｃ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                20959
+              ],
+              "atk": 6355,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 442797,
+          "enemy_hp": [
+            442797,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "祟鬼",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325394,
+              "bar_hps": [
+                442797
+              ],
+              "atk": 7987,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 14668,
+            "enemy_hp": [
+              14668,
+              14062,
+              14062
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  14668
+                ],
+                "atk": 6234,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  14062
+                ],
+                "atk": 5991,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  14062
+                ],
+                "atk": 5991,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 25940,
+            "enemy_hp": [
+              25940,
+              17991,
+              17991
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  17991
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "穢猪",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  25940
+                ],
+                "atk": 6852,
+                "charge_turn": 4
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  17991
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 116289,
+            "enemy_hp": [
+              116289,
+              34244,
+              34244
+            ],
+            "enemies": [
+              {
+                "name": "忌霊",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  116289
+                ],
+                "atk": 8609,
+                "charge_turn": 3
+              },
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  34244
+                ],
+                "atk": 7215,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  34244
+                ],
+                "atk": 7215,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 22698,
+            "enemy_hp": [
+              22698,
+              20959,
+              20959
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  22698
+                ],
+                "atk": 6852,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  20959
+                ],
+                "atk": 6355,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  20959
+                ],
+                "atk": 6355,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 442797,
+            "enemy_hp": [
+              442797,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "祟鬼",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325394,
+                "bar_hps": [
+                  442797
+                ],
+                "atk": 7987,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 16213,
+            "enemy_hp": [
+              16213,
+              15910,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  15910
+                ],
+                "atk": 6731,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  16213
+                ],
+                "atk": 6852,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 19197,
+            "enemy_hp": [
+              19197,
+              18393,
+              18393
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  18393
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  19197
+                ],
+                "atk": 7212,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  18393
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 416196,
+            "enemy_hp": [
+              416196,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "おろち",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  416196
+                ],
+                "atk": 6214,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000312,
+      "name": "第四歌 黑绳众合地狱（急）",
+      "spot_name": "山路",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 379741,
+          "enemy_hp": [
+            379741,
+            316132,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "バーサーカー・衆合地獄",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666007,
+              "bar_hps": [
+                316132,
+                223152
+              ],
+              "atk": 7036,
+              "charge_turn": 5
+            },
+            {
+              "name": "おろち",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 4327440,
+              "bar_hps": [
+                379741
+              ],
+              "atk": 5930,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2
+        ],
+        "3": [
+          2
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 379741,
+            "enemy_hp": [
+              379741,
+              316132,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バーサーカー・衆合地獄",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666007,
+                "bar_hps": [
+                  316132,
+                  223152
+                ],
+                "atk": 7036,
+                "charge_turn": 5
+              },
+              {
+                "name": "おろち",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  379741
+                ],
+                "atk": 5930,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 288000,
+            "enemy_hp": [
+              288000,
+              182250,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ライダー・黒縄地獄",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 11600459,
+                "bar_hps": [
+                  288000,
+                  172800
+                ],
+                "atk": 10220,
+                "charge_turn": 5,
+                "can_evade": true
+              },
+              {
+                "name": "バーサーカー・衆合地獄",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11666007,
+                "bar_hps": [
+                  182250,
+                  267300
+                ],
+                "atk": 7395,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000313,
+      "name": "最终歌 尸山血河舞台·厌离秽土（序）",
+      "spot_name": "草庵",
+      "quest_type": "main",
+      "recommend_lv": 81,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 12,
+          "max_hp": 125294,
+          "enemy_hp": [
+            125294,
+            80146,
+            59854
+          ],
+          "enemies": [
+            {
+              "name": "忌霊Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                10895
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                10895
+              ],
+              "atk": 6231,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                11457
+              ],
+              "atk": 6521,
+              "charge_turn": 3
+            },
+            {
+              "name": "穢猪Ａ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                12461
+              ],
+              "atk": 6597,
+              "charge_turn": 4
+            },
+            {
+              "name": "穢猪Ｂ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                12728
+              ],
+              "atk": 6731,
+              "charge_turn": 4
+            },
+            {
+              "name": "忌霊Ｄ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                17991
+              ],
+              "atk": 6798,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｅ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                17991
+              ],
+              "atk": 6798,
+              "charge_turn": 3
+            },
+            {
+              "name": "忌霊Ｆ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                21458
+              ],
+              "atk": 6936,
+              "charge_turn": 3
+            },
+            {
+              "name": "穢猪Ｃ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                21637
+              ],
+              "atk": 7579,
+              "charge_turn": 4
+            },
+            {
+              "name": "黒武者Ａ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 66578,
+              "bar_hps": [
+                59854
+              ],
+              "atk": 8027,
+              "charge_turn": 4
+            },
+            {
+              "name": "黒武者Ｂ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 66578,
+              "bar_hps": [
+                80146
+              ],
+              "atk": 8396,
+              "charge_turn": 4
+            },
+            {
+              "name": "黒武者Ｃ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 66578,
+              "bar_hps": [
+                125294
+              ],
+              "atk": 9100,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          12
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 12,
+            "max_hp": 125294,
+            "enemy_hp": [
+              125294,
+              80146,
+              59854
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10895
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10895
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11457
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12461
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12728
+                ],
+                "atk": 6731,
+                "charge_turn": 4
+              },
+              {
+                "name": "忌霊Ｄ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  17991
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｅ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  17991
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｆ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  21458
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  21637
+                ],
+                "atk": 7579,
+                "charge_turn": 4
+              },
+              {
+                "name": "黒武者Ａ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  59854
+                ],
+                "atk": 8027,
+                "charge_turn": 4
+              },
+              {
+                "name": "黒武者Ｂ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  80146
+                ],
+                "atk": 8396,
+                "charge_turn": 4
+              },
+              {
+                "name": "黒武者Ｃ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  125294
+                ],
+                "atk": 9100,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000314,
+      "name": "最终歌 尸山血河舞台·厌离秽土（破）",
+      "spot_name": "城下城市",
+      "quest_type": "main",
+      "recommend_lv": 88,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 340914,
+          "enemy_hp": [
+            340914,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "辺獄の大霊",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 15861248,
+              "bar_hps": [
+                340914,
+                389616
+              ],
+              "atk": 7090,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          1
+        ],
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          1
+        ],
+        "5": [
+          6,
+          6,
+          1
+        ],
+        "6": [
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 40806,
+            "enemy_hp": [
+              40806,
+              39198,
+              39198
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  40806
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  39198
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  39198
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 356356,
+            "enemy_hp": [
+              356356,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "祟鬼",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325394,
+                "bar_hps": [
+                  356356
+                ],
+                "atk": 8296,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12970,
+            "enemy_hp": [
+              12970,
+              12461,
+              12461
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12461
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12461
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12970
+                ],
+                "atk": 6852,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 517381,
+            "enemy_hp": [
+              517381,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "おろち",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  517381
+                ],
+                "atk": 5647,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 11994,
+            "enemy_hp": [
+              11994,
+              11457,
+              11457
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11994
+                ],
+                "atk": 6798,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11457
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11457
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 46878,
+            "enemy_hp": [
+              46878,
+              41370,
+              41370
+            ],
+            "enemies": [
+              {
+                "name": "黒武者Ａ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  46878
+                ],
+                "atk": 8572,
+                "charge_turn": 4
+              },
+              {
+                "name": "黒武者Ｂ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  41370
+                ],
+                "atk": 7675,
+                "charge_turn": 4
+              },
+              {
+                "name": "黒武者Ｃ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  41370
+                ],
+                "atk": 7675,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 354038,
+            "enemy_hp": [
+              354038,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "祟鬼",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325394,
+                "bar_hps": [
+                  354038
+                ],
+                "atk": 8450,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12970,
+            "enemy_hp": [
+              12970,
+              12262,
+              12262
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12262
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "穢猪",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12970
+                ],
+                "atk": 6852,
+                "charge_turn": 4
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12262
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 640200,
+            "enemy_hp": [
+              640200,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "加藤段蔵",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 8553026,
+                "bar_hps": [
+                  640200
+                ],
+                "atk": 9687,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 49038,
+            "enemy_hp": [
+              49038,
+              13066,
+              12262
+            ],
+            "enemies": [
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  10895
+                ],
+                "atk": 6231,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11457
+                ],
+                "atk": 6521,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11725
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｄ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12262
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｅ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  13066
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "黒武者",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  49038
+                ],
+                "atk": 8924,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 6,
+            "max_hp": 68840,
+            "enemy_hp": [
+              68840,
+              13045,
+              12621
+            ],
+            "enemies": [
+              {
+                "name": "穢猪Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  10903
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｂ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11561
+                ],
+                "atk": 6973,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｃ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  11985
+                ],
+                "atk": 7215,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｄ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12621
+                ],
+                "atk": 7579,
+                "charge_turn": 4
+              },
+              {
+                "name": "穢猪Ｅ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  13045
+                ],
+                "atk": 7821,
+                "charge_turn": 4
+              },
+              {
+                "name": "祟鬼",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325394,
+                "bar_hps": [
+                  68840
+                ],
+                "atk": 8450,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 272128,
+            "enemy_hp": [
+              272128,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "おろち",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  272128
+                ],
+                "atk": 6214,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 340914,
+            "enemy_hp": [
+              340914,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "辺獄の大霊",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 15861248,
+                "bar_hps": [
+                  340914,
+                  389616
+                ],
+                "atk": 7090,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000315,
+      "name": "最终歌 尸山血河舞台·厌离秽土（急）",
+      "spot_name": "厌离秽土城",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 307825,
+          "enemy_hp": [
+            307825,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "セイバー・エンピレオ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 3407930,
+              "bar_hps": [
+                307825,
+                406329,
+                197008
+              ],
+              "atk": 9999,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 12461,
+            "enemy_hp": [
+              12461,
+              11725,
+              11725
+            ],
+            "enemies": [
+              {
+                "name": "穢猪",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  12461
+                ],
+                "atk": 6597,
+                "charge_turn": 4
+              },
+              {
+                "name": "忌霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11725
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              },
+              {
+                "name": "忌霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  11725
+                ],
+                "atk": 6659,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 40073,
+            "enemy_hp": [
+              40073,
+              36199,
+              36199
+            ],
+            "enemies": [
+              {
+                "name": "黒武者Ａ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  36199
+                ],
+                "atk": 7675,
+                "charge_turn": 4
+              },
+              {
+                "name": "黒武者Ｂ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  36199
+                ],
+                "atk": 7675,
+                "charge_turn": 4
+              },
+              {
+                "name": "黒武者Ｃ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 66578,
+                "bar_hps": [
+                  40073
+                ],
+                "atk": 8396,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 376810,
+            "enemy_hp": [
+              376810,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "おろち",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  376810
+                ],
+                "atk": 6884,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 307825,
+            "enemy_hp": [
+              307825,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "セイバー・エンピレオ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 3407930,
+                "bar_hps": [
+                  307825,
+                  406329,
+                  197008
+                ],
+                "atk": 9999,
+                "charge_turn": 4,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 186210,
+            "enemy_hp": [
+              186210,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "天草四郎",
+                "class_id": 9,
+                "attribute": 3,
+                "traits": 11797026,
+                "bar_hps": [
+                  186210,
+                  304143,
+                  223452
+                ],
+                "atk": 7381,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 306867,
+            "enemy_hp": [
+              306867,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "小次郎",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 10748450,
+                "bar_hps": [
+                  306867
+                ],
+                "atk": 4261,
+                "charge_turn": 4,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 2000316,
+      "name": "——天元之花，后会有期",
+      "spot_name": "城下町",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 2000317,
+      "name": "ba5df22",
+      "spot_name": "田园",
+      "quest_type": "main",
+      "recommend_lv": 99,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 44550,
+          "enemy_hp": [
+            44550,
+            44550,
+            44550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 62369,
+          "enemy_hp": [
+            62369,
+            44550,
+            44550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 217800,
+          "enemy_hp": [
+            217800,
+            66825,
+            66825
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

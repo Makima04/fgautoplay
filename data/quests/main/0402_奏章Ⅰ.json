@@ -1,0 +1,3569 @@
+{
+  "war_id": 402,
+  "name": "奏章Ⅰ",
+  "long_name": "奏章Ⅰ 虚数罗针内界 平面之月",
+  "category": "main_story",
+  "quest_count": 18,
+  "quests": [
+    {
+      "quest_id": 4000200,
+      "name": "序幕",
+      "spot_name": "",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000201,
+      "name": "罗针内界/meet AI.",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 61712,
+          "enemy_hp": [
+            61712,
+            60027,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "海魔？Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                60027
+              ],
+              "atk": 5498,
+              "charge_turn": 5
+            },
+            {
+              "name": "海魔？Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                61712
+              ],
+              "atk": 5635,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 85365,
+          "enemy_hp": [
+            85365,
+            83116,
+            79026
+          ],
+          "enemies": [
+            {
+              "name": "海魔？Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                79026
+              ],
+              "atk": 5909,
+              "charge_turn": 5
+            },
+            {
+              "name": "海魔？Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                83116
+              ],
+              "atk": 6184,
+              "charge_turn": 5
+            },
+            {
+              "name": "海魔？Ｃ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                85365
+              ],
+              "atk": 6335,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 211477,
+          "enemy_hp": [
+            211477,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "？？？",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 3408426,
+              "bar_hps": [
+                211477
+              ],
+              "atk": 9000,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          3
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 80117,
+            "enemy_hp": [
+              80117,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海魔？",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  80117
+                ],
+                "atk": 6047,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 119222,
+            "enemy_hp": [
+              119222,
+              113207,
+              110200
+            ],
+            "enemies": [
+              {
+                "name": "海魔？Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  110200
+                ],
+                "atk": 5635,
+                "charge_turn": 5
+              },
+              {
+                "name": "海魔？Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  119222
+                ],
+                "atk": 6047,
+                "charge_turn": 5
+              },
+              {
+                "name": "海魔？Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  113207
+                ],
+                "atk": 5772,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 61712,
+            "enemy_hp": [
+              61712,
+              60027,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "海魔？Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  60027
+                ],
+                "atk": 5498,
+                "charge_turn": 5
+              },
+              {
+                "name": "海魔？Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  61712
+                ],
+                "atk": 5635,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 85365,
+            "enemy_hp": [
+              85365,
+              83116,
+              79026
+            ],
+            "enemies": [
+              {
+                "name": "海魔？Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  79026
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              },
+              {
+                "name": "海魔？Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  83116
+                ],
+                "atk": 6184,
+                "charge_turn": 5
+              },
+              {
+                "name": "海魔？Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  85365
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 211477,
+            "enemy_hp": [
+              211477,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 3408426,
+                "bar_hps": [
+                  211477
+                ],
+                "atk": 9000,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000202,
+      "name": "线与恩宠/Rani(ment)",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 463750,
+          "enemy_hp": [
+            463750,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ドゥリーヨダナ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11141682,
+              "bar_hps": [
+                463750
+              ],
+              "atk": 8750,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 463750,
+            "enemy_hp": [
+              463750,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ドゥリーヨダナ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11141682,
+                "bar_hps": [
+                  463750
+                ],
+                "atk": 8750,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000203,
+      "name": "圣杯战争/your starlit",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 145678,
+          "enemy_hp": [
+            145678,
+            120055,
+            114250
+          ],
+          "enemies": [
+            {
+              "name": "悪性データＡ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                114250
+              ],
+              "atk": 5421,
+              "charge_turn": 3
+            },
+            {
+              "name": "悪性データＢ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                145678
+              ],
+              "atk": 5922,
+              "charge_turn": 3
+            },
+            {
+              "name": "悪性データＣ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                120055
+              ],
+              "atk": 5677,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 145678,
+            "enemy_hp": [
+              145678,
+              120055,
+              114250
+            ],
+            "enemies": [
+              {
+                "name": "悪性データＡ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  114250
+                ],
+                "atk": 5421,
+                "charge_turn": 3
+              },
+              {
+                "name": "悪性データＢ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  145678
+                ],
+                "atk": 5922,
+                "charge_turn": 3
+              },
+              {
+                "name": "悪性データＣ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  120055
+                ],
+                "atk": 5677,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000204,
+      "name": "愿望中枢神经/reasons",
+      "spot_name": "？？？",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 912642,
+          "enemy_hp": [
+            912642,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "キャスター",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 3408426,
+              "bar_hps": [
+                912642,
+                1035972
+              ],
+              "atk": 9000,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          1
+        ],
+        "6": [
+          3,
+          3,
+          3
+        ],
+        "7": [
+          2
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 912642,
+            "enemy_hp": [
+              912642,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キャスター",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 3408426,
+                "bar_hps": [
+                  912642,
+                  1035972
+                ],
+                "atk": 9000,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 32448,
+            "enemy_hp": [
+              32448,
+              23458,
+              22850
+            ],
+            "enemies": [
+              {
+                "name": "悪性データＡ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  22850
+                ],
+                "atk": 5421,
+                "charge_turn": 3
+              },
+              {
+                "name": "変異データTYPEⅠ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  32448
+                ],
+                "atk": 5753,
+                "charge_turn": 5
+              },
+              {
+                "name": "悪性データＢ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  23458
+                ],
+                "atk": 5555,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 33912,
+            "enemy_hp": [
+              33912,
+              27628,
+              27020
+            ],
+            "enemies": [
+              {
+                "name": "悪性データＡ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27020
+                ],
+                "atk": 5799,
+                "charge_turn": 3
+              },
+              {
+                "name": "変異データTYPEⅡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  33912
+                ],
+                "atk": 5863,
+                "charge_turn": 5
+              },
+              {
+                "name": "悪性データＢ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27628
+                ],
+                "atk": 5922,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 101022,
+            "enemy_hp": [
+              101022,
+              57946,
+              56362
+            ],
+            "enemies": [
+              {
+                "name": "変異データTYPEⅢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  101022
+                ],
+                "atk": 9095,
+                "charge_turn": 5
+              },
+              {
+                "name": "変異データTYPEⅠ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  56362
+                ],
+                "atk": 5981,
+                "charge_turn": 5
+              },
+              {
+                "name": "変異データTYPEⅡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  57946
+                ],
+                "atk": 5996,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "7": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 258750,
+            "enemy_hp": [
+              258750,
+              222266,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "正体不明の影Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11141682,
+                "bar_hps": [
+                  258750
+                ],
+                "atk": 8750,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "正体不明の影Ｂ",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 3408426,
+                "bar_hps": [
+                  222266
+                ],
+                "atk": 9000,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000205,
+      "name": "密室禁忌/do not enter.",
+      "spot_name": "生产部农地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 1214122,
+          "enemy_hp": [
+            1214122,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "超巨大蠢魔",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325392,
+              "bar_hps": [
+                1214122,
+                1456947,
+                1699771
+              ],
+              "atk": 11000,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          20
+        ],
+        "3": [
+          16
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 20,
+            "max_hp": 68599,
+            "enemy_hp": [
+              68599,
+              67144,
+              65820
+            ],
+            "enemies": [
+              {
+                "name": "蠢魔Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  40417
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  43195
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  44519
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  45841
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  48488
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  49811
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｇ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  51134
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｈ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  52457
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｉ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  53781
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｊ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  55236
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｋ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  56558
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｌ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  57882
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｍ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  59205
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｎ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  60528
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｏ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  61851
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｐ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  63175
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｑ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  64498
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｒ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  65820
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｓ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  67144
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｔ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  68599
+                ],
+                "atk": 1000,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 16,
+            "max_hp": 456321,
+            "enemy_hp": [
+              456321,
+              53823,
+              52620
+            ],
+            "enemies": [
+              {
+                "name": "キャスター",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 3408426,
+                "bar_hps": [
+                  456321,
+                  505653
+                ],
+                "atk": 10500,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "蠢魔Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  38066
+                ],
+                "atk": 4949,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  36743
+                ],
+                "atk": 4798,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  39269
+                ],
+                "atk": 5086,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  40472
+                ],
+                "atk": 5223,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  41674
+                ],
+                "atk": 5361,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  42877
+                ],
+                "atk": 5498,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｇ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  44080
+                ],
+                "atk": 5635,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｈ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  45283
+                ],
+                "atk": 5772,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｉ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  46486
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｊ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  47689
+                ],
+                "atk": 6047,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｋ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  48892
+                ],
+                "atk": 6184,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｌ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  50215
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｍ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  51417
+                ],
+                "atk": 6472,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｎ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  52620
+                ],
+                "atk": 6609,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｏ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  53823
+                ],
+                "atk": 6746,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 1214122,
+            "enemy_hp": [
+              1214122,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "超巨大蠢魔",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325392,
+                "bar_hps": [
+                  1214122,
+                  1456947,
+                  1699771
+                ],
+                "atk": 11000,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000206,
+      "name": "贪婪礼赞/for eating",
+      "spot_name": "生产部农地",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 1214122,
+          "enemy_hp": [
+            1214122,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "超巨大蠢魔",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 4325392,
+              "bar_hps": [
+                1214122,
+                1456947,
+                1699771
+              ],
+              "atk": 4500,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          6,
+          6
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 29171,
+            "enemy_hp": [
+              29171,
+              28330,
+              28330
+            ],
+            "enemies": [
+              {
+                "name": "蠢魔Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  25720
+                ],
+                "atk": 4798,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  27488
+                ],
+                "atk": 5086,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  26646
+                ],
+                "atk": 4949,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  28330
+                ],
+                "atk": 5223,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  29171
+                ],
+                "atk": 5361,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  28330
+                ],
+                "atk": 5223,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 6,
+            "max_hp": 38151,
+            "enemy_hp": [
+              38151,
+              37188,
+              36226
+            ],
+            "enemies": [
+              {
+                "name": "蠢魔Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  34301
+                ],
+                "atk": 5498,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  35264
+                ],
+                "atk": 5635,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  34301
+                ],
+                "atk": 5498,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  36226
+                ],
+                "atk": 5772,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  38151
+                ],
+                "atk": 6047,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  37188
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 1214122,
+            "enemy_hp": [
+              1214122,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "超巨大蠢魔",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325392,
+                "bar_hps": [
+                  1214122,
+                  1456947,
+                  1699771
+                ],
+                "atk": 4500,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 582778,
+            "enemy_hp": [
+              582778,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "超巨大蠢魔",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4325392,
+                "bar_hps": [
+                  582778,
+                  631343,
+                  728473
+                ],
+                "atk": 5500,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000207,
+      "name": "钝痛总是无形/re-construction",
+      "spot_name": "维持部本部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 56242,
+          "enemy_hp": [
+            56242,
+            45937,
+            44948
+          ],
+          "enemies": [
+            {
+              "name": "エラーデータTYPEⅠＡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 163840,
+              "bar_hps": [
+                44948
+              ],
+              "atk": 5640,
+              "charge_turn": 5
+            },
+            {
+              "name": "エラーデータTYPEⅠＢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 163840,
+              "bar_hps": [
+                45937
+              ],
+              "atk": 5757,
+              "charge_turn": 5
+            },
+            {
+              "name": "エラーデータTYPEⅡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 163840,
+              "bar_hps": [
+                56242
+              ],
+              "atk": 5850,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 114626,
+          "enemy_hp": [
+            114626,
+            65068,
+            56372
+          ],
+          "enemies": [
+            {
+              "name": "エラーデータTYPEⅠ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 163840,
+              "bar_hps": [
+                56372
+              ],
+              "atk": 5989,
+              "charge_turn": 5
+            },
+            {
+              "name": "エラーデータTYPEⅡ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 163840,
+              "bar_hps": [
+                65068
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "エラーデータTYPEⅢ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 163840,
+              "bar_hps": [
+                114626
+              ],
+              "atk": 8974,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          8
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 56242,
+            "enemy_hp": [
+              56242,
+              45937,
+              44948
+            ],
+            "enemies": [
+              {
+                "name": "エラーデータTYPEⅠＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  44948
+                ],
+                "atk": 5640,
+                "charge_turn": 5
+              },
+              {
+                "name": "エラーデータTYPEⅠＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  45937
+                ],
+                "atk": 5757,
+                "charge_turn": 5
+              },
+              {
+                "name": "エラーデータTYPEⅡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  56242
+                ],
+                "atk": 5850,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 114626,
+            "enemy_hp": [
+              114626,
+              65068,
+              56372
+            ],
+            "enemies": [
+              {
+                "name": "エラーデータTYPEⅠ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  56372
+                ],
+                "atk": 5989,
+                "charge_turn": 5
+              },
+              {
+                "name": "エラーデータTYPEⅡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  65068
+                ],
+                "atk": 6121,
+                "charge_turn": 5
+              },
+              {
+                "name": "エラーデータTYPEⅢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  114626
+                ],
+                "atk": 8974,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 81430,
+            "enemy_hp": [
+              81430,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "正体不明の影",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 8651362,
+                "bar_hps": [
+                  81430
+                ],
+                "atk": 8968,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 8,
+            "max_hp": 94962,
+            "enemy_hp": [
+              94962,
+              87879,
+              85318
+            ],
+            "enemies": [
+              {
+                "name": "エラーデータTYPEⅠＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  35885
+                ],
+                "atk": 5873,
+                "charge_turn": 5
+              },
+              {
+                "name": "正体不明の影Ａ",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 8651362,
+                "bar_hps": [
+                  87879
+                ],
+                "atk": 9263,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "エラーデータTYPEⅡＡ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  41407
+                ],
+                "atk": 6121,
+                "charge_turn": 5
+              },
+              {
+                "name": "エラーデータTYPEⅠＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  38155
+                ],
+                "atk": 6222,
+                "charge_turn": 5
+              },
+              {
+                "name": "正体不明の影Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 8651362,
+                "bar_hps": [
+                  85318
+                ],
+                "atk": 9281,
+                "charge_turn": 4
+              },
+              {
+                "name": "エラーデータTYPEⅡＢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  42527
+                ],
+                "atk": 6271,
+                "charge_turn": 5
+              },
+              {
+                "name": "エラーデータTYPEⅢ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 163840,
+                "bar_hps": [
+                  58126
+                ],
+                "atk": 6459,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "正体不明の影Ｃ",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 8651370,
+                "bar_hps": [
+                  94962
+                ],
+                "atk": 9247,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000208,
+      "name": "恶性重启/fireworks(not starmine)",
+      "spot_name": "生产部农地",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 64587,
+          "enemy_hp": [
+            64587,
+            61700,
+            60258
+          ],
+          "enemies": [
+            {
+              "name": "蠢魔？Ａ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                55783
+              ],
+              "atk": 5909,
+              "charge_turn": 5
+            },
+            {
+              "name": "蠢魔？Ｂ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                57226
+              ],
+              "atk": 6047,
+              "charge_turn": 5
+            },
+            {
+              "name": "蠢魔？Ｃ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                58670
+              ],
+              "atk": 6184,
+              "charge_turn": 5
+            },
+            {
+              "name": "蠢魔？Ｄ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                60258
+              ],
+              "atk": 6335,
+              "charge_turn": 5
+            },
+            {
+              "name": "蠢魔？Ｅ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                61700
+              ],
+              "atk": 6472,
+              "charge_turn": 5
+            },
+            {
+              "name": "蠢魔？Ｆ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                64587
+              ],
+              "atk": 6746,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 485649,
+          "enemy_hp": [
+            485649,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "超巨大蠢魔？",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 4325392,
+              "bar_hps": [
+                485649,
+                582778,
+                631343
+              ],
+              "atk": 9600,
+              "charge_turn": 5,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          5
+        ],
+        "2": [
+          8
+        ],
+        "3": [
+          6,
+          1
+        ]
+      },
+      "enemy_class": 5,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 5,
+            "max_hp": 110473,
+            "enemy_hp": [
+              110473,
+              97784,
+              92972
+            ],
+            "enemies": [
+              {
+                "name": "蠢魔？Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  92972
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  90566
+                ],
+                "atk": 5772,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  88160
+                ],
+                "atk": 5635,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  97784
+                ],
+                "atk": 6184,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  110473
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 8,
+            "max_hp": 74438,
+            "enemy_hp": [
+              74438,
+              72000,
+              71531
+            ],
+            "enemies": [
+              {
+                "name": "蠢魔？Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  39113
+                ],
+                "atk": 6184,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  40172
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  41133
+                ],
+                "atk": 6472,
+                "charge_turn": 5
+              },
+              {
+                "name": "？？？",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 3408426,
+                "bar_hps": [
+                  71531
+                ],
+                "atk": 9000,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "？？？",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11141682,
+                "bar_hps": [
+                  70875
+                ],
+                "atk": 8500,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "？？？",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 9568843,
+                "bar_hps": [
+                  71240
+                ],
+                "atk": 9000,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "？？？",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  72000
+                ],
+                "atk": 9000,
+                "charge_turn": 5,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "？？？",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8978979,
+                "bar_hps": [
+                  74438
+                ],
+                "atk": 9000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 64587,
+            "enemy_hp": [
+              64587,
+              61700,
+              60258
+            ],
+            "enemies": [
+              {
+                "name": "蠢魔？Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  55783
+                ],
+                "atk": 5909,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  57226
+                ],
+                "atk": 6047,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  58670
+                ],
+                "atk": 6184,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｄ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  60258
+                ],
+                "atk": 6335,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｅ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  61700
+                ],
+                "atk": 6472,
+                "charge_turn": 5
+              },
+              {
+                "name": "蠢魔？Ｆ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  64587
+                ],
+                "atk": 6746,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 485649,
+            "enemy_hp": [
+              485649,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "超巨大蠢魔？",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 4325392,
+                "bar_hps": [
+                  485649,
+                  582778,
+                  631343
+                ],
+                "atk": 9600,
+                "charge_turn": 5,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000209,
+      "name": "名为旋转之罪/『future』",
+      "spot_name": "外围部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000210,
+      "name": "花瓣薄命/red lotus flower",
+      "spot_name": "维持部商业街",
+      "quest_type": "main",
+      "recommend_lv": 83,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 603785,
+          "enemy_hp": [
+            603785,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "高長恭",
+              "class_id": 4,
+              "attribute": 3,
+              "traits": 9175594,
+              "bar_hps": [
+                603785,
+                414687,
+                625348
+              ],
+              "atk": 12000,
+              "charge_turn": 5,
+              "can_invul": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 895725,
+            "enemy_hp": [
+              895725,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "高長恭",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  895725,
+                  603785
+                ],
+                "atk": 12000,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 603785,
+            "enemy_hp": [
+              603785,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "高長恭",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 9175594,
+                "bar_hps": [
+                  603785,
+                  414687,
+                  625348
+                ],
+                "atk": 12000,
+                "charge_turn": 5,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000211,
+      "name": "摇篮遗言/whoever",
+      "spot_name": "外围部",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 419599,
+          "enemy_hp": [
+            419599,
+            390517,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ケルベロスＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 4360208,
+              "bar_hps": [
+                419599
+              ],
+              "atk": 11519,
+              "charge_turn": 5
+            },
+            {
+              "name": "ケルベロスＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 4360208,
+              "bar_hps": [
+                390517
+              ],
+              "atk": 10808,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3,
+          3
+        ],
+        "3": [
+          3,
+          3
+        ],
+        "4": [
+          2
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 87380,
+            "enemy_hp": [
+              87380,
+              47315,
+              45459
+            ],
+            "enemies": [
+              {
+                "name": "構築部の建設仕事Ａ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  45459
+                ],
+                "atk": 5530,
+                "charge_turn": 5
+              },
+              {
+                "name": "構築部の建設仕事Ｂ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  47315
+                ],
+                "atk": 5743,
+                "charge_turn": 5
+              },
+              {
+                "name": "構築部の建設仕事Ｃ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  87380
+                ],
+                "atk": 6149,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 106274,
+            "enemy_hp": [
+              106274,
+              89127,
+              53556
+            ],
+            "enemies": [
+              {
+                "name": "構築部の建設仕事Ａ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  53556
+                ],
+                "atk": 5845,
+                "charge_turn": 5
+              },
+              {
+                "name": "構築部の建設仕事Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  89127
+                ],
+                "atk": 6149,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "構築部の建設仕事Ｃ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  106274
+                ],
+                "atk": 9320,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 43995,
+            "enemy_hp": [
+              43995,
+              43140,
+              42285
+            ],
+            "enemies": [
+              {
+                "name": "移送部のおつかい仕事Ａ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  43140
+                ],
+                "atk": 5758,
+                "charge_turn": 5
+              },
+              {
+                "name": "移送部のおつかい仕事Ｂ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  42285
+                ],
+                "atk": 5643,
+                "charge_turn": 5
+              },
+              {
+                "name": "移送部のおつかい仕事Ｃ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  43995
+                ],
+                "atk": 5873,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 121576,
+            "enemy_hp": [
+              121576,
+              70810,
+              68054
+            ],
+            "enemies": [
+              {
+                "name": "移送部のおつかい仕事Ａ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  68054
+                ],
+                "atk": 5682,
+                "charge_turn": 5
+              },
+              {
+                "name": "移送部のおつかい仕事Ｂ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  121576
+                ],
+                "atk": 8979,
+                "charge_turn": 5
+              },
+              {
+                "name": "移送部のおつかい仕事Ｃ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  70810
+                ],
+                "atk": 5898,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 55870,
+            "enemy_hp": [
+              55870,
+              51940,
+              48915
+            ],
+            "enemies": [
+              {
+                "name": "治すべき損傷Ａ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  48915
+                ],
+                "atk": 5339,
+                "charge_turn": 4
+              },
+              {
+                "name": "治すべき損傷Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  55870
+                ],
+                "atk": 5889,
+                "charge_turn": 4
+              },
+              {
+                "name": "治すべき損傷Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  51940
+                ],
+                "atk": 5672,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 120310,
+            "enemy_hp": [
+              120310,
+              59005,
+              52950
+            ],
+            "enemies": [
+              {
+                "name": "治すべき損傷Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  120310
+                ],
+                "atk": 8885,
+                "charge_turn": 3
+              },
+              {
+                "name": "治すべき損傷Ｂ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  59005
+                ],
+                "atk": 6183,
+                "charge_turn": 4
+              },
+              {
+                "name": "治すべき損傷Ｃ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  52950
+                ],
+                "atk": 5783,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 419599,
+            "enemy_hp": [
+              419599,
+              390517,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ケルベロスＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4360208,
+                "bar_hps": [
+                  419599
+                ],
+                "atk": 11519,
+                "charge_turn": 5
+              },
+              {
+                "name": "ケルベロスＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4360208,
+                "bar_hps": [
+                  390517
+                ],
+                "atk": 10808,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000212,
+      "name": "樱之梦/I hate love.",
+      "spot_name": "错误点",
+      "quest_type": "main",
+      "recommend_lv": 85,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 2,
+          "max_hp": 227968,
+          "enemy_hp": [
+            227968,
+            127308,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "メドゥーサ",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 9568843,
+              "bar_hps": [
+                227968,
+                242216,
+                284960
+              ],
+              "atk": 9500,
+              "charge_turn": 4,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "ケルベロス",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 4360208,
+              "bar_hps": [
+                127308
+              ],
+              "atk": 8000,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          1
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 227968,
+            "enemy_hp": [
+              227968,
+              127308,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "メドゥーサ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 9568843,
+                "bar_hps": [
+                  227968,
+                  242216,
+                  284960
+                ],
+                "atk": 9500,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "ケルベロス",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4360208,
+                "bar_hps": [
+                  127308
+                ],
+                "atk": 8000,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 183878,
+            "enemy_hp": [
+              183878,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "メドゥーサ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 9568843,
+                "bar_hps": [
+                  183878
+                ],
+                "atk": 9000,
+                "charge_turn": 4,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000213,
+      "name": "瞳眸所视之处/centrifuge",
+      "spot_name": "外围部",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 4000214,
+      "name": "歼灭女神/how to avoid destruction",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 436590,
+          "enemy_hp": [
+            436590,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ドゥルガー",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 8979019,
+              "bar_hps": [
+                436590,
+                515970,
+                615195,
+                701190
+              ],
+              "atk": 10000,
+              "charge_turn": 3,
+              "can_invul": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          0
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 436590,
+            "enemy_hp": [
+              436590,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ドゥルガー",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 8979019,
+                "bar_hps": [
+                  436590,
+                  515970,
+                  615195,
+                  701190
+                ],
+                "atk": 10000,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 515970,
+            "enemy_hp": [
+              515970,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ドゥルガー",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 8979019,
+                "bar_hps": [
+                  515970,
+                  615195,
+                  648270
+                ],
+                "atk": 10000,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 0,
+            "max_hp": 0,
+            "enemy_hp": [
+              0,
+              0,
+              0
+            ],
+            "enemies": [],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000215,
+      "name": "渴望爱的存在/Even if the world breaks",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 90,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 582120,
+          "enemy_hp": [
+            582120,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "カーリー",
+              "class_id": 10,
+              "attribute": 1,
+              "traits": 8979019,
+              "bar_hps": [
+                582120,
+                727650,
+                793800,
+                926100
+              ],
+              "atk": 10000,
+              "charge_turn": 3,
+              "can_invul": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "6": [
+          1
+        ]
+      },
+      "enemy_class": 10,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 582120,
+            "enemy_hp": [
+              582120,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "カーリー",
+                "class_id": 10,
+                "attribute": 1,
+                "traits": 8979019,
+                "bar_hps": [
+                  582120,
+                  727650,
+                  793800,
+                  926100
+                ],
+                "atk": 10000,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 264600,
+            "enemy_hp": [
+              264600,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "カーリー",
+                "class_id": 10,
+                "attribute": 1,
+                "traits": 8979019,
+                "bar_hps": [
+                  264600,
+                  306936,
+                  330750,
+                  410130
+                ],
+                "atk": 10000,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000216,
+      "name": "纯粹的扭曲/Alter Ego",
+      "spot_name": "警防部本部",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 656250,
+          "enemy_hp": [
+            656250,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ドゥリーヨダナ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11141682,
+              "bar_hps": [
+                656250,
+                712500
+              ],
+              "atk": 8300,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1
+        ],
+        "3": [
+          1
+        ]
+      },
+      "enemy_class": 7,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 656250,
+            "enemy_hp": [
+              656250,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ドゥリーヨダナ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 11141682,
+                "bar_hps": [
+                  656250,
+                  712500
+                ],
+                "atk": 8300,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 298456,
+            "enemy_hp": [
+              298456,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ビーマ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 8978979,
+                "bar_hps": [
+                  298456
+                ],
+                "atk": 2000,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 4000217,
+      "name": "尾声",
+      "spot_name": "",
+      "quest_type": "main",
+      "recommend_lv": 1,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 3000,
+          "enemy_hp": [
+            3000,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 4200,
+          "enemy_hp": [
+            4200,
+            3000,
+            3000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 8000,
+          "enemy_hp": [
+            8000,
+            4500,
+            4500
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}

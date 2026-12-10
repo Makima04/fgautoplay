@@ -1,0 +1,7894 @@
+{
+  "war_id": 107,
+  "name": "第七特异点",
+  "long_name": "第七特异点 绝对魔兽战线 巴比伦尼亚",
+  "category": "main_story",
+  "quest_count": 22,
+  "quests": [
+    {
+      "quest_id": 1000701,
+      "name": "身在神代",
+      "spot_name": "废都巴比伦",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 61955,
+          "enemy_hp": [
+            61955,
+            61955,
+            61955
+          ],
+          "enemies": [
+            {
+              "name": "ウリディンムＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                61955
+              ],
+              "atk": 7009,
+              "charge_turn": 5
+            },
+            {
+              "name": "ウリディンムＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                61955
+              ],
+              "atk": 7009,
+              "charge_turn": 5
+            },
+            {
+              "name": "ウリディンムＣ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                61955
+              ],
+              "atk": 7009,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 288610,
+          "enemy_hp": [
+            288610,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "バシュム",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 4325380,
+              "bar_hps": [
+                288610
+              ],
+              "atk": 6885,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          2,
+          3,
+          1
+        ],
+        "3": [
+          9
+        ],
+        "4": [
+          3,
+          1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 41872,
+            "enemy_hp": [
+              41872,
+              41872,
+              41872
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  41872
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  41872
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  41872
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 68727,
+            "enemy_hp": [
+              68727,
+              49564,
+              49564
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  68727
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  49564
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  49564
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 36638,
+            "enemy_hp": [
+              36638,
+              36638,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  36638
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  36638
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 47397,
+            "enemy_hp": [
+              47397,
+              47397,
+              47397
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  47397
+                ],
+                "atk": 6729,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  47397
+                ],
+                "atk": 6729,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  47397
+                ],
+                "atk": 6729,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 182451,
+            "enemy_hp": [
+              182451,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウシュムガル",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133140,
+                "bar_hps": [
+                  182451
+                ],
+                "atk": 8594,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 52943,
+            "enemy_hp": [
+              52943,
+              37799,
+              37799
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  23553
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  23553
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  24771
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＤ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30276
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＥ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34075
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＦ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34075
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＧ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  37799
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＨ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  37799
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＩ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  52943
+                ],
+                "atk": 8420,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 61955,
+            "enemy_hp": [
+              61955,
+              61955,
+              61955
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  61955
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  61955
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  61955
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 288610,
+            "enemy_hp": [
+              288610,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バシュム",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  288610
+                ],
+                "atk": 6885,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000702,
+      "name": "人类最古老的要塞都市",
+      "spot_name": "北之高台",
+      "quest_type": "main",
+      "recommend_lv": 72,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 2,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 32711,
+          "enemy_hp": [
+            32711,
+            32711,
+            32711
+          ],
+          "enemies": [
+            {
+              "name": "ムシュフシュＡ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                32711
+              ],
+              "atk": 6267,
+              "charge_turn": 4
+            },
+            {
+              "name": "ムシュフシュＢ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                32711
+              ],
+              "atk": 6267,
+              "charge_turn": 4
+            },
+            {
+              "name": "ムシュフシュＣ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                32711
+              ],
+              "atk": 6267,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 670480,
+          "enemy_hp": [
+            670480,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "エルキドゥ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 8585762,
+              "bar_hps": [
+                670480
+              ],
+              "atk": 8474,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          1
+        ],
+        "3": [
+          3,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          3,
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 23624,
+            "enemy_hp": [
+              23624,
+              23624,
+              23624
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  23624
+                ],
+                "atk": 5692,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  23624
+                ],
+                "atk": 5692,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  23624
+                ],
+                "atk": 5692,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 26168,
+            "enemy_hp": [
+              26168,
+              26168,
+              26168
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26168
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26168
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26168
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 60432,
+            "enemy_hp": [
+              60432,
+              35956,
+              30618
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  35956
+                ],
+                "atk": 6855,
+                "charge_turn": 4
+              },
+              {
+                "name": "翅刃虫",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  30618
+                ],
+                "atk": 7130,
+                "charge_turn": 5
+              },
+              {
+                "name": "ストーンゴーレム",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  60432
+                ],
+                "atk": 6556,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 32711,
+            "enemy_hp": [
+              32711,
+              32711,
+              32711
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  32711
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  32711
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  32711
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 670480,
+            "enemy_hp": [
+              670480,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "エルキドゥ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 8585762,
+                "bar_hps": [
+                  670480
+                ],
+                "atk": 8474,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 17181,
+            "enemy_hp": [
+              17181,
+              16920,
+              16920
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16920
+                ],
+                "atk": 6451,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16920
+                ],
+                "atk": 6451,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッド",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  17181
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 69915,
+            "enemy_hp": [
+              69915,
+              50099,
+              50099
+            ],
+            "enemies": [
+              {
+                "name": "ワイバーンドレッドＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  50099
+                ],
+                "atk": 8001,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンドレッドＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  50099
+                ],
+                "atk": 8001,
+                "charge_turn": 5
+              },
+              {
+                "name": "ワイバーンエビル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  69915
+                ],
+                "atk": 8482,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 254153,
+            "enemy_hp": [
+              254153,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バシュム",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  254153
+                ],
+                "atk": 7085,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 26168,
+            "enemy_hp": [
+              26168,
+              26168,
+              26168
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26168
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26168
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  26168
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 41375,
+            "enemy_hp": [
+              41375,
+              36211,
+              36211
+            ],
+            "enemies": [
+              {
+                "name": "翅刃虫Ａ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  36211
+                ],
+                "atk": 6519,
+                "charge_turn": 5
+              },
+              {
+                "name": "翅刃虫Ｂ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  36211
+                ],
+                "atk": 6519,
+                "charge_turn": 5
+              },
+              {
+                "name": "翅刃群虫",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131072,
+                "bar_hps": [
+                  41375
+                ],
+                "atk": 7629,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 174553,
+            "enemy_hp": [
+              174553,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  174553
+                ],
+                "atk": 7152,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000703,
+      "name": "吉尔伽美什的灾难",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 73,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 315450,
+          "enemy_hp": [
+            315450,
+            94429,
+            94429
+          ],
+          "enemies": [
+            {
+              "name": "イシュタルガードＡ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                94429
+              ],
+              "atk": 8147,
+              "charge_turn": 3
+            },
+            {
+              "name": "女神イシュタル",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 8979011,
+              "bar_hps": [
+                315450
+              ],
+              "atk": 9081,
+              "charge_turn": 3,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "イシュタルガードＢ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                94429
+              ],
+              "atk": 8147,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          3
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 48763,
+            "enemy_hp": [
+              48763,
+              48763,
+              48763
+            ],
+            "enemies": [
+              {
+                "name": "アブスの腕Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  48763
+                ],
+                "atk": 8186,
+                "charge_turn": 5
+              },
+              {
+                "name": "アブスの腕Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  48763
+                ],
+                "atk": 8186,
+                "charge_turn": 5
+              },
+              {
+                "name": "アブスの腕Ｃ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  48763
+                ],
+                "atk": 8186,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 240100,
+            "enemy_hp": [
+              240100,
+              70840,
+              70840
+            ],
+            "enemies": [
+              {
+                "name": "アブスの腕Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  70840
+                ],
+                "atk": 8865,
+                "charge_turn": 5
+              },
+              {
+                "name": "ギルガメッシュ",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 9175715,
+                "bar_hps": [
+                  240100
+                ],
+                "atk": 8860,
+                "charge_turn": 5
+              },
+              {
+                "name": "アブスの腕Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  70840
+                ],
+                "atk": 8865,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 315450,
+            "enemy_hp": [
+              315450,
+              94429,
+              94429
+            ],
+            "enemies": [
+              {
+                "name": "イシュタルガードＡ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  94429
+                ],
+                "atk": 8147,
+                "charge_turn": 3
+              },
+              {
+                "name": "女神イシュタル",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  315450
+                ],
+                "atk": 9081,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "イシュタルガードＢ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  94429
+                ],
+                "atk": 8147,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000704,
+      "name": "劳作的乌鲁克民众",
+      "spot_name": "大使馆",
+      "quest_type": "main",
+      "recommend_lv": 73,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 15327,
+          "enemy_hp": [
+            15327,
+            12442,
+            12442
+          ],
+          "enemies": [
+            {
+              "name": "ガルラ霊Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                12442
+              ],
+              "atk": 5859,
+              "charge_turn": 3
+            },
+            {
+              "name": "ガルラ霊Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                12442
+              ],
+              "atk": 5859,
+              "charge_turn": 3
+            },
+            {
+              "name": "ガルラ霊Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                15327
+              ],
+              "atk": 6936,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 64879,
+          "enemy_hp": [
+            64879,
+            45731,
+            45731
+          ],
+          "enemies": [
+            {
+              "name": "ガルラ霊Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                45731
+              ],
+              "atk": 7351,
+              "charge_turn": 3
+            },
+            {
+              "name": "ガルラ霊Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                45731
+              ],
+              "atk": 7351,
+              "charge_turn": 3
+            },
+            {
+              "name": "ガルラ霊Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 66576,
+              "bar_hps": [
+                64879
+              ],
+              "atk": 8486,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 270240,
+          "enemy_hp": [
+            270240,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "冥界の呼び声",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 4260880,
+              "bar_hps": [
+                270240
+              ],
+              "atk": 6206,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          2,
+          3,
+          3
+        ],
+        "3": [
+          2,
+          3
+        ],
+        "4": [
+          10
+        ],
+        "6": [
+          3,
+          3,
+          1
+        ]
+      },
+      "enemy_class": 6,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 10864,
+            "enemy_hp": [
+              10864,
+              10864,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "魔猪Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  10864
+                ],
+                "atk": 5622,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "魔猪Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  10864
+                ],
+                "atk": 5622,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 19995,
+            "enemy_hp": [
+              19995,
+              19995,
+              19995
+            ],
+            "enemies": [
+              {
+                "name": "魔猪Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  19995
+                ],
+                "atk": 5884,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "魔猪Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  19995
+                ],
+                "atk": 5884,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "魔猪Ｃ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  19995
+                ],
+                "atk": 5884,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 172860,
+            "enemy_hp": [
+              172860,
+              54258,
+              54258
+            ],
+            "enemies": [
+              {
+                "name": "魔猪Ａ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  54258
+                ],
+                "atk": 6882,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "黒き羊飼いの幻影",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 8979106,
+                "bar_hps": [
+                  172860
+                ],
+                "atk": 8736,
+                "charge_turn": 3,
+                "can_evade": true
+              },
+              {
+                "name": "魔猪Ｂ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133136,
+                "bar_hps": [
+                  54258
+                ],
+                "atk": 6882,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 27329,
+            "enemy_hp": [
+              27329,
+              27329,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "神々の遺産Ａ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27329
+                ],
+                "atk": 6411,
+                "charge_turn": 3
+              },
+              {
+                "name": "神々の遺産Ｂ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  27329
+                ],
+                "atk": 6411,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 195347,
+            "enemy_hp": [
+              195347,
+              56260,
+              56260
+            ],
+            "enemies": [
+              {
+                "name": "神々の遺産Ａ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  56260
+                ],
+                "atk": 7279,
+                "charge_turn": 3
+              },
+              {
+                "name": "這い出るヨヒメン",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 11665990,
+                "bar_hps": [
+                  195347
+                ],
+                "atk": 8653,
+                "charge_turn": 4
+              },
+              {
+                "name": "神々の遺産Ｂ",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 98304,
+                "bar_hps": [
+                  56260
+                ],
+                "atk": 7279,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 10,
+            "max_hp": 211550,
+            "enemy_hp": [
+              211550,
+              79968,
+              37968
+            ],
+            "enemies": [
+              {
+                "name": "ウルク兵スパルタンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  18784
+                ],
+                "atk": 4979,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＢ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  18972
+                ],
+                "atk": 5028,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  25155
+                ],
+                "atk": 5346,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＤ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  24905
+                ],
+                "atk": 5294,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＥ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  31026
+                ],
+                "atk": 5504,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＦ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  31332
+                ],
+                "atk": 5558,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＧ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  37968
+                ],
+                "atk": 5781,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＨ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  37590
+                ],
+                "atk": 5724,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウルク兵スパルタンＩ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  79968
+                ],
+                "atk": 6099,
+                "charge_turn": 4
+              },
+              {
+                "name": "炎の鬼教官",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9175714,
+                "bar_hps": [
+                  211550
+                ],
+                "atk": 8505,
+                "charge_turn": 4,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 15327,
+            "enemy_hp": [
+              15327,
+              12442,
+              12442
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12442
+                ],
+                "atk": 5859,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  12442
+                ],
+                "atk": 5859,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  15327
+                ],
+                "atk": 6936,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 64879,
+            "enemy_hp": [
+              64879,
+              45731,
+              45731
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  45731
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  45731
+                ],
+                "atk": 7351,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  64879
+                ],
+                "atk": 8486,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 270240,
+            "enemy_hp": [
+              270240,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "冥界の呼び声",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 4260880,
+                "bar_hps": [
+                  270240
+                ],
+                "atk": 6206,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000705,
+      "name": "密林的呼唤",
+      "spot_name": "大使馆",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 396825,
+          "enemy_hp": [
+            396825,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ジャガーマン",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 9570883,
+              "bar_hps": [
+                396825
+              ],
+              "atk": 7845,
+              "charge_turn": 4,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          2
+        ],
+        "2": [
+          3,
+          3,
+          3
+        ],
+        "3": [
+          2,
+          2,
+          1
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 286830,
+            "enemy_hp": [
+              286830,
+              194560,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "弁慶",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 9699874,
+                "bar_hps": [
+                  194560
+                ],
+                "atk": 6962,
+                "charge_turn": 4
+              },
+              {
+                "name": "牛若丸",
+                "class_id": 4,
+                "attribute": 3,
+                "traits": 9699914,
+                "bar_hps": [
+                  286830
+                ],
+                "atk": 8661,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 21562,
+            "enemy_hp": [
+              21562,
+              21562,
+              21562
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  21562
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  21562
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  21562
+                ],
+                "atk": 5922,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 27804,
+            "enemy_hp": [
+              27804,
+              27804,
+              27804
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27804
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27804
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27804
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 54046,
+            "enemy_hp": [
+              54046,
+              35956,
+              35956
+            ],
+            "enemies": [
+              {
+                "name": "ムシュマッヘ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  54046
+                ],
+                "atk": 8595,
+                "charge_turn": 3
+              },
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  35956
+                ],
+                "atk": 6855,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  35956
+                ],
+                "atk": 6855,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 50967,
+            "enemy_hp": [
+              50967,
+              50967,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キメラＡ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  50967
+                ],
+                "atk": 6368,
+                "charge_turn": 5
+              },
+              {
+                "name": "キメラＢ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  50967
+                ],
+                "atk": 6368,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 92162,
+            "enemy_hp": [
+              92162,
+              72730,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  72730
+                ],
+                "atk": 7152,
+                "charge_turn": 5
+              },
+              {
+                "name": "ホワイトキメラ",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  92162
+                ],
+                "atk": 7219,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 193050,
+            "enemy_hp": [
+              193050,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジャガーマン",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 9570883,
+                "bar_hps": [
+                  193050
+                ],
+                "atk": 7845,
+                "charge_turn": 4,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 396825,
+            "enemy_hp": [
+              396825,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジャガーマン",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 9570883,
+                "bar_hps": [
+                  396825
+                ],
+                "atk": 7845,
+                "charge_turn": 4,
+                "can_evade": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000706,
+      "name": "遭遇",
+      "spot_name": "大使馆",
+      "quest_type": "main",
+      "recommend_lv": 74,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 2011440,
+          "enemy_hp": [
+            2011440,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "エルキドゥ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 8520226,
+              "bar_hps": [
+                2011440
+              ],
+              "atk": 11800,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          1,
+          1
+        ],
+        "2": [
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 95834,
+            "enemy_hp": [
+              95834,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スプリガン一号",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  95834
+                ],
+                "atk": 7043,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 131409,
+            "enemy_hp": [
+              131409,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スプリガン二号",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  131409
+                ],
+                "atk": 7366,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 174752,
+            "enemy_hp": [
+              174752,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "スプリガン三号",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  174752
+                ],
+                "atk": 7866,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 2011440,
+            "enemy_hp": [
+              2011440,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "エルキドゥ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 8520226,
+                "bar_hps": [
+                  2011440
+                ],
+                "atk": 11800,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000707,
+      "name": "天命泥板",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 441630,
+          "enemy_hp": [
+            441630,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "女神イシュタル",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 8979011,
+              "bar_hps": [
+                441630
+              ],
+              "atk": 9081,
+              "charge_turn": 3,
+              "can_invul": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          1,
+          1
+        ],
+        "2": [
+          2,
+          2,
+          3
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          9,
+          1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 95337,
+            "enemy_hp": [
+              95337,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゲイザー",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  95337
+                ],
+                "atk": 7108,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 117266,
+            "enemy_hp": [
+              117266,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゲイザー",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  117266
+                ],
+                "atk": 7776,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 165865,
+            "enemy_hp": [
+              165865,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウシュムガル",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133140,
+                "bar_hps": [
+                  165865
+                ],
+                "atk": 8594,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 16355,
+            "enemy_hp": [
+              16355,
+              16355,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16355
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  16355
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 33028,
+            "enemy_hp": [
+              33028,
+              33028,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  33028
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  33028
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 78343,
+            "enemy_hp": [
+              78343,
+              53934,
+              53934
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  53934
+                ],
+                "atk": 6855,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  53934
+                ],
+                "atk": 6855,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウリディンム",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  78343
+                ],
+                "atk": 8699,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 441630,
+            "enemy_hp": [
+              441630,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "女神イシュタル",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  441630
+                ],
+                "atk": 9081,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 41178,
+            "enemy_hp": [
+              41178,
+              25664,
+              23882
+            ],
+            "enemies": [
+              {
+                "name": "スケルトンＡ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10687
+                ],
+                "atk": 5837,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＢ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10369
+                ],
+                "atk": 5663,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＣ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  12950
+                ],
+                "atk": 5894,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＤ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  12932
+                ],
+                "atk": 5888,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＥ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  17259
+                ],
+                "atk": 6287,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＦ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  18036
+                ],
+                "atk": 6572,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＧ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  23882
+                ],
+                "atk": 6528,
+                "charge_turn": 3
+              },
+              {
+                "name": "スケルトンＨ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  25664
+                ],
+                "atk": 7016,
+                "charge_turn": 4
+              },
+              {
+                "name": "スケルトンＩ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  41178
+                ],
+                "atk": 7508,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 259518,
+            "enemy_hp": [
+              259518,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ヒュージゴースト",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 4260880,
+                "bar_hps": [
+                  259518
+                ],
+                "atk": 6006,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000708,
+      "name": "乌鲁克北壁",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 75,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 133183,
+          "enemy_hp": [
+            133183,
+            75599,
+            75599
+          ],
+          "enemies": [
+            {
+              "name": "ウリディンムＡ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                133183
+              ],
+              "atk": 8699,
+              "charge_turn": 5
+            },
+            {
+              "name": "ウリディンムＢ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                75599
+              ],
+              "atk": 7707,
+              "charge_turn": 5
+            },
+            {
+              "name": "ウリディンムＣ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                75599
+              ],
+              "atk": 7707,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          3
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 133183,
+            "enemy_hp": [
+              133183,
+              75599,
+              75599
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  133183
+                ],
+                "atk": 8699,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  75599
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  75599
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000709,
+      "name": "魔兽母神",
+      "spot_name": "北壁",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 6,
+          "max_hp": 6000000,
+          "enemy_hp": [
+            6000000,
+            106098,
+            74346
+          ],
+          "enemies": [
+            {
+              "name": "ティアマト",
+              "class_id": 9,
+              "attribute": 2,
+              "traits": 7471427,
+              "bar_hps": [
+                6000000
+              ],
+              "atk": 6097,
+              "charge_turn": 5
+            },
+            {
+              "name": "ムシュフシュＡ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                37726
+              ],
+              "atk": 6037,
+              "charge_turn": 4
+            },
+            {
+              "name": "ムシュフシュＢ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                37726
+              ],
+              "atk": 6037,
+              "charge_turn": 4
+            },
+            {
+              "name": "ムシュマッヘ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 131088,
+              "bar_hps": [
+                69570
+              ],
+              "atk": 7155,
+              "charge_turn": 3
+            },
+            {
+              "name": "ウリディンム",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                74346
+              ],
+              "atk": 7009,
+              "charge_turn": 5
+            },
+            {
+              "name": "ウシュムガル",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133140,
+              "bar_hps": [
+                106098
+              ],
+              "atk": 7942,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          2
+        ],
+        "2": [
+          6
+        ],
+        "3": [
+          1
+        ]
+      },
+      "enemy_class": 9,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 17248,
+            "enemy_hp": [
+              17248,
+              17248,
+              17248
+            ],
+            "enemies": [
+              {
+                "name": "ムシュマッヘＡ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  17248
+                ],
+                "atk": 5714,
+                "charge_turn": 3
+              },
+              {
+                "name": "ムシュマッヘＢ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  17248
+                ],
+                "atk": 5714,
+                "charge_turn": 3
+              },
+              {
+                "name": "ムシュマッヘＣ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  17248
+                ],
+                "atk": 5714,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 34735,
+            "enemy_hp": [
+              34735,
+              34735,
+              34735
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34735
+                ],
+                "atk": 6589,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34735
+                ],
+                "atk": 6589,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34735
+                ],
+                "atk": 6589,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 233050,
+            "enemy_hp": [
+              233050,
+              155108,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "エルキドゥ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 8520226,
+                "bar_hps": [
+                  155108
+                ],
+                "atk": 8004,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ウガル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  233050
+                ],
+                "atk": 8925,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 6000000,
+            "enemy_hp": [
+              6000000,
+              106098,
+              74346
+            ],
+            "enemies": [
+              {
+                "name": "ティアマト",
+                "class_id": 9,
+                "attribute": 2,
+                "traits": 7471427,
+                "bar_hps": [
+                  6000000
+                ],
+                "atk": 6097,
+                "charge_turn": 5
+              },
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  37726
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  37726
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュマッヘ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  69570
+                ],
+                "atk": 7155,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウリディンム",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  74346
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウシュムガル",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133140,
+                "bar_hps": [
+                  106098
+                ],
+                "atk": 7942,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 2000000,
+            "enemy_hp": [
+              2000000,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ティアマト",
+                "class_id": 9,
+                "attribute": 2,
+                "traits": 7471427,
+                "bar_hps": [
+                  2000000
+                ],
+                "atk": 5897,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000710,
+      "name": "早安，金星女神",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 76,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 363090,
+          "enemy_hp": [
+            363090,
+            106520,
+            106520
+          ],
+          "enemies": [
+            {
+              "name": "女神イシュタル",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 8979011,
+              "bar_hps": [
+                363090
+              ],
+              "atk": 9863,
+              "charge_turn": 3,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "黄金の扉Ａ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                106520
+              ],
+              "atk": 6814,
+              "charge_turn": 4
+            },
+            {
+              "name": "黄金の扉Ｂ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                106520
+              ],
+              "atk": 6814,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          1,
+          1
+        ],
+        "2": [
+          1,
+          1,
+          1
+        ],
+        "3": [
+          3
+        ],
+        "4": [
+          3,
+          3,
+          1
+        ]
+      },
+      "enemy_class": 2,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 110334,
+            "enemy_hp": [
+              110334,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウガル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  110334
+                ],
+                "atk": 8045,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 182253,
+            "enemy_hp": [
+              182253,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バシュム",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  182253
+                ],
+                "atk": 6085,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 181674,
+            "enemy_hp": [
+              181674,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "野良フィンクス",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 4325409,
+                "bar_hps": [
+                  181674
+                ],
+                "atk": 8838,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 131405,
+            "enemy_hp": [
+              131405,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "美顔王",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 4325426,
+                "bar_hps": [
+                  131405
+                ],
+                "atk": 7467,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 145842,
+            "enemy_hp": [
+              145842,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "美肌王",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 4325426,
+                "bar_hps": [
+                  145842
+                ],
+                "atk": 8207,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 172474,
+            "enemy_hp": [
+              172474,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "買い取り王",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325426,
+                "bar_hps": [
+                  172474
+                ],
+                "atk": 8898,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 363090,
+            "enemy_hp": [
+              363090,
+              106520,
+              106520
+            ],
+            "enemies": [
+              {
+                "name": "女神イシュタル",
+                "class_id": 2,
+                "attribute": 1,
+                "traits": 8979011,
+                "bar_hps": [
+                  363090
+                ],
+                "atk": 9863,
+                "charge_turn": 3,
+                "can_invul": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "黄金の扉Ａ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  106520
+                ],
+                "atk": 6814,
+                "charge_turn": 4
+              },
+              {
+                "name": "黄金の扉Ｂ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  106520
+                ],
+                "atk": 6814,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 22799,
+            "enemy_hp": [
+              22799,
+              22799,
+              22799
+            ],
+            "enemies": [
+              {
+                "name": "怒りのエビフ霊Ａ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  22799
+                ],
+                "atk": 5022,
+                "charge_turn": 5
+              },
+              {
+                "name": "怒りのエビフ霊Ｂ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  22799
+                ],
+                "atk": 5022,
+                "charge_turn": 5
+              },
+              {
+                "name": "怒りのエビフ霊Ｃ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  22799
+                ],
+                "atk": 5022,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 62794,
+            "enemy_hp": [
+              62794,
+              55562,
+              55562
+            ],
+            "enemies": [
+              {
+                "name": "怒りのエビフ霊Ａ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  55562
+                ],
+                "atk": 5530,
+                "charge_turn": 5
+              },
+              {
+                "name": "怒りのエビフ霊Ｂ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  62794
+                ],
+                "atk": 5826,
+                "charge_turn": 5
+              },
+              {
+                "name": "怒りのエビフ霊Ｃ",
+                "class_id": 7,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  55562
+                ],
+                "atk": 5530,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 265758,
+            "enemy_hp": [
+              265758,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "怒りのスーパーエビフ霊",
+                "class_id": 7,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  265758
+                ],
+                "atk": 7573,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000711,
+      "name": "你好，太阳女神",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 526950,
+          "enemy_hp": [
+            526950,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ケツァル・コアトル",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 8979147,
+              "bar_hps": [
+                526950
+              ],
+              "atk": 9149,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          1
+        ],
+        "3": [
+          2,
+          2,
+          3
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 526950,
+            "enemy_hp": [
+              526950,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ケツァル・コアトル",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 8979147,
+                "bar_hps": [
+                  526950
+                ],
+                "atk": 9149,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 16460,
+            "enemy_hp": [
+              16460,
+              15482,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジャガーの戦士Ａ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  16460
+                ],
+                "atk": 6939,
+                "charge_turn": 4
+              },
+              {
+                "name": "ジャガーの戦士Ｂ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  15482
+                ],
+                "atk": 6527,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 24945,
+            "enemy_hp": [
+              24945,
+              24700,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジャガーの戦士Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  24945
+                ],
+                "atk": 7801,
+                "charge_turn": 4
+              },
+              {
+                "name": "ジャガーの戦士Ｂ",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  24700
+                ],
+                "atk": 7725,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 110107,
+            "enemy_hp": [
+              110107,
+              55343,
+              51544
+            ],
+            "enemies": [
+              {
+                "name": "ジャガーの戦士Ａ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  110107
+                ],
+                "atk": 9061,
+                "charge_turn": 5
+              },
+              {
+                "name": "ジャガーの戦士Ｂ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  51544
+                ],
+                "atk": 7990,
+                "charge_turn": 3
+              },
+              {
+                "name": "ジャガーの戦士Ｃ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  55343
+                ],
+                "atk": 8579,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000712,
+      "name": "太阳神殿",
+      "spot_name": "乌鲁克市内",
+      "quest_type": "main",
+      "recommend_lv": 77,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 460724,
+          "enemy_hp": [
+            460724,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ケツァル・コアトル",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 8979147,
+              "bar_hps": [
+                460724
+              ],
+              "atk": 9717,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3
+        ],
+        "2": [
+          9,
+          2
+        ],
+        "3": [
+          9,
+          1
+        ],
+        "4": [
+          1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 29136,
+            "enemy_hp": [
+              29136,
+              27137,
+              27137
+            ],
+            "enemies": [
+              {
+                "name": "ウェアジャガーＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  27137
+                ],
+                "atk": 6831,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアジャガーＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  29136
+                ],
+                "atk": 7335,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガーＣ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  27137
+                ],
+                "atk": 6831,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 239825,
+            "enemy_hp": [
+              239825,
+              99679,
+              99679
+            ],
+            "enemies": [
+              {
+                "name": "ウェアジャガーＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  99679
+                ],
+                "atk": 8268,
+                "charge_turn": 4
+              },
+              {
+                "name": "ジャガーマン",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 9570883,
+                "bar_hps": [
+                  239825
+                ],
+                "atk": 9091,
+                "charge_turn": 4,
+                "can_evade": true
+              },
+              {
+                "name": "ウェアジャガーＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  99679
+                ],
+                "atk": 8268,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 31181,
+            "enemy_hp": [
+              31181,
+              31181,
+              30200
+            ],
+            "enemies": [
+              {
+                "name": "ウェアジャガー（子分）Ａ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  11082
+                ],
+                "atk": 7008,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｂ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  10321
+                ],
+                "atk": 6527,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｃ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  23080
+                ],
+                "atk": 7263,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｄ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  23309
+                ],
+                "atk": 7335,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｅ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  30200
+                ],
+                "atk": 7571,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｆ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  28406
+                ],
+                "atk": 7121,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｇ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  31181
+                ],
+                "atk": 7801,
+                "charge_turn": 4
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｈ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  29041
+                ],
+                "atk": 7266,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアジャガー（子分）Ｉ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  31181
+                ],
+                "atk": 7801,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 96373,
+            "enemy_hp": [
+              96373,
+              67037,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "コーメイの兄貴",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 8651298,
+                "bar_hps": [
+                  96373
+                ],
+                "atk": 8447,
+                "charge_turn": 5,
+                "can_charge_np": true
+              },
+              {
+                "name": "ウェアジャガー（若親分）",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  67037
+                ],
+                "atk": 8818,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 51719,
+            "enemy_hp": [
+              51719,
+              27524,
+              27524
+            ],
+            "enemies": [
+              {
+                "name": "翼竜Ａ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15393
+                ],
+                "atk": 5898,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｂ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15393
+                ],
+                "atk": 5898,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｃ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  15393
+                ],
+                "atk": 5898,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｄ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27524
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｅ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27524
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｆ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27524
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｇ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27524
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｈ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  27524
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "翼竜Ｉ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  51719
+                ],
+                "atk": 7629,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 239085,
+            "enemy_hp": [
+              239085,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ジャガーマン亜種",
+                "class_id": 5,
+                "attribute": 2,
+                "traits": 4325441,
+                "bar_hps": [
+                  239085
+                ],
+                "atk": 8878,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 460724,
+            "enemy_hp": [
+              460724,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ケツァル・コアトル",
+                "class_id": 4,
+                "attribute": 1,
+                "traits": 8979147,
+                "bar_hps": [
+                  460724
+                ],
+                "atk": 9717,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000713,
+      "name": "天命预言",
+      "spot_name": "埃里都",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 29439,
+          "enemy_hp": [
+            29439,
+            29439,
+            29439
+          ],
+          "enemies": [
+            {
+              "name": "ムシュフシュＡ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                29439
+              ],
+              "atk": 6267,
+              "charge_turn": 4
+            },
+            {
+              "name": "ムシュフシュＢ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                29439
+              ],
+              "atk": 6267,
+              "charge_turn": 4
+            },
+            {
+              "name": "ムシュフシュＣ",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                29439
+              ],
+              "atk": 6267,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "enemy_count": 1,
+          "max_hp": 115251,
+          "enemy_hp": [
+            115251,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ウシュムガル",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133140,
+              "bar_hps": [
+                115251
+              ],
+              "atk": 7600,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "enemy_count": 1,
+          "max_hp": 194208,
+          "enemy_hp": [
+            194208,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ウガル",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                194208
+              ],
+              "atk": 8925,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          1,
+          2,
+          1
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          3,
+          1,
+          1
+        ]
+      },
+      "enemy_class": 4,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 98459,
+            "enemy_hp": [
+              98459,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ルチャドール",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  98459
+                ],
+                "atk": 7204,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 106333,
+            "enemy_hp": [
+              106333,
+              106333,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ルチャドールＡ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  106333
+                ],
+                "atk": 7689,
+                "charge_turn": 4
+              },
+              {
+                "name": "ルチャドールＢ",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  106333
+                ],
+                "atk": 7689,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 192158,
+            "enemy_hp": [
+              192158,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ルチャドール",
+                "class_id": 1,
+                "attribute": 2,
+                "traits": 4341760,
+                "bar_hps": [
+                  192158
+                ],
+                "atk": 8918,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 28295,
+            "enemy_hp": [
+              28295,
+              28295,
+              28295
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  28295
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  28295
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  28295
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 56126,
+            "enemy_hp": [
+              56126,
+              52274,
+              52274
+            ],
+            "enemies": [
+              {
+                "name": "ウェアジャガーＡ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  52274
+                ],
+                "atk": 7266,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアジャガーＢ",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  52274
+                ],
+                "atk": 7266,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウェアジャガーＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 133170,
+                "bar_hps": [
+                  56126
+                ],
+                "atk": 7801,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 139387,
+            "enemy_hp": [
+              139387,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ゲイザー",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  139387
+                ],
+                "atk": 9080,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 29439,
+            "enemy_hp": [
+              29439,
+              29439,
+              29439
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュＡ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  29439
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＢ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  29439
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュフシュＣ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  29439
+                ],
+                "atk": 6267,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 115251,
+            "enemy_hp": [
+              115251,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウシュムガル",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133140,
+                "bar_hps": [
+                  115251
+                ],
+                "atk": 7600,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 194208,
+            "enemy_hp": [
+              194208,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウガル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  194208
+                ],
+                "atk": 8925,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000714,
+      "name": "再见，冥界女神",
+      "spot_name": "库撒",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 310479,
+          "enemy_hp": [
+            310479,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "エレシュキガル",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 7472257,
+              "bar_hps": [
+                310479
+              ],
+              "atk": 5524,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          1
+        ],
+        "2": [
+          3,
+          3,
+          1
+        ],
+        "3": [
+          2,
+          3,
+          1
+        ],
+        "4": [
+          3,
+          3,
+          3
+        ],
+        "5": [
+          9,
+          1
+        ],
+        "6": [
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 34005,
+            "enemy_hp": [
+              34005,
+              13782,
+              13782
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  13782
+                ],
+                "atk": 6451,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  13782
+                ],
+                "atk": 6451,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  34005
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 40536,
+            "enemy_hp": [
+              40536,
+              34005,
+              34005
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  34005
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  34005
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  40536
+                ],
+                "atk": 8802,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 215840,
+            "enemy_hp": [
+              215840,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "冥界の貴族",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  215840
+                ],
+                "atk": 8851,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 32585,
+            "enemy_hp": [
+              32585,
+              32585,
+              21904
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  21904
+                ],
+                "atk": 10042,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  32585
+                ],
+                "atk": 11816,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  32585
+                ],
+                "atk": 11816,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 64901,
+            "enemy_hp": [
+              64901,
+              43447,
+              43447
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  43447
+                ],
+                "atk": 11816,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  64901
+                ],
+                "atk": 13589,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  43447
+                ],
+                "atk": 11816,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 213580,
+            "enemy_hp": [
+              213580,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "マネーオブパワー",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  213580
+                ],
+                "atk": 11035,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 34005,
+            "enemy_hp": [
+              34005,
+              27565,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "自信を無くしたガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  34005
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "自信を無くしたガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  27565
+                ],
+                "atk": 6451,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 81072,
+            "enemy_hp": [
+              81072,
+              40806,
+              40806
+            ],
+            "enemies": [
+              {
+                "name": "自信を無くしたガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  40806
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "自信を無くしたガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  40806
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "自信を無くしたガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  81072
+                ],
+                "atk": 8802,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 230225,
+            "enemy_hp": [
+              230225,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "冥界竜アラッタ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  230225
+                ],
+                "atk": 5751,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 27204,
+            "enemy_hp": [
+              27204,
+              27204,
+              16539
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  27204
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  27204
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  16539
+                ],
+                "atk": 6451,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 40536,
+            "enemy_hp": [
+              40536,
+              40536,
+              27204
+            ],
+            "enemies": [
+              {
+                "name": "ガルラ霊Ａ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  40536
+                ],
+                "atk": 8802,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｂ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  27204
+                ],
+                "atk": 7627,
+                "charge_turn": 3
+              },
+              {
+                "name": "ガルラ霊Ｃ",
+                "class_id": 6,
+                "attribute": 1,
+                "traits": 66576,
+                "bar_hps": [
+                  40536
+                ],
+                "atk": 8802,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 100500,
+            "enemy_hp": [
+              100500,
+              65958,
+              65958
+            ],
+            "enemies": [
+              {
+                "name": "王宮の侍女たちＡ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 263250,
+                "bar_hps": [
+                  65958
+                ],
+                "atk": 7648,
+                "charge_turn": 3
+              },
+              {
+                "name": "甲斐甲斐しい女神",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 11731523,
+                "bar_hps": [
+                  100500
+                ],
+                "atk": 8979,
+                "charge_turn": 3,
+                "can_charge_np": true
+              },
+              {
+                "name": "王宮の侍女たちＢ",
+                "class_id": 6,
+                "attribute": 3,
+                "traits": 263250,
+                "bar_hps": [
+                  65958
+                ],
+                "atk": 7648,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 9,
+            "max_hp": 10792,
+            "enemy_hp": [
+              10792,
+              10792,
+              10792
+            ],
+            "enemies": [
+              {
+                "name": "健康ガルラ霊Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10687
+                ],
+                "atk": 5837,
+                "charge_turn": 4
+              },
+              {
+                "name": "健康ガルラ霊Ｂ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10792
+                ],
+                "atk": 5894,
+                "charge_turn": 4
+              },
+              {
+                "name": "健康ガルラ霊Ｃ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10687
+                ],
+                "atk": 5837,
+                "charge_turn": 4
+              },
+              {
+                "name": "健康ガルラ霊Ｄ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10369
+                ],
+                "atk": 5663,
+                "charge_turn": 3
+              },
+              {
+                "name": "健康ガルラ霊Ｅ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10792
+                ],
+                "atk": 5894,
+                "charge_turn": 4
+              },
+              {
+                "name": "健康ガルラ霊Ｆ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10369
+                ],
+                "atk": 5663,
+                "charge_turn": 3
+              },
+              {
+                "name": "健康ガルラ霊Ｇ",
+                "class_id": 3,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10792
+                ],
+                "atk": 5894,
+                "charge_turn": 4
+              },
+              {
+                "name": "健康ガルラ霊Ｈ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10687
+                ],
+                "atk": 5837,
+                "charge_turn": 4
+              },
+              {
+                "name": "健康ガルラ霊Ｉ",
+                "class_id": 2,
+                "attribute": 3,
+                "traits": 263184,
+                "bar_hps": [
+                  10369
+                ],
+                "atk": 5663,
+                "charge_turn": 3
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 256830,
+            "enemy_hp": [
+              256830,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "でも、お肉食べたい",
+                "class_id": 9,
+                "attribute": 2,
+                "traits": 4327440,
+                "bar_hps": [
+                  256830
+                ],
+                "atk": 9998,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 310479,
+            "enemy_hp": [
+              310479,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "エレシュキガル",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 7472257,
+                "bar_hps": [
+                  310479
+                ],
+                "atk": 5524,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000715,
+      "name": "决战",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 78,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 612962,
+          "enemy_hp": [
+            612962,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "複合神性ゴルゴーン",
+              "class_id": 9,
+              "attribute": 2,
+              "traits": 7471427,
+              "bar_hps": [
+                612962
+              ],
+              "atk": 5432,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          3,
+          3
+        ],
+        "2": [
+          3,
+          2,
+          1
+        ],
+        "3": [
+          11
+        ],
+        "4": [
+          2,
+          1,
+          2
+        ],
+        "5": [
+          1
+        ],
+        "6": [
+          1
+        ]
+      },
+      "enemy_class": 9,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 13336,
+            "enemy_hp": [
+              13336,
+              13336,
+              13336
+            ],
+            "enemies": [
+              {
+                "name": "栄光の腕Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  13336
+                ],
+                "atk": 4749,
+                "charge_turn": 5
+              },
+              {
+                "name": "栄光の腕Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  13336
+                ],
+                "atk": 4749,
+                "charge_turn": 5
+              },
+              {
+                "name": "栄光の腕Ｃ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  13336
+                ],
+                "atk": 4749,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 3,
+            "max_hp": 20750,
+            "enemy_hp": [
+              20750,
+              20750,
+              20750
+            ],
+            "enemies": [
+              {
+                "name": "栄光の腕Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  20750
+                ],
+                "atk": 5442,
+                "charge_turn": 5
+              },
+              {
+                "name": "栄光の腕Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  20750
+                ],
+                "atk": 5442,
+                "charge_turn": 5
+              },
+              {
+                "name": "栄光の腕Ｃ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  20750
+                ],
+                "atk": 5442,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 240100,
+            "enemy_hp": [
+              240100,
+              66575,
+              66575
+            ],
+            "enemies": [
+              {
+                "name": "栄光の腕Ａ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  66575
+                ],
+                "atk": 6814,
+                "charge_turn": 5
+              },
+              {
+                "name": "ギルガメッシュ",
+                "class_id": 5,
+                "attribute": 3,
+                "traits": 9175715,
+                "bar_hps": [
+                  240100
+                ],
+                "atk": 9432,
+                "charge_turn": 5
+              },
+              {
+                "name": "栄光の腕Ｂ",
+                "class_id": 5,
+                "attribute": 1,
+                "traits": 65536,
+                "bar_hps": [
+                  66575
+                ],
+                "atk": 6814,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 21776,
+            "enemy_hp": [
+              21776,
+              21776,
+              21220
+            ],
+            "enemies": [
+              {
+                "name": "オオエヤマ盗賊団残党Ａ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  21776
+                ],
+                "atk": 5242,
+                "charge_turn": 4
+              },
+              {
+                "name": "オオエヤマ盗賊団残党Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  21776
+                ],
+                "atk": 5242,
+                "charge_turn": 4
+              },
+              {
+                "name": "オオエヤマ盗賊団残党Ｃ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  21220
+                ],
+                "atk": 5125,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 32270,
+            "enemy_hp": [
+              32270,
+              28755,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "オオエヤマ盗賊団残党Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  28755
+                ],
+                "atk": 5571,
+                "charge_turn": 5
+              },
+              {
+                "name": "オオエヤマ盗賊団残党Ｂ",
+                "class_id": 1,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  32270
+                ],
+                "atk": 6252,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 62050,
+            "enemy_hp": [
+              62050,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "謎の京人Ｘ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 262178,
+                "bar_hps": [
+                  62050
+                ],
+                "atk": 7371,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 11,
+            "max_hp": 194208,
+            "enemy_hp": [
+              194208,
+              30977,
+              30977
+            ],
+            "enemies": [
+              {
+                "name": "ムシュマッヘＡ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  10686
+                ],
+                "atk": 6142,
+                "charge_turn": 3
+              },
+              {
+                "name": "ムシュマッヘＢ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  10686
+                ],
+                "atk": 6142,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  26170
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  26170
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  26170
+                ],
+                "atk": 6017,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＤ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  27524
+                ],
+                "atk": 6296,
+                "charge_turn": 5
+              },
+              {
+                "name": "ムシュマッヘＣ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  29549
+                ],
+                "atk": 6727,
+                "charge_turn": 3
+              },
+              {
+                "name": "ムシュマッヘＤ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  29549
+                ],
+                "atk": 6727,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウリディンムＥ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30977
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＦ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30977
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウガル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  194208
+                ],
+                "atk": 8925,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 34363,
+            "enemy_hp": [
+              34363,
+              34363,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34363
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  34363
+                ],
+                "atk": 7707,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 142961,
+            "enemy_hp": [
+              142961,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "バシュム",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 4325380,
+                "bar_hps": [
+                  142961
+                ],
+                "atk": 7085,
+                "charge_turn": 5,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 172475,
+            "enemy_hp": [
+              172475,
+              110334,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウガルＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  172475
+                ],
+                "atk": 9788,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウガルＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  110334
+                ],
+                "atk": 8045,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 612962,
+            "enemy_hp": [
+              612962,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "複合神性ゴルゴーン",
+                "class_id": 9,
+                "attribute": 2,
+                "traits": 7471427,
+                "bar_hps": [
+                  612962
+                ],
+                "atk": 5432,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 606406,
+            "enemy_hp": [
+              606406,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "キングゥ",
+                "class_id": 9,
+                "attribute": 2,
+                "traits": 8520226,
+                "bar_hps": [
+                  606406
+                ],
+                "atk": 9408,
+                "charge_turn": 5,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000716,
+      "name": "终焉",
+      "spot_name": "鲜血神殿",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 163730,
+          "enemy_hp": [
+            163730,
+            163730,
+            156824
+          ],
+          "enemies": [
+            {
+              "name": "？？？",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 2162688,
+              "bar_hps": [
+                156824
+              ],
+              "atk": 9052,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            },
+            {
+              "name": "？？？",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 2162688,
+              "bar_hps": [
+                163730
+              ],
+              "atk": 9402,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            },
+            {
+              "name": "？？？",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 2162688,
+              "bar_hps": [
+                163730
+              ],
+              "atk": 9402,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 163730,
+            "enemy_hp": [
+              163730,
+              163730,
+              156824
+            ],
+            "enemies": [
+              {
+                "name": "？？？",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  156824
+                ],
+                "atk": 9052,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "？？？",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  163730
+                ],
+                "atk": 9402,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "？？？",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  163730
+                ],
+                "atk": 9402,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000717,
+      "name": "新人类的形态",
+      "spot_name": "乌鲁克市内",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 464402,
+          "enemy_hp": [
+            464402,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ラフム",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 2162688,
+              "bar_hps": [
+                464402
+              ],
+              "atk": 9577,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          1
+        ],
+        "3": [
+          7
+        ],
+        "4": [
+          3,
+          1
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 218307,
+            "enemy_hp": [
+              218307,
+              123743,
+              123743
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  123743
+                ],
+                "atk": 8160,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  218307
+                ],
+                "atk": 9402,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  123743
+                ],
+                "atk": 8160,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 464402,
+            "enemy_hp": [
+              464402,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ラフム",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  464402
+                ],
+                "atk": 9577,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 7,
+            "max_hp": 135404,
+            "enemy_hp": [
+              135404,
+              78412,
+              78412
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  58802
+                ],
+                "atk": 7810,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  58802
+                ],
+                "atk": 7810,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  65094
+                ],
+                "atk": 8527,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＤ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  65094
+                ],
+                "atk": 8527,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＥ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  78412
+                ],
+                "atk": 9052,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＦ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  78412
+                ],
+                "atk": 9052,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＧ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  135404
+                ],
+                "atk": 9927,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 77339,
+            "enemy_hp": [
+              77339,
+              77339,
+              77339
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  77339
+                ],
+                "atk": 8160,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  77339
+                ],
+                "atk": 8160,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  77339
+                ],
+                "atk": 8160,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 205803,
+            "enemy_hp": [
+              205803,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフム",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  205803
+                ],
+                "atk": 9408,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000718,
+      "name": "觉醒",
+      "spot_name": "观测所",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 338280,
+          "enemy_hp": [
+            338280,
+            181054,
+            181054
+          ],
+          "enemies": [
+            {
+              "name": "ラフムＡ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 2162688,
+              "bar_hps": [
+                181054
+              ],
+              "atk": 10819,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            },
+            {
+              "name": "ラフムＢ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 2162688,
+              "bar_hps": [
+                181054
+              ],
+              "atk": 10819,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            },
+            {
+              "name": "ファム・ファタール",
+              "class_id": 21,
+              "attribute": 5,
+              "traits": 3145793,
+              "bar_hps": [
+                338280
+              ],
+              "atk": 12297,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3
+        ],
+        "2": [
+          6
+        ],
+        "4": [
+          3,
+          2,
+          2
+        ],
+        "5": [
+          3
+        ]
+      },
+      "enemy_class": 3,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 274427,
+            "enemy_hp": [
+              274427,
+              139399,
+              139399
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  139399
+                ],
+                "atk": 9052,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "牛若丸",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  274427
+                ],
+                "atk": 7893,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  139399
+                ],
+                "atk": 9052,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 6,
+            "max_hp": 65892,
+            "enemy_hp": [
+              65892,
+              65892,
+              65892
+            ],
+            "enemies": [
+              {
+                "name": "牛若丸Ａ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  65892
+                ],
+                "atk": 7093,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "牛若丸Ｂ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  65892
+                ],
+                "atk": 7093,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "牛若丸Ｃ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  65892
+                ],
+                "atk": 7093,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "牛若丸Ｄ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  65892
+                ],
+                "atk": 7093,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "牛若丸Ｅ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  65892
+                ],
+                "atk": 7093,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "牛若丸Ｆ",
+                "class_id": 7,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  65892
+                ],
+                "atk": 7093,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 30977,
+            "enemy_hp": [
+              30977,
+              28097,
+              25151
+            ],
+            "enemies": [
+              {
+                "name": "ムシュフシュ",
+                "class_id": 3,
+                "attribute": 2,
+                "traits": 131076,
+                "bar_hps": [
+                  25151
+                ],
+                "atk": 6037,
+                "charge_turn": 4
+              },
+              {
+                "name": "ムシュマッヘ",
+                "class_id": 2,
+                "attribute": 2,
+                "traits": 131088,
+                "bar_hps": [
+                  28097
+                ],
+                "atk": 6427,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウリディンム",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30977
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 87061,
+            "enemy_hp": [
+              87061,
+              75784,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウシュムガル",
+                "class_id": 6,
+                "attribute": 2,
+                "traits": 133140,
+                "bar_hps": [
+                  75784
+                ],
+                "atk": 7942,
+                "charge_turn": 3
+              },
+              {
+                "name": "ウガル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  87061
+                ],
+                "atk": 8408,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 2,
+            "max_hp": 127346,
+            "enemy_hp": [
+              127346,
+              127346,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  127346
+                ],
+                "atk": 9402,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  127346
+                ],
+                "atk": 9402,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 338280,
+            "enemy_hp": [
+              338280,
+              181054,
+              181054
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  181054
+                ],
+                "atk": 10819,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  181054
+                ],
+                "atk": 10819,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ファム・ファタール",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 3145793,
+                "bar_hps": [
+                  338280
+                ],
+                "atk": 12297,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000719,
+      "name": "起源之星，仰望天空",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 79,
+      "phases": [
+        1,
+        2
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 35550,
+          "enemy_hp": [
+            35550,
+            35550,
+            35550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 49770,
+          "enemy_hp": [
+            49770,
+            35550,
+            35550
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 173800,
+          "enemy_hp": [
+            173800,
+            53325,
+            53325
+          ],
+          "estimated": true
+        }
+      ]
+    },
+    {
+      "quest_id": 1000720,
+      "name": "绝对魔兽战线美索不达米亚(Ⅰ)",
+      "spot_name": "神塔",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 576919,
+          "enemy_hp": [
+            576919,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ベル・ラフム",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 2162688,
+              "bar_hps": [
+                576919
+              ],
+              "atk": 9043,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "2": [
+          5,
+          1
+        ],
+        "3": [
+          1,
+          2,
+          1
+        ],
+        "4": [
+          1
+        ],
+        "5": [
+          2
+        ],
+        "6": [
+          1
+        ],
+        "7": [
+          2
+        ]
+      },
+      "enemy_class": 1,
+      "phase_waves": {
+        "2": [
+          {
+            "stage": 1,
+            "enemy_count": 5,
+            "max_hp": 80138,
+            "enemy_hp": [
+              80138,
+              76685,
+              59644
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  56957
+                ],
+                "atk": 8527,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  56957
+                ],
+                "atk": 8527,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  59644
+                ],
+                "atk": 8877,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＤ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  76685
+                ],
+                "atk": 8877,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＥ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  80138
+                ],
+                "atk": 9227,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 232454,
+            "enemy_hp": [
+              232454,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフム",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  232454
+                ],
+                "atk": 9586,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 65537,
+            "enemy_hp": [
+              65537,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウガル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  65537
+                ],
+                "atk": 7700,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 2,
+            "max_hp": 116009,
+            "enemy_hp": [
+              116009,
+              116009,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  116009
+                ],
+                "atk": 8160,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  116009
+                ],
+                "atk": 8160,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 1,
+            "max_hp": 253972,
+            "enemy_hp": [
+              253972,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフム",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  253972
+                ],
+                "atk": 9043,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 576919,
+            "enemy_hp": [
+              576919,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフム",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  576919
+                ],
+                "atk": 9043,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 189260,
+            "enemy_hp": [
+              189260,
+              189260,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "牛若丸",
+                "class_id": 0,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  189260
+                ],
+                "atk": 7821,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              },
+              {
+                "name": "牛若丸",
+                "class_id": 0,
+                "attribute": 3,
+                "traits": 11797082,
+                "bar_hps": [
+                  189260
+                ],
+                "atk": 7821,
+                "charge_turn": 5,
+                "can_evade": true,
+                "can_charge_np": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 528055,
+            "enemy_hp": [
+              528055,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフム",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  528055
+                ],
+                "atk": 9043,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "7": [
+          {
+            "stage": 1,
+            "enemy_count": 2,
+            "max_hp": 306127,
+            "enemy_hp": [
+              306127,
+              240383,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフムＡ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  306127
+                ],
+                "atk": 9230,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＢ",
+                "class_id": 1,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  240383
+                ],
+                "atk": 8873,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000721,
+      "name": "绝对魔兽战线美索不达米亚(Ⅱ)",
+      "spot_name": "天之丘",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 1,
+          "max_hp": 704822,
+          "enemy_hp": [
+            704822,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ティアマト",
+              "class_id": 21,
+              "attribute": 5,
+              "traits": 7340033,
+              "bar_hps": [
+                704822
+              ],
+              "atk": 10444,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ],
+      "phase_enemy_counts": {
+        "1": [
+          3,
+          1,
+          3
+        ],
+        "3": [
+          1
+        ],
+        "4": [
+          11
+        ],
+        "5": [
+          1
+        ],
+        "6": [
+          1
+        ]
+      },
+      "enemy_class": 21,
+      "phase_waves": {
+        "1": [
+          {
+            "stage": 1,
+            "enemy_count": 3,
+            "max_hp": 30977,
+            "enemy_hp": [
+              30977,
+              30977,
+              30977
+            ],
+            "enemies": [
+              {
+                "name": "ウリディンムＡ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30977
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＢ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30977
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              },
+              {
+                "name": "ウリディンムＣ",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  30977
+                ],
+                "atk": 7009,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 2,
+            "enemy_count": 1,
+            "max_hp": 93220,
+            "enemy_hp": [
+              93220,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ウガル",
+                "class_id": 4,
+                "attribute": 2,
+                "traits": 133120,
+                "bar_hps": [
+                  93220
+                ],
+                "atk": 8925,
+                "charge_turn": 5
+              }
+            ],
+            "estimated": false
+          },
+          {
+            "stage": 3,
+            "enemy_count": 3,
+            "max_hp": 130032,
+            "enemy_hp": [
+              130032,
+              97642,
+              97642
+            ],
+            "enemies": [
+              {
+                "name": "ラフムＡ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  97642
+                ],
+                "atk": 8527,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＢ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  130032
+                ],
+                "atk": 9577,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ラフムＣ",
+                "class_id": 3,
+                "attribute": 1,
+                "traits": 2162688,
+                "bar_hps": [
+                  97642
+                ],
+                "atk": 8527,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "3": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 704106,
+            "enemy_hp": [
+              704106,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフム",
+                "class_id": 1,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  704106
+                ],
+                "atk": 10056,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "4": [
+          {
+            "stage": 1,
+            "enemy_count": 11,
+            "max_hp": 190929,
+            "enemy_hp": [
+              190929,
+              190929,
+              190929
+            ],
+            "enemies": [
+              {
+                "name": "ベル・ラフムＡ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＢ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＣ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＤ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＥ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＦ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＧ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＨ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＩ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＪ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              },
+              {
+                "name": "ベル・ラフムＫ",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 2097153,
+                "bar_hps": [
+                  190929
+                ],
+                "atk": 8789,
+                "charge_turn": 4,
+                "can_clear_buffs": true
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "5": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 608381,
+            "enemy_hp": [
+              608381,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ティアマト",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 7340033,
+                "bar_hps": [
+                  608381
+                ],
+                "atk": 9973,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ],
+        "6": [
+          {
+            "stage": 1,
+            "enemy_count": 1,
+            "max_hp": 704822,
+            "enemy_hp": [
+              704822,
+              0,
+              0
+            ],
+            "enemies": [
+              {
+                "name": "ティアマト",
+                "class_id": 21,
+                "attribute": 5,
+                "traits": 7340033,
+                "bar_hps": [
+                  704822
+                ],
+                "atk": 10444,
+                "charge_turn": 4
+              }
+            ],
+            "estimated": false
+          }
+        ]
+      }
+    },
+    {
+      "quest_id": 1000722,
+      "name": "返回迦勒底",
+      "spot_name": "乌鲁克市内",
+      "quest_type": "main",
+      "recommend_lv": 80,
+      "phases": [
+        1
+      ],
+      "phases_with_enemies": [],
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "enemy_count": 3,
+          "max_hp": 36000,
+          "enemy_hp": [
+            36000,
+            36000,
+            36000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 2,
+          "enemy_count": 3,
+          "max_hp": 50400,
+          "enemy_hp": [
+            50400,
+            36000,
+            36000
+          ],
+          "estimated": true
+        },
+        {
+          "stage": 3,
+          "enemy_count": 3,
+          "max_hp": 176000,
+          "enemy_hp": [
+            176000,
+            54000,
+            54000
+          ],
+          "estimated": true
+        }
+      ]
+    }
+  ]
+}
