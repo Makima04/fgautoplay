@@ -12,7 +12,10 @@ dist/
 # Runtime logs, regression dumps & per-account state
 *.log
 logs/
-artifacts/
+# Regression fixtures are tracked; recordings/reports stay local.
+artifacts/*
+!artifacts/raw/
+!artifacts/raw/**
 config/*.json
 
 # Offline Atlas Academy caches & bundled ADB
