@@ -1383,6 +1383,80 @@ pub fn picker5_slot_has_deselect(boxes: &[OcrBox], cx: u32, ry: u32) -> bool {
     })
 }
 
+fn score_picker5_slot_upper_face(
+    frame: &RgbImage,
+    cx: u32,
+    ry: u32,
+    templates: &[Vec<f64>],
+) -> f64 {
+    let (fw, fh) = frame.dimensions();
+    let mut best = 2.0_f64;
+    for dy in (-4i32..=4).step_by(2) {
+        for dx in (-6i32..=6).step_by(2) {
+            let ux = (cx as i32 + UPPER_FACE_DX as i32 + dx).max(0) as u32;
+            let uy = (ry as i32
+                + UPPER_FACE_DY as i32
+                + UPPER_FACE_CORE_DY as i32
+                + dy)
+                .max(0) as u32;
+            if ux + UPPER_FACE_W > fw || uy + UPPER_FACE_CORE_H > fh {
+                continue;
+            }
+            let q = extract_zero_mean_upper_vec(
+                frame,
+                ux,
+                uy,
+                UPPER_FACE_W,
+                UPPER_FACE_CORE_H,
+            );
+            for t in templates {
+                let d = cosine_distance(t, &q);
+                if d < best {
+                    best = d;
+                }
+            }
+        }
+    }
+    best
+}
+
+/// Inspect any currently selected (`卸除`) card on the 5-column picker grid and return its best
+/// upper-face visual distance to `target_id`. Allows `AutoRaiseOp` to detect that `target_id` is
+/// ALREADY loaded in the enhancement slot (instead of skipping it and picking a wrong servant).
+pub fn picker5_deselected_slot_distance(
+    frame: &RgbImage,
+    boxes: &[OcrBox],
+    target_id: i32,
+    dex_faces_dir: Option<&Path>,
+    assets_dir: Option<&Path>,
+) -> Option<f64> {
+    let (fw, fh) = frame.dimensions();
+    if fw < 1000 || fh < 650 {
+        return None;
+    }
+    let templates = load_upper_face_templates(target_id, dex_faces_dir, assets_dir);
+    if templates.is_empty() {
+        return None;
+    }
+    let mut best: Option<f64> = None;
+    for &ry in &PICKER5_ROW_Y0 {
+        for &cx in &PICKER5_COL_X0 {
+            if cx + DEX_CARD_W > fw || ry + DEX_CARD_H > fh {
+                continue;
+            }
+            if !picker5_slot_has_deselect(boxes, cx, ry) {
+                continue;
+            }
+            let d = score_picker5_slot_upper_face(frame, cx, ry, &templates);
+            best = Some(match best {
+                Some(prev) => prev.min(d),
+                None => d,
+            });
+        }
+    }
+    best
+}
+
 /// Detect occupied 5-column servant card slots on an enhancement picker page (`02` / `12` / `36`)
 /// and return them ranked by overlay-resistant eye-band similarity `(distance, tap_center)`.
 /// Explicitly skips any card displaying `卸除` so an already-selected servant is never deselected.
@@ -1442,34 +1516,7 @@ pub fn rank_picker5_candidates(
             let score = if templates.is_empty() {
                 0.5 + (slots.len() as f64) * 0.01
             } else {
-                let mut best = 2.0_f64;
-                for dy in (-4i32..=4).step_by(2) {
-                    for dx in (-6i32..=6).step_by(2) {
-                        let ux = (cx as i32 + UPPER_FACE_DX as i32 + dx).max(0) as u32;
-                        let uy = (ry as i32
-                            + UPPER_FACE_DY as i32
-                            + UPPER_FACE_CORE_DY as i32
-                            + dy)
-                            .max(0) as u32;
-                        if ux + UPPER_FACE_W > fw || uy + UPPER_FACE_CORE_H > fh {
-                            continue;
-                        }
-                        let q = extract_zero_mean_upper_vec(
-                            frame,
-                            ux,
-                            uy,
-                            UPPER_FACE_W,
-                            UPPER_FACE_CORE_H,
-                        );
-                        for t in &templates {
-                            let d = cosine_distance(t, &q);
-                            if d < best {
-                                best = d;
-                            }
-                        }
-                    }
-                }
-                best
+                score_picker5_slot_upper_face(frame, cx, ry, &templates)
             };
             slots.push((score, center));
         }

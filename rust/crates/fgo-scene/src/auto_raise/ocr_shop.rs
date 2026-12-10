@@ -750,7 +750,7 @@ pub fn parse_pure_prism_modal_qty(boxes: &[OcrBox]) -> Option<u32> {
     for b in boxes {
         let cx = 0.5 * (b.x0 + b.x1);
         let cy = b.cy();
-        if cx >= 820.0 && cx <= 965.0 && cy >= 455.0 && cy <= 515.0 {
+        if cx >= 805.0 && cx <= 975.0 && cy >= 450.0 && cy <= 520.0 && !b.text.contains("所持") {
             let digits: String = b.text.chars().filter(|c| c.is_ascii_digit()).collect();
             if let Ok(v) = digits.parse::<u32>() {
                 if (1..=100).contains(&v) {
@@ -762,14 +762,30 @@ pub fn parse_pure_prism_modal_qty(boxes: &[OcrBox]) -> Option<u32> {
     None
 }
 
-/// Robust modal quantity parser (`SAK-29`): cross-checks `交换 <item>` qty against
-/// `需要 纯净棱镜` cost-row (`cost / unit_pure_prisms`) so a transient single-frame OCR misread
-/// (e.g. `3 -> 1` in `AR426`) is resolved via 3× zoomed ROI OCR or deferred instead of overshooting.
-pub fn parse_pure_prism_modal_qty_with_frame(
+/// Diagnostic snapshot of all modal quantity OCR signals for logging & multi-frame fallback.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PurePrismModalQtyObs {
+    pub qty: Option<u32>,
+    pub qty_box: Option<u32>,
+    pub cost_derived: Option<u32>,
+    pub zoom_qty: Option<u32>,
+    pub zoom_cost: Option<u32>,
+}
+
+impl PurePrismModalQtyObs {
+    /// Best single-row fallback candidate (`zoom_qty` preferred over full-frame `qty_box`)
+    /// when `qty_box` and `cost_derived` persistently disagree across consecutive frames.
+    pub fn fallback_candidate(&self) -> Option<u32> {
+        self.zoom_qty.or(self.qty_box)
+    }
+}
+
+/// Inspect all modal quantity signals (`交换 <item>` row, `需要 纯净棱镜` cost row, and 3× ROI).
+pub fn inspect_pure_prism_modal_qty_with_frame(
     frame: &RgbImage,
     boxes: &[OcrBox],
     unit_pure_prisms: u32,
-) -> Option<u32> {
+) -> PurePrismModalQtyObs {
     let has_real_frame = frame.width() >= 1200 && frame.height() >= 680;
     let qty_box = parse_pure_prism_modal_qty(boxes);
     let cost_derived = if unit_pure_prisms > 0 {
@@ -785,15 +801,18 @@ pub fn parse_pure_prism_modal_qty_with_frame(
         None
     };
 
-    match (qty_box, cost_derived) {
-        (Some(q), Some(c)) if q == c => return Some(q),
+    let mut zoom_qty = None;
+    let mut zoom_cost = None;
+
+    let qty = match (qty_box, cost_derived) {
+        (Some(q), Some(c)) if q == c => Some(q),
         (Some(q), Some(c)) => {
             // Two visible rows disagree -> use 3× zoomed ROI OCR to break the tie; if still
-            // inconclusive, return `None` to wait 1 clean frame instead of jumping the slider!
+            // inconclusive, return `None` to wait for a clean frame (or multi-frame stable fallback).
             if has_real_frame {
-                let zq = ocr_material_number_roi(frame, 810, 458, 922, 508)
+                zoom_qty = ocr_material_number_roi(frame, 810, 458, 922, 508)
                     .filter(|&v| (1..=100).contains(&v));
-                let zc = (unit_pure_prisms > 0)
+                zoom_cost = (unit_pure_prisms > 0)
                     .then(|| ocr_material_number_roi(frame, 810, 384, 922, 432))
                     .flatten()
                     .and_then(|tc| {
@@ -801,52 +820,82 @@ pub fn parse_pure_prism_modal_qty_with_frame(
                             .then_some(tc / unit_pure_prisms)
                             .filter(|&v| (1..=100).contains(&v))
                     });
-                if let (Some(a), Some(b)) = (zq, zc) {
+                if let (Some(a), Some(b)) = (zoom_qty, zoom_cost) {
                     if a == b {
-                        return Some(a);
+                        return PurePrismModalQtyObs {
+                            qty: Some(a),
+                            qty_box,
+                            cost_derived,
+                            zoom_qty,
+                            zoom_cost,
+                        };
                     }
                 }
-                if zq == Some(c) || zc == Some(c) {
-                    return Some(c);
+                if zoom_qty == Some(c) || zoom_cost == Some(c) {
+                    Some(c)
+                } else if zoom_qty == Some(q) || zoom_cost == Some(q) {
+                    Some(q)
+                } else {
+                    None
                 }
-                if zq == Some(q) || zc == Some(q) {
-                    return Some(q);
-                }
+            } else {
+                None
             }
-            return None;
         }
-        (Some(q), None) => return Some(q),
+        (Some(q), None) => Some(q),
         (None, Some(c)) => {
             if has_real_frame {
-                if let Some(zq) = ocr_material_number_roi(frame, 810, 458, 922, 508)
-                    .filter(|&v| (1..=100).contains(&v))
-                {
-                    return (zq == c).then_some(c);
+                zoom_qty = ocr_material_number_roi(frame, 810, 458, 922, 508)
+                    .filter(|&v| (1..=100).contains(&v));
+                if let Some(zq) = zoom_qty {
+                    (zq == c).then_some(c)
+                } else {
+                    Some(c)
                 }
+            } else {
+                Some(c)
             }
-            return Some(c);
         }
-        (None, None) => {}
-    }
+        (None, None) => {
+            if has_real_frame {
+                zoom_qty = ocr_material_number_roi(frame, 810, 458, 922, 508)
+                    .filter(|&v| (1..=100).contains(&v));
+                if let Some(v) = zoom_qty {
+                    Some(v)
+                } else if unit_pure_prisms > 0 {
+                    zoom_cost = ocr_material_number_roi(frame, 810, 384, 922, 432).and_then(|tc| {
+                        (tc > 0 && tc % unit_pure_prisms == 0)
+                            .then_some(tc / unit_pure_prisms)
+                            .filter(|&v| (1..=100).contains(&v))
+                    });
+                    zoom_cost
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
+        }
+    };
 
-    if has_real_frame {
-        if let Some(v) = ocr_material_number_roi(frame, 810, 458, 922, 508) {
-            if (1..=100).contains(&v) {
-                return Some(v);
-            }
-        }
-        if unit_pure_prisms > 0 {
-            if let Some(total_cost) = ocr_material_number_roi(frame, 810, 384, 922, 432) {
-                if total_cost > 0 && total_cost % unit_pure_prisms == 0 {
-                    let derived = total_cost / unit_pure_prisms;
-                    if (1..=100).contains(&derived) {
-                        return Some(derived);
-                    }
-                }
-            }
-        }
+    PurePrismModalQtyObs {
+        qty,
+        qty_box,
+        cost_derived,
+        zoom_qty,
+        zoom_cost,
     }
-    None
+}
+
+/// Robust modal quantity parser (`SAK-29`): cross-checks `交换 <item>` qty against
+/// `需要 纯净棱镜` cost-row (`cost / unit_pure_prisms`) so a transient single-frame OCR misread
+/// (e.g. `3 -> 1` in `AR426`) is resolved via 3× zoomed ROI OCR or deferred instead of overshooting.
+pub fn parse_pure_prism_modal_qty_with_frame(
+    frame: &RgbImage,
+    boxes: &[OcrBox],
+    unit_pure_prisms: u32,
+) -> Option<u32> {
+    inspect_pure_prism_modal_qty_with_frame(frame, boxes, unit_pure_prisms).qty
 }
 
 /// Parse maximum exchangeable count (`最大 100`) from `19_pure_prism_modal.png`.

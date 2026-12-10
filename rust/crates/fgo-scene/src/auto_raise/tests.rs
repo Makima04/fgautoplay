@@ -2596,3 +2596,208 @@ fn auto_raise_queue_skips_pure_prism_stock_exhausted_and_continues_to_next_serva
     assert!(matches!(w, OperationRoundResult::Wait { .. }));
     assert!(!op.in_cooldown());
 }
+
+#[test]
+fn skill_enhance_fade_and_banner_do_not_misclassify_as_story_map_or_abort_anim() {
+    use crate::screen_graph::classify_nav_screen;
+
+    // 1. Skill-up result banner / fade frame with stray `返回` + `菜单` must stay `None`,
+    //    never misclassifying as `NavScreen::StoryMap`.
+    let banner_with_nav_leak = vec![
+        ob("返回", 45.0, 28.0, 115.0, 58.0),
+        ob("技能 等级提升", 510.0, 210.0, 770.0, 260.0),
+        ob("请点击游戏界面", 520.0, 580.0, 760.0, 620.0),
+        ob("菜单", 1150.0, 636.0, 1222.0, 670.0),
+    ];
+    assert_eq!(classify_nav_screen(&banner_with_nav_leak), None);
+
+    let skill_fade_no_header = vec![
+        ob("返回", 45.0, 28.0, 115.0, 58.0),
+        ob("持有技能", 520.0, 140.0, 650.0, 175.0),
+        ob("充能时间", 720.0, 220.0, 820.0, 250.0),
+        ob("菜单", 1150.0, 636.0, 1222.0, 670.0),
+    ];
+    assert_eq!(classify_nav_screen(&skill_fade_no_header), None);
+
+    // 2. Even if a 1-frame transient `StoryMap` appears during active skill animation,
+    //    `step_enhance_anim` debounces for 2 frames without tapping `nav_map_to_menu` or
+    //    clearing `verified_screen_servant`.
+    let blank = RgbImage::new(64, 64);
+    let cfg = AutoRaiseConfig {
+        queue: vec![AutoRaiseTarget::new(385)],
+        raise_level: false,
+        raise_skills: true,
+        target_skills: [9, 9, 9],
+        ..AutoRaiseConfig::default()
+    };
+    let mut op = AutoRaiseOp::new(cfg, EnhanceDb::default());
+    let mut dev = DummyDevice::new();
+    op.stage = AutoRaiseStage::UpgradeSkills;
+    op.verified_screen_servant = Some((NavScreen::SkillEnhance, 385));
+    op.anim_state = EnhanceAnimState::PendingStart {
+        pending_ticks: 10,
+        max_stagnant: 14,
+        max_total: 120,
+        prev_level: None,
+        prev_cap: None,
+        prev_skill: Some((0, 5)),
+    };
+
+    let spurious_map = vec![
+        ob("返回", 45.0, 28.0, 115.0, 58.0),
+        ob("菜单", 1150.0, 636.0, 1222.0, 670.0),
+    ];
+    assert_eq!(classify_nav_screen(&spurious_map), Some(NavScreen::StoryMap));
+
+    let r1 = op.step(&blank, &spurious_map, false, &mut dev);
+    assert!(
+        matches!(r1, OperationRoundResult::Wait { ref detail, .. } if detail.contains("confirm_anim_unexpected_screen(1/2, STORY_MAP)")),
+        "1-frame unexpected StoryMap must debounce instead of tapping nav_map_to_menu, got {r1:?}"
+    );
+    assert!(dev.taps.is_empty(), "must not tap during 1-frame debounce");
+    assert_eq!(
+        op.verified_screen_servant,
+        Some((NavScreen::SkillEnhance, 385)),
+        "must preserve verified_screen_servant during 1-frame debounce"
+    );
+}
+
+#[test]
+fn pure_prism_modal_persistent_qty_conflict_promotes_stable_qty_instead_of_35_tick_deadlock() {
+    let blank = RgbImage::new(64, 64);
+    let cfg = AutoRaiseConfig {
+        queue: vec![AutoRaiseTarget::new(385)],
+        auto_buy_pure_prism: true,
+        max_pure_prisms: 1000,
+        ..AutoRaiseConfig::default()
+    };
+    let mut op = AutoRaiseOp::new(cfg, EnhanceDb::default());
+    let mut dev = DummyDevice::new();
+
+    op.stage = AutoRaiseStage::BuyPurePrism;
+    op.try_direct_source_jump = false;
+    op.pending_purchases = vec![MaterialGap {
+        item_name: "术之魔石".into(),
+        needed: 10,
+        owned: 4,
+        deficit: 6,
+        step_deficit: 6,
+        buyable_with_pure_prism: true,
+        unit_pure_prisms: 2,
+    }];
+
+    // Persistent disagreement: qty row reads `1个` while cost row reads `4` (4/2 = 2 != 1).
+    let conflicting_modal = vec![
+        ob("需要 纯净棱镜", 450.0, 390.0, 640.0, 425.0),
+        ob("4", 865.0, 392.0, 910.0, 422.0),
+        ob("交换 术之魔石", 450.0, 468.0, 660.0, 502.0),
+        ob("1个", 865.0, 470.0, 920.0, 500.0),
+        ob("最大", 960.0, 320.0, 1010.0, 345.0),
+        ob("100", 1015.0, 320.0, 1055.0, 345.0),
+        ob("取消", 420.0, 580.0, 520.0, 620.0),
+        ob("交换", 780.0, 580.0, 880.0, 620.0),
+    ];
+
+    // Ticks 1 & 2 wait and emit diagnostic `(qb=Some(1), cd=Some(2))`.
+    let r1 = op.step(&blank, &conflicting_modal, false, &mut dev);
+    assert!(
+        matches!(r1, OperationRoundResult::Wait { ref detail, .. } if detail.contains("wait_pure_prism_qty_ocr(术之魔石, qb=Some(1), cd=Some(2)")),
+        "tick 1 must wait with diagnostics, got {r1:?}"
+    );
+    let r2 = op.step(&blank, &conflicting_modal, false, &mut dev);
+    assert!(
+        matches!(r2, OperationRoundResult::Wait { ref detail, .. } if detail.contains("wait_pure_prism_qty_ocr(术之魔石")),
+        "tick 2 must wait, got {r2:?}"
+    );
+
+    // Tick 3 promotes stable `qty_box=1` and adjusts quantity `1->6` instead of deadlocking 35 ticks.
+    let r3 = op.step(&blank, &conflicting_modal, false, &mut dev);
+    assert!(
+        matches!(r3, OperationRoundResult::Retry { ref detail, tap: Some(_), .. } if detail == "adjust_pure_prism_qty(术之魔石: 1->6)"),
+        "tick 3 must promote stable qty_box=1 and adjust 1->6, got {r3:?}"
+    );
+    assert!(op.stop_reason().is_none());
+}
+
+#[test]
+fn select_servant_closes_picker_directly_when_deselected_card_matches_target() {
+    use crate::roster_scanner::{
+        DEX_CARD_H, DEX_CARD_W, PICKER5_COL_X0, PICKER5_ROW_Y0, UPPER_FACE_DX, UPPER_FACE_DY,
+        UPPER_FACE_H, UPPER_FACE_W,
+    };
+
+    // Build a synthetic 1280x720 picker frame with two distinct cards at slot 0 and slot 1.
+    let mut frame = RgbImage::new(1280, 720);
+    let (c0x, c0y) = (PICKER5_COL_X0[0], PICKER5_ROW_Y0[0]);
+    let (c1x, c1y) = (PICKER5_COL_X0[1], PICKER5_ROW_Y0[0]);
+    for dy in 0..DEX_CARD_H {
+        for dx in 0..DEX_CARD_W {
+            // Slot 0: horizontal + diagonal stripe pattern (target #385).
+            let v0 = (((dx * 5 + dy * 3) % 180) + 50) as u8;
+            frame.put_pixel(c0x + dx, c0y + dy, image::Rgb([v0, (255 - v0), 160]));
+            // Slot 1: very different pattern (decoy servant).
+            let v1 = (((dy * 9) % 180) + 40) as u8;
+            frame.put_pixel(c1x + dx, c1y + dy, image::Rgb([40, v1, (255 - v1)]));
+        }
+    }
+
+    // Save slot 0's upper-face sub-band as the dex face template (`{id}.png`) for `#385`.
+    let tmp = std::env::temp_dir().join("fgo_auto_raise_deselect_match_test");
+    let _ = std::fs::create_dir_all(&tmp);
+    let tpl = image::imageops::crop_imm(
+        &frame,
+        c0x + UPPER_FACE_DX,
+        c0y + UPPER_FACE_DY,
+        UPPER_FACE_W,
+        UPPER_FACE_H,
+    )
+    .to_image();
+    let tpl_path = tmp.join("385.png");
+    tpl.save(&tpl_path).expect("save synthetic template");
+
+    let cfg = AutoRaiseConfig {
+        queue: vec![AutoRaiseTarget::new(385)],
+        raise_level: false,
+        raise_skills: true,
+        target_skills: [9, 9, 9],
+        ..AutoRaiseConfig::default()
+    };
+    let mut db = EnhanceDb::default();
+    db.servants.push(ServantEnhanceRecord {
+        id: 385,
+        name: "雨之魔女梣".into(),
+        class_name: "caster".into(),
+        class_cn: "魔术师".into(),
+        rarity: 5,
+        natural_max_level: 90,
+        ascensions: vec![],
+        skills: vec![],
+    });
+    let mut op = AutoRaiseOp::new(cfg, db).with_face_dirs(Some(tmp.clone()), None);
+    let mut dev = DummyDevice::new();
+
+    let mut st = SelectServantState::new(NavScreen::SkillEnhance, AutoRaiseStage::UpgradeSkills);
+    st.filter_applied = true;
+    st.scroll_reset_done = true;
+    op.select_state = Some(st);
+    op.stage = AutoRaiseStage::SelectServant;
+
+    // Picker page where slot 0 (`#385`) carries `卸除` (already loaded in skill slot!).
+    let picker_boxes = vec![
+        ob("关闭", 74.0, 28.0, 136.0, 60.0),
+        ob("技能强化", 210.0, 25.0, 350.0, 60.0),
+        ob("选择对象", 420.0, 110.0, 560.0, 145.0),
+        ob("卸除", c0x as f64 + 30.0, c0y as f64 + 125.0, c0x as f64 + 110.0, c0y as f64 + 155.0),
+        ob("等级 90", c1x as f64 + 20.0, c1y as f64 + 150.0, c1x as f64 + 120.0, c1y as f64 + 175.0),
+    ];
+
+    let res = op.step(&frame, &picker_boxes, false, &mut dev);
+    let _ = std::fs::remove_dir_all(&tmp);
+    assert!(
+        matches!(res, OperationRoundResult::Retry { ref detail, tap: Some((tx, ty)), .. }
+            if detail.starts_with("close_picker_target_already_selected(#385") && tx < 220 && ty < 100),
+        "must close picker directly when `卸除` card matches #385, got {res:?}"
+    );
+    assert_eq!(op.stage(), AutoRaiseStage::UpgradeSkills);
+    assert_eq!(op.verified_screen_servant, Some((NavScreen::SkillEnhance, 385)));
+}
