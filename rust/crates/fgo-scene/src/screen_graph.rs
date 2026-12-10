@@ -905,12 +905,6 @@ pub fn classify_nav_screen(boxes: &[OcrBox]) -> Option<NavScreen> {
     ) {
         return Some(NavScreen::Home);
     }
-    if full_text.contains("地图") || (full_text.contains("返回") && full_text.contains("菜单")) {
-        return Some(NavScreen::StoryMap);
-    }
-    // Any non-modal hub/event/terminal screen with the standard bottom-right `菜单` button
-    // (e.g., Terminal scrolled to limited-time events or Chaldea Gate with no `返回` button)
-    // can open `MenuOverlay` directly via `Home` / `StoryMap`.
     let has_bottom_right_menu = boxes.iter().any(|b| {
         let cx = 0.5 * (b.x0 + b.x1);
         let cy = b.cy();
@@ -929,17 +923,43 @@ pub fn classify_nav_screen(boxes: &[OcrBox]) -> Option<NavScreen> {
             "需要 纯净棱镜",
         ],
     );
+    let is_enhance_or_result_overlay = contains_any(
+        &full_text,
+        &[
+            "技能强化",
+            "从者强化",
+            "灵基再临",
+            "技能 等级提升",
+            "技能等级提升",
+            "SKILL LEVEL UP",
+            "LEVEL UP",
+            "请点击游戏界面",
+            "点击游戏界面",
+            "追加报酬",
+            "圣肖像进化",
+            "大成功",
+            "极大成功",
+            "持有技能",
+            "充能时间",
+            "强化所需量子",
+            "重新选择",
+        ],
+    );
     let has_top_left_close = boxes.iter().any(|b| {
         let cx = 0.5 * (b.x0 + b.x1);
         let cy = b.cy();
         cx <= 220.0 && cy <= 95.0 && contains_any(b.text.trim(), &["关闭", "天闭"])
     });
-    if has_bottom_right_menu && !is_blocking_modal && !has_top_left_close {
-        return Some(if full_text.contains("返回") {
-            NavScreen::StoryMap
-        } else {
-            NavScreen::Home
-        });
+    if !is_blocking_modal && !is_enhance_or_result_overlay && !has_top_left_close {
+        if full_text.contains("地图") || (full_text.contains("返回") && has_bottom_right_menu) {
+            return Some(NavScreen::StoryMap);
+        }
+        // Any non-modal hub/event/terminal screen with the standard bottom-right `菜单` button
+        // (e.g., Terminal scrolled to limited-time events or Chaldea Gate with no `返回` button)
+        // can open `MenuOverlay` directly via `Home` / `StoryMap`.
+        if has_bottom_right_menu {
+            return Some(NavScreen::Home);
+        }
     }
     None
 }

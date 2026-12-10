@@ -33,8 +33,9 @@ use crate::roster_scanner::{
     ENHANCE_EMPTY_CARD_POS, ENHANCE_RESELECT_BTN_POS, FILTER_CANCEL_POS, FILTER_CONFIRM_POS,
     FILTER_RESET_POS, PICKER_FILTER_BTN_POS, PICKER5_SCROLLBAR_TOP_POS, PickerScrollbarState,
     describe_selected_saint_graph, filter_class_pos, filter_rarity_pos,
-    is_enhance_servant_selected, picker5_grid_diff, picker5_scrollbar_state,
-    rank_picker5_candidates, saint_graph_class_matches, verify_selected_saint_graph_with_frame,
+    is_enhance_servant_selected, picker5_deselected_slot_distance, picker5_grid_diff,
+    picker5_scrollbar_state, rank_picker5_candidates, saint_graph_class_matches,
+    verify_selected_saint_graph_with_frame,
 };
 use crate::screen_graph::{NavScreen, classify_nav_screen};
 use crate::vision_ocr::OcrBox;
@@ -152,6 +153,9 @@ pub struct AutoRaiseOp {
     anim_state: EnhanceAnimState,
     /// Previous frame observed during `EnhanceAnimState::Playing` for dynamic MAD motion detection.
     anim_prev_frame: Option<RgbImage>,
+    /// Consecutive frames classified as an unexpected screen during an active enhancement animation.
+    /// Requires 2 consecutive frames before aborting the animation guard (prevents 1-frame fade misreads).
+    anim_unexpected_ticks: u8,
     post_ascend_return: bool,
     current_level: u8,
     current_cap: u8,
@@ -191,6 +195,9 @@ pub struct AutoRaiseOp {
     /// Last verified modal quantity while stepping `+`/`-`, preventing single-frame OCR drops
     /// (e.g. `3 -> 1`) from triggering an unintended slider jump.
     last_modal_qty: Option<u32>,
+    /// Consecutive identical fallback quantity reads `(qty, streak)` when qty-row & cost-row
+    /// persistently disagree; accepts at streak >= 3 instead of deadlocking for 35 ticks.
+    qty_ocr_stable_candidate: Option<(u32, u8)>,
     /// Consecutive `cancel_wrong_pure_prism_modal` triggers without advancing/scrolling the shop,
     /// halting cleanly at 3 instead of oscillating between select & cancel (`SAK-30`).
     modal_wrong_item_cancels: u8,
@@ -230,6 +237,7 @@ impl AutoRaiseOp {
             just_executed_recommend: false,
             anim_state: EnhanceAnimState::Idle,
             anim_prev_frame: None,
+            anim_unexpected_ticks: 0,
             post_ascend_return: false,
             current_level: 1,
             current_cap: 50,
@@ -252,6 +260,7 @@ impl AutoRaiseOp {
             shop_bottom_streak: 0,
             awaiting_exchange_done_modal: false,
             last_modal_qty: None,
+            qty_ocr_stable_candidate: None,
             modal_wrong_item_cancels: 0,
             pending_restock_audit: Vec::new(),
             last_restock_check: None,
@@ -475,6 +484,7 @@ impl AutoRaiseOp {
         self.just_executed_recommend = false;
         self.anim_state = EnhanceAnimState::Idle;
         self.anim_prev_frame = None;
+        self.anim_unexpected_ticks = 0;
         self.post_ascend_return = false;
         self.current_level = 1;
         self.current_cap = 50;
@@ -496,6 +506,7 @@ impl AutoRaiseOp {
         self.shop_bottom_streak = 0;
         self.awaiting_exchange_done_modal = false;
         self.last_modal_qty = None;
+        self.qty_ocr_stable_candidate = None;
         self.modal_wrong_item_cancels = 0;
         self.pending_restock_audit.clear();
         self.last_restock_check = None;
@@ -526,7 +537,6 @@ impl AutoRaiseOp {
             self.goto_op = None;
             return None;
         }
-        self.verified_screen_servant = None;
         let op = self
             .goto_op
             .get_or_insert_with(|| GotoScreenOp::new(target).with_limits(14, 1, 10));
@@ -539,9 +549,17 @@ impl AutoRaiseOp {
                 None
             }
             OperationRoundResult::Fail { reason } => {
+                self.verified_screen_servant = None;
                 Some(self.finish_with(AutoRaiseStopReason::RetryLimitExceeded { detail: reason }))
             }
-            other => Some(other),
+            other => {
+                // Only invalidate verified servant when we actually navigated away with a tap,
+                // not during a transient loading/unknown frame wait.
+                if matches!(other, OperationRoundResult::Retry { tap: Some(_), .. }) {
+                    self.verified_screen_servant = None;
+                }
+                Some(other)
+            }
         }
     }
 
@@ -957,6 +975,40 @@ impl AutoRaiseOp {
                 self.dex_faces_dir.as_deref(),
                 self.assets_dir.as_deref(),
             );
+            // If `target_id` is ALREADY loaded in the enhancement slot, its picker card carries
+            // `卸除` and was excluded from `candidates`. Detect this via strong upper-face match
+            // and simply close the picker instead of selecting a wrong servant to clear `卸除`!
+            if st.tried_positions.is_empty() {
+                if let Some(desel_dist) = picker5_deselected_slot_distance(
+                    frame,
+                    boxes,
+                    target_id,
+                    self.dex_faces_dir.as_deref(),
+                    self.assets_dir.as_deref(),
+                ) {
+                    let best_other = candidates.first().map(|&(d, _)| d).unwrap_or(1.0);
+                    if desel_dist < 0.15 && (best_other - desel_dist) >= 0.10 {
+                        let close_tap =
+                            find_button(boxes, &["关闭", "返回"], [0.0, 0.0, 220.0, 100.0])
+                                .unwrap_or((100, 45));
+                        self.verified_screen_servant = Some((st.target_screen, target_id));
+                        self.select_state = None;
+                        self.stage = st.return_stage;
+                        self.selected_skill_slot = Some(0);
+                        self.guard.reset();
+                        return self.tap_and_retry_detail(
+                            close_tap,
+                            dry_run,
+                            device,
+                            "close_picker_target_already_selected",
+                            format!(
+                                "close_picker_target_already_selected(#{target_id}, dist={desel_dist:.3}, margin={:.3})",
+                                best_other - desel_dist
+                            ),
+                        );
+                    }
+                }
+            }
             let next_pick = candidates.iter().enumerate().find(|&(_, &(_, pos))| {
                 !st.tried_positions
                     .iter()
@@ -1117,6 +1169,7 @@ impl AutoRaiseOp {
                 prev_skill: None,
             };
             self.anim_prev_frame = None;
+            self.anim_unexpected_ticks = 0;
             self.empty_recommend_streak = 0;
             self.just_executed_recommend = false;
             self.guard.reset();
@@ -1301,6 +1354,7 @@ impl AutoRaiseOp {
                 prev_skill: None,
             };
             self.anim_prev_frame = None;
+            self.anim_unexpected_ticks = 0;
             self.post_ascend_return = true;
             self.last_restock_check = None;
             self.guard.reset();
@@ -1471,6 +1525,7 @@ impl AutoRaiseOp {
                     .map(|lv| (self.active_skill_idx, lv)),
             };
             self.anim_prev_frame = None;
+            self.anim_unexpected_ticks = 0;
             self.selected_skill_slot = None;
             self.last_restock_check = None;
             self.guard.reset();
@@ -1743,6 +1798,7 @@ impl AutoRaiseOp {
         self.shop_bottom_streak = 0;
         self.awaiting_exchange_done_modal = false;
         self.last_modal_qty = None;
+        self.qty_ocr_stable_candidate = None;
         self.modal_wrong_item_cancels = 0;
         self.pending_restock_audit.clear();
         self.shop_scroll_guard.reset();
@@ -1798,6 +1854,7 @@ impl AutoRaiseOp {
             self.shop_bottom_streak = 0;
             self.awaiting_exchange_done_modal = false;
             self.last_modal_qty = None;
+            self.qty_ocr_stable_candidate = None;
             self.modal_wrong_item_cancels = 0;
             if !self.pending_restock_audit.is_empty() {
                 let audit = std::mem::take(&mut self.pending_restock_audit);
@@ -1824,6 +1881,7 @@ impl AutoRaiseOp {
             let modal_items = parse_pure_prism_modal_item_names(frame, boxes);
             if let Some(got) = modal_item_contradicts_target(&modal_items, &target_gap.item_name) {
                 self.last_modal_qty = None;
+                self.qty_ocr_stable_candidate = None;
                 self.shop_qty_guard.reset();
                 self.modal_wrong_item_cancels = self.modal_wrong_item_cancels.saturating_add(1);
                 let cancel_tap =
@@ -1875,18 +1933,48 @@ impl AutoRaiseOp {
                 }
             }
 
-            let Some(cur_qty) = parse_pure_prism_modal_qty_with_frame(
+            let qty_obs = inspect_pure_prism_modal_qty_with_frame(
                 frame,
                 boxes,
                 target_gap.unit_pure_prisms,
-            ) else {
-                if let Err(detail) = self.shop_qty_guard.record_retry("pure_prism_qty_ocr") {
-                    return self.finish_with(AutoRaiseStopReason::RetryLimitExceeded { detail });
-                }
-                return OperationRoundResult::Wait {
-                    wait_ms: 300,
-                    detail: format!("wait_pure_prism_qty_ocr({})", target_gap.item_name),
+            );
+            let cur_qty = if let Some(v) = qty_obs.qty {
+                self.qty_ocr_stable_candidate = None;
+                v
+            } else {
+                // If qty-row & cost-row persistently disagree (e.g. unit price or ROI mismatch),
+                // accept a single-row `zoom_qty`/`qty_box` candidate once it is identical for
+                // 3 consecutive frames instead of deadlocking for 35 ticks.
+                let promoted = if let Some(cand) = qty_obs.fallback_candidate() {
+                    let streak = match self.qty_ocr_stable_candidate {
+                        Some((prev, s)) if prev == cand => s.saturating_add(1),
+                        _ => 1,
+                    };
+                    self.qty_ocr_stable_candidate = Some((cand, streak));
+                    (streak >= 3).then_some(cand)
+                } else {
+                    self.qty_ocr_stable_candidate = None;
+                    None
                 };
+                if let Some(v) = promoted {
+                    self.qty_ocr_stable_candidate = None;
+                    v
+                } else {
+                    if let Err(detail) = self.shop_qty_guard.record_retry("pure_prism_qty_ocr") {
+                        return self.finish_with(AutoRaiseStopReason::RetryLimitExceeded { detail });
+                    }
+                    return OperationRoundResult::Wait {
+                        wait_ms: 300,
+                        detail: format!(
+                            "wait_pure_prism_qty_ocr({}, qb={:?}, cd={:?}, zq={:?}, zc={:?})",
+                            target_gap.item_name,
+                            qty_obs.qty_box,
+                            qty_obs.cost_derived,
+                            qty_obs.zoom_qty,
+                            qty_obs.zoom_cost
+                        ),
+                    };
+                }
             };
             let want = target_gap.deficit.max(1);
             if cur_qty != want {
@@ -1948,6 +2036,7 @@ impl AutoRaiseOp {
             self.pending_purchases.remove(0);
             self.awaiting_exchange_done_modal = true;
             self.last_modal_qty = None;
+            self.qty_ocr_stable_candidate = None;
             self.modal_wrong_item_cancels = 0;
             self.shop_bottom_streak = 0;
             self.shop_scroll_guard.reset();
@@ -2129,6 +2218,7 @@ impl AutoRaiseOp {
             self.shop_prev_frame = None;
             self.shop_bottom_streak = 0;
             self.last_modal_qty = None;
+            self.qty_ocr_stable_candidate = None;
             return self.tap_and_retry(tap_pos, dry_run, device, "select_pure_prism_item");
         }
 
@@ -2223,6 +2313,7 @@ impl AutoRaiseOp {
     /// once a result banner (`请点击游戏界面` / `追加报酬获得` / `技能 等级提升`) or reward modal (`关闭`) is seen.
     fn mark_anim_observed(&mut self, frame: &RgbImage) {
         self.anim_prev_frame = Some(frame.clone());
+        self.anim_unexpected_ticks = 0;
         self.anim_state = match self.anim_state {
             EnhanceAnimState::Idle => EnhanceAnimState::Idle,
             EnhanceAnimState::PendingStart {
@@ -2275,6 +2366,7 @@ impl AutoRaiseOp {
             } => {
                 if screen.is_none() {
                     self.anim_prev_frame = Some(frame.clone());
+                    self.anim_unexpected_ticks = 0;
                     self.anim_state = EnhanceAnimState::Playing {
                         stagnant_ticks: 0,
                         max_stagnant,
@@ -2290,6 +2382,7 @@ impl AutoRaiseOp {
                     });
                 }
                 if screen == Some(expected) {
+                    self.anim_unexpected_ticks = 0;
                     let progressed = match expected {
                         NavScreen::SkillEnhance => prev_skill.is_some_and(|(idx, prev_lv)| {
                             parse_skill_levels_horizontal(boxes)[idx]
@@ -2346,9 +2439,24 @@ impl AutoRaiseOp {
                     }
                     return None;
                 }
-                // Landed on an unexpected screen: exit animation guard and let navigation recover.
+                // Require 2 consecutive unexpected-screen frames before aborting animation guard
+                // (absorbs 1-frame fade/banner OCR misclassifications).
+                if let Some(other) = screen {
+                    self.anim_unexpected_ticks = self.anim_unexpected_ticks.saturating_add(1);
+                    if self.anim_unexpected_ticks < 2 {
+                        return Some(OperationRoundResult::Wait {
+                            wait_ms: 400,
+                            detail: format!(
+                                "confirm_anim_unexpected_screen({}/2, {})",
+                                self.anim_unexpected_ticks,
+                                other.as_str()
+                            ),
+                        });
+                    }
+                }
                 self.anim_state = EnhanceAnimState::Idle;
                 self.anim_prev_frame = None;
+                self.anim_unexpected_ticks = 0;
                 None
             }
             EnhanceAnimState::Playing {
@@ -2358,6 +2466,7 @@ impl AutoRaiseOp {
                 max_total,
             } => {
                 if screen.is_none() {
+                    self.anim_unexpected_ticks = 0;
                     let loading = has_loading_indicator(boxes);
                     let moving = self
                         .anim_prev_frame
@@ -2387,9 +2496,24 @@ impl AutoRaiseOp {
                             ),
                         });
                     }
+                } else if screen != Some(expected) {
+                    if let Some(other) = screen {
+                        self.anim_unexpected_ticks = self.anim_unexpected_ticks.saturating_add(1);
+                        if self.anim_unexpected_ticks < 2 {
+                            return Some(OperationRoundResult::Wait {
+                                wait_ms: 400,
+                                detail: format!(
+                                    "confirm_anim_unexpected_screen({}/2, {})",
+                                    self.anim_unexpected_ticks,
+                                    other.as_str()
+                                ),
+                            });
+                        }
+                    }
                 }
                 self.anim_state = EnhanceAnimState::Idle;
                 self.anim_prev_frame = None;
+                self.anim_unexpected_ticks = 0;
                 None
             }
         }
