@@ -503,8 +503,10 @@ fn class_passives_apply_card_crit_flat_dmg_and_regen_in_sim_env() {
     env.hand_crit = [10, 10, 10, 0, 0];
     env.execute_cards("123", 0);
     let dmg_dealt = 500_000 - env.current_enemies()[0].hp;
+    // Isolate passive NP regeneration from any NP earned by being attacked.
+    env.quest.waves[0][0].stunned_turns = 1;
     env.finish_turn_phase();
-    // Dioscuri had 10 NP -> passive +3 NP regen end of turn (no NP cards used) => 13 NP!
+    // Dioscuri starts at 10 NP and gains 3 NP from the passive.
     assert_eq!(env.party[2].np, 13, "Dioscuri passive regainNp should add +3% NP on end of turn");
     assert!(dmg_dealt > 50_000, "Olga 2.0x facecard scale + 阵地建造 + 神性 should deal heavy Arts crit dmg: {dmg_dealt}");
 }
@@ -1257,4 +1259,256 @@ fn post_damage_np_buff_does_not_inflate_np_hit_but_applies_to_followup_cards() {
         10,
         "Post-damage NP +10% party ATK up must apply to caster for follow-up cards"
     );
+}
+
+#[test]
+fn generic_enemy_t1_buff_clear_np_pre_buff_clear_and_break_pierce_nuke_this_turn() {
+    // 1) T1 pre-attack buff clear strips N buffs when enemy is not stunned,
+    //    and NP pre-damage buff clear strips Invuln before AoE NP damage.
+    let boss = SimEnemy::new("Boss", crate::CLASS_CASTER, 500_000, 5)
+        .with_np_is_aoe(true)
+        .with_np_pre_buff_clear(true)
+        .with_t1_pre_attack_buff_clear(2);
+    let mut boss_ready = boss.clone();
+    boss_ready.np = boss_ready.np_max;
+
+    let mut s0 = SimServant::new(384, 0);
+    s0.invul_turns = 2;
+    s0.buffs.push(TimedBuff { atk_up: 30, turns_left: 3, ..Default::default() });
+    s0.buffs.push(TimedBuff { card_up: [0, 0, 50], turns_left: 3, ..Default::default() });
+    s0.buffs.push(TimedBuff { np_dmg_up: 30, turns_left: 3, ..Default::default() });
+    let mut s1 = SimServant::new(284, 0);
+    s1.invul_turns = 2;
+    let mut s2 = SimServant::new(330, 0);
+    s2.invul_turns = 2;
+
+    // Unsealed: AoE pre-buff-clear NP strips Invuln and damages all 3 frontline allies.
+    let mut env_unsealed = BattleSimEnv::new(
+        SimQuest { name: "PreClearAoE".into(), waves: vec![vec![boss_ready.clone()]] },
+        [s0.clone(), s1.clone(), s2.clone()],
+        7,
+    );
+    let hp_before: [i32; 3] = [env_unsealed.party[0].hp, env_unsealed.party[1].hp, env_unsealed.party[2].hp];
+    env_unsealed.finish_turn_phase();
+    for i in 0..3 {
+        assert_eq!(env_unsealed.party[i].invul_turns, 0, "NP pre-buff-clear must strip Invuln on slot {i}");
+        assert!(env_unsealed.party[i].hp < hp_before[i], "AoE NP must damage slot {i} after stripping Invuln");
+    }
+
+    // NP-sealed: blocks the AoE pre-buff-clear NP, while T1 pre-attack buff clear still removes 2 buffs.
+    let mut boss_sealed = boss_ready.clone();
+    boss_sealed.np_sealed_turns = 1;
+    let mut env_sealed = BattleSimEnv::new(
+        SimQuest { name: "SealedT1".into(), waves: vec![vec![boss_sealed]] },
+        [s0.clone(), s1.clone(), s2.clone()],
+        7,
+    );
+    env_sealed.finish_turn_phase();
+    assert_eq!(
+        env_sealed.party[0].buffs.len(),
+        1,
+        "T1 pre-attack buff clear (count=2) must remove 2 of 3 buffs even when NP is sealed"
+    );
+    assert!(
+        env_sealed.party[0].invul_turns > 0 && env_sealed.party[1].invul_turns == 0,
+        "NP Seal blocks the NP, but the separate two-buff dispel still removes unprotected Invuln"
+    );
+
+    // 2) BreakTrigger::PierceNukeThisTurn fires immediately on the turn the bar breaks,
+    //    unless blocked by NP Seal, and BreakTrigger::PartyBuffClearCount removes N buffs.
+    let mut break_boss = SimEnemy::new("BreakBoss", crate::CLASS_CASTER, 100, 5)
+        .with_bar_hps(vec![300_000])
+        .with_np_is_aoe(true)
+        .with_np_pre_buff_clear(true)
+        .with_break_triggers(vec![vec![
+            BreakTrigger::ChargeNpMax,
+            BreakTrigger::PierceNukeThisTurn,
+            BreakTrigger::PartyBuffClearCount { count: 1 },
+        ]]);
+    break_boss.hp = 0; // simulate bar broken this turn
+    let mut env_break = BattleSimEnv::new(
+        SimQuest { name: "BreakThisTurn".into(), waves: vec![vec![break_boss.clone()]] },
+        [s0.clone(), s1.clone(), s2.clone()],
+        13,
+    );
+    env_break.finish_turn_phase();
+    assert_eq!(env_break.party[0].hp, 0, "Unsealed BreakTrigger::PierceNukeThisTurn must wipe frontline on break turn");
+
+    break_boss.np_sealed_turns = 1;
+    let mut env_break_sealed = BattleSimEnv::new(
+        SimQuest { name: "BreakThisTurnSealed".into(), waves: vec![vec![break_boss]] },
+        [s0, s1, s2],
+        13,
+    );
+    env_break_sealed.finish_turn_phase();
+    assert!(
+        env_break_sealed.party[0].hp > 0 && env_break_sealed.party[1].hp > 0 && env_break_sealed.party[2].hp > 0,
+        "NP Seal must neutralize BreakTrigger::PierceNukeThisTurn on the break turn"
+    );
+    assert_eq!(
+        env_break_sealed.party[0].buffs.len(),
+        2,
+        "BreakTrigger::PartyBuffClearCount(1) must clear exactly 1 buff"
+    );
+}
+
+#[test]
+fn aoe_np_wave_wipe_terminates_trailing_cards_and_grants_zero_phantom_np() {
+    // Reproduces live log [T357]/[T639]: U-Olga Marie (#444, form 0) at 100% NP with S3-1
+    // card-lock + 50 stars (100% crit on all 5 cards) fires `823` (AoE Buster NP + Arts + Arts)
+    // against 3 low-HP Caster mobs. In real FGO, the AoE NP wipes the wave immediately so Cards 2,
+    // 3, and Extra NEVER execute: Olga must finish with ONLY her post-NP flat +20% charge (not ~83%
+    // phantom overkill-crit NP), and trailing NPs queued after a wipe must keep their 100% gauge.
+    let quest = SimQuest {
+        name: "宝物库一面清场终止回归".into(),
+        waves: vec![vec![
+            SimEnemy::new("霸者之门C", 5, 23_027, 3),
+            SimEnemy::new("霸者之门B", 5, 24_483, 3),
+            SimEnemy::new("霸者之门A", 5, 23_755, 3),
+        ]],
+    };
+    let mut olga = SimServant::new(444, 100);
+    olga.runtime = ServantRuntimeStats {
+        real_atk: Some(18_456),
+        np_level: Some(5),
+        skill_levels: Some([10, 10, 10]),
+        skill_form: 0,
+        ..Default::default()
+    };
+    let mut env = BattleSimEnv::new(
+        quest.clone(),
+        [SimServant::new(150, 100), SimServant::new(284, 100), olga.clone()],
+        11,
+    );
+    env.hand_colors = [2, 0, 0, 1, 2];
+    env.hand_groups = [2, 2, 2, 2, 2];
+    env.hand_crit = [10, 10, 10, 10, 10];
+    env.stars = 50;
+
+    // 1) `823`: AoE NP wipes all 3 mobs -> trailing Arts cards & Extra must NOT run.
+    let mut np_only = env.clone();
+    np_only.execute_cards("8", 0);
+    env.execute_cards("823", 0);
+    assert!(
+        env.current_enemies().iter().all(|e| !e.is_alive()),
+        "Olga AoE NP must wipe all 3 24k Casters"
+    );
+    assert_eq!(
+        env.party[2].np, 20,
+        "After AoE NP wipes the wave, trailing Arts cards must grant 0 phantom NP (expected flat +20%, got {})",
+        env.party[2].np
+    );
+    // An AoE wipe should have exactly the drops of the NP alone.
+    assert_eq!(env.stars, np_only.stars, "phantom trailing-card/Extra drops");
+
+    // 2) `871`: Trailing Castoria NP ('7') queued after Olga AoE NP ('8') wipes the wave must NOT fire.
+    let mut env_np2 = BattleSimEnv::new(
+        quest,
+        [SimServant::new(150, 100), SimServant::new(284, 100), olga],
+        11,
+    );
+    env_np2.hand_colors = [2, 0, 0, 1, 2];
+    env_np2.hand_groups = [2, 2, 2, 2, 2];
+    env_np2.execute_cards("871", 0);
+    assert_eq!(
+        env_np2.party[1].np, 120,
+        "Trailing NP after wave wipe must not fire or drain gauge (100% + Olga post-NP +20% = 120%, got {})",
+        env_np2.party[1].np
+    );
+    assert_eq!(
+        env_np2.total_nps_cast, 1,
+        "Only the wiping NP should count as cast; trailing NP must be skipped"
+    );
+}
+
+#[test]
+fn from_vision_populates_upcoming_waves_with_rich_class_attribute_and_traits() {
+    use crate::policy::UpcomingEnemySpec;
+    use crate::skill_effects::{ATTR_SKY, CLASS_CASTER, TRAIT_MECHANICAL};
+
+    struct RichUpcomingVision;
+    impl BattleVision for RichUpcomingVision {
+        fn get_stage(&self) -> i32 { 1 }
+        fn get_stage_total(&self) -> i32 { 3 }
+        fn get_enemy_hp(&self, pos: usize) -> i32 { [23_027, 24_483, 23_755][pos] }
+        fn get_field_servant(&self, pos: usize) -> i32 { [150, 284, 444][pos] }
+        fn upcoming_wave_enemies(&self) -> Vec<Vec<UpcomingEnemySpec>> {
+            vec![
+                vec![
+                    UpcomingEnemySpec {
+                        name: "霸者之门B".into(),
+                        hp: 31_125,
+                        class_id: CLASS_CASTER,
+                        attribute: ATTR_SKY,
+                        traits: TRAIT_MECHANICAL,
+                        charge_turn: 5,
+                        atk: 1000,
+                        bar_hps: vec![31_125],
+                    },
+                    UpcomingEnemySpec {
+                        name: "霸者之门A".into(),
+                        hp: 31_999,
+                        class_id: CLASS_CASTER,
+                        attribute: ATTR_SKY,
+                        traits: TRAIT_MECHANICAL,
+                        charge_turn: 5,
+                        atk: 2000,
+                        bar_hps: vec![31_999],
+                    },
+                ],
+                vec![UpcomingEnemySpec {
+                    name: "霸者之门".into(),
+                    hp: 132_932,
+                    class_id: CLASS_CASTER,
+                    attribute: ATTR_SKY,
+                    traits: TRAIT_MECHANICAL,
+                    charge_turn: 5,
+                    atk: 3000,
+                    bar_hps: vec![132_932],
+                }],
+            ]
+        }
+    }
+
+    let env = BattleSimEnv::from_vision(
+        &RichUpcomingVision,
+        &[Vec::new(), Vec::new(), Vec::new()],
+        &[13_959, 13_826, 21_893],
+        11,
+    );
+    assert_eq!(env.quest.waves.len(), 3, "should construct all 3 waves");
+    assert_eq!(env.quest.waves[1].len(), 2);
+    assert_eq!(env.quest.waves[1][0].class_id, CLASS_CASTER);
+    assert_eq!(env.quest.waves[1][0].attribute, ATTR_SKY);
+    assert_eq!(env.quest.waves[1][0].traits, TRAIT_MECHANICAL);
+    assert_eq!(env.quest.waves[1][0].np_max, 5);
+    assert_eq!(env.quest.waves[1][0].base_atk, 1000);
+
+    assert_eq!(env.quest.waves[2].len(), 1);
+    assert_eq!(env.quest.waves[2][0].name, "霸者之门");
+    assert_eq!(env.quest.waves[2][0].hp, 132_932);
+    assert_eq!(env.quest.waves[2][0].class_id, CLASS_CASTER);
+    assert_eq!(env.quest.waves[2][0].attribute, ATTR_SKY);
+    assert_eq!(env.quest.waves[2][0].traits, TRAIT_MECHANICAL);
+}
+
+#[test]
+fn delayed_card_lock_only_affects_the_following_hand() {
+    let mut env = BattleSimEnv::new(
+        SimQuest {name: "Delayed".into(), waves: vec![vec![SimEnemy::new("Boss", 1, 1000000, 5)]]},
+        [SimServant::new(450,0), SimServant::new(142,0), SimServant::new(450,0)], 7);
+    env.apply_skill_action(SkillAction::servant(1, 2, 0));
+    assert_eq!(env.party[1].card_lock_turns, 0);
+    assert!(env.party[1].delayed_card_lock);
+    env.finish_turn_phase();
+    assert_eq!(env.party[1].card_lock_turns, 1);
+    env.stars = 0;
+    env.deal_hand();
+    assert_eq!(env.hand_groups, [1; 5]);
+    assert_eq!(env.hand_crit, [0; 5], "card lock changes ownership, not star allocation");
+    assert_eq!(super::face_card_crit_rate(env.hand_crit[0], false), 0.0);
+    assert_eq!(super::face_card_crit_rate(env.hand_crit[0], true), 0.2);
+    assert_eq!(super::face_card_crit_rate(9, true), 1.0);
+    env.finish_turn_phase();
+    assert_eq!(env.party[1].card_lock_turns, 0);
 }

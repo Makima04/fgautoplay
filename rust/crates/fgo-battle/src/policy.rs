@@ -160,7 +160,33 @@ pub struct TurnPlanSummary {
     pub sim_expected_np_refund: [i32; 3],
 }
 
+/// Structured enemy metadata for upcoming waves (after current stage), populated from static
+/// Atlas Academy quest data so lookahead search models real class/attribute/trait multipliers.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UpcomingEnemySpec {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub hp: i32,
+    #[serde(default)]
+    pub class_id: u8,
+    #[serde(default)]
+    pub attribute: u8,
+    #[serde(default)]
+    pub traits: u64,
+    #[serde(default)]
+    pub charge_turn: i32,
+    #[serde(default)]
+    pub atk: i32,
+    #[serde(default)]
+    pub bar_hps: Vec<i32>,
+}
+
 pub trait BattleVision {
+    /// An offline simulation already owns exact cooldowns, buffs and enemy state.
+    fn simulated_state(&self) -> Option<&crate::BattleSimEnv> { None }
+    fn skill_cooldown(&self, _slot: usize, _skill: usize) -> Option<u8> { None }
+    fn master_cooldown(&self, _skill: usize) -> Option<u8> { None }
     fn get_stage(&self) -> i32 {
         1
     }
@@ -206,6 +232,26 @@ pub trait BattleVision {
     /// Objective subsequent Break Bar HPs (after the current bar), when known from Atlas quest DB.
     fn get_enemy_bar_hps(&self, _pos: usize) -> Vec<i32> {
         Vec::new()
+    }
+    /// Objective structured Break Triggers for subsequent Break Bars, when known from quest DB.
+    fn get_enemy_break_triggers(&self, _pos: usize) -> Vec<Vec<crate::sim_env::BreakTrigger>> {
+        Vec::new()
+    }
+    /// True when enemy `pos`'s Noble Phantasm hits all frontline allies (AoE NP).
+    fn get_enemy_np_is_aoe(&self, _pos: usize) -> bool {
+        false
+    }
+    /// True when enemy `pos`'s Noble Phantasm removes all buffs before dealing damage.
+    fn get_enemy_np_pre_buff_clear(&self, _pos: usize) -> bool {
+        false
+    }
+    /// Number of newest buffs stripped from all frontline allies before enemy `pos`'s T1 action.
+    fn get_enemy_t1_pre_attack_buff_clear(&self, _pos: usize) -> u8 {
+        0
+    }
+    /// Raw quest enemy ATK, if known (zero otherwise).
+    fn get_enemy_base_atk(&self, _pos: usize) -> i32 {
+        0
     }
     /// Objective enemy attribute (`ATTR_SKY..ATTR_BEAST`, `0` = Unknown).
     fn get_enemy_attribute(&self, _pos: usize) -> u8 {
@@ -304,6 +350,12 @@ pub trait BattleVision {
             .map(|hp| vec![[hp, 0, 0]])
             .unwrap_or_default()
     }
+    /// Optional rich per-wave enemy metadata (class, attribute, traits, charge turn, break bars)
+    /// for upcoming waves after the current stage. When non-empty, `BattleSimEnv::from_vision`
+    /// uses this instead of bare `upcoming_waves()` HP arrays.
+    fn upcoming_wave_enemies(&self) -> Vec<Vec<UpcomingEnemySpec>> {
+        Vec::new()
+    }
     /// Optional enemy class ID (`0..=14`, matching `ExactServantProfile.class_id`) for class affinity.
     fn get_enemy_class(&self, _pos: usize) -> Option<u8> {
         None
@@ -367,9 +419,16 @@ impl BattleVision for NullVision {}
 pub trait BattlePolicy: Send {
     fn reset(&mut self);
     fn begin_turn(&mut self, vision: &dyn BattleVision, turn: u32);
+    /// Synchronize internal live-turn snapshot from `vision` without running skill search.
+    /// Wrapper policies (e.g. `ScriptedFallbackPolicy`) call this before emitting scripted
+    /// skills so subsequent `skill_confirmed()` callbacks preserve all buffs and cooldowns.
+    fn sync_live_snapshot(&mut self, _vision: &dyn BattleVision) {}
     fn skill_actions(&mut self, vision: &dyn BattleVision) -> Vec<SkillAction>;
     fn skill_confirmed(&mut self, _action: SkillAction) {}
     fn select_cards(&mut self, vision: &dyn BattleVision) -> String;
+    /// Stage only the sequence actually dispatched. A later command retry replaces it.
+    fn cards_dispatched(&mut self, _vision: &dyn BattleVision, _keys: &str, _target: i32) {}
+    fn requires_script(&self) -> bool { false }
     fn take_stop(&mut self) -> Option<String> {
         None
     }

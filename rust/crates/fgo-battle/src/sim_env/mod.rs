@@ -10,6 +10,8 @@
 //! - Survival mechanics: Taunt redirection, Evade/Invul/Solemn Defense, Defense Up, Guts revival
 //! - Structured multi-bar Break HPs, `BreakTrigger` hooks, and `DamageRollMode::{Expected, MinRoll, Random}`
 
+mod stars;
+use stars::Hits;
 mod types;
 mod vision;
 #[cfg(test)]
@@ -29,6 +31,11 @@ pub use self::types::{
     TimedBuff, class_affinity, grants_solemn_defense_np,
 };
 
+/// Quick's first-card bonus is independent of the stars allocated to a card.
+fn face_card_crit_rate(allocated_stars: i32, first_quick: bool) -> f64 {
+    (allocated_stars.clamp(0, 10) + if first_quick { 2 } else { 0 }).min(10) as f64 / 10.0
+}
+
 fn scale_charge_exact(lv10: i32, lv1: i32, skill_lv: Option<u32>) -> i32 {
     if lv10 <= 0 {
         return 0;
@@ -44,12 +51,10 @@ fn scale_charge_exact(lv10: i32, lv1: i32, skill_lv: Option<u32>) -> i32 {
     (lv1 as f64 + (lv10 - lv1) as f64 * frac).round() as i32
 }
 
-/// Exact FGO per-hit NP refund computation (`hits` = damage % weights, `np_rate_pct` = base rate in % e.g. `0.54`).
+/// Per-hit NP gain, rounded down to hundredths before and after the Overkill multiplier.
 #[allow(clippy::too_many_arguments)]
 fn compute_per_hit_np_gain(
-    hp_before: i32,
-    total_dmg: i32,
-    hits: &[u8],
+    hits: Hits,
     np_rate_pct: f64,
     card_np_mod: f64,
     first_arts_add: f64,
@@ -58,33 +63,16 @@ fn compute_per_hit_np_gain(
     enemy_td_mod: f64,
     crit_np_mul: f64,
 ) -> f64 {
-    if np_rate_pct <= 0.0 || hits.is_empty() {
+    if np_rate_pct <= 0.0 {
         return 0.0;
     }
     let eff_card_mod = card_np_mod * card_mul + first_arts_add;
     if eff_card_mod <= 0.0 {
         return 0.0;
     }
-    let hit_sum: i64 = hits.iter().map(|&h| h as i64).sum::<i64>().max(1);
-    let mut cum_dmg: i64 = 0;
-    let mut total_hundredths: f64 = 0.0;
     let base_hit = (np_rate_pct * eff_card_mod * np_gain_mul * enemy_td_mod * crit_np_mul * 100.0).floor();
     let ok_hit = (base_hit * 1.5).floor();
-    let hp_b = hp_before.max(0) as i64;
-    for (i, &w) in hits.iter().enumerate() {
-        let hit_dmg = if i + 1 == hits.len() {
-            (total_dmg as i64 - cum_dmg).max(0)
-        } else {
-            (total_dmg as i64 * w as i64) / hit_sum
-        };
-        cum_dmg += hit_dmg;
-        if total_dmg > 0 && cum_dmg >= hp_b {
-            total_hundredths += ok_hit;
-        } else {
-            total_hundredths += base_hit;
-        }
-    }
-    total_hundredths / 100.0
+    (hits.normal as f64 * base_hit + hits.overkill as f64 * ok_hit) / 100.0
 }
 
 #[derive(Debug, Clone)]
@@ -109,6 +97,7 @@ pub struct BattleSimEnv {
     pub np_refund_scales: [f64; 3],
     deck_cursor: usize,
     rng_state: u64,
+    star_seed: u64,
     pub total_skills_cast: u32,
     /// Total Noble Phantasms fired across all simulated turns.
     pub total_nps_cast: u32,
@@ -139,6 +128,7 @@ impl BattleSimEnv {
             np_refund_scales: [1.0; 3],
             deck_cursor: 0,
             rng_state: seed.max(1),
+            star_seed: seed,
             total_skills_cast: 0,
             total_nps_cast: 0,
             last_execute_raw_dmg: 0,
@@ -173,6 +163,7 @@ impl BattleSimEnv {
     pub fn clone_with_seed(&self, seed: u64, keep_initial_hand: bool) -> Self {
         let mut env = self.clone();
         env.rng_state = seed.max(1);
+        env.star_seed = seed;
         env.deck_cursor = 0;
         if !keep_initial_hand {
             env.deal_hand();
@@ -190,17 +181,8 @@ impl BattleSimEnv {
         x.wrapping_mul(0x2545F4914F6CDD1D)
     }
 
-    pub(super) fn apply_stars_to_hand_crit(&mut self) {
-        let star_base = (self.stars / 5).clamp(0, 10);
-        for i in 0..5 {
-            let g = self.hand_groups[i].min(2);
-            let crit_focus_bonus = if self.party[g].total_crit_up() >= 30 { 2 } else { 0 };
-            let jitter = (self.next_rand() % 3) as i32;
-            self.hand_crit[i] = (star_base + crit_focus_bonus + jitter).clamp(0, 10);
-        }
-    }
-
     fn deal_hand(&mut self) {
+        self.star_seed = self.star_seed.wrapping_add(0x9e3779b97f4a7c15);
         // Check if any alive servant has an active card-lock buff (e.g. Ciel S3).
         if let Some(lock_pos) = self
             .party
@@ -209,18 +191,7 @@ impl BattleSimEnv {
         {
             self.hand_groups = [lock_pos; 5];
             self.hand_colors = self.party[lock_pos].deck_cards();
-            if self.stars >= 50 {
-                self.hand_crit = [10; 5];
-            } else {
-                let base = (self.stars / 5).clamp(7, 10);
-                self.hand_crit = [
-                    base,
-                    base,
-                    (base - 1).max(6),
-                    (base - 1).max(6),
-                    (base - 2).max(5),
-                ];
-            }
+            self.apply_stars_to_hand_crit();
             return;
         }
         // Build deterministic 15-card deck from each alive servant's real 5-card distribution.
@@ -819,6 +790,7 @@ impl BattleSimEnv {
                 }
                 // Delayed triggers & end-of-turn self-sacrifice/retreat always apply to the caster.
                 // Note: In FGO, `delayFunction` NP charges (e.g. Cu Caster S3 +80%) are flat across Lv.1..10.
+                self.party[act.servant].delayed_card_lock |= eff.delayed_card_lock;
                 if eff.delayed_np > 0 {
                     self.party[act.servant].delayed_np += eff.delayed_np;
                 }
@@ -865,10 +837,7 @@ impl BattleSimEnv {
                         }
                     }
                 }
-                if eff.star_gain > 0 {
-                    self.stars = (self.stars + eff.star_gain).min(99);
-                    self.apply_stars_to_hand_crit();
-                }
+                self.apply_star_skill(act, eff, sk_lv);
                 if eff.card_lock {
                     self.party[act.servant].card_lock_turns = 1;
                     self.deal_hand();
@@ -942,8 +911,7 @@ impl BattleSimEnv {
                         }
                     }
                     if eff.stars > 0 {
-                        self.stars = (self.stars + eff.stars).min(50);
-                        self.apply_stars_to_hand_crit();
+                        self.grant_stars(eff.stars);
                     }
                     if eff.enemy_stun {
                         if let Some(wave) = self.quest.waves.get_mut(self.wave_idx) {
@@ -1086,11 +1054,19 @@ impl BattleSimEnv {
 
         let mut prev_servant: Option<usize> = None;
         let mut np_chain_count: u8 = 0;
+        let mut wave_terminated = false;
         // Current turn's stars were already distributed into `hand_crit`; accumulate next turn's stars.
         let mut next_stars = 0i32;
+        let mut drop_millis = 0i32;
 
         for (pos, &idx) in chosen.iter().enumerate() {
             if idx >= 5 {
+                // In FGO, once all enemies in the wave are already dead, the wave ends immediately:
+                // trailing NPs never fire, keep their NP gauge, and grant no post-NP charge/buffs.
+                if !self.current_enemies().iter().any(SimEnemy::is_alive) {
+                    wave_terminated = true;
+                    break;
+                }
                 let s_idx = idx - 5;
                 if self.party[s_idx].np < 100
                     || self.party[s_idx].hp <= 0
@@ -1378,16 +1354,16 @@ impl BattleSimEnv {
                         * roll
                         + flat_dmg as f64)
                         * np_res_mul) as i32;
+                    let hits = Hits::new(hp_before, dmg, np_hits);
                     if dmg > 0 {
                         hits_alive += 1;
+                        drop_millis += hits.drops(&self.party[s_idx], np_col, 0, card_mul, false, 0.0);
                     }
                     self.deal_damage_to_enemy(e, dmg);
                     if np_card_np_mod > 0.0 {
                         if np_rate_pct > 0.0 {
                             total_np_refund += compute_per_hit_np_gain(
-                                hp_before,
-                                dmg,
-                                np_hits,
+                                hits,
                                 np_rate_pct,
                                 np_card_np_mod,
                                 0.0,
@@ -1405,10 +1381,6 @@ impl BattleSimEnv {
 
                 // Arts / Quick NP refund & NP crit-star drop.
                 if hits_alive > 0 {
-                    next_stars += match np_col {
-                        1 => 8 * (hits_alive as i32),
-                        _ => 3 * (hits_alive as i32),
-                    };
                     if total_np_refund > 0.0 {
                         self.party[s_idx]
                             .add_np_exact((total_np_refund * self.np_refund_scales[s_idx]).min(300.0));
@@ -1589,7 +1561,11 @@ impl BattleSimEnv {
                     if let Some(nt) = self.current_enemies().iter().position(SimEnemy::is_alive) {
                         cur_target = nt;
                     } else {
-                        corpse_locked = true;
+                        // In FGO, after an NP or a different servant wipes the last living enemy,
+                        // the wave terminates immediately: trailing facecards never execute
+                        // (0 overkill NP, 0 stars, and no Extra attack).
+                        wave_terminated = true;
+                        break;
                     }
                 } else {
                     corpse_locked = true;
@@ -1630,8 +1606,7 @@ impl BattleSimEnv {
             let card_mul = (1.0 + (s.total_card_up(col) + en_res_down) as f64 / 100.0).max(0.1);
             let powermod = s.total_powermod(def_traits) as f64 / 100.0;
             let crit_up = s.total_crit_up() as f64 / 100.0;
-            let crit_rate =
-                ((self.hand_crit[idx] as f64 / 10.0) + if first_quick { 0.2 } else { 0.0 }).min(1.0);
+            let crit_rate = face_card_crit_rate(self.hand_crit[idx], first_quick);
             // Exact FGO crit + powermod expectation: (1-p)*(1+pm) + p*2*(1+pm+crit_up).
             let crit_power_mul =
                 (1.0 - crit_rate) * (1.0 + powermod) + crit_rate * 2.0 * (1.0 + powermod + crit_up);
@@ -1660,21 +1635,22 @@ impl BattleSimEnv {
 
             let np_gain_mul = 1.0 + (s.total_np_gain_up() as f64) / 100.0;
             let on_card_bonus = s.total_on_card_np_charge(col);
+            let profile = find_exact_profile(s.id);
+            let weights = profile.map_or(&[100][..], |p| p.hit_weights[col]);
+            let hits = Hits::new(if corpse_locked { 0 } else { hp_before }, dmg, weights);
+            if !blocked {
+                drop_millis += hits.drops(s, col, pos, card_mul, first_quick, crit_rate);
+            }
+            // NiceCard.adjustTdGauge has its own position progression, independent of damage.
+            let card_np_mod = [3.0, 1.0, 0.0][col] * [1.0, 1.5, 2.0][pos];
             let np_gain = if blocked {
                 0.0
-            } else if let Some(prof) = find_exact_profile(s.id).filter(|p| p.np_gain_atk[col] > 0) {
+            } else if let Some(prof) = profile.filter(|p| p.np_gain_atk[col] > 0) {
                 let np_rate_pct = prof.np_gain_atk[col] as f64 / 100.0;
-                let hits_n = prof.card_hits[col].max(1) as usize;
-                let eq_hits = [1u8; 16];
-                let card_np_mod = [3.0, 1.0, 0.0][col] * pos_mul;
                 let first_arts_add = if first_arts { 1.0 } else { 0.0 };
                 let crit_np_mul = 1.0 + crit_rate;
-                let eff_hp = if corpse_locked { 0 } else { hp_before };
-                let eff_dmg = if corpse_locked { 1 } else { dmg };
                 compute_per_hit_np_gain(
-                    eff_hp,
-                    eff_dmg,
-                    &eq_hits[..hits_n.min(16)],
+                    hits,
                     np_rate_pct,
                     card_np_mod,
                     first_arts_add,
@@ -1684,7 +1660,7 @@ impl BattleSimEnv {
                     crit_np_mul,
                 )
             } else {
-                ([3.0, 1.0, 0.0][col] * pos_mul + if first_arts { 1.0 } else { 0.0 })
+                (card_np_mod + if first_arts { 1.0 } else { 0.0 })
                     * 4.5
                     * card_mul
                     * np_gain_mul
@@ -1702,21 +1678,24 @@ impl BattleSimEnv {
             if !blocked && self.party[srv].on_attack_stack_turns > 0 {
                 self.party[srv].attack_stacks = (self.party[srv].attack_stacks + 1).min(3);
             }
-            next_stars += match col {
-                1 => 6, // Quick card star drop
-                _ => 2, // Arts / Buster star drop
-            };
         }
 
         // Brave Chain Extra attack:
+        // - Skipped when the wave already terminated early or when Card 3 was an NP that wiped
+        //   the final living enemy (no Extra animation and no Extra star drop in FGO).
         // - Servants with `extra_aoe` (e.g. U-Olga Marie passive "额外攻击全体攻击化") strike
         //   ALL living enemies independently (0.5x per target when >=2 alive, 1.0x when 1 alive).
         // - Normal servants retarget only if Card 3 was an NP (`prev_servant.is_none()`);
         //   after a normal Card 3 kill, Extra corpse-locks onto the dead target.
-        if groups.len() == 3 && groups[0] == groups[1] && groups[1] == groups[2] {
+        let skip_extra_after_wipe = wave_terminated
+            || (prev_servant.is_none() && !self.current_enemies().iter().any(SimEnemy::is_alive));
+        if !skip_extra_after_wipe
+            && groups.len() == 3
+            && groups[0] == groups[1]
+            && groups[1] == groups[2]
+        {
             let srv = groups[0];
             if self.party[srv].hp > 0 && self.party[srv].sleep_turns == 0 {
-                next_stars += 5;
                 let extra_mul = if is_buster_chain || is_arts_chain || is_quick_chain {
                     3.5
                 } else {
@@ -1741,10 +1720,9 @@ impl BattleSimEnv {
                     * extra_mul
                     * extra_buff_mul
                     * self.facecard_dmg_scales[srv];
-                let extra_np_info = find_exact_profile(s.id)
-                    .filter(|p| p.np_gain_atk[3] > 0)
-                    .map(|p| (p.np_gain_atk[3] as f64 / 100.0, p.card_hits[3].max(1) as usize));
-                let eq_hits = [1u8; 16];
+                let extra_profile = find_exact_profile(s.id);
+                let extra_weights = extra_profile.map_or(&[100][..], |p| p.hit_weights[3]);
+                let extra_rate = extra_profile.map_or(0., |p| p.np_gain_atk[3] as f64 / 100.);
                 let first_arts_add = if first_arts { 1.0 } else { 0.0 };
                 let mut extra_np_total = 0.0_f64;
 
@@ -1791,20 +1769,11 @@ impl BattleSimEnv {
                                     as i32
                                     + flat_dmg;
                                 self.deal_damage_to_enemy(e, dmg);
-                                if let Some((rate, hits_n)) = extra_np_info {
-                                    extra_np_total += compute_per_hit_np_gain(
-                                        hp_before,
-                                        dmg,
-                                        &eq_hits[..hits_n.min(16)],
-                                        rate,
-                                        1.0,
-                                        first_arts_add,
-                                        1.0,
-                                        s_np_gain_mul,
-                                        en_td_mod,
-                                        1.0,
-                                    );
-                                }
+                                let hits = Hits::new(hp_before, dmg, extra_weights);
+                                drop_millis += hits.drops(&self.party[srv], 3, 0, 1.0, first_quick, 0.);
+                                extra_np_total += compute_per_hit_np_gain(
+                                    hits, extra_rate, 1.0, first_arts_add, 1.0, s_np_gain_mul, en_td_mod, 1.0,
+                                );
                             }
                         }
                     }
@@ -1852,20 +1821,11 @@ impl BattleSimEnv {
                                 * roll) as i32
                                 + flat_dmg;
                             self.deal_damage_to_enemy(cur_target, dmg);
-                            if let Some((rate, hits_n)) = extra_np_info {
-                                extra_np_total += compute_per_hit_np_gain(
-                                    hp_before,
-                                    dmg,
-                                    &eq_hits[..hits_n.min(16)],
-                                    rate,
-                                    1.0,
-                                    first_arts_add,
-                                    1.0,
-                                    s_np_gain_mul,
-                                    en_td_mod,
-                                    1.0,
-                                );
-                            }
+                            let hits = Hits::new(hp_before, dmg, extra_weights);
+                            drop_millis += hits.drops(&self.party[srv], 3, 0, 1.0, first_quick, 0.);
+                            extra_np_total += compute_per_hit_np_gain(
+                                hits, extra_rate, 1.0, first_arts_add, 1.0, s_np_gain_mul, en_td_mod, 1.0,
+                            );
                         }
                     }
                 }
@@ -1884,7 +1844,7 @@ impl BattleSimEnv {
             }
         }
         if is_quick_chain {
-            next_stars += 10;
+            next_stars += 20;
         }
         next_stars += self
             .party
@@ -1892,13 +1852,14 @@ impl BattleSimEnv {
             .filter(|s| s.hp > 0 && s.sleep_turns == 0)
             .map(SimServant::star_per_turn)
             .sum::<i32>();
-        self.stars = next_stars.clamp(0, 99);
+        self.stars = (next_stars + (drop_millis + 500) / 1000).clamp(0, 99);
     }
 
     pub fn finish_turn_phase(&mut self) {
         // Process Break Bars & structured Break Triggers on enemies whose current bar hit 0 HP.
         let mut party_np_drain = 0i32;
         let mut party_buff_clear = false;
+        let mut party_buff_clear_count = 0u8;
         let mut deferred_pierce_nuke: Vec<usize> = Vec::new();
         if let Some(wave) = self.quest.waves.get_mut(self.wave_idx) {
             for (e_idx, en) in wave.iter_mut().enumerate() {
@@ -1925,6 +1886,9 @@ impl BattleSimEnv {
                                 BreakTrigger::PierceNukeNextTurn => {
                                     deferred_pierce_nuke.push(e_idx);
                                 }
+                                BreakTrigger::PierceNukeThisTurn => {
+                                    en.pierce_nuke_this_turn = true;
+                                }
                                 BreakTrigger::AtkUp { pct, turns } => {
                                     en.atk_up_pct = en.atk_up_pct.max(pct);
                                     en.atk_up_turns = en.atk_up_turns.max(turns);
@@ -1943,26 +1907,25 @@ impl BattleSimEnv {
                                 BreakTrigger::PartyBuffClear => {
                                     party_buff_clear = true;
                                 }
+                                BreakTrigger::PartyBuffClearCount { count } => {
+                                    party_buff_clear_count = party_buff_clear_count.max(count);
+                                }
                             }
                         }
                     }
                 }
             }
         }
-        if party_np_drain > 0 || party_buff_clear {
+        if party_np_drain > 0 || party_buff_clear || party_buff_clear_count > 0 {
             for s in &mut self.party {
                 if s.hp > 0 && s.id != 0 {
                     if party_np_drain > 0 {
                         s.np = (s.np - party_np_drain).max(0);
                     }
                     if party_buff_clear {
-                        s.buffs.clear();
-                        s.invul_turns = 0;
-                        s.taunt_turns = 0;
-                        s.guts_turns = 0;
-                        s.guts_hp = 0;
-                        s.solemn_def_turns = 0;
-                        s.solemn_def_hits = 0;
+                        s.clear_buffs(None);
+                    } else if party_buff_clear_count > 0 {
+                        s.clear_buffs(Some(party_buff_clear_count));
                     }
                 }
             }
@@ -1990,8 +1953,9 @@ impl BattleSimEnv {
         if self.current_enemies().iter().all(|e| !e.is_alive()) {
             self.wave_idx += 1;
         } else {
-            // Tuple: (enemy_class, raw_dmg, is_aoe, pierce_invuln)
-            let enemy_attacks: Vec<(u8, i32, bool, bool)> = self
+            let mut pre_attack_party_buff_clear = 0u8;
+            // Tuple: (enemy_class, raw_dmg, is_aoe, pierce_invuln, pre_buff_clear)
+            let enemy_attacks: Vec<(u8, i32, bool, bool, bool)> = self
                 .quest
                 .waves
                 .get_mut(self.wave_idx)
@@ -2014,17 +1978,23 @@ impl BattleSimEnv {
                             en.tick_debuffs();
                             if en.stunned_turns > 0 {
                                 en.stunned_turns -= 1;
+                                en.t1_pre_attack_buff_clear = 0;
                                 return None;
+                            }
+                            if en.t1_pre_attack_buff_clear > 0 {
+                                pre_attack_party_buff_clear =
+                                    pre_attack_party_buff_clear.max(en.t1_pre_attack_buff_clear);
+                                en.t1_pre_attack_buff_clear = 0;
                             }
                             if en.pierce_nuke_this_turn {
                                 en.pierce_nuke_this_turn = false;
                                 if en.np_sealed_turns > 0 {
                                     en.np_sealed_turns -= 1;
                                     let dmg = (((en.max_hp / 55).clamp(900, 2_800)) as f64 * atk_mul) as i32;
-                                    return Some((en.class_id, dmg, false, false));
+                                    return Some((en.class_id, dmg, false, false, false));
                                 }
                                 en.np = 0;
-                                return Some((en.class_id, 35_000, true, true));
+                                return Some((en.class_id, 35_000, true, true, en.np_pre_buff_clear));
                             }
                             let is_np = if en.np_sealed_turns > 0 {
                                 en.np_sealed_turns -= 1;
@@ -2037,22 +2007,42 @@ impl BattleSimEnv {
                                 }
                                 fire
                             };
+                            // Raw quest ATK is retained for calibration, but is not itself
+                            // damage. Keep the old estimate until the attack multiplier
+                            // (including the chosen move) is known.
                             let base_dmg = if is_np {
                                 (en.max_hp / 18).clamp(3_200, 9_500)
                             } else {
                                 (en.max_hp / 55).clamp(900, 2_800)
                             };
                             let dmg = ((base_dmg as f64) * atk_mul) as i32;
-                            Some((en.class_id, dmg, false, false))
+                            Some((
+                                en.class_id,
+                                dmg,
+                                is_np && en.np_is_aoe,
+                                false,
+                                is_np && en.np_pre_buff_clear,
+                            ))
                         })
                         .collect()
                 })
                 .unwrap_or_default();
 
-            for (en_class, dmg, is_aoe, pierce_invuln) in enemy_attacks {
+            if pre_attack_party_buff_clear > 0 {
+                for slot in 0..3 {
+                    if self.party[slot].hp > 0 && self.party[slot].id != 0 {
+                        self.party[slot].clear_buffs(Some(pre_attack_party_buff_clear));
+                    }
+                }
+            }
+
+            for (en_class, dmg, is_aoe, pierce_invuln, pre_buff_clear) in enemy_attacks {
                 if is_aoe {
                     for slot in 0..3 {
                         if self.party[slot].hp > 0 && self.party[slot].id != 0 {
+                            if pre_buff_clear {
+                                self.party[slot].clear_buffs(None);
+                            }
                             self.party[slot].take_enemy_damage_ex(dmg, en_class, pierce_invuln);
                             if self.party[slot].hp == 0 {
                                 self.trigger_on_death_ce(slot);
@@ -2078,6 +2068,9 @@ impl BattleSimEnv {
                         }
                     };
                     if let Some(slot) = target_slot {
+                        if pre_buff_clear {
+                            self.party[slot].clear_buffs(None);
+                        }
                         self.party[slot].take_enemy_damage_ex(dmg, en_class, pierce_invuln);
                         if self.party[slot].hp == 0 {
                             self.trigger_on_death_ce(slot);
@@ -2168,10 +2161,15 @@ impl BattleSimEnv {
         policy.begin_turn(self, self.turn);
         let actions = policy.skill_actions(self);
         for act in actions {
+            let before = self.total_skills_cast;
             self.apply_skill_action(act);
+            if self.total_skills_cast > before {
+                policy.skill_confirmed(act);
+            }
         }
         let keys = policy.select_cards(self);
         let target = policy.target();
+        policy.cards_dispatched(self, &keys, target);
         self.execute_cards(&keys, target);
         self.finish_turn_phase();
     }

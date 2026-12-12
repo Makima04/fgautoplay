@@ -7,7 +7,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use super::QuestRef;
-use crate::sim_env::{SimEnemy, SimQuest};
+use crate::sim_env::{BreakTrigger, SimEnemy, SimQuest};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ExternalEnemy {
@@ -25,6 +25,16 @@ pub struct ExternalEnemy {
     pub atk: i32,
     #[serde(default)]
     pub charge_turn: i32,
+    #[serde(default)]
+    pub start_np_max: bool,
+    #[serde(default)]
+    pub np_is_aoe: bool,
+    #[serde(default)]
+    pub np_pre_buff_clear: bool,
+    #[serde(default)]
+    pub t1_pre_attack_buff_clear: u8,
+    #[serde(default)]
+    pub break_triggers: Vec<Vec<BreakTrigger>>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -107,12 +117,19 @@ fn to_sim_enemy(e: &ExternalEnemy) -> Option<SimEnemy> {
         return None;
     }
     let np_max = if e.charge_turn > 0 { e.charge_turn } else { 4 };
-    Some(
-        SimEnemy::new(e.name.clone(), e.class_id, first, np_max)
-            .with_attribute(e.attribute)
-            .with_traits(e.traits)
-            .with_bar_hps(e.bar_hps[1..].to_vec()),
-    )
+    let mut en = SimEnemy::new(e.name.clone(), e.class_id, first, np_max)
+        .with_base_atk(e.atk)
+        .with_attribute(e.attribute)
+        .with_traits(e.traits)
+        .with_bar_hps(e.bar_hps[1..].to_vec())
+        .with_np_is_aoe(e.np_is_aoe)
+        .with_np_pre_buff_clear(e.np_pre_buff_clear)
+        .with_t1_pre_attack_buff_clear(e.t1_pre_attack_buff_clear)
+        .with_break_triggers(e.break_triggers.clone());
+    if e.start_np_max {
+        en.np = np_max;
+    }
+    Some(en)
 }
 
 /// Build the simulator quest: the first `field_pos_count` enemies of each wave start on the
@@ -136,4 +153,17 @@ pub fn sim_quest_from_waves(q: &ExternalQuestWaves) -> (SimQuest, Vec<Vec<SimEne
         },
         reserves,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ExternalEnemy, to_sim_enemy};
+
+    #[test]
+    fn source_atk_survives_external_quest_conversion() {
+        let mut enemy = ExternalEnemy { bar_hps: vec![22_000], atk: 8_700, ..Default::default() };
+        assert_eq!(to_sim_enemy(&enemy).unwrap().base_atk, 8_700);
+        enemy.atk = 0;
+        assert_eq!(to_sim_enemy(&enemy).unwrap().base_atk, 0);
+    }
 }

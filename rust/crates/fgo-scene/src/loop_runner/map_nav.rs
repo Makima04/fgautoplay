@@ -741,11 +741,10 @@ impl SceneRunner {
         let cur_id = self.active_mystic_code().map(|(id, _)| id);
         let cur_score = cur_id
             .and_then(|id| ranked.iter().find(|s| s.mc_id == id))
-            .map(|s| s.score)
-            .unwrap_or(f64::NEG_INFINITY);
+            .map(|s| s.score);
         let best_name = find_mystic_code(best.mc_id).map_or("未知礼装", |m| m.name);
 
-        if cur_id == Some(best.mc_id) || best.score <= cur_score + 50.0 {
+        if cur_id == Some(best.mc_id) || cur_score.is_some_and(|score| best.score <= score) {
             return Ok((
                 false,
                 format!("礼装保持={best_name} Lv.{} ({:.1}T)", best.level, best.avg_turns),

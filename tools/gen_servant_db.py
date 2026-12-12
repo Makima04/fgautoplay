@@ -212,6 +212,13 @@ def is_skip_buff(buff: dict) -> bool:
     return False
 
 
+def star_colors(buff: dict) -> list[int]:
+    checks = {t["id"] for t in buff.get("ckSelfIndv", [])}
+    if not checks:
+        return [0, 1, 2, 3]
+    return [i for i, t in enumerate((TRAIT_ARTS, TRAIT_QUICK, TRAIT_BUSTER, TRAIT_EXTRA)) if t in checks]
+
+
 def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
     best_target = "TargetMode::SelfOnly"
     self_only_np_charge = 0
@@ -245,6 +252,7 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
     on_attack_np_charge = [0, 0, 0]
     on_attack_stack_turns = 0
     delayed_np = 0
+    delayed_card_lock = False
     delayed_atk = 0
     delayed_np_dmg = 0
     delayed_card_up = [0, 0, 0]
@@ -257,6 +265,8 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
     star_gain = 0
     star_per_turn = 0
     star_gen_up = 0
+    star_mods = []
+    star_gain_levels = []
     enemy_stun_turns = 0
     applies_enemy_debuff = False
     cond_trait_mask = 0
@@ -356,7 +366,9 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
             elif val > 0:
                 np_cost = max(np_cost, min(val // 100, 300))
         elif ftype == "gainStar":
-            star_gain = max(star_gain, min(max(val, 0), 99))
+            if not has_fval and val > star_gain:
+                star_gain = min(val, 99)
+                star_gain_levels = [min(99, max(0, int(v.get("Value") or 0))) for v in svals]
         elif ftype == "shortenSkill" and tmode != "TargetMode::Enemy":
             red = min(max(val, 0), 5)
             if red > cd_reduce:
@@ -448,7 +460,16 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                         star_per_turn = max(star_per_turn, min(val, 50))
                         if eff_turn > 0:
                             utility_turns.append(eff_turn)
-                elif btype in ("upCriticalpoint", "upCriticalrate") and tmode != "TargetMode::Enemy":
+                elif btype in ("upCriticalpoint", "upStarweight", "downStarweight") and tkey is not None:
+                    if has_fval or buff.get("ckOpIndv") or not eff_turn:
+                        continue
+                    mask = sum(1 << i for i in star_colors(buff))
+                    if mask:
+                        sign = -1 if btype == "downStarweight" else 1
+                        levels = [sign * int(v.get("Value") or 0) for v in svals]
+                        star_mods.append((tmode, mask, btype != "upCriticalpoint", levels, eff_turn))
+                    if btype != "upCriticalpoint":
+                        continue
                     if pct > 0:
                         star_gen_up = max(star_gen_up, min(pct, 200))
                         if eff_turn > 0:
@@ -588,6 +609,10 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
                             utility_turns.append(eff_turn)
                 elif btype == "delayFunction" and tmode == "TargetMode::SelfOnly":
                     bdetail = buff.get("detail") or ""
+                    if "1回合后" in bdetail and "除自身以外" in bdetail and (
+                        "无法选择指令卡" in bdetail or "无法抽取指令卡" in bdetail
+                    ):
+                        delayed_card_lock = True
                     if "即死" in bdetail and "回合结束" in bdetail:
                         end_turn_sacrifice = True
                     elif "撤退" in bdetail and "回合结束" in bdetail:
@@ -721,6 +746,8 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
         "star_gain": min(star_gain, 99),
         "star_per_turn": min(star_per_turn, 50),
         "star_gen_up": min(star_gen_up, 200),
+        "star_mods": star_mods,
+        "star_gain_levels": star_gain_levels,
         "enemy_stun_turns": min(enemy_stun_turns, 3),
         "applies_enemy_debuff": applies_enemy_debuff,
         "cond_trait_mask": cond_trait_mask,
@@ -741,6 +768,7 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
         "crit_up_turns": crit_up_turns,
         "powermod_turns": powermod_turns,
         "card_lock": card_lock,
+        "delayed_card_lock": delayed_card_lock,
         "defense": defense,
         "heal": heal,
         "taunt_turns": min(taunt_turns, 10),
@@ -752,6 +780,7 @@ def parse_skill(skill: dict, svt_id: int, slot_idx: int) -> dict:
 
 def parse_class_passive(svt: dict) -> dict:
     """Extract unconditional passive combat modifiers from Atlas Academy `classPassive`."""
+    star_gen = [0] * 4
     atk_up = 0
     card_up = [0, 0, 0]
     extra_up = 0
@@ -813,6 +842,9 @@ def parse_class_passive(svt: dict) -> dict:
                 elif btype == "regainNp":
                     np_per_turn += max(1, val // 100)
                     np_per_turn_x100 += val
+                elif btype == "upCriticalpoint" and not fn.get("functvals"):
+                    for color in star_colors(buff):
+                        star_gen[color] += val
                 elif btype == "regainStar":
                     star_per_turn += val
                 elif btype == "addDamage":
@@ -827,6 +859,7 @@ def parse_class_passive(svt: dict) -> dict:
         "np_gain_up": min(np_gain_up, 200),
         "np_per_turn": min(np_per_turn, 50),
         "np_per_turn_x100": min(np_per_turn_x100, 5000),
+        "star_gen": star_gen,
         "start_np": min(start_np, 100),
         "star_per_turn": min(star_per_turn, 50),
         "flat_dmg": min(flat_dmg, 10_000),
@@ -1416,6 +1449,9 @@ def main() -> int:
                 "np0": np0,
                 "np1": np1,
                 "card_hits": card_hits,
+                "hit_weights": [hd.get(k) or [100] for k in ("1", "3", "2", "4")],
+                "star_gen": int(s["starGen"]),
+                "star_absorb": int(s["starAbsorb"]),
                 "np_gain_atk": np_gain_atk,
                 "deck_cards": deck_cards,
                 "extra_aoe": extra_aoe,
@@ -1496,7 +1532,7 @@ def main() -> int:
         ocn = s["on_card_np_charge"]
         oan = s["on_attack_np_charge"]
         dc = s["delayed_card_up"]
-        return (
+        expr = (
             f"sk({s['target']}, {s['np_charge']}, {s['np_charge_lv1']}, "
             f"{s['self_np_charge']}, {s['self_np_charge_lv1']}, {s['np_per_enemy']}, "
             f"{s['np_per_stack']}, {str(s['np_multiply']).lower()}, "
@@ -1525,6 +1561,20 @@ def main() -> int:
             f"{str(s['card_lock']).lower()}, {str(s['defense']).lower()}, {str(s['heal']).lower()}, "
             f"{s['taunt_turns']}, {s['invul_turns']}, {s['guts_hp']}, {s['def_up']})"
         )
+
+        overrides = []
+        if s["delayed_card_lock"]:
+            overrides.append("delayed_card_lock: true")
+        if s["star_mods"]:
+            modifiers = [
+                f"StarModifier {{ target: {target}, colors: {colors}, weight: {str(weight).lower()}, "
+                f"values: &{levels}, turns: {turns} }}"
+                for target, colors, weight, levels, turns in s["star_mods"]
+            ]
+            overrides.append("star_mods: &[" + ", ".join(modifiers) + "]")
+        if len(set(s["star_gain_levels"])) > 1:
+            overrides.append(f"star_gain_levels: &{s['star_gain_levels']}")
+        return "SkillEffect { " + ", ".join(overrides) + ", .." + expr + " }" if overrides else expr
 
     def fmt_ps(p: dict) -> str:
         c = p["card_up"]
@@ -1566,7 +1616,20 @@ impl PowerMod {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct StarModifier {
+    pub target: TargetMode,
+    /// Bits 0..3 correspond to Arts, Quick, Buster and Extra.
+    pub colors: u8,
+    /// Weight modifiers scale absorption. Drop modifiers add to each hit.
+    pub weight: bool,
+    pub values: &'static [i32], // per mille, indexed by skill level
+    pub turns: u8,
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct SkillEffect {
+    pub star_mods: &'static [StarModifier],
+    pub star_gain_levels: &'static [i32],
     pub target: TargetMode,
     pub np_charge: i32,
     pub np_charge_lv1: i32,
@@ -1634,6 +1697,7 @@ pub struct SkillEffect {
     pub crit_up_turns: u8,
     pub powermod_turns: u8,
     pub card_lock: bool,
+    pub delayed_card_lock: bool,
     pub defense: bool,
     pub heal: bool,
     pub taunt_turns: u8,
@@ -1644,6 +1708,8 @@ pub struct SkillEffect {
 
 impl SkillEffect {
     pub const EMPTY: Self = Self {
+        star_mods: &[],
+        star_gain_levels: &[],
         target: TargetMode::SelfOnly,
         np_charge: 0,
         np_charge_lv1: 0,
@@ -1711,6 +1777,7 @@ impl SkillEffect {
         crit_up_turns: 0,
         powermod_turns: 0,
         card_lock: false,
+        delayed_card_lock: false,
         defense: false,
         heal: false,
         taunt_turns: 0,
@@ -1769,6 +1836,7 @@ impl SkillEffect {
             && self.sure_hit_turns == 0
             && self.star_gain == 0
             && self.star_per_turn == 0
+            && self.star_mods.is_empty()
             && self.star_gen_up == 0
             && self.enemy_stun_turns == 0
             && !self.applies_enemy_debuff
@@ -1779,6 +1847,7 @@ impl SkillEffect {
             && self.cd_reduce == 0
             && self.np_seal_turns == 0
             && !self.card_lock
+            && !self.delayed_card_lock
             && !self.defense
             && !self.heal
             && self.taunt_turns == 0
@@ -2233,6 +2302,10 @@ pub struct ExactServantProfile {
     pub np_gain_atk: [u16; 5],
     /// `[arts, quick, buster, extra]` hit counts.
     pub card_hits: [u8; 4],
+    pub hit_weights: [&'static [u8]; 4],
+    pub star_absorb: i32,
+    pub star_gen: i32,
+    pub passive_star_gen: [i32; 4],
     pub deck_cards: [u8; 5],
     pub extra_aoe: bool,
     pub passive: PassiveEffect,
@@ -2342,6 +2415,8 @@ const fn sk(
     def_up: i32,
 ) -> SkillEffect {
     SkillEffect {
+        star_mods: &[],
+        star_gain_levels: &[],
         target,
         np_charge,
         np_charge_lv1,
@@ -2409,6 +2484,7 @@ const fn sk(
         crit_up_turns,
         powermod_turns,
         card_lock,
+        delayed_card_lock: false,
         defense,
         heal,
         taunt_turns,
@@ -2443,6 +2519,7 @@ const fn sk(
         hits_lit = ", ".join(str(h) for h in n0["np_hits"])
         ga = r["np_gain_atk"]
         ch = r["card_hits"]
+        weights = ", ".join(f"&{w}" for w in r["hit_weights"])
         lines.append(
             f'    ExactServantProfile {{ id: {r["id"]}, name: "{r["name"]}", '
             f'aliases: &[{alias_lit}], '
@@ -2457,6 +2534,8 @@ const fn sk(
             f'np_hits: &[{hits_lit}], '
             f'np_gain_atk: [{ga[0]}, {ga[1]}, {ga[2]}, {ga[3]}, {ga[4]}], '
             f'card_hits: [{ch[0]}, {ch[1]}, {ch[2]}, {ch[3]}], '
+            f'hit_weights: [{weights}], star_absorb: {r["star_absorb"]}, star_gen: {r["star_gen"]}, '
+            f'passive_star_gen: {r["passive"]["star_gen"]}, '
             f'deck_cards: [{dc[0]}, {dc[1]}, {dc[2]}, {dc[3]}, {dc[4]}], '
             f'extra_aoe: {str(r["extra_aoe"]).lower()}, '
             f'passive: {fmt_ps(r["passive"])}, '

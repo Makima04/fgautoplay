@@ -1,6 +1,6 @@
 //! Bridge between live/mock `BattleVision` snapshots and `BattleSimEnv`.
 
-use crate::policy::{BattleVision, ServantRuntimeStats, reconcile_np_observation};
+use crate::policy::{BattleVision, ServantRuntimeStats, UpcomingEnemySpec, reconcile_np_observation};
 
 use super::{BattleSimEnv, SimEnemy, SimQuest, SimServant, TimedBuff};
 
@@ -26,6 +26,10 @@ impl BattleSimEnv {
                     let class_id = vision.get_enemy_class(pos).unwrap_or(0);
                     let break_bars = vision.get_enemy_break_bars(pos);
                     let bar_hps = vision.get_enemy_bar_hps(pos);
+                    let break_triggers = vision.get_enemy_break_triggers(pos);
+                    let np_is_aoe = vision.get_enemy_np_is_aoe(pos);
+                    let np_pre_buff_clear = vision.get_enemy_np_pre_buff_clear(pos);
+                    let t1_pre_clear = vision.get_enemy_t1_pre_attack_buff_clear(pos);
                     let attr = vision.get_enemy_attribute(pos);
                     let traits = vision.get_enemy_traits(pos);
                     let invul = vision.get_enemy_invul_turns(pos);
@@ -33,10 +37,15 @@ impl BattleSimEnv {
                     let def_up = vision.get_enemy_def_up_pct(pos);
                     let guts = vision.get_enemy_guts(pos);
                     let mut en = SimEnemy::new(format!("E{}", pos + 1), class_id, hp, np_max)
+                        .with_base_atk(vision.get_enemy_base_atk(pos))
                         .with_attribute(attr)
                         .with_traits(traits)
                         .with_break_bars(break_bars)
+                        .with_break_triggers(break_triggers)
                         .with_np(en_np)
+                        .with_np_is_aoe(np_is_aoe)
+                        .with_np_pre_buff_clear(np_pre_buff_clear)
+                        .with_t1_pre_attack_buff_clear(t1_pre_clear)
                         .with_invul(invul)
                         .with_evade(evade)
                         .with_guts(guts);
@@ -75,8 +84,42 @@ impl BattleSimEnv {
         let stage_total = vision.get_stage_total().max(stage);
         let rem = (stage_total - stage).max(0) as usize;
         if rem > 0 {
-            let upcoming = vision.upcoming_waves();
-            if !upcoming.is_empty() {
+            let upcoming_rich = vision.upcoming_wave_enemies();
+            let upcoming = if upcoming_rich.is_empty() {
+                vision.upcoming_waves()
+            } else {
+                Vec::new()
+            };
+            if !upcoming_rich.is_empty() {
+                for (idx, wave_specs) in upcoming_rich.into_iter().take(rem).enumerate() {
+                    let enemies: Vec<SimEnemy> = wave_specs
+                        .into_iter()
+                        .enumerate()
+                        .filter(|(_, sp)| sp.hp > 0)
+                        .map(|(e_i, sp)| {
+                            let label = if sp.name.is_empty() {
+                                format!("W{}-E{}", idx + 2, e_i + 1)
+                            } else {
+                                sp.name
+                            };
+                            let np_max = if sp.charge_turn > 0 { sp.charge_turn } else { 4 };
+                            let break_bars = sp.bar_hps.len().saturating_sub(1).min(3) as u8;
+                            let mut en = SimEnemy::new(label, sp.class_id, sp.hp, np_max)
+                                .with_base_atk(sp.atk)
+                                .with_attribute(sp.attribute)
+                                .with_traits(sp.traits)
+                                .with_break_bars(break_bars);
+                            if sp.bar_hps.len() > 1 {
+                                en.bar_hps = sp.bar_hps[1..].to_vec();
+                            }
+                            en
+                        })
+                        .collect();
+                    if !enemies.is_empty() {
+                        waves.push(enemies);
+                    }
+                }
+            } else if !upcoming.is_empty() {
                 for (idx, wave_hps) in upcoming.into_iter().take(rem).enumerate() {
                     let enemies: Vec<SimEnemy> = wave_hps
                         .into_iter()
@@ -137,7 +180,11 @@ impl BattleSimEnv {
             let hp_raw = vision.get_field_servant_hp(i);
             let hp = if hp_raw > 0 { hp_raw } else { 14_000 };
             let max_hp = initial_hp[i].max(hp);
-            let skill_cd = std::array::from_fn(|k| if vision.is_skill_ready(i, k) { 0 } else { 3 });
+            let skill_cd = std::array::from_fn(|k| {
+                vision.skill_cooldown(i, k).unwrap_or_else(|| {
+                    if vision.is_skill_ready(i, k) { 0 } else { u8::MAX }
+                })
+            });
             let runtime = vision.get_field_servant_runtime(i);
             let mut s = SimServant::new(id, np)
                 .with_runtime(runtime)
@@ -194,11 +241,9 @@ impl BattleSimEnv {
         }
         env.mystic_code = vision.get_mystic_code();
         env.master_skill_cd = std::array::from_fn(|k| {
-            if vision.is_master_skill_ready(k) {
-                0
-            } else {
-                5
-            }
+            vision.master_cooldown(k).unwrap_or_else(|| {
+                if vision.is_master_skill_ready(k) { 0 } else { u8::MAX }
+            })
         });
         env.stars = vision.get_stars().clamp(0, 99);
         // Populate reinforcement reserves for multi-enemy reinforcement waves (`敌方单位 还剩N名`).
@@ -244,10 +289,7 @@ impl BattleSimEnv {
         if v_cols.iter().all(|&c| (0..=2).contains(&c)) {
             env.hand_colors = v_cols;
             env.hand_groups = vision.get_card_groups();
-            let v_crit = vision.get_card_critical_rate();
-            for i in 0..5 {
-                env.hand_crit[i] = v_crit[i].clamp(0, 10);
-            }
+            env.observe_card_crits(vision.get_card_critical_rate());
         } else if env.stars > 0 {
             env.apply_stars_to_hand_crit();
         }
@@ -256,6 +298,13 @@ impl BattleSimEnv {
 }
 
 impl BattleVision for BattleSimEnv {
+    fn simulated_state(&self) -> Option<&BattleSimEnv> { Some(self) }
+    fn skill_cooldown(&self, slot: usize, skill: usize) -> Option<u8> {
+        self.party.get(slot)?.skill_cd.get(skill).copied()
+    }
+    fn master_cooldown(&self, skill: usize) -> Option<u8> {
+        self.master_skill_cd.get(skill).copied()
+    }
     fn get_stage(&self) -> i32 {
         (self.wave_idx + 1) as i32
     }
@@ -318,6 +367,34 @@ impl BattleVision for BattleSimEnv {
         self.current_enemies()
             .get(pos)
             .map_or_else(Vec::new, |e| e.bar_hps.clone())
+    }
+
+    fn get_enemy_break_triggers(&self, pos: usize) -> Vec<Vec<crate::sim_env::BreakTrigger>> {
+        self.current_enemies()
+            .get(pos)
+            .map_or_else(Vec::new, |e| e.break_triggers.clone())
+    }
+
+    fn get_enemy_np_is_aoe(&self, pos: usize) -> bool {
+        self.current_enemies()
+            .get(pos)
+            .is_some_and(|e| e.np_is_aoe)
+    }
+
+    fn get_enemy_np_pre_buff_clear(&self, pos: usize) -> bool {
+        self.current_enemies()
+            .get(pos)
+            .is_some_and(|e| e.np_pre_buff_clear)
+    }
+
+    fn get_enemy_t1_pre_attack_buff_clear(&self, pos: usize) -> u8 {
+        self.current_enemies()
+            .get(pos)
+            .map_or(0, |e| e.t1_pre_attack_buff_clear)
+    }
+
+    fn get_enemy_base_atk(&self, pos: usize) -> i32 {
+        self.current_enemies().get(pos).map_or(0, |e| e.base_atk)
     }
 
     fn get_enemy_attribute(&self, pos: usize) -> u8 {
@@ -454,6 +531,35 @@ impl BattleVision for BattleSimEnv {
                 }
                 arr
             })
+            .collect()
+    }
+
+    fn upcoming_wave_enemies(&self) -> Vec<Vec<UpcomingEnemySpec>> {
+        self.quest
+            .waves
+            .iter()
+            .skip(self.wave_idx + 1)
+            .map(|w| {
+                w.iter()
+                    .filter(|e| e.hp.max(e.max_hp) > 0)
+                    .map(|e| {
+                        let hp = e.hp.max(e.max_hp);
+                        let mut bar_hps = vec![hp];
+                        bar_hps.extend(e.bar_hps.iter().copied());
+                        UpcomingEnemySpec {
+                            name: e.name.clone(),
+                            hp,
+                            class_id: e.class_id,
+                            attribute: e.attribute,
+                            traits: e.traits,
+                            charge_turn: e.np_max,
+                            atk: e.base_atk,
+                            bar_hps,
+                        }
+                    })
+                    .collect()
+            })
+            .filter(|w: &Vec<UpcomingEnemySpec>| !w.is_empty())
             .collect()
     }
 

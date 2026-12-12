@@ -14,12 +14,14 @@ use serde::{Deserialize, Serialize};
 use crate::skill_effects::find_exact_profile;
 
 const FC_MIN: f64 = 0.50;
-const FC_MAX: f64 = 2.50;
+const FC_MAX: f64 = 4.50;
 const FC_ALPHA: f64 = 0.20;
+const FC_HIGH_ALPHA: f64 = 0.35;
 
 const NP_DMG_MIN: f64 = 0.55;
-const NP_DMG_MAX: f64 = 2.50;
+const NP_DMG_MAX: f64 = 6.00;
 const NP_DMG_ALPHA: f64 = 0.25;
+const NP_DMG_HIGH_ALPHA: f64 = 0.35;
 
 const NP_REFUND_MIN: f64 = 0.40;
 const NP_REFUND_MAX: f64 = 2.50;
@@ -53,6 +55,15 @@ pub struct BattleCalibration {
     pub np_refund_scale: BTreeMap<i32, f64>,
     #[serde(default)]
     pub np_refund_samples: BTreeMap<i32, u32>,
+    /// Transient 2-sample confirmation gates for high-ratio observations (e.g. Grand Duel /
+    /// event powermod 4x-12x damage), preventing single-frame OCR glitches while allowing
+    /// consistent high-damage regimes to calibrate smoothly.
+    #[serde(skip)]
+    pending_high_fc_ratio: Option<f64>,
+    #[serde(skip)]
+    pending_high_fc_by_servant: BTreeMap<i32, f64>,
+    #[serde(skip)]
+    pending_high_np_ratio: BTreeMap<i32, f64>,
 }
 
 impl Default for BattleCalibration {
@@ -67,6 +78,9 @@ impl Default for BattleCalibration {
             np_dmg_samples: BTreeMap::new(),
             np_refund_scale: BTreeMap::new(),
             np_refund_samples: BTreeMap::new(),
+            pending_high_fc_ratio: None,
+            pending_high_fc_by_servant: BTreeMap::new(),
+            pending_high_np_ratio: BTreeMap::new(),
         }
     }
 }
@@ -171,12 +185,23 @@ impl BattleCalibration {
             return false;
         }
         let ratio = (actual_eff as f64) / (pred_eff as f64);
-        if !(0.30..=3.50).contains(&ratio) {
+        let alpha = if (0.30..=3.50).contains(&ratio) {
+            self.pending_high_fc_ratio = None;
+            FC_ALPHA
+        } else if (3.50..=10.0).contains(&ratio) {
+            if self.pending_high_fc_ratio.take().is_some() {
+                FC_HIGH_ALPHA
+            } else {
+                self.pending_high_fc_ratio = Some(ratio);
+                return false;
+            }
+        } else {
+            self.pending_high_fc_ratio = None;
             return false;
-        }
+        };
         let cur = self.facecard_scale();
         let implied = (cur * ratio).clamp(FC_MIN, FC_MAX);
-        self.facecard_dmg_scale = ((1.0 - FC_ALPHA) * cur + FC_ALPHA * implied).clamp(FC_MIN, FC_MAX);
+        self.facecard_dmg_scale = ((1.0 - alpha) * cur + alpha * implied).clamp(FC_MIN, FC_MAX);
         self.facecard_samples = self.facecard_samples.saturating_add(1);
         true
     }
@@ -193,12 +218,23 @@ impl BattleCalibration {
             return false;
         }
         let ratio = (actual_eff as f64) / (pred_eff as f64);
-        if !(0.30..=4.00).contains(&ratio) {
+        let alpha = if (0.30..=4.00).contains(&ratio) {
+            self.pending_high_fc_by_servant.remove(&servant_id);
+            FC_ALPHA
+        } else if (4.00..=10.0).contains(&ratio) {
+            if self.pending_high_fc_by_servant.remove(&servant_id).is_some() {
+                FC_HIGH_ALPHA
+            } else {
+                self.pending_high_fc_by_servant.insert(servant_id, ratio);
+                return false;
+            }
+        } else {
+            self.pending_high_fc_by_servant.remove(&servant_id);
             return false;
-        }
+        };
         let cur = self.facecard_scale_for(servant_id);
         let implied = (cur * ratio).clamp(FC_MIN, FC_MAX);
-        let next = ((1.0 - FC_ALPHA) * cur + FC_ALPHA * implied).clamp(FC_MIN, FC_MAX);
+        let next = ((1.0 - alpha) * cur + alpha * implied).clamp(FC_MIN, FC_MAX);
         self.facecard_scale_by_servant.insert(servant_id, next);
         *self
             .facecard_samples_by_servant
@@ -217,12 +253,23 @@ impl BattleCalibration {
             return false;
         }
         let ratio = (actual_dmg as f64) / (pred_dmg as f64);
-        if !(0.25..=4.00).contains(&ratio) {
+        let alpha = if (0.25..=4.00).contains(&ratio) {
+            self.pending_high_np_ratio.remove(&servant_id);
+            NP_DMG_ALPHA
+        } else if (4.00..=12.0).contains(&ratio) {
+            if self.pending_high_np_ratio.remove(&servant_id).is_some() {
+                NP_DMG_HIGH_ALPHA
+            } else {
+                self.pending_high_np_ratio.insert(servant_id, ratio);
+                return false;
+            }
+        } else {
+            self.pending_high_np_ratio.remove(&servant_id);
             return false;
-        }
+        };
         let cur = self.np_dmg_scale(servant_id);
         let implied = (cur * ratio).clamp(NP_DMG_MIN, NP_DMG_MAX);
-        let next = ((1.0 - NP_DMG_ALPHA) * cur + NP_DMG_ALPHA * implied).clamp(NP_DMG_MIN, NP_DMG_MAX);
+        let next = ((1.0 - alpha) * cur + alpha * implied).clamp(NP_DMG_MIN, NP_DMG_MAX);
         self.np_dmg_scale.insert(servant_id, next);
         *self.np_dmg_samples.entry(servant_id).or_insert(0) += 1;
         true
@@ -396,5 +443,29 @@ mod tests {
         assert_eq!(reloaded.schema_version, CALIBRATION_SCHEMA_VERSION);
         assert!(reloaded.np_dmg_scale(444) > 1.04, "saved v2 calibration must reload cleanly");
         let _ = fs::remove_file(&path);
+    }
+
+    #[test]
+    fn high_ratio_requires_two_consecutive_observations_and_climbs_above_legacy_cap() {
+        let mut cal = BattleCalibration::default();
+        // Single 5.0x spike is treated as a possible OCR glitch and rejected.
+        assert!(!cal.observe_np_damage(385, 500_000, 100_000));
+        assert!((cal.np_dmg_scale(385) - 1.0).abs() < 1e-6);
+
+        // Second consecutive 5.0x observation confirms a real high-bonus regime (e.g. Grand Duel).
+        assert!(cal.observe_np_damage(385, 500_000, 100_000));
+        assert!(cal.np_dmg_scale(385) > 2.0);
+
+        // Continued 5.0x real damage converges above the old 2.50x cap toward 5.0x.
+        for _ in 0..10 {
+            let cur = cal.np_dmg_scale(385);
+            let pred = (100_000.0 * cur).round() as i32;
+            let _ = cal.observe_np_damage(385, 500_000, pred);
+        }
+        assert!(
+            cal.np_dmg_scale(385) > 4.2,
+            "expected convergence near 5.0x, got {:.3}",
+            cal.np_dmg_scale(385)
+        );
     }
 }

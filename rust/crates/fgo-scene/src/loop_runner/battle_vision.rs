@@ -523,6 +523,10 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
             .unwrap_or_default()
     }
 
+    fn get_enemy_base_atk(&self, pos: usize) -> i32 {
+        self.enemy_world_intel(pos).map_or(0, |en| en.atk)
+    }
+
     fn get_enemy_attribute(&self, pos: usize) -> u8 {
         self.enemy_world_intel(pos).map_or(0, |en| en.attribute)
     }

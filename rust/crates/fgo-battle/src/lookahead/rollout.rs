@@ -3,8 +3,11 @@
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
+use crate::mystic_codes::master_skill_effect;
 use crate::policy::{BattlePolicy, SkillAction};
+use crate::servants_data::servant_spec;
 use crate::sim_env::BattleSimEnv;
+use crate::skill_effects::skill_effect_for_form;
 use crate::turn::HeuristicPolicy;
 
 use super::action_space::{Turn0Probe, state_fingerprint, wave_total_remaining_hp_and_bars};
@@ -40,6 +43,63 @@ impl Ord for BfNode {
     }
 }
 
+/// Generic T2+ rollout OrderChange heuristic: when an OrderChange master skill is ready and a
+/// backline reserve servant holds ready offensive/NP/defensive utility, swap out a spent frontline
+/// support (all skills on CD and not holding a ready attacking NP) so Turn-1 lookahead can evaluate
+/// saving OrderChange for T2+.
+fn try_rollout_order_change(env: &mut BattleSimEnv) -> bool {
+    let Some((mc_id, lv)) = env.mystic_code else {
+        return false;
+    };
+    let Some(oc_skill) = (0..3).find(|&k| {
+        env.master_skill_cd[k] == 0
+            && master_skill_effect(mc_id, lv, k).is_some_and(|e| e.is_order_change)
+    }) else {
+        return false;
+    };
+    let Some(back_idx) = env.backline.iter().enumerate().find_map(|(idx, b)| {
+        if b.id <= 0 || b.hp <= 0 {
+            return None;
+        }
+        let spec = servant_spec(b.id);
+        let has_useful_ready = (0..3).any(|k| {
+            if b.skill_cd[k] > 0 {
+                return false;
+            }
+            let eff = skill_effect_for_form(spec, k, b.runtime.skill_form);
+            eff.np_charge > 0
+                || eff.atk_up > 0
+                || eff.card_up != [0, 0, 0]
+                || eff.np_dmg_up > 0
+                || eff.np_dmg_boost > 0
+                || eff.invul_turns > 0
+                || eff.np_seal_turns > 0
+                || eff.enemy_stun_turns > 0
+        });
+        has_useful_ready.then_some(idx)
+    }) else {
+        return false;
+    };
+    let Some(front_idx) = (0..3)
+        .filter(|&i| {
+            let s = &env.party[i];
+            s.id > 0
+                && s.hp > 0
+                && s.skill_cd.iter().all(|&cd| cd > 0)
+                && !(s.np >= 100 && s.np_type() != 2)
+        })
+        .max_by_key(|&i| {
+            let s = &env.party[i];
+            let is_support_np = i32::from(s.np_type() == 2);
+            (is_support_np, -s.np)
+        })
+    else {
+        return false;
+    };
+    env.apply_skill_action(SkillAction::order_change(oc_skill, front_idx, back_idx));
+    true
+}
+
 pub(super) fn step_one_turn(env: &mut BattleSimEnv, spend_skills: bool, auto_master_skill: bool) {
     let mut pol = HeuristicPolicy::new().with_auto_master_skill(auto_master_skill);
     env.turn += 1;
@@ -47,6 +107,12 @@ pub(super) fn step_one_turn(env: &mut BattleSimEnv, spend_skills: bool, auto_mas
     if spend_skills {
         for act in pol.skill_actions(env) {
             env.apply_skill_action(act);
+        }
+        if auto_master_skill && try_rollout_order_change(env) {
+            pol.begin_turn(env, env.turn);
+            for act in pol.skill_actions(env) {
+                env.apply_skill_action(act);
+            }
         }
     }
     pol.sync_active_buffs_from_env(env);

@@ -1,6 +1,8 @@
 //! Core simulation state types for `BattleSimEnv`: `SimEnemy`, `SimServant`, `SimQuest`,
 //! `SimResult`, `TimedBuff`, `BreakTrigger`, `DamageRollMode`, and affinity/defense helpers.
 
+use serde::{Deserialize, Serialize};
+
 use crate::policy::ServantRuntimeStats;
 use crate::servants_data::servant_spec;
 use crate::skill_effects::{
@@ -36,6 +38,9 @@ pub struct TimedBuff {
     pub def_up: i32,
     pub np_per_turn: i32,
     pub star_per_turn: i32,
+    /// Per mille modifiers by card color, including Extra for drops.
+    pub star_weight: [i32; 3],
+    pub star_drop: [i32; 4],
     pub hp_per_turn: i32,
     /// Overcharge stage up (`upChagetd`, e.g. +1 / +2).
     pub oc_up: u8,
@@ -64,16 +69,19 @@ pub enum DamageRollMode {
     Random,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
 pub enum BreakTrigger {
     ChargeNpMax,
     NpResist { pct: u8, turns: u8 },
     PierceNukeNextTurn,
+    PierceNukeThisTurn,
     AtkUp { pct: i32, turns: u8 },
     DefUp { pct: i32, turns: u8 },
     CleanseSelf,
     PartyNpDrain { amount: i32 },
     PartyBuffClear,
+    PartyBuffClearCount { count: u8 },
 }
 
 #[derive(Debug, Clone)]
@@ -86,6 +94,8 @@ pub struct SimEnemy {
     pub traits: u64,
     pub max_hp: i32,
     pub hp: i32,
+    /// Raw quest ATK. Zero means unknown; do not treat it as measured damage.
+    pub base_atk: i32,
     pub break_bars: u8,
     /// Optional per-bar HP values for subsequent break bars (consumed front-to-back).
     /// When empty, breaking a bar falls back to `max_hp`.
@@ -103,6 +113,13 @@ pub struct SimEnemy {
     /// True when this enemy will unleash a lethal AoE Pierce-Invincibility NP at the end of
     /// the current turn (e.g. Goetia Turn 1 Reloading Humanity -> Ars Almadel Salomonis).
     pub pierce_nuke_this_turn: bool,
+    /// True when this enemy's Noble Phantasm hits all living frontline allies (AoE NP).
+    pub np_is_aoe: bool,
+    /// True when this enemy's Noble Phantasm removes all removable buffs before dealing damage.
+    pub np_pre_buff_clear: bool,
+    /// Number of newest removable buffs stripped from all frontline allies before this enemy's
+    /// first action (e.g. opening buff-removal skill; blocked by Stun, fires even if NP-sealed).
+    pub t1_pre_attack_buff_clear: u8,
     pub atk_up_pct: i32,
     pub atk_up_turns: u8,
     pub def_up_pct: i32,
@@ -128,6 +145,7 @@ impl SimEnemy {
             traits: 0,
             max_hp: hp,
             hp,
+            base_atk: 0,
             break_bars: 0,
             bar_hps: Vec::new(),
             break_triggers: Vec::new(),
@@ -138,6 +156,9 @@ impl SimEnemy {
             np_resist_pct: 0,
             np_resist_turns: 0,
             pierce_nuke_this_turn: false,
+            np_is_aoe: false,
+            np_pre_buff_clear: false,
+            t1_pre_attack_buff_clear: 0,
             atk_up_pct: 0,
             atk_up_turns: 0,
             def_up_pct: 0,
@@ -175,6 +196,11 @@ impl SimEnemy {
         self
     }
 
+    pub fn with_base_atk(mut self, atk: i32) -> Self {
+        self.base_atk = atk.max(0);
+        self
+    }
+
     pub fn with_bar_hps(mut self, bar_hps: Vec<i32>) -> Self {
         self.break_bars = bar_hps.len() as u8;
         self.bar_hps = bar_hps;
@@ -194,6 +220,21 @@ impl SimEnemy {
 
     pub fn with_pierce_nuke_this_turn(mut self, active: bool) -> Self {
         self.pierce_nuke_this_turn = active;
+        self
+    }
+
+    pub fn with_np_is_aoe(mut self, is_aoe: bool) -> Self {
+        self.np_is_aoe = is_aoe;
+        self
+    }
+
+    pub fn with_np_pre_buff_clear(mut self, pre_clear: bool) -> Self {
+        self.np_pre_buff_clear = pre_clear;
+        self
+    }
+
+    pub fn with_t1_pre_attack_buff_clear(mut self, count: u8) -> Self {
+        self.t1_pre_attack_buff_clear = count;
         self
     }
 
@@ -305,6 +346,7 @@ pub struct SimServant {
     pub runtime: ServantRuntimeStats,
     pub buffs: Vec<TimedBuff>,
     pub card_lock_turns: u8,
+    pub delayed_card_lock: bool,
     pub taunt_turns: u8,
     pub invul_turns: u8,
     /// Solemn Defense (对肃正防御) turns remaining — blocks even Pierce-Invincibility attacks.
@@ -356,6 +398,7 @@ impl SimServant {
             runtime: ServantRuntimeStats::default(),
             buffs: Vec::new(),
             card_lock_turns: 0,
+            delayed_card_lock: false,
             taunt_turns: 0,
             invul_turns: 0,
             solemn_def_turns: 0,
@@ -670,6 +713,55 @@ impl SimServant {
         self.buffs.iter().map(|b| b.hp_per_turn).sum::<i32>()
     }
 
+    /// Remove removable buffs from this servant (`None` = clear all; `Some(n)` = strip up to `n` newest).
+    pub fn clear_buffs(&mut self, count: Option<u8>) {
+        match count {
+            None => {
+                self.buffs.clear();
+                self.invul_turns = 0;
+                self.taunt_turns = 0;
+                self.guts_turns = 0;
+                self.guts_hp = 0;
+                self.solemn_def_turns = 0;
+                self.solemn_def_hits = 0;
+                self.pierce_invul_turns = 0;
+                self.sure_hit_turns = 0;
+            }
+            Some(n) => {
+                let mut rem = n as usize;
+                while rem > 0 && !self.buffs.is_empty() {
+                    self.buffs.pop();
+                    rem -= 1;
+                }
+                if rem > 0 && self.invul_turns > 0 {
+                    self.invul_turns = 0;
+                    rem -= 1;
+                }
+                if rem > 0 && self.taunt_turns > 0 {
+                    self.taunt_turns = 0;
+                    rem -= 1;
+                }
+                if rem > 0 && (self.guts_turns > 0 || self.guts_hp > 0) {
+                    self.guts_turns = 0;
+                    self.guts_hp = 0;
+                    rem -= 1;
+                }
+                if rem > 0 && (self.solemn_def_turns > 0 || self.solemn_def_hits > 0) {
+                    self.solemn_def_turns = 0;
+                    self.solemn_def_hits = 0;
+                    rem -= 1;
+                }
+                if rem > 0 && self.pierce_invul_turns > 0 {
+                    self.pierce_invul_turns = 0;
+                    rem -= 1;
+                }
+                if rem > 0 && self.sure_hit_turns > 0 {
+                    self.sure_hit_turns = 0;
+                }
+            }
+        }
+    }
+
     #[cfg(test)]
     pub(super) fn take_enemy_damage(&mut self, raw_dmg: i32, attacker_class: u8) {
         self.take_enemy_damage_ex(raw_dmg, attacker_class, false);
@@ -699,6 +791,31 @@ impl SimServant {
             self.guts_turns = 0;
         } else if self.hp > 0 {
             self.add_np(5);
+        }
+    }
+
+    pub(crate) fn activate_delayed_effects(&mut self) {
+        // Apply 1-turn delayed skill triggers (`delayFunction`) so they take effect on the next turn.
+        if self.hp > 0 && self.sleep_turns == 0 {
+            if std::mem::take(&mut self.delayed_card_lock) {
+                self.card_lock_turns = 1;
+            }
+            if self.delayed_np > 0 {
+                self.add_np(self.delayed_np);
+                self.delayed_np = 0;
+            }
+            if self.delayed_atk > 0 || self.delayed_np_dmg > 0 || self.delayed_card_up != [0, 0, 0] {
+                self.buffs.push(TimedBuff {
+                    atk_up: self.delayed_atk,
+                    np_dmg_up: self.delayed_np_dmg,
+                    card_up: self.delayed_card_up,
+                    turns_left: 1,
+                    ..Default::default()
+                });
+                self.delayed_atk = 0;
+                self.delayed_np_dmg = 0;
+                self.delayed_card_up = [0, 0, 0];
+            }
         }
     }
 
@@ -745,25 +862,7 @@ impl SimServant {
             b.turns_left = b.turns_left.saturating_sub(1);
         }
         self.buffs.retain(|b| b.turns_left > 0);
-        // Apply 1-turn delayed skill triggers (`delayFunction`) so they take effect on the next turn.
-        if self.hp > 0 && self.sleep_turns == 0 {
-            if self.delayed_np > 0 {
-                self.add_np(self.delayed_np);
-                self.delayed_np = 0;
-            }
-            if self.delayed_atk > 0 || self.delayed_np_dmg > 0 || self.delayed_card_up != [0, 0, 0] {
-                self.buffs.push(TimedBuff {
-                    atk_up: self.delayed_atk,
-                    np_dmg_up: self.delayed_np_dmg,
-                    card_up: self.delayed_card_up,
-                    turns_left: 1,
-                    ..Default::default()
-                });
-                self.delayed_atk = 0;
-                self.delayed_np_dmg = 0;
-                self.delayed_card_up = [0, 0, 0];
-            }
-        }
+        self.activate_delayed_effects();
         let mut died_by_sacrifice = false;
         if self.pending_sacrifice {
             self.pending_sacrifice = false;

@@ -4,6 +4,7 @@ pub mod external;
 pub mod lookahead;
 pub mod mystic_codes;
 pub mod policy;
+pub mod scripted;
 pub mod servants_data;
 pub mod sim_env;
 pub mod skill_effects;
@@ -21,7 +22,12 @@ pub use mystic_codes::{
 };
 pub use policy::{
     BattlePolicy, BattleVision, CePassiveEffect, NullVision, ServantRuntimeStats, SkillAction,
-    SkillKind, TurnPlanSummary, UNKNOWN, ce_passive_by_name, reconcile_np_observation,
+    SkillKind, TurnPlanSummary, UNKNOWN, UpcomingEnemySpec, ce_passive_by_name,
+    reconcile_np_observation,
+};
+pub use scripted::{
+    BattleScriptSupportHint, ScriptedFallbackPolicy, describe_battle_script,
+    infer_script_support_hint, parse_battle_script, profile_matches_script_hint,
 };
 pub use servants_data::{DEFAULT_SERVANT, ServantSpec, servant_spec};
 pub use sim_env::{

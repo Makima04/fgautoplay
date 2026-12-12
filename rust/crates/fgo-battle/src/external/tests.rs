@@ -192,6 +192,7 @@ fn replay_synthetic_clear_and_failure_classification() {
                 bar_hps: vec![5_000],
                 atk: 100,
                 charge_turn: 4,
+                ..Default::default()
             }],
         }],
     };
@@ -399,6 +400,7 @@ fn sparse_backline_order_change_preserves_slot_index() {
                 bar_hps: vec![20_000],
                 atk: 100,
                 charge_turn: 4,
+                ..Default::default()
             }],
         }],
     };

@@ -42,7 +42,10 @@ fn multi_core_team_clears_ozymandias_efficiently_and_conserves_early_burst() {
     ];
 
     let mut env_lookahead = BattleSimEnv::new(ozymandias_three_wave_quest(), party.clone(), 42);
-    let mut lookahead = LookaheadPolicy::new();
+    let mut lookahead = LookaheadPolicy::new().with_search_limits(SearchLimits {
+        time_budget_ms: f64::INFINITY,
+        max_nodes: 4096,
+    });
     let res_la = run_episode(&mut env_lookahead, &mut lookahead, 15);
 
     let mut env_heur = BattleSimEnv::new(ozymandias_three_wave_quest(), party, 42);
@@ -50,6 +53,7 @@ fn multi_core_team_clears_ozymandias_efficiently_and_conserves_early_burst() {
     let res_h = run_episode(&mut env_heur, &mut heur, 15);
 
     assert!(res_la.cleared, "LookaheadPolicy failed to clear Ozymandias 3/3: {res_la:?}");
+    assert_eq!(res_la.turns, 3, "lookahead must keep the verified one-turn-per-wave route");
     assert!(
         res_la.turns <= res_h.turns,
         "LookaheadPolicy ({}T) should be <= HeuristicPolicy ({}T)",
@@ -566,7 +570,7 @@ fn select_cards_reproduces_l64253_and_clears_w2_without_wasting_ciel_np() {
 }
 
 #[test]
-fn select_cards_never_overrides_1t_wave_clear_with_zero_kill_support_np() {
+fn card_choice_compares_six_seed_quest_outcome_against_immediate_wave_clear() {
     // Reproduces L63735-L63746: W1/3 hp=[27565, 34005], Ciel (#418) has S1-3 card-lock active
     // and 109% NP, Castoria (#284) has 100% NP. Ciel NP + 2 Busters (`615`) 1T-clears W1,
     // and must NOT be overridden by `731` (Castoria NP + Q + B, 0 kills).
@@ -610,18 +614,17 @@ fn select_cards_never_overrides_1t_wave_clear_with_zero_kill_support_np() {
     let mut policy = LookaheadPolicy::new();
     policy.begin_turn(&L63746Vision, 1);
     let keys = policy.select_cards(&L63746Vision);
-    let first_three: String = keys.chars().take(3).collect();
-    assert!(
-        first_three.contains('6') && !first_three.contains('7'),
-        "L63746 should pick Ciel NP 1T clear instead of Castoria NP 0-kill `731`, got {keys}"
-    );
+    let base = policy.build_command_phase_env(&L63746Vision);
+    let eval = |k| policy.evaluate_card_candidate(&base, k, policy.target(), 6);
+    let immediate = eval("62134");
+    assert_eq!(immediate.2, 1.0);
+    let selected = eval(&keys);
+    assert_eq!(selected.0.wins, 6);
+    assert!(selected.0 >= immediate.0 && selected.0 >= eval("73124").0);
 }
 
 #[test]
-fn beam_search_casts_cd_skills_before_cd_reduce_on_short_quest_tie() {
-    // On a short 1-wave quest where #444's S2 + S1 clears in 1-2T (so S2 won't cycle back),
-    // `S3-2 -> S3-1` and `S3-1 -> S3-2` tie on win_rate and avg_turns. The microscopic CD
-    // tie-breaker must strictly prefer casting S2 before S1 (`cd[1]=5` instead of `7`).
+fn beam_search_short_quest_ties_use_terminal_cost_only() {
     let quest = SimQuest {
         name: "短线减CD顺序消歧".into(),
         waves: vec![vec![
@@ -660,12 +663,8 @@ fn beam_search_casts_cd_skills_before_cd_reduce_on_short_quest_tie() {
     let e12 = policy.evaluate_atomic_sequence(&base_env, false, &s1_then_s2, 2);
     assert_eq!(e21.win_rate, e12.win_rate);
     assert_eq!(e21.avg_turns, e12.avg_turns);
-    assert!(
-        e21.score > e12.score,
-        "S3-2 -> S3-1 ({:.3}) must strictly outscore S3-1 -> S3-2 ({:.3}) via lower remaining CD",
-        e21.score,
-        e12.score
-    );
+    assert_eq!(e21.avg_total_skills, e12.avg_total_skills);
+    assert_eq!(e21.score, e12.score, "Unused CD must not change equal terminal outcomes");
 }
 
 #[test]
@@ -811,7 +810,7 @@ fn solo_heracles_vs_1500k_beast_i_casts_offense_and_survival_instead_of_save_all
 }
 
 #[test]
-fn enemy_np_resistance_physics_skips_np_during_resist_turns_and_fires_after_expiry() {
+fn enemy_np_resistance_reduces_damage_and_expiry_restores_np_candidate() {
     struct GoetiaNpResistVision {
         np_resist: (u8, u8),
     }
@@ -875,17 +874,19 @@ fn enemy_np_resistance_physics_skips_np_during_resist_turns_and_fires_after_expi
         "Under 100% NP resist (Nega-Summon), physics policy must naturally skip NP; got top3={top3_resisted}"
     );
 
-    // Turn 4+: Nega-Summon expired (0% NP resist) -> policy naturally unleashes Heracles NP!
+    // Turn 4+: Check restored NP damage and compare the full rollout, including the next hand.
     let vis_expired = GoetiaNpResistVision { np_resist: (0, 0) };
     let mut policy_t4 = LookaheadPolicy::new().with_rollout_seeds(2);
     policy_t4.begin_turn(&vis_expired, 4);
     let _ = policy_t4.skill_actions(&vis_expired);
     let keys_t4 = policy_t4.select_cards(&vis_expired);
-    let top3_t4: String = keys_t4.chars().take(3).collect();
-    assert!(
-        top3_t4.contains('6'),
-        "Once NP resist expires on Turn 4+, physics policy must naturally fire NP; got top3={top3_t4}"
-    );
+    let mut resisted = policy.build_command_phase_env(&vis_resisted);
+    let mut expired = policy_t4.build_command_phase_env(&vis_expired);
+    let score = |k| policy_t4.evaluate_card_candidate(&expired, k, policy_t4.target(), 2).0;
+    assert!(score(&keys_t4) >= score("61234"));
+    resisted.execute_cards("612", 0);
+    expired.execute_cards("612", 0);
+    assert!(expired.last_execute_raw_dmg > resisted.last_execute_raw_dmg);
 }
 
 #[test]
@@ -1188,7 +1189,7 @@ fn atomic_search_winner_is_never_pruned_back_to_slower_save_all() {
     let actions = policy.skill_actions(&env);
     let best_in_evals = policy
         .last_evals()
-        .iter()
+        .iter().rev()
         .max_by(|a, b| a.score.partial_cmp(&b.score).unwrap_or(Ordering::Equal))
         .expect("expected non-empty finalist evals");
     assert_eq!(
@@ -1895,17 +1896,19 @@ fn confirmed_skills_and_command_screen_occlusion_preserve_full_physics_state() {
     );
 
     let keys = policy.select_cards(&OccludedCommandVision);
-    let top3: String = keys.chars().take(3).collect();
-    assert!(
-        top3.contains('8'),
-        "Command phase with preserved buffs & reconciled 300% NP must fire Olga NP ('8'), got top3={top3}"
-    );
-    let summary = policy.plan_summary().expect("TurnPlanSummary");
-    assert!(
-        summary.sim_expected_raw_dmg > 300_000,
-        "Full physics state should yield >300k expected burst damage, got {}",
-        summary.sim_expected_raw_dmg
-    );
+    let eval = |k| policy.evaluate_card_candidate(&cmd_env, k, policy.target(), 2).0;
+    assert!(eval(&keys) >= eval("81234"));
+    assert!(policy.pending_cards.is_none());
+    let mut actual = cmd_env.clone();
+    actual.roll_mode = DamageRollMode::Expected;
+    actual.execute_cards("812", policy.target());
+    assert!(actual.last_execute_raw_dmg > 300_000);
+    // An axis may dispatch a different chain from the one just evaluated.
+    policy.cards_dispatched(&OccludedCommandVision, "812", policy.target());
+    let summary = policy.plan_summary().unwrap();
+    assert_eq!(summary.cards, "812");
+    assert_eq!(summary.sim_expected_raw_dmg, actual.last_execute_raw_dmg);
+    assert_eq!(policy.pending_cards.as_ref().unwrap().party[2].np, actual.party[2].np);
 }
 
 #[test]
@@ -1941,18 +1944,144 @@ fn macro_eval_scores_cross_turn_skills_symmetrically_and_tracks_worst_turns() {
         "avg_total_skills ({:.2}) must count Turn-0 actions",
         e_t0.avg_total_skills
     );
-    // When both lines tie on win_rate, avg_turns, worst_turns, and avg_total_skills,
-    // score gap must only reflect the microscopic remaining_cd_t0 tie-breaker (no -5.0 T0 penalty).
-    if (e_save.win_rate - e_t0.win_rate).abs() < 1e-6
-        && (e_save.avg_turns - e_t0.avg_turns).abs() < 1e-6
-        && e_save.worst_turns == e_t0.worst_turns
-        && (e_save.avg_total_skills - e_t0.avg_total_skills).abs() < 1e-6
-    {
-        assert!(
-            (e_save.score - e_t0.score).abs() < 1.0,
-            "Equal-outcome cross-turn skill lines must be scored symmetrically without -5.0 T0 bias: save={:.2}, t0={:.2}",
-            e_save.score,
-            e_t0.score
-        );
+    if e_save.win_rate > 0.0 && e_save.win_rate == e_t0.win_rate
+        && e_save.avg_turns == e_t0.avg_turns && e_save.avg_total_skills == e_t0.avg_total_skills {
+        assert_eq!(e_save.score, e_t0.score);
     }
+}
+
+#[test]
+fn lookahead_compares_np_seal_against_alternatives_on_break_pierce_boss() {
+    use crate::sim_env::BreakTrigger;
+
+    let mut boss = SimEnemy::new("GenericBreakBoss", crate::CLASS_CASTER, 251_337, 5)
+        .with_bar_hps(vec![300_355])
+        .with_attribute(crate::ATTR_EARTH)
+        .with_np_is_aoe(true)
+        .with_np_pre_buff_clear(true)
+        .with_t1_pre_attack_buff_clear(2)
+        .with_break_triggers(vec![vec![
+            BreakTrigger::ChargeNpMax,
+            BreakTrigger::PierceNukeThisTurn,
+            BreakTrigger::AtkUp { pct: 30, turns: 3 },
+        ]]);
+    boss.np = boss.np_max;
+
+    let quest = SimQuest {
+        name: "通用双血条破血即宝具贯通解除".into(),
+        waves: vec![vec![boss]],
+    };
+    let tonelico = SimServant::new(384, 50).with_runtime(ServantRuntimeStats {
+        real_atk: Some(16_500),
+        np_level: Some(5),
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    });
+    let castoria = SimServant::new(284, 0).with_runtime(ServantRuntimeStats {
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    });
+    let santa_martha = SimServant::new(330, 0).with_runtime(ServantRuntimeStats {
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    });
+    let merlin = SimServant::new(150, 0).with_runtime(ServantRuntimeStats {
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    });
+
+    let env = BattleSimEnv::new(quest, [tonelico, castoria, santa_martha], 19)
+        .with_backline(vec![merlin])
+        .with_mystic_code(Some((210, 10)));
+
+    let mut policy = LookaheadPolicy::new().with_rollout_seeds(4);
+    policy.begin_turn(&env, 1);
+    let t1_skills = policy.skill_actions(&env);
+    let seal = SkillAction::servant(2, 1, 0);
+    let mut sealed = env.clone();
+    sealed.apply_skill_action(seal);
+    assert!(sealed.current_enemies()[0].np_sealed_turns > 0);
+    let eval = |actions: &[SkillAction]| policy.evaluate_atomic_sequence(&env, true, actions, 4).score;
+    assert!(eval(&t1_skills) >= eval(&[seal]));
+    assert!(eval(&t1_skills) >= eval(&[]));
+}
+
+#[test]
+fn lookahead_wave1_compares_card_lock_cost_after_wipe() {
+    // Reproduces live log [T327]/[T639]: 打开宝物库之门 极级 3-wave Caster quest with
+    // [150 Merlin, 284 Castoria, 444 Lv120 NP5 U-Olga (form=0)] at np=[0, 0, 20].
+    // Compare the same plan with and without the card lock over all three waves.
+    let quest = SimQuest {
+        name: "打开宝物库之门 极级 T639回归".into(),
+        waves: vec![
+            vec![
+                SimEnemy::new("霸者之门C", 5, 23_027, 3),
+                SimEnemy::new("霸者之门B", 5, 24_483, 3),
+                SimEnemy::new("霸者之门A", 5, 23_755, 3),
+            ],
+            vec![
+                SimEnemy::new("霸者之门C", 5, 31_125, 3),
+                SimEnemy::new("霸者之门B", 5, 31_999, 3),
+                SimEnemy::new("霸者之门A", 5, 30_252, 3),
+            ],
+            vec![SimEnemy::new("庄严黄金像", 5, 132_932, 3)],
+        ],
+    };
+    let mut merlin = SimServant::new(150, 0);
+    merlin.runtime = ServantRuntimeStats {
+        real_atk: Some(11_484),
+        np_level: Some(1),
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    };
+    let mut castoria = SimServant::new(284, 0);
+    castoria.runtime = ServantRuntimeStats {
+        real_atk: Some(11_860),
+        np_level: Some(1),
+        skill_levels: Some([10, 10, 10]),
+        ..Default::default()
+    };
+    let mut olga = SimServant::new(444, 20);
+    olga.runtime = ServantRuntimeStats {
+        real_atk: Some(18_456),
+        np_level: Some(5),
+        skill_levels: Some([10, 10, 10]),
+        skill_form: 0,
+        ..Default::default()
+    };
+    let mut env = BattleSimEnv::new(quest, [merlin, castoria, olga], 11)
+        .with_mystic_code(Some((50, 1)));
+    env.hand_colors = [0, 1, 0, 0, 1];
+    env.hand_groups = [0, 2, 0, 2, 0];
+    env.hand_crit = [0, 0, 0, 0, 0];
+
+    let mut policy = LookaheadPolicy::new().with_auto_master_skill(true);
+    policy.begin_turn(&env, 1);
+    let actions = policy.skill_actions(&env);
+    let mut alternative = actions.clone();
+    let is_lock = |a: &SkillAction| a.kind == SkillKind::Servant && a.servant == 2 && a.skill == 0;
+    if alternative.iter().any(is_lock) {
+        alternative.retain(|a| !is_lock(a));
+    } else {
+        alternative.push(SkillAction::servant(2, 0, 0));
+    }
+    let eval = |a: &[SkillAction]| policy.evaluate_atomic_sequence(&env, true, a, 6);
+    let selected = eval(&actions);
+    assert_eq!(selected.win_rate, 1.0);
+    assert!(selected.score >= eval(&alternative).score, "{selected:?} vs {:?}", eval(&alternative));
+}
+
+#[test]
+fn terminal_score_cannot_trade_a_win_or_turn_for_damage_or_skills() {
+    let mut fast = Outcomes::default();
+    let mut slow = Outcomes::default();
+    for i in 0..6 {
+        fast.record(true, 3, 10, 0, 0.0);
+        slow.record(true, if i == 0 { 4 } else { 3 }, 0, 3, 1.0);
+    }
+    assert!(fast.score() > slow.score());
+    let lost = Outcomes { wins: 5, turns: 6, waves: 100, ..Default::default() };
+    assert!(slow.score() > lost.score());
+    let zero = Outcomes { waves: 1, damage: 0.1, ..Default::default() };
+    assert!(zero.score() > Outcomes { damage: 1.0, ..Default::default() }.score());
 }

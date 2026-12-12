@@ -54,6 +54,7 @@ pub(crate) fn format_atomic_actions(actions: &[SkillAction]) -> String {
 pub(crate) fn combat_state_fingerprint(env: &BattleSimEnv) -> u64 {
     let mut h = DefaultHasher::new();
     env.stars.hash(&mut h);
+    env.hand_crit.hash(&mut h);
     env.hand_colors.hash(&mut h);
     env.hand_groups.hash(&mut h);
     for s in &env.party {
@@ -79,6 +80,14 @@ pub(crate) fn combat_state_fingerprint(env: &BattleSimEnv) -> u64 {
         s.total_extra_up().hash(&mut h);
         s.total_np_dmg_up().hash(&mut h);
         s.total_crit_up().hash(&mut h);
+        s.star_per_turn().hash(&mut h);
+        for buff in &s.buffs {
+            if buff.star_weight != [0; 3] || buff.star_drop != [0; 4] {
+                buff.star_weight.hash(&mut h);
+                buff.star_drop.hash(&mut h);
+                buff.turns_left.hash(&mut h);
+            }
+        }
         s.total_np_gain_up().hash(&mut h);
         s.total_def_up().hash(&mut h);
         s.total_np_per_turn().hash(&mut h);
@@ -98,6 +107,10 @@ pub(crate) fn combat_state_fingerprint(env: &BattleSimEnv) -> u64 {
         en.np_resist_pct.hash(&mut h);
         en.np_resist_turns.hash(&mut h);
         en.pierce_nuke_this_turn.hash(&mut h);
+        en.np_is_aoe.hash(&mut h);
+        en.np_pre_buff_clear.hash(&mut h);
+        en.t1_pre_attack_buff_clear.hash(&mut h);
+        en.break_triggers.len().hash(&mut h);
         en.atk_up_pct.hash(&mut h);
         en.atk_up_turns.hash(&mut h);
         en.def_up_pct.hash(&mut h);

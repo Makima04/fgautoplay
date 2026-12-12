@@ -11,11 +11,11 @@ pub struct MysticCodeScore {
     pub win_rate: f64,
     pub avg_turns: f64,
     pub avg_hp_ratio: f64,
-    pub score: f64,
+    pub score: super::TerminalScore,
 }
 
 /// Evaluate candidate `(mc_id, level)` Mystic Codes for a quest + frontline party using
-/// multi-wave `LookaheadPolicy` rollouts. Sorted best-first by `win_rate -> avg_turns -> hp_ratio`.
+/// multi-wave `LookaheadPolicy` rollouts. Sorted best-first by `win_rate -> avg_turns -> skills`.
 pub fn evaluate_mystic_codes(
     quest: &SimQuest,
     party: &[SimServant; 3],
@@ -30,7 +30,7 @@ pub fn evaluate_mystic_codes(
         let mut clears = 0u32;
         let mut total_turns = 0u32;
         let mut total_hp_ratio = 0.0_f64;
-        let mut total_seed_score = 0.0_f64;
+        let mut outcomes = super::Outcomes::default();
 
         for &seed in run_seeds {
             let mut env = BattleSimEnv::new(quest.clone(), party.clone(), seed)
@@ -42,10 +42,9 @@ pub fn evaluate_mystic_codes(
             if res.cleared {
                 clears += 1;
                 total_hp_ratio += res.hp_ratio;
-                total_seed_score += 1_000_000.0 - (res.turns as f64) * 1_000.0;
-            } else {
-                total_seed_score += (env.wave_idx as f64) * 50_000.0;
             }
+            outcomes.record(res.cleared, res.turns, res.total_skills_cast, env.wave_idx,
+                super::rollout::wave_damage_ratio(&env));
             total_turns += res.turns;
         }
 
@@ -55,7 +54,7 @@ pub fn evaluate_mystic_codes(
             win_rate: (clears as f64) / k,
             avg_turns: (total_turns as f64) / k,
             avg_hp_ratio: total_hp_ratio / k,
-            score: total_seed_score / k,
+            score: outcomes.score(),
         });
     }
 
@@ -85,7 +84,7 @@ pub struct SupportSimScore {
     pub skill_form: u8,
     pub win_rate: f64,
     pub avg_turns: f64,
-    pub score: f64,
+    pub score: super::TerminalScore,
 }
 
 /// Evaluate candidate Support servants by plugging each into Slot 2 alongside the user's
@@ -127,7 +126,7 @@ pub fn evaluate_support_candidates(
 
         let mut clears = 0u32;
         let mut total_turns = 0u32;
-        let mut total_seed_score = 0.0_f64;
+        let mut outcomes = super::Outcomes::default();
 
         for &seed in run_seeds {
             let mut env = BattleSimEnv::new(quest.clone(), party.clone(), seed)
@@ -138,10 +137,9 @@ pub fn evaluate_support_candidates(
             let res = run_episode(&mut env, &mut policy, DEFAULT_MAX_ROLLOUT_TURNS);
             if res.cleared {
                 clears += 1;
-                total_seed_score += 1_000_000.0 - (res.turns as f64) * 1_000.0;
-            } else {
-                total_seed_score += (env.wave_idx as f64) * 50_000.0;
             }
+            outcomes.record(res.cleared, res.turns, res.total_skills_cast, env.wave_idx,
+                super::rollout::wave_damage_ratio(&env));
             total_turns += res.turns;
         }
 
@@ -151,7 +149,7 @@ pub fn evaluate_support_candidates(
             skill_form: cand.skill_form,
             win_rate: (clears as f64) / k,
             avg_turns: (total_turns as f64) / k,
-            score: total_seed_score / k,
+            score: outcomes.score(),
         });
     }
 

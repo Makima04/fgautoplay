@@ -8,7 +8,7 @@
 //! evaluates finalists across `K` shared random card-deal seeds strictly by the minimalist
 //! terminal objective:
 //!
-//!   win_rate >> -avg_turns >> -worst_turns >> -avg_total_skills >> -remaining_cd_t0
+//!   win_rate >> -avg_turns >> -avg_total_skills
 
 mod action_space;
 mod eval;
@@ -26,8 +26,8 @@ use crate::policy::{
     BattlePolicy, BattleVision, SkillAction, SkillKind, TurnPlanSummary, reconcile_np_observation,
 };
 use crate::sim_env::{BattleSimEnv, DamageRollMode, TimedBuff};
-use crate::skill_effects::{find_exact_profile, skill_effect_for_form};
-use crate::turn::{ActiveBuffs, CardPlanHint, Turn};
+use crate::skill_effects::skill_effect_for_form;
+use crate::turn::{ActiveBuffs, CardPlanHint, HeuristicPolicy, Turn};
 
 use self::action_space::{
     Turn0Probe, canonical_por_key, defense_flags_count, has_cd_reduction_delta,
@@ -48,6 +48,47 @@ use self::rollout::{rollout_best_first_turns_with_probe, step_one_turn};
 pub(super) const CRN_SEEDS: [u64; 6] = [11, 29, 47, 71, 103, 137];
 pub(super) const DEFAULT_MAX_ROLLOUT_TURNS: u32 = 15;
 
+/// Lexicographic key. All candidates in a comparison use the same seed set.
+/// Progress is meaningful only when no seed cleared.
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct TerminalScore {
+    wins: u32,
+    waves: usize,
+    damage: f64,
+    turns: std::cmp::Reverse<u32>,
+    skills: std::cmp::Reverse<u32>,
+}
+
+#[derive(Default)]
+struct Outcomes {
+    wins: u32,
+    turns: u32,
+    skills: u32,
+    waves: usize,
+    damage: f64,
+}
+
+impl Outcomes {
+    fn record(&mut self, cleared: bool, turns: u32, skills: u32, wave: usize, damage: f64) {
+        self.wins += u32::from(cleared);
+        self.turns += turns;
+        self.skills += skills;
+        self.waves += wave;
+        self.damage += damage;
+    }
+
+    fn score(&self) -> TerminalScore {
+        let failed = self.wins == 0;
+        TerminalScore {
+            wins: self.wins,
+            waves: if failed { self.waves } else { 0 },
+            damage: if failed { self.damage } else { 0.0 },
+            turns: std::cmp::Reverse(if failed { 0 } else { self.turns }),
+            skills: std::cmp::Reverse(self.skills),
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct MacroEval {
     pub actions_label: String,
@@ -56,7 +97,7 @@ pub struct MacroEval {
     pub worst_turns: u32,
     pub avg_total_skills: f64,
     pub avg_hp_ratio: f64,
-    pub score: f64,
+    pub score: TerminalScore,
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -121,6 +162,7 @@ pub struct LookaheadPolicy {
     tracked_buffs: [Vec<TimedBuff>; 3],
     tracked_def: [TrackedDefense; 3],
     live_env: Option<BattleSimEnv>,
+    pending_cards: Option<BattleSimEnv>,
     auto_master_skill: bool,
     verify_min_roll: bool,
     rollout_seeds: usize,
@@ -154,6 +196,7 @@ impl LookaheadPolicy {
             tracked_buffs: [Vec::new(), Vec::new(), Vec::new()],
             tracked_def: [TrackedDefense::default(); 3],
             live_env: None,
+            pending_cards: None,
             auto_master_skill: false,
             verify_min_roll: false,
             rollout_seeds: CRN_SEEDS.len(),
@@ -250,10 +293,30 @@ impl LookaheadPolicy {
     }
 
     fn apply_confirmed_skill(&mut self, act: SkillAction) {
+        if act.kind == SkillKind::Servant && act.servant < 3 && act.skill < 3 {
+            self.turn.countdown[act.servant][act.skill] = 1;
+            let eff = skill_effect_for_form(
+                self.turn.servants[act.servant],
+                act.skill,
+                self.turn.runtime_stats[act.servant].skill_form,
+            );
+            if eff.card_lock {
+                self.active_card_lock_slot = Some(act.servant);
+            }
+        } else if matches!(act.kind, SkillKind::Master | SkillKind::OrderChange) && act.skill < 3 {
+            self.turn.master_used[act.skill] = true;
+        }
         let Some(env) = self.live_env.as_mut() else {
             return;
         };
         env.apply_skill_action(act);
+        let updated = self.live_env.take().unwrap();
+        self.track_party(&updated);
+        self.live_env = Some(updated);
+        self.sync_turn_active_buffs();
+    }
+
+    fn track_party(&mut self, env: &BattleSimEnv) {
         for i in 0..3 {
             self.tracked_buffs[i] = env.party[i].buffs.clone();
             self.tracked_def[i] = TrackedDefense {
@@ -263,7 +326,7 @@ impl LookaheadPolicy {
                 guts_hp: env.party[i].guts_hp,
             };
         }
-        self.sync_turn_active_buffs();
+
     }
 
     /// Build the Phase-2 command-screen `BattleSimEnv` by reusing `self.live_env` (which holds
@@ -271,20 +334,21 @@ impl LookaheadPolicy {
     /// merging only the newly observable command-screen deltas (cards, crits, stars, reconciled NP,
     /// NP seal, and current-wave enemy HP). Falls back to `from_vision` if `live_env` is absent.
     fn build_command_phase_env(&self, vision: &dyn BattleVision) -> BattleSimEnv {
-        let mut env = if let Some(live) = &self.live_env {
+        if let Some(state) = vision.simulated_state() {
+            let mut exact = state.clone();
+            exact.turn = 0;
+            return exact;
+        }
+        if let Some(live) = &self.live_env {
             let mut e = live.clone();
             let v_cols = vision.get_card_color();
             if v_cols.iter().all(|&c| (0..=2).contains(&c)) {
                 e.hand_colors = v_cols;
                 e.hand_groups = vision.get_card_groups();
-                let v_crit = vision.get_card_critical_rate();
-                for i in 0..5 {
-                    e.hand_crit[i] = v_crit[i].clamp(0, 10);
-                }
-            }
-            let v_stars = vision.get_stars().clamp(0, 99);
-            if v_stars > 0 {
-                e.stars = e.stars.max(v_stars);
+                e.observe_card_crits(vision.get_card_critical_rate());
+            } else if vision.get_stars() > 0 {
+                e.stars = vision.get_stars().min(99);
+                e.apply_stars_to_hand_crit();
             }
             let hougu_ready = vision.is_hougu_ready();
             let hougu_sealed = vision.is_hougu_sealed();
@@ -323,20 +387,7 @@ impl LookaheadPolicy {
             );
             self.apply_tracked_def(&mut e);
             e
-        };
-        for i in 0..3 {
-            for k in 0..3 {
-                if self.turn.countdown[i][k] > 0 && env.party[i].skill_cd[k] == 0 {
-                    env.party[i].skill_cd[k] = 5;
-                }
-            }
         }
-        for k in 0..3 {
-            if self.turn.master_used[k] && env.master_skill_cd[k] == 0 {
-                env.master_skill_cd[k] = 10;
-            }
-        }
-        env
     }
 
     fn evaluate_card_candidate(
@@ -345,12 +396,9 @@ impl LookaheadPolicy {
         keys: &str,
         initial_target: i32,
         seeds: usize,
-    ) -> (f64, f64, f64) {
-        let k = seeds.max(1).min(CRN_SEEDS.len());
-        let mut total_seed_score = 0.0_f64;
-        let mut clears = 0usize;
-        let mut total_turns = 0u32;
-        let mut total_clear_nps = 0u32;
+    ) -> (TerminalScore, f64, f64) {
+        let k = seeds.clamp(1, CRN_SEEDS.len());
+        let mut outcomes = Outcomes::default();
         let mut total_t0_progress = 0.0_f64;
         let init_wave = base_env.wave_idx;
         let init_wave_hp: i64 = base_env
@@ -363,7 +411,7 @@ impl LookaheadPolicy {
             if self.verify_min_roll {
                 env.roll_mode = DamageRollMode::MinRoll;
             }
-            let nps_before = env.total_nps_cast;
+            let skills_before = env.total_skills_cast;
             env.turn += 1;
             env.execute_cards(keys, initial_target);
             env.finish_turn_phase();
@@ -384,49 +432,10 @@ impl LookaheadPolicy {
             while !env.is_cleared() && !env.is_defeated() && env.turn < self.max_rollout_turns {
                 step_one_turn(&mut env, true, self.auto_master_skill);
             }
-            total_turns = total_turns.saturating_add(env.turn);
-            if env.is_cleared() {
-                clears += 1;
-                total_clear_nps =
-                    total_clear_nps.saturating_add(env.total_nps_cast.saturating_sub(nps_before));
-                total_seed_score += 1_000_000.0 - (env.turn as f64) * 1_000.0;
-            } else {
-                let dmg_ratio = env
-                    .quest
-                    .waves
-                    .get(env.wave_idx)
-                    .map(|w| {
-                        let max_sum: i64 = w.iter().map(|e| e.max_hp.max(1) as i64).sum();
-                        let cur_sum: i64 = w.iter().map(|e| e.hp.max(0) as i64).sum();
-                        if max_sum > 0 {
-                            ((max_sum - cur_sum).max(0) as f64) / (max_sum as f64)
-                        } else {
-                            0.0
-                        }
-                    })
-                    .unwrap_or(0.0);
-                total_seed_score += (env.wave_idx as f64) * 50_000.0 + dmg_ratio * 20_000.0;
-            }
+            outcomes.record(env.is_cleared(), env.turn, env.total_skills_cast - skills_before,
+                env.wave_idx, rollout::wave_damage_ratio(&env));
         }
-        // Penalize TOTAL NPs fired across the entire rollout so cross-wave & overkill NP
-        // conservation stays intact. On the final wave, use a gentle tie-breaker penalty (5.0)
-        // so guaranteed 1T facecard clears still conserve NPs (tied t0_progress = 1.0) while
-        // multi-turn final bosses fire ready NPs immediately instead of procrastinating.
-        let is_final_wave = base_env.wave_idx + 1 >= base_env.quest.waves.len();
-        let per_np_penalty = if is_final_wave { 5.0 } else { 50.0 };
-        let np_penalty = if clears > 0 {
-            ((total_clear_nps as f64) / (clears as f64)) * per_np_penalty
-        } else {
-            0.0
-        };
-        let avg_t0 = total_t0_progress / (k as f64);
-        let avg_turns = (total_turns as f64) / (k as f64);
-        let t0_bonus = avg_t0 * 30.0;
-        (
-            total_seed_score / (k as f64) - np_penalty + t0_bonus,
-            avg_turns,
-            avg_t0,
-        )
+        (outcomes.score(), outcomes.turns as f64 / k as f64, total_t0_progress / k as f64)
     }
 }
 
@@ -483,7 +492,7 @@ impl LookaheadPolicy {
         let mut total_turns = 0u32;
         let mut worst_turns = 0u32;
         let mut total_skills = 0u32;
-        let mut total_seed_score = 0.0_f64;
+        let mut outcomes = Outcomes::default();
         let mut first_probe = Turn0Probe::default();
 
         let mut cd_probe = base_env.clone();
@@ -519,12 +528,8 @@ impl LookaheadPolicy {
             if s_idx == 0 {
                 first_probe = probe;
             }
-            if cleared {
-                clears += 1;
-                total_seed_score += 1_000_000.0 - (turns as f64) * 1_000.0;
-            } else {
-                total_seed_score += (wave_idx as f64) * 50_000.0 + dmg_ratio * 20_000.0;
-            }
+            outcomes.record(cleared, turns, skills_cast, wave_idx, dmg_ratio);
+            clears += u32::from(cleared);
             total_turns += turns;
             worst_turns = worst_turns.max(turns);
             total_skills = total_skills.saturating_add(skills_cast);
@@ -532,25 +537,7 @@ impl LookaheadPolicy {
         let win_rate = (clears as f64) / (k as f64);
         let avg_turns = (total_turns as f64) / (k as f64);
         let avg_total_skills = total_skills as f64 / k as f64;
-        let remaining_cd_t0: i32 = cd_probe
-            .party
-            .iter()
-            .filter(|s| s.hp > 0 && s.id > 0)
-            .flat_map(|s| s.skill_cd)
-            .map(|c| c as i32)
-            .sum::<i32>()
-            + cd_probe
-                .master_skill_cd
-                .iter()
-                .map(|&c| c as i32)
-                .sum::<i32>();
-        // Strict lexicographic terminal objective (zero T0-only procrastination bias):
-        //   win_rate (1_000_000) >> -avg_turns (1_000/T) >> -worst_turns (10/T)
-        //   >> -avg_total_skills (1.0/skill across entire rollout) >> -remaining_cd_t0 (0.05/CD).
-        let score = total_seed_score / (k as f64)
-            - (worst_turns as f64) * 10.0
-            - avg_total_skills * 1.0
-            - (remaining_cd_t0 as f64) * 0.05;
+        let score = outcomes.score();
         (
             MacroEval {
                 actions_label: format_atomic_actions(actions),
@@ -1205,6 +1192,29 @@ impl LookaheadPolicy {
             finalists.push(Vec::new());
         }
 
+        // The beam is deliberately lossy. Preserve a legal heuristic line as
+        // one additional finalist, rather than letting the beam rank it out.
+        // It receives exactly the same terminal scoring and seeds as all
+        // other finalists, and never wins just because it is the fallback.
+        if !already_optimal {
+            let mut heuristic = HeuristicPolicy::new().with_auto_master_skill(self.auto_master_skill);
+            heuristic.begin_turn(base_env, base_env.turn + 1);
+            let seq = heuristic.skill_actions(base_env);
+            if !seq.is_empty() && seq.len() <= MAX_DEPTH && !finalists.contains(&seq) {
+                let mut env = base_env.clone();
+                let legal = seq.iter().all(|&act| {
+                    if !legal_atomic_actions(&env, self.auto_master_skill).contains(&act) {
+                        return false;
+                    }
+                    env.apply_skill_action(act);
+                    true
+                });
+                if legal {
+                    finalists.push(seq);
+                }
+            }
+        }
+
         let mut best_seq = Vec::new();
         let mut best_eval: Option<MacroEval> = None;
         let mut summary_evals = Vec::with_capacity(finalists.len());
@@ -1250,6 +1260,7 @@ impl BattlePolicy for LookaheadPolicy {
         self.tracked_buffs = [Vec::new(), Vec::new(), Vec::new()];
         self.tracked_def = [TrackedDefense::default(); 3];
         self.live_env = None;
+        self.pending_cards = None;
         self.chosen_label = "SaveAll".to_string();
         self.last_evals.clear();
         self.last_elapsed_ms = 0.0;
@@ -1266,7 +1277,21 @@ impl BattlePolicy for LookaheadPolicy {
         self.chosen_label.clear();
         self.last_card_eval_summary.clear();
         if turn > 1 {
-            self.tick_tracked_buffs();
+            if let Some(mut after) = self.pending_cards.take() {
+                self.track_party(&after);
+                self.tick_tracked_buffs();
+                for (slot, member) in after.party.iter_mut().enumerate() {
+                    member.buffs.clear();
+                    member.card_lock_turns = 0;
+                    member.activate_delayed_effects();
+                    self.tracked_buffs[slot].append(&mut member.buffs);
+                    if member.card_lock_turns > 0 {
+                        self.active_card_lock_slot = Some(slot);
+                    }
+                }
+            } else {
+                self.tick_tracked_buffs();
+            }
         } else {
             self.tracked_buffs = [Vec::new(), Vec::new(), Vec::new()];
             self.tracked_def = [TrackedDefense::default(); 3];
@@ -1274,12 +1299,37 @@ impl BattlePolicy for LookaheadPolicy {
         self.turn.begin_turn(vision, turn);
         for i in 0..3 {
             if self.turn.servants[i].id != prev_ids[i] {
+                if self.active_card_lock_slot == Some(i) {
+                    self.active_card_lock_slot = None;
+                }
                 self.tracked_buffs[i].clear();
                 self.tracked_def[i] = TrackedDefense::default();
                 self.turn.initial_ally_hp[i] = 0;
             }
         }
         self.sync_turn_active_buffs();
+    }
+
+    fn sync_live_snapshot(&mut self, vision: &dyn BattleVision) {
+        if self.turn.servants.iter().all(|s| s.id == 0) {
+            return;
+        }
+        let mut base_env = BattleSimEnv::from_vision(
+            vision,
+            &self.tracked_buffs,
+            &self.turn.initial_ally_hp,
+            CRN_SEEDS[0],
+        );
+        self.apply_tracked_def(&mut base_env);
+        if self.verify_min_roll {
+            base_env.roll_mode = DamageRollMode::MinRoll;
+        }
+        if let Some(lock_slot) = self.active_card_lock_slot {
+            if lock_slot < 3 && base_env.party[lock_slot].hp > 0 {
+                base_env.party[lock_slot].card_lock_turns = 1;
+            }
+        }
+        self.live_env = Some(base_env);
     }
 
     fn skill_actions(&mut self, vision: &dyn BattleVision) -> Vec<SkillAction> {
@@ -1373,23 +1423,6 @@ impl BattlePolicy for LookaheadPolicy {
         } else if self.chosen_label.is_empty() {
             self.chosen_label = "SaveAll".to_string();
         }
-        for act in &best_actions {
-            if act.kind == SkillKind::Servant && act.servant < 3 && act.skill < 3 {
-                self.turn.countdown[act.servant][act.skill] = 1;
-                let eff = skill_effect_for_form(
-                    self.turn.servants[act.servant],
-                    act.skill,
-                    self.turn.runtime_stats[act.servant].skill_form,
-                );
-                if eff.card_lock {
-                    self.active_card_lock_slot = Some(act.servant);
-                }
-            } else if matches!(act.kind, SkillKind::Master | SkillKind::OrderChange)
-                && act.skill < 3
-            {
-                self.turn.master_used[act.skill] = true;
-            }
-        }
         self.last_elapsed_ms = search_t0.elapsed().as_secs_f64() * 1000.0;
         best_actions
     }
@@ -1409,21 +1442,6 @@ impl BattlePolicy for LookaheadPolicy {
 
         let v_cols = vision.get_card_color();
         let has_real_hand = v_cols.iter().all(|&c| (0..=2).contains(&c));
-        let last_stage = self.turn.stage > 0 && self.turn.stage >= self.turn.stage_total;
-        let has_clean_wave_clear = candidates.iter().any(|(k, s)| {
-            if !s.wave_cleared {
-                return false;
-            }
-            if last_stage {
-                return true;
-            }
-            let np_cnt = k
-                .chars()
-                .take(3)
-                .filter(|c| matches!(c, '6' | '7' | '8'))
-                .count();
-            np_cnt <= 1
-        });
         let chosen = if candidates.len() > 1
             && has_real_hand
             && self.turn.servants.iter().any(|s| s.id != 0)
@@ -1432,34 +1450,27 @@ impl BattlePolicy for LookaheadPolicy {
             if self.verify_min_roll {
                 base_env.roll_mode = DamageRollMode::MinRoll;
             }
-            let phase2_seeds = self.rollout_seeds.min(4);
+            let phase2_seeds = self.rollout_seeds;
             let n = candidates.len();
             let mut best_idx = 0usize;
-            let mut best_score = f64::NEG_INFINITY;
-            let mut scored_diag: Vec<(String, f64, f64, f64)> = Vec::with_capacity(n);
-            for (rank, (cand_keys, summary)) in candidates.iter().enumerate() {
-                // Never override a guaranteed 1T wave clear (`<= 1` NP, or any clear on the
-                // final wave) with a non-clearing hand based on noisy guessed future waves.
-                if has_clean_wave_clear && !summary.wave_cleared {
-                    continue;
-                }
+            let mut best_score = None;
+            let mut scored_diag = Vec::with_capacity(n);
+            for (rank, (cand_keys, _)) in candidates.iter().enumerate() {
                 let (rollout_score, avg_turns, avg_t0) = self.evaluate_card_candidate(
                     &base_env,
                     cand_keys,
                     self.turn.target,
                     phase2_seeds,
                 );
-                // Microscopic rank tie-breaker preserves `card_eval` preferences (safety margin,
-                // Arts Chain) only when multi-turn outcomes and Turn-0 progress are tied.
-                let score = rollout_score + ((n - rank) as f64) * 0.5;
+                let score = rollout_score;
                 scored_diag.push((
-                    cand_keys.chars().take(3).collect(),
+                    cand_keys.chars().take(3).collect::<String>(),
                     score,
                     avg_turns,
                     avg_t0,
                 ));
-                if score > best_score {
-                    best_score = score;
+                if best_score.is_none_or(|b| score > b) {
+                    best_score = Some(score);
                     best_idx = rank;
                 }
             }
@@ -1511,84 +1522,21 @@ impl BattlePolicy for LookaheadPolicy {
             }
         }
         self.turn.last_plan = Some(summary);
-        // Record multi-turn buffs granted by fired NPs directly from Atlas Academy `np_effect`
-        // (e.g. Castoria NP: +30% party ATK 3T; Merlin NP: +5% party NP/turn 5T, 0% ATK)
-        // so subsequent turns' lookahead and damage predictions never hallucinate buffs.
-        for ch in keys.chars().take(3) {
-            let slot = match ch {
-                '6' => Some(0),
-                '7' => Some(1),
-                '8' => Some(2),
-                _ => None,
-            };
-            if let Some(s) = slot {
-                let sid = self.turn.servants[s].id;
-                if let Some(prof) = find_exact_profile(sid) {
-                    let e = prof.np_effect;
-                    let b_turns = e.buff_turns.max(1);
-                    if e.atk_up > 0 {
-                        let tb = TimedBuff {
-                            atk_up: e.atk_up,
-                            turns_left: b_turns,
-                            ..Default::default()
-                        };
-                        if e.atk_up_party {
-                            for i in 0..3 {
-                                if self.turn.servants[i].id != 0 {
-                                    self.tracked_buffs[i].push(tb);
-                                }
-                            }
-                        } else {
-                            self.tracked_buffs[s].push(tb);
-                        }
-                    }
-                    if e.np_dmg_up > 0 || e.card_up != [0, 0, 0] {
-                        self.tracked_buffs[s].push(TimedBuff {
-                            np_dmg_up: e.np_dmg_up,
-                            card_up: e.card_up,
-                            turns_left: b_turns,
-                            ..Default::default()
-                        });
-                    }
-                    if e.np_gain_up > 0 {
-                        let tb = TimedBuff {
-                            np_gain_up: e.np_gain_up,
-                            turns_left: b_turns,
-                            ..Default::default()
-                        };
-                        if e.np_gain_up_party {
-                            for i in 0..3 {
-                                if self.turn.servants[i].id != 0 {
-                                    self.tracked_buffs[i].push(tb);
-                                }
-                            }
-                        } else {
-                            self.tracked_buffs[s].push(tb);
-                        }
-                    }
-                    if e.party_np_per_turn > 0 && e.regen_turns > 0 {
-                        for i in 0..3 {
-                            if self.turn.servants[i].id != 0 {
-                                self.tracked_buffs[i].push(TimedBuff {
-                                    np_per_turn: e.party_np_per_turn,
-                                    turns_left: e.regen_turns,
-                                    ..Default::default()
-                                });
-                            }
-                        }
-                    }
-                    if e.party_invul_turns > 0 {
-                        for i in 0..3 {
-                            if self.turn.servants[i].id != 0 {
-                                self.tracked_def[i].invul_turns =
-                                    self.tracked_def[i].invul_turns.max(e.party_invul_turns);
-                            }
-                        }
-                    }
-                }
-            }
-        }
         keys
+    }
+
+    fn cards_dispatched(&mut self, vision: &dyn BattleVision, keys: &str, target: i32) {
+        let mut env = self.build_command_phase_env(vision);
+        env.roll_mode = DamageRollMode::Expected;
+        let before = env.current_enemies().iter().map(|e| e.hp.max(0)).sum::<i32>();
+        env.execute_cards(keys, target);
+        let after = env.current_enemies().iter().map(|e| e.hp.max(0)).sum::<i32>();
+        let summary = self.turn.last_plan.get_or_insert_with(Default::default);
+        summary.cards = keys.into();
+        summary.sim_expected_raw_dmg = env.last_execute_raw_dmg;
+        summary.sim_expected_eff_dmg = (before - after).max(0);
+        summary.sim_expected_np_refund = std::array::from_fn(|i| env.party[i].np);
+        self.pending_cards = Some(env);
     }
 
     fn target(&self) -> i32 {
