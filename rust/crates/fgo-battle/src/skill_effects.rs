@@ -1620,12 +1620,19 @@ fn within_one_char_edit(a: &str, b: &str) -> bool {
 }
 
 pub fn lookup_servant_id_by_ocr(name_text: &str, class_text: &str) -> Option<i32> {
+    // Preserve the historical ranking for single-result search callers outside battle.
+    ocr_servant_candidates(name_text, parse_class_id(class_text)).first().copied()
+}
+
+/// All equally good OCR matches. A profile with multiple matching aliases counts once.
+pub fn ocr_servant_candidates(name_text: &str, want_class: Option<u8>) -> Vec<i32> {
     let query = normalize_name(name_text);
-    if query.chars().count() < 2 {
-        return None;
+    let len = query.chars().count();
+    let mut ids = Vec::new();
+    if len < 2 {
+        return ids;
     }
-    let want_class = parse_class_id(class_text);
-    let mut best: Option<(i32, usize)> = None;
+    let mut best = (true, usize::MAX);
     for p in EXACT_PROFILES {
         if want_class.is_some_and(|cid| {
             p.class_id != cid && !(cid == CLASS_BEAST && p.class_id == CLASS_UNBEAST)
@@ -1633,47 +1640,25 @@ pub fn lookup_servant_id_by_ocr(name_text: &str, class_text: &str) -> Option<i32
             continue;
         }
         for &alias in p.aliases {
-            let pname = normalize_name(alias);
-            if pname.is_empty() {
+            let name = normalize_name(alias);
+            if name.is_empty() {
                 continue;
             }
-            if pname == query {
-                return Some(p.id);
-            }
-            if pname.starts_with(&query) || pname.contains(&query) || query.contains(&pname) {
-                let score = pname.chars().count().abs_diff(query.chars().count());
-                if best.is_none_or(|(_, s)| score < s) {
-                    best = Some((p.id, score));
-                }
-            }
-        }
-    }
-    if let Some((id, _)) = best {
-        return Some(id);
-    }
-    if query.chars().count() >= 3 {
-        let mut fuzzy: Option<(i32, usize)> = None;
-        for p in EXACT_PROFILES {
-            if want_class.is_some_and(|cid| {
-                p.class_id != cid && !(cid == CLASS_BEAST && p.class_id == CLASS_UNBEAST)
-            }) {
+            let fuzzy = !name.contains(&query) && !query.contains(&name);
+            if fuzzy && (!best.0 || len < 3 || !within_one_char_edit(&query, &name)) {
                 continue;
             }
-            for &alias in p.aliases {
-                let pname = normalize_name(alias);
-                if within_one_char_edit(&query, &pname) {
-                    let score = pname.chars().count().abs_diff(query.chars().count());
-                    if fuzzy.is_none_or(|(_, s)| score < s) {
-                        fuzzy = Some((p.id, score));
-                    }
-                }
+            let rank = (fuzzy, name.chars().count().abs_diff(len));
+            if rank < best {
+                ids.clear();
+                best = rank;
+            }
+            if rank == best && ids.last() != Some(&p.id) {
+                ids.push(p.id);
             }
         }
-        if let Some((id, _)) = fuzzy {
-            return Some(id);
-        }
     }
-    None
+    ids
 }
 
 #[cfg(test)]

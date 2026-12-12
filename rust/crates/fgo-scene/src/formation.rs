@@ -170,7 +170,8 @@ impl FormationSlotStats {
     /// Merge a newly sampled frame into this slot without losing already-captured rotating fields.
     pub fn merge_sample(&mut self, other: &FormationSlotStats) {
         self.slot = other.slot;
-        if self.class_text.is_empty() && !other.class_text.is_empty() {
+        if self.class_text.is_empty() || (fgo_battle::parse_class_id(&self.class_text).is_none()
+            && fgo_battle::parse_class_id(&other.class_text).is_some()) {
             self.class_text = other.class_text.clone();
         }
         if let Some(v) = other.level {
@@ -1078,7 +1079,7 @@ pub fn read_frontline_stats_with_ce(
             let x0 = FRONT_SLOT_XS[slot];
             let x1 = x0 + 190;
             let top_boxes = ocr_roi(frame, x0, 175, x1, 228, 1);
-            let class_boxes = ocr_roi(frame, x0, 218, x0 + 96, 256, 2);
+            let class_boxes = ocr_roi(frame, x0, 194, x0 + 86, 230, 3);
             // Modern FGO CN Formation prints active skills + NP (`10/10/10 ✝5`) together on
             // `x0+28..x0+194, y=400..434` (trimming the leading flower icon at `x0+16..x0+27`).
             let mid_boxes = ocr_roi(frame, x0 + 28, 400, x0 + 194, 434, 3);
@@ -1104,6 +1105,14 @@ pub fn read_frontline_stats_with_ce(
                 is_sup = true;
             } else if class_buf.is_empty() && rel_x < 98.0 {
                 class_buf.push_str(b.text.trim());
+            }
+        }
+
+        // Keep readable text when it agrees. A matched inner glyph survives Grand glow
+        // and cannot pick up the "only class X" restriction printed on empty slots.
+        if let Some(cid) = fgo_detect::class_icon::formation_class(frame, x0) {
+            if fgo_battle::parse_class_id(&class_buf) != Some(cid) {
+                class_buf = crate::field_identity::class_name_cn(cid).to_owned();
             }
         }
 

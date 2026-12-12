@@ -1,6 +1,6 @@
 //! Lazy-loaded local servant portrait bank for field servant identification.
 //!
-//! Reads `assets/cn/servants/*/meta.json` and `assets/cn/class/*.png`,
+//! Reads `assets/cn/servants/*/meta.json` and the embedded class icons,
 //! decoding `portrait_fgopy.png` (63px stacked ascension tiles) on demand per class.
 
 use std::collections::HashMap;
@@ -16,17 +16,6 @@ use crate::template::{Rect, Template, match_template};
 const PORTRAIT_TILE_H: u32 = 63;
 const PORTRAIT_THRESHOLD: f64 = 0.20;
 const PORTRAIT_EARLY_EXIT: f64 = 0.035;
-const CLASS_THRESHOLD: f64 = 0.22;
-
-const CLASS_FILES: &[(&str, i32)] = &[
-    ("saber", 1),
-    ("archer", 2),
-    ("lancer", 3),
-    ("rider", 4),
-    ("caster", 5),
-    ("assassin", 6),
-    ("berserker", 7),
-];
 
 #[derive(Debug, Deserialize)]
 struct ServantMeta {
@@ -44,7 +33,6 @@ struct ServantEntry {
 
 pub struct PortraitBank {
     entries: Vec<ServantEntry>,
-    class_icons: Vec<(i32, Template)>,
     tile_cache: Mutex<HashMap<i32, Vec<Template>>>,
 }
 
@@ -52,23 +40,11 @@ impl PortraitBank {
     pub fn empty() -> Self {
         Self {
             entries: Vec::new(),
-            class_icons: Vec::new(),
             tile_cache: Mutex::new(HashMap::new()),
         }
     }
 
     pub fn load(assets_dir: &Path) -> Self {
-        let mut class_icons = Vec::new();
-        let class_dir = assets_dir.join("class");
-        if class_dir.is_dir() {
-            for &(stem, class_id) in CLASS_FILES {
-                let p = class_dir.join(format!("{stem}.png"));
-                if let Ok(tmpl) = Template::load(&p) {
-                    class_icons.push((class_id, tmpl));
-                }
-            }
-        }
-
         let mut by_id: HashMap<i32, ServantEntry> = HashMap::new();
         let servants_dir = assets_dir.join("servants");
         if let Ok(read_dir) = fs::read_dir(&servants_dir) {
@@ -114,26 +90,13 @@ impl PortraitBank {
 
         Self {
             entries,
-            class_icons,
             tile_cache: Mutex::new(HashMap::new()),
         }
     }
 
     /// Match the field servant's class icon in slot `pos` (`0..=2`), if recognizable.
     pub fn match_field_class(&self, frame: &RgbImage, pos: usize) -> Option<i32> {
-        if pos >= 3 || self.class_icons.is_empty() {
-            return None;
-        }
-        let x1 = 13 + (318 * pos) as u32;
-        let rect = Rect::new(x1, 618, x1 + 104, 702);
-        let mut best: Option<(i32, f64)> = None;
-        for (class_id, tmpl) in &self.class_icons {
-            let hit = match_template(frame, tmpl, rect, CLASS_THRESHOLD);
-            if hit.score < CLASS_THRESHOLD && best.is_none_or(|(_, s)| hit.score < s) {
-                best = Some((*class_id, hit.score));
-            }
-        }
-        best.map(|(cid, _)| cid)
+        crate::class_icon::field_class(frame, pos).map(i32::from)
     }
 
     /// Identify the collection ID of the field servant at slot `pos` (`0..=2`). Returns `0` on miss.
@@ -146,17 +109,12 @@ impl PortraitBank {
 
         let detected_class = self.match_field_class(frame, pos);
         let candidates: Vec<&ServantEntry> = match detected_class {
-            Some(cid) => {
-                let filtered: Vec<&ServantEntry> =
-                    self.entries.iter().filter(|e| e.class_id == cid).collect();
-                if filtered.is_empty() {
-                    self.entries.iter().collect()
-                } else {
-                    filtered
-                }
-            }
+            // A missing portrait for the detected class must not admit a different class.
+            Some(cid) => self.entries.iter()
+                .filter(|e| e.class_id == cid || (cid == 14 && e.class_id == 15))
+                .collect(),
             None => {
-                // If none of the 7 standard class icons matched, prioritize Extra classes first.
+                // No class evidence. Keep the historical extra-class portrait fallback.
                 let extras: Vec<&ServantEntry> = self
                     .entries
                     .iter()

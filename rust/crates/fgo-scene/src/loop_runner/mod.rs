@@ -320,7 +320,8 @@ pub struct SceneRunner {
     pub(super) peeking_cards: bool,
     pub(super) peek_attempted_this_turn: bool,
     pub(super) peeked_hand: Option<([i32; 5], [usize; 5], [i32; 5])>,
-    pub(super) field_portraits: [Option<[f64; fgo_detect::CARD_PORTRAIT_DIM]>; 3],
+    pub(super) card_owners: crate::card_owner::OwnerTracker,
+    pub(super) command_owners: Option<[usize; 5]>,
     pub(super) support_field_slot: Option<usize>,
     pub(super) turn_card_lock_slot: Option<usize>,
     pub(super) ocr_rois: OcrRoiConfig,
@@ -457,7 +458,8 @@ impl SceneRunner {
             peeking_cards: false,
             peek_attempted_this_turn: false,
             peeked_hand: None,
-            field_portraits: [None, None, None],
+            card_owners: Default::default(),
+            command_owners: None,
             support_field_slot: None,
             turn_card_lock_slot: None,
             ocr_rois: OcrRoiConfig::default(),
@@ -1114,6 +1116,11 @@ impl SceneRunner {
                 }
             } else {
                 let mut hud = self.detect.battle_hud_snapshot(&frame);
+                if screen == Screen::BattleCommand {
+                    if let Some(slots) = self.command_owners {
+                        hud.card_groups = slots;
+                    }
+                }
                 let include_bottom = screen == Screen::BattleSkill;
                 let snap_hud = self.cached_battle_numeric_hud(&frame, include_bottom);
                 let upcoming = self.upcoming_max_hp(1);
@@ -1437,7 +1444,8 @@ impl SceneRunner {
             self.peeking_cards = false;
             self.peek_attempted_this_turn = false;
             self.peeked_hand = None;
-            self.field_portraits = [None, None, None];
+            self.card_owners = Default::default();
+            self.command_owners = None;
             self.support_field_slot = None;
             self.turn_card_lock_slot = None;
             return;
@@ -1484,7 +1492,8 @@ impl SceneRunner {
             self.peeking_cards = false;
             self.peek_attempted_this_turn = false;
             self.peeked_hand = None;
-            self.field_portraits = [None, None, None];
+            self.card_owners = Default::default();
+            self.command_owners = None;
             self.support_field_slot = None;
             self.turn_card_lock_slot = None;
         } else if screen == Screen::BattleCommand && !self.peeking_cards {
@@ -1650,12 +1659,6 @@ impl SceneRunner {
                 }
             }
             self.turn_card_lock_slot = None;
-            self.field_portraits = fgo_detect::capture_field_servant_portraits(frame);
-            self.support_field_slot = self
-                .frontline_stats
-                .iter()
-                .position(|s| s.is_support)
-                .or_else(|| self.detect.detect_support_field_slot(frame));
             self.sync_skill_states_from_frame(frame);
 
             let turn_hud = self.cached_battle_numeric_hud(frame, true);

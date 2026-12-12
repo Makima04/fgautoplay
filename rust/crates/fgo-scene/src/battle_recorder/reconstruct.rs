@@ -10,10 +10,9 @@
 
 use std::path::Path;
 
-use fgo_battle::{UNKNOWN, find_exact_profile, lookup_servant_id_by_ocr};
+use fgo_battle::{UNKNOWN, find_exact_profile};
 use fgo_detect::{
     CARD_PORTRAIT_DIM, Detect, SKILL_ICON_CENTERS, capture_field_servant_portraits, cardstrip,
-    match_card_groups_to_slots_with_support,
 };
 use fgo_device::{ENEMY_KEYS, SKILL_KEYS, key_pos};
 use image::RgbImage;
@@ -27,13 +26,13 @@ use crate::formation::{
     CeTemplateBank, RosterCache, read_frontline_stats, read_frontline_stats_with_ce,
 };
 use crate::loop_runner::battle_exec::parse_skill_modal_cooldown;
-use crate::loop_runner::battle_vision::{
-    detect_support_command_cards_hybrid, ocr_enemy_class_slot,
-};
+use crate::loop_runner::battle_vision::ocr_enemy_class_slot;
+use crate::card_owner::OwnerTracker;
+use crate::field_identity::{self, IdentityHint};
 use crate::ocr_rois::OcrRoiConfig;
 use crate::ocr_screen::has_command_back_button;
 use crate::vision_ocr::{
-    NumericOcrMode, ocr_int_roi, ocr_np_roi, ocr_roi, parse_int_digits,
+    NumericOcrMode, ocr_int_roi, ocr_roi, parse_int_digits,
     read_battle_numeric_hud_batched,
 };
 
@@ -89,6 +88,7 @@ pub struct FoldedTurn {
     pub raw_tap_seqs: Vec<usize>,
     pub first_skill_frame: Option<String>,
     pub first_command_frame: Option<String>,
+    pub attack_frame: Option<String>,
     pub start_ts_ms: u64,
     pub end_ts_ms: u64,
 }
@@ -194,7 +194,6 @@ pub fn hit_command_card(lx: i32, ly: i32) -> Option<char> {
         const NP_KEYS: [(char, i32); 3] = [('6', 431), ('7', 651), ('8', 845)];
         return NP_KEYS
             .iter()
-            .filter(|&&(_, cx)| (lx - cx).abs() <= 102)
             .min_by_key(|&&(_, cx)| (lx - cx).abs())
             .map(|&(ch, _)| ch);
     }
@@ -287,7 +286,9 @@ pub fn fold_classified_taps(taps: &[ClassifiedTap]) -> Vec<FoldedTurn> {
         // Align turn boundaries strictly to FGO's real `回合数 N` counter whenever available.
         if let Some(gt) = tap.game_turn {
             if let Some(cur_gt) = cur.game_turn {
-                if gt != cur_gt {
+                // The intro and status overlays show 0回合 or a noisy counter.
+                // Taps on the background and changes of target cannot consume a turn.
+                if gt > cur_gt && (cur.first_command_frame.is_some() || !in_progress_cards.is_empty()) {
                     flush_pending_unconfirmed(&mut pending_skill, &mut cur.actions);
                     if !in_progress_cards.is_empty() {
                         cur.actions.push(SemanticAction::SelectCards {
@@ -433,8 +434,24 @@ pub fn fold_classified_taps(taps: &[ClassifiedTap]) -> Vec<FoldedTurn> {
             }
 
             TapScreenKind::BattleSkill => {
-                // Any previous pending skill that did not open an ally/OC modal has now resolved.
-                flush_pending_unconfirmed(&mut pending_skill, &mut cur.actions);
+                // If the user rapidly tapped the exact same unconfirmed servant skill while
+                // waiting for the intro/modal to open, merge instead of emitting duplicates (e.g. `hhhh`).
+                let same_unconfirmed_servant_tap = hit_servant_skill(tap.lx, tap.ly).is_some_and(
+                    |(s, k)| {
+                        matches!(
+                            pending_skill,
+                            Some(PendingModalSkill::Servant {
+                                servant,
+                                skill,
+                                cooldown_ocr: None,
+                            }) if servant == s && skill == k
+                        )
+                    },
+                );
+                if !same_unconfirmed_servant_tap {
+                    // Any previous pending skill that did not open an ally/OC modal has now resolved.
+                    flush_pending_unconfirmed(&mut pending_skill, &mut cur.actions);
+                }
                 // If we already recorded cards in `cur` and came back to BattleSkill without PeekCards,
                 // that means a new turn started!
                 if !in_progress_cards.is_empty() {
@@ -471,6 +488,9 @@ pub fn fold_classified_taps(taps: &[ClassifiedTap]) -> Vec<FoldedTurn> {
                         .push(SemanticAction::SelectEnemyTarget { enemy });
                 } else if hit_attack_button(tap.lx, tap.ly) {
                     master_drawer_open = false;
+                    cur.attack_frame = tap.pre_frame_file.clone();
+                    // Re-entering command after a peek may deal a different hand.
+                    cur.first_command_frame = None;
                     cur.actions.push(SemanticAction::Attack);
                 } else {
                     cur.actions.push(SemanticAction::UnclassifiedTap {
@@ -537,9 +557,20 @@ pub fn classify_pre_tap_frame(
     frame: &RgbImage,
     living_slots_hint: &[usize],
 ) -> TapScreenKind {
-    // 1. Check FGO combat modals via Vision OCR first (note: `技能使用` leaves ATTACK uncovered!).
-    let modal_boxes = ocr_roi(frame, 420, 120, 860, 245, 1);
+    // 1. Check FGO combat modals via Vision OCR first (note: `技能使用` / `Order Change` leave ATTACK dimly visible!).
+    let modal_boxes = ocr_roi(frame, 260, 115, 1020, 245, 1);
     let modal_text: String = modal_boxes.iter().map(|b| b.text.as_str()).collect();
+    if modal_text.contains("首发成员")
+        || modal_text.contains("候补成员")
+        || modal_text.contains("先发成员")
+        || modal_text.contains("想要交换")
+        || modal_text.contains("交换")
+        || modal_text.contains("换人")
+        || modal_text.contains("变更战斗成员")
+        || modal_text.contains("替换对象")
+    {
+        return TapScreenKind::OrderChangeModal;
+    }
     if modal_text.contains("请选择对象") || modal_text.contains("选择对象") {
         return TapScreenKind::AllyTargetModal {
             living_slots: living_slots_hint.to_vec(),
@@ -559,21 +590,10 @@ pub fn classify_pre_tap_frame(
             cooldown_ocr: parse_skill_modal_cooldown(&cd_text),
         };
     }
-    if modal_text.contains("换人")
-        || modal_text.contains("变更战斗成员")
-        || modal_text.contains("替换对象")
-        || modal_text.contains("交换")
-    {
-        return TapScreenKind::OrderChangeModal;
-    }
-    // Order-change modal title occasionally sits higher around y=55..135.
-    let oc_top_boxes = ocr_roi(frame, 380, 50, 900, 135, 1);
-    let oc_top_text: String = oc_top_boxes.iter().map(|b| b.text.as_str()).collect();
-    if oc_top_text.contains("变更战斗成员")
-        || oc_top_text.contains("战斗成员")
-        || oc_top_text.contains("选择要交换")
-        || oc_top_text.contains("换人")
-    {
+    // Order-change confirm button (`进行更替`) at bottom center is a rock-solid backup signal.
+    let oc_btn_boxes = ocr_roi(frame, 480, 560, 800, 690, 1);
+    let oc_btn_text: String = oc_btn_boxes.iter().map(|b| b.text.as_str()).collect();
+    if oc_btn_text.contains("进行更替") || oc_btn_text.contains("更替") {
         return TapScreenKind::OrderChangeModal;
     }
 
@@ -712,60 +732,7 @@ pub fn identify_field_servant_slot(
     ocr_rois: &OcrRoiConfig,
     pos: usize,
 ) -> i32 {
-    if pos >= 3 {
-        return 0;
-    }
-    let class_x0 = (16 + 318 * pos) as u32;
-    let name_x0 = (112 + 318 * pos) as u32;
-    let narrow_class: String = ocr_roi(frame, class_x0, 678, class_x0 + 100, 720, 3)
-        .into_iter()
-        .map(|b| b.text)
-        .collect();
-    let wide_boxes = ocr_roi(frame, class_x0, 678, name_x0 + 200, 720, 3);
-    let wide_text: String = wide_boxes.iter().map(|b| b.text.as_str()).collect();
-    let wide_class_prefix: String = wide_boxes
-        .iter()
-        .filter(|b| 0.5 * (b.x0 + b.x1) < name_x0 as f64)
-        .map(|b| b.text.as_str())
-        .collect();
-    let name_text: String = ocr_roi(frame, name_x0, 686, name_x0 + 200, 718, 2)
-        .into_iter()
-        .map(|b| b.text)
-        .collect();
-
-    let mut battle_class = String::new();
-    for piece in [
-        narrow_class.as_str(),
-        wide_class_prefix.as_str(),
-        wide_text.as_str(),
-    ] {
-        if !piece.is_empty() {
-            battle_class.push(' ');
-            battle_class.push_str(piece);
-        }
-    }
-
-    if let Some(id) = lookup_servant_id_by_ocr(&name_text, &battle_class)
-        .or_else(|| lookup_servant_id_by_ocr(&wide_text, &battle_class))
-        .or_else(|| lookup_servant_id_by_ocr(&name_text, ""))
-        .or_else(|| lookup_servant_id_by_ocr(&wide_text, ""))
-    {
-        return id;
-    }
-    let tmpl_id = detect.get_field_servant(frame, pos);
-    if tmpl_id > 0 {
-        return tmpl_id;
-    }
-
-    // Check if empty slot (dead, no replacement).
-    let [hx0, hy0, hx1, hy1] = ocr_rois.servant_hp[pos];
-    let [nx0, ny0, nx1, ny1] = ocr_rois.servant_np[pos];
-    let hp_present = ocr_int_roi(frame, hx0, hy0, hx1, hy1, 3, 1, 999_999).is_some();
-    let np_present = ocr_np_roi(frame, nx0, ny0, nx1, ny1, 3).is_some();
-    if !hp_present && !np_present {
-        return 0;
-    }
-    0
+    field_identity::probe(detect, frame, ocr_rois, pos, IdentityHint::default()).unwrap_or(0)
 }
 
 /// Extract full `RecordedTurnState` from a `BattleSkill` frame (plus optional `BattleCommand` frame).
@@ -778,6 +745,19 @@ pub fn extract_turn_state_from_frames(
     frame_skill_rel: Option<String>,
     frame_cmd_rel: Option<String>,
 ) -> (RecordedTurnState, [Option<[f64; CARD_PORTRAIT_DIM]>; 3]) {
+    let hints = prev_servants.map(|previous| IdentityHint { previous, formation: None });
+    extract_with_hints(detect, ocr_rois, skill_frame, cmd_frame, hints, frame_skill_rel, frame_cmd_rel)
+}
+
+fn extract_with_hints(
+    detect: &Detect,
+    ocr_rois: &OcrRoiConfig,
+    skill_frame: Option<&RgbImage>,
+    cmd_frame: Option<&RgbImage>,
+    hints: [IdentityHint; 3],
+    frame_skill_rel: Option<String>,
+    frame_cmd_rel: Option<String>,
+) -> (RecordedTurnState, [Option<[f64; CARD_PORTRAIT_DIM]>; 3]) {
     let mut state = RecordedTurnState {
         wave: 1,
         wave_total: 1,
@@ -787,7 +767,6 @@ pub fn extract_turn_state_from_frames(
     };
     let mut portraits: [Option<[f64; CARD_PORTRAIT_DIM]>; 3] = [None, None, None];
 
-    let mut support_slot: Option<usize> = None;
 
     if let Some(sf) = skill_frame {
         let hud = read_battle_numeric_hud_batched(sf, ocr_rois, NumericOcrMode::Accurate, true);
@@ -796,16 +775,12 @@ pub fn extract_turn_state_from_frames(
         state.wave_total = wt;
         state.stars = ocr_total_crit_stars(sf, hud.crit_stars.unwrap_or(0));
         portraits = capture_field_servant_portraits(sf);
-        support_slot = detect.detect_support_field_slot(sf);
+        state.support_slot = detect.detect_support_field_slot(sf);
 
         let hougu_ready = detect.is_hougu_ready(sf);
         for s in 0..3 {
-            let detected_id = identify_field_servant_slot(detect, sf, ocr_rois, s);
-            let sid = if detected_id > 0 {
-                detected_id
-            } else {
-                prev_servants[s]
-            };
+            let sid = field_identity::probe(detect, sf, ocr_rois, s, hints[s])
+                .unwrap_or(hints[s].previous);
             let hp = match hud.servant_hp[s] {
                 Some(v) if (1..=100_000).contains(&v) => v,
                 _ => {
@@ -890,31 +865,45 @@ pub fn extract_turn_state_from_frames(
     }
 
     if let Some(cf) = cmd_frame {
-        let colors = detect.get_card_color(cf);
-        let crits = detect.get_card_critical_rate(cf);
-        let sup_cards = detect_support_command_cards_hybrid(detect, cf);
-        let groups =
-            match_card_groups_to_slots_with_support(cf, &portraits, support_slot, Some(sup_cards));
-        let mut np_ready = std::array::from_fn(|i| state.servants[i].np_ready);
-        let mut np_sealed = [false; 3];
-        for i in 0..3 {
-            if detect.is_hougu_sealed(cf, i) {
-                np_sealed[i] = true;
-                np_ready[i] = false;
-                state.servants[i].np_sealed = true;
-                state.servants[i].np_ready = false;
-            }
-        }
-        state.hand = Some(RecordedHand {
-            colors,
-            groups,
-            crits,
-            np_ready,
-            np_sealed,
-        });
+        attach_hand(&mut state, detect, skill_frame, cf, &mut OwnerTracker::default());
     }
-
     (state, portraits)
+}
+
+fn attach_hand(
+    state: &mut RecordedTurnState,
+    detect: &Detect,
+    attack: Option<&RgbImage>,
+    cf: &RgbImage,
+    tracker: &mut OwnerTracker,
+) {
+    if let Some(frame) = attack {
+        let ids = std::array::from_fn(|i| state.servants[i].servant_id);
+        state.support_slot = tracker.capture(detect, frame, ids, None);
+    } else {
+        *tracker = OwnerTracker::default();
+    }
+    let owners = tracker.resolve(cf);
+    let colors = detect.get_card_color(cf);
+    let crits = detect.get_card_critical_rate(cf);
+    let mut np_ready = std::array::from_fn(|i| state.servants[i].np_ready);
+    let mut np_sealed = [false; 3];
+    for i in 0..3 {
+        if detect.is_hougu_sealed(cf, i) {
+            np_sealed[i] = true;
+            np_ready[i] = false;
+            state.servants[i].np_sealed = true;
+            state.servants[i].np_ready = false;
+        }
+    }
+    state.hand = Some(RecordedHand {
+        colors,
+        groups: owners.slots,
+        uncertain: owners.uncertain,
+        crits,
+        np_ready,
+        np_sealed,
+    });
 }
 
 /// Compute observed cross-turn battle outcome by diffing Turn `t` against Turn `t+1` (or Victory).
@@ -1116,7 +1105,12 @@ pub fn reconstruct_session(
 
     // 4. Attach per-turn state snapshots from the best matching skill/command keyframes.
     let mut turns: Vec<RecordedTurn> = Vec::with_capacity(folded.len());
-    let mut prev_servants = [0i32; 3];
+    let mut hints: [IdentityHint; 3] = std::array::from_fn(|i| IdentityHint {
+        previous: 0,
+        formation: manifest.formation_frontline.get(i)
+            .and_then(|slot| fgo_battle::parse_class_id(&slot.class_text)),
+    });
+    let mut tracker = OwnerTracker::default();
 
     for (idx, ft) in folded.iter().enumerate() {
         // Prefer the settled pre-tap `first_skill_frame` of this turn (captured right before
@@ -1165,18 +1159,28 @@ pub fn reconstruct_session(
             .as_deref()
             .and_then(|rel| load_rel_image(session_dir, rel));
 
-        let (state_before, _) = extract_turn_state_from_frames(
+        // Preserve pre-skill NP, HP and cooldowns. Only the faces come from ATTACK.
+        let attack_img = ft.attack_frame.as_deref()
+            .filter(|&rel| Some(rel) != best_skill_rel.as_deref())
+            .and_then(|rel| load_rel_image(session_dir, rel));
+        let (mut state_before, _) = extract_with_hints(
             detect,
             ocr_rois,
             skill_img.as_ref(),
-            cmd_img.as_ref(),
-            prev_servants,
+            None,
+            hints,
             best_skill_rel,
             best_cmd_rel,
         );
-        for s in 0..3 {
-            if state_before.servants[s].servant_id > 0 {
-                prev_servants[s] = state_before.servants[s].servant_id;
+        if let Some(cf) = cmd_img.as_ref() {
+            attach_hand(&mut state_before, detect, attack_img.as_ref().or(skill_img.as_ref()), cf, &mut tracker);
+        } else {
+            tracker = OwnerTracker::default();
+        }
+        for (hint, servant) in hints.iter_mut().zip(&state_before.servants) {
+            hint.formation = None;
+            if skill_img.is_some() {
+                hint.previous = servant.servant_id;
             }
         }
         turns.push(RecordedTurn {
@@ -1200,18 +1204,19 @@ pub fn reconstruct_session(
             .enumerate()
         {
             let skill_img = load_rel_image(session_dir, &kf.frame_file);
-            let (state_before, _) = extract_turn_state_from_frames(
+            let (state_before, _) = extract_with_hints(
                 detect,
                 ocr_rois,
                 skill_img.as_ref(),
                 None,
-                prev_servants,
+                hints,
                 Some(kf.frame_file.clone()),
                 None,
             );
-            for s in 0..3 {
-                if state_before.servants[s].servant_id > 0 {
-                    prev_servants[s] = state_before.servants[s].servant_id;
+            for (hint, servant) in hints.iter_mut().zip(&state_before.servants) {
+                hint.formation = None;
+                if skill_img.is_some() {
+                    hint.previous = servant.servant_id;
                 }
             }
             turns.push(RecordedTurn {

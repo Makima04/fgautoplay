@@ -3351,3 +3351,37 @@
         assert!(t20.is_none());
         assert_eq!(s20.as_deref(), Some("friend_request_stuck"));
     }
+
+    #[test]
+    fn archer_duel_preserves_same_name_support_class() {
+        let mut runner = SceneRunner::new(Detect::from_bank(HashMap::new()), SceneConfig::default(), SupportConfig::default());
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../artifacts/raw/grand_duel/archer_v_hud.png");
+        let frame = image::open(path).unwrap().to_rgb8();
+        runner.battle_turn = 1;
+        runner.picked_support_id = Some(450);
+        runner.frontline_stats[2].is_support = true;
+        runner.refresh_field_servants(&frame);
+        assert_eq!(runner.field_servants, [450,142,450]);
+    }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn field_identity_live_refresh_follows_replacement_without_formation_override() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let dir = root.join("artifacts/recordings/20261206_161817_manual/frames");
+    if !dir.is_dir() {
+        return;
+    }
+    let mut runner = SceneRunner::new(
+        Detect::from_dir(&root.join("assets/cn")),
+        SceneConfig::default(),
+        SupportConfig::default(),
+    );
+    runner.frontline_stats[1].class_text = "魔术师".into();
+    for (turn, tap, expected) in [(6, 71, 284), (7, 90, 418)] {
+        runner.battle_turn = turn;
+        let sf = image::open(dir.join(format!("tap_{tap:04}.png"))).unwrap().into_rgb8();
+        runner.refresh_field_servants(&sf);
+        assert_eq!(runner.field_servants, [150, expected, 371]);
+    }
+}

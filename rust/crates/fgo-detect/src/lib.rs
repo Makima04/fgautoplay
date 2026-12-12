@@ -1,6 +1,8 @@
 pub mod battle_vision;
 pub mod buff_icons;
+pub mod card_faces;
 pub mod cardstrip;
+pub mod class_icon;
 pub mod portraits;
 pub mod probes;
 pub mod screens;

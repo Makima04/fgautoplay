@@ -30,9 +30,6 @@ pub(super) struct FrameBattleVision<'a> {
     enemy_np_resist: (u8, u8),
     enemy_pierce_nuke: bool,
     peeked_hand: Option<([i32; 5], [usize; 5], [i32; 5])>,
-    field_portraits: [Option<[f64; fgo_detect::CARD_PORTRAIT_DIM]>; 3],
-    support_slot: Option<usize>,
-    card_lock_slot: Option<usize>,
     enemy_class: Option<u8>,
     fallback_np: [i32; 3],
     numeric_ocr_mode: NumericOcrMode,
@@ -45,6 +42,7 @@ pub(super) struct FrameBattleVision<'a> {
     enemy_hp_cache: [Cell<Option<i32>>; 3],
     servant_hp_cache: [Cell<Option<i32>>; 3],
     stars_cache: Cell<Option<i32>>,
+    card_groups_cache: Cell<Option<[usize; 5]>>,
     wave_rem_cache: Cell<Option<i32>>,
     enemy_class_cache: [Cell<Option<Option<u8>>>; 3],
     enemy_buffs_cache: [Cell<Option<BuffIconFlags>>; 3],
@@ -78,9 +76,6 @@ impl<'a> FrameBattleVision<'a> {
             enemy_np_resist: (0, 0),
             enemy_pierce_nuke: false,
             peeked_hand: None,
-            field_portraits: [None, None, None],
-            support_slot: None,
-            card_lock_slot: None,
             enemy_class: None,
             fallback_np: [UNKNOWN; 3],
             numeric_ocr_mode: NumericOcrMode::Accurate,
@@ -93,6 +88,7 @@ impl<'a> FrameBattleVision<'a> {
             enemy_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             servant_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             stars_cache: Cell::new(None),
+            card_groups_cache: Cell::new(None),
             wave_rem_cache: Cell::new(None),
             enemy_class_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             enemy_buffs_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
@@ -229,21 +225,8 @@ impl<'a> FrameBattleVision<'a> {
         self
     }
 
-    pub(super) fn with_field_portraits(
-        mut self,
-        portraits: [Option<[f64; fgo_detect::CARD_PORTRAIT_DIM]>; 3],
-    ) -> Self {
-        self.field_portraits = portraits;
-        self
-    }
-
-    pub(super) fn with_support_slot(mut self, support_slot: Option<usize>) -> Self {
-        self.support_slot = support_slot;
-        self
-    }
-
-    pub(super) fn with_card_lock_slot(mut self, slot: Option<usize>) -> Self {
-        self.card_lock_slot = slot;
+    pub(super) fn with_card_owners(self, slots: [usize; 5]) -> Self {
+        self.card_groups_cache.set(Some(slots));
         self
     }
 
@@ -431,30 +414,7 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
                 return grps;
             }
         }
-        if let Some(slot) = self.card_lock_slot {
-            return [slot.min(2); 5];
-        }
-        let card_is_support = self.support_slot.and_then(|sup| {
-            let duplicate_id = sup < 3
-                && self.field_servants[sup] > 0
-                && self
-                    .field_servants
-                    .iter()
-                    .enumerate()
-                    .any(|(i, &sid)| i != sup && sid == self.field_servants[sup]);
-            let similar_art = fgo_detect::has_similar_field_portraits(&self.field_portraits, sup);
-            if duplicate_id || similar_art {
-                Some(detect_support_command_cards_hybrid(self.detect, self.frame))
-            } else {
-                None
-            }
-        });
-        fgo_detect::match_card_groups_to_slots_with_support(
-            self.frame,
-            &self.field_portraits,
-            self.support_slot,
-            card_is_support,
-        )
+        self.card_groups_cache.get().unwrap_or_else(|| self.detect.get_card_groups(self.frame))
     }
 
     fn is_card_sealed(&self) -> [bool; 5] {
@@ -761,73 +721,9 @@ pub(super) fn format_damage_check(
     }
 }
 
-/// Map OCR boxes inside the 5-card upper-face strip (`y: 360..520`) carrying `助战` / `SUPPORT`
-/// directly to their command card indices (`0..=4`, 257 px card pitch).
-pub(super) fn detect_support_cards_from_ocr_boxes(boxes: &[OcrBox]) -> [bool; 5] {
-    let mut out = [false; 5];
-    for b in boxes {
-        let cy = b.cy();
-        if !(350.0..=530.0).contains(&cy) {
-            continue;
-        }
-        let t = b.text.trim();
-        let lower = t.to_ascii_lowercase();
-        let is_sup_badge = t.contains("助战") || t.contains("助戰") || lower.contains("support");
-        if !is_sup_badge {
-            continue;
-        }
-        let cx = 0.5 * (b.x0 + b.x1);
-        let idx = ((cx - 10.0).max(0.0) / 257.0) as usize;
-        if idx < 5 {
-            out[idx] = true;
-        }
-    }
-    out
-}
-
-/// Hybrid OCR-first + `friend_mark.png` template detector for the 5 command cards' `+ 助战`
-/// badges. Only invoked when duplicate/visually-similar servants share the frontline.
-pub(crate) fn detect_support_command_cards_hybrid(detect: &Detect, frame: &RgbImage) -> [bool; 5] {
-    let (fw, fh) = frame.dimensions();
-    let mut out = detect.detect_support_command_cards(frame);
-    if fw >= 1260 && fh >= 520 {
-        let boxes = ocr_roi(frame, 0, 360, 1280, 520, 1);
-        let ocr_flags = detect_support_cards_from_ocr_boxes(&boxes);
-        for i in 0..5 {
-            out[i] |= ocr_flags[i];
-        }
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn ob(text: &str, x0: f64, y0: f64, x1: f64, y1: f64) -> OcrBox {
-        OcrBox {
-            text: text.to_string(),
-            score: 0.99,
-            x0,
-            y0,
-            x1,
-            y1,
-        }
-    }
-
-    #[test]
-    fn detect_support_cards_from_ocr_boxes_maps_cn_and_en_badges_to_card_slots() {
-        let boxes = vec![
-            ob("克制", 80.0, 360.0, 120.0, 390.0),
-            ob("+助战", 390.0, 410.0, 465.0, 438.0), // card 1 (x ≈ 427 -> (427-10)/257 = 1)
-            ob("SUPPORT", 1140.0, 405.0, 1230.0, 435.0), // card 4 (x ≈ 1185 -> (1185-10)/257 = 4)
-            ob("助战", 500.0, 650.0, 560.0, 680.0),  // out of card-face y band -> ignored
-        ];
-        assert_eq!(
-            detect_support_cards_from_ocr_boxes(&boxes),
-            [false, true, false, false, true]
-        );
-    }
 
     #[test]
     fn frame_battle_vision_with_numeric_hud_respects_fallback_np_order_independently() {

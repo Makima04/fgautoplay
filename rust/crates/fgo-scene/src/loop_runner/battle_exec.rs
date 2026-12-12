@@ -19,7 +19,7 @@ use super::battle_vision::FrameBattleVision;
 use crate::formation::FormationSlotStats;
 use crate::fsm::{BattlePhase, FlowState};
 use crate::ops::SettleStatus;
-use crate::vision_ocr::{benchmark_numeric_ocr, ocr_int_roi, ocr_np_roi, ocr_roi};
+use crate::vision_ocr::{benchmark_numeric_ocr, ocr_int_roi, ocr_roi};
 
 const ATTACK_RETRY_AFTER: u32 = 3;
 const COMMAND_BACK_POS: (i32, i32) = (1150, 658);
@@ -62,71 +62,18 @@ impl SceneRunner {
     /// - `Some(0)` when the slot is confirmed empty (no name/class/HP/NP — dead with no replacement),
     /// - `None` when the slot appears occupied (HP or NP readable) but name OCR flickered.
     pub(super) fn probe_field_servant_slot(&self, frame: &RgbImage, pos: usize) -> Option<i32> {
-        let class_x0 = (16 + 318 * pos) as u32;
-        let name_x0 = (112 + 318 * pos) as u32;
-        let narrow_class: String = ocr_roi(frame, class_x0, 678, class_x0 + 100, 720, 3)
-            .into_iter()
-            .map(|b| b.text)
-            .collect();
-        let wide_boxes = ocr_roi(frame, class_x0, 678, name_x0 + 200, 720, 3);
-        let wide_text: String = wide_boxes.iter().map(|b| b.text.as_str()).collect();
-        let wide_class_prefix: String = wide_boxes
-            .iter()
-            .filter(|b| 0.5 * (b.x0 + b.x1) < name_x0 as f64)
-            .map(|b| b.text.as_str())
-            .collect();
-
-        // Combine live battle class OCR first; only fall back to pre-battle Formation class text
-        // on Turn 1 so a newly-entered backline servant of another class is never polluted by the
-        // dead frontline servant's class.
-        let mut battle_class = String::new();
-        for piece in [
-            narrow_class.as_str(),
-            wide_class_prefix.as_str(),
-            wide_text.as_str(),
-        ] {
-            if !piece.is_empty() {
-                battle_class.push(' ');
-                battle_class.push_str(piece);
-            }
-        }
-        let mut fallback_class = battle_class.clone();
-        if self.battle_turn <= 1 && !self.frontline_stats[pos].class_text.is_empty() {
-            fallback_class.push(' ');
-            fallback_class.push_str(self.frontline_stats[pos].class_text.as_str());
-        }
-
-        let name_text: String = ocr_roi(frame, name_x0, 686, name_x0 + 200, 718, 2)
-            .into_iter()
-            .map(|b| b.text)
-            .collect();
-
-        if let Some(id) = fgo_battle::lookup_servant_id_by_ocr(&name_text, &battle_class)
-            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&wide_text, &battle_class))
-            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&name_text, &fallback_class))
-            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&name_text, ""))
-            .or_else(|| fgo_battle::lookup_servant_id_by_ocr(&wide_text, ""))
-        {
-            return Some(id);
-        }
-
-        let tmpl_id = self.detect.get_field_servant(frame, pos);
-        if tmpl_id > 0 {
-            return Some(tmpl_id);
-        }
-
-        // Empty-slot confirmation: when bottom name/class OCR is blank AND neither HP nor NP
-        // digits exist in this slot's panel, the servant died with no backline replacement.
-        if name_text.trim().is_empty() && wide_text.trim().is_empty() {
-            let [hx0, hy0, hx1, hy1] = self.ocr_rois.servant_hp[pos];
-            let [nx0, ny0, nx1, ny1] = self.ocr_rois.servant_np[pos];
-            let hp_present = ocr_int_roi(frame, hx0, hy0, hx1, hy1, 3, 1, 999_999).is_some();
-            let np_present = ocr_np_roi(frame, nx0, ny0, nx1, ny1, 3).is_some();
-            if !hp_present && !np_present {
-                return Some(0);
-            }
-        }
-        None
+        let stats = self.frontline_stats.get(pos)?;
+        let first = self.battle_turn == 1;
+        let previous = if first && stats.is_support {
+            self.picked_support_id.unwrap_or(self.field_servants[pos])
+        } else {
+            self.field_servants[pos]
+        };
+        let hint = crate::field_identity::IdentityHint {
+            previous,
+            formation: if first { fgo_battle::parse_class_id(&stats.class_text) } else { None },
+        };
+        crate::field_identity::probe(&self.detect, frame, &self.ocr_rois, pos, hint)
     }
 
     /// Update slot `pos` when a servant enters, is replaced from the backline, or dies leaving an
@@ -141,6 +88,9 @@ impl SceneRunner {
             return;
         }
         self.field_servants[pos] = new_id;
+        self.peeked_hand = None;
+        self.card_owners = Default::default();
+        self.command_owners = None;
         // On Turn 1 initial discovery (`old_id == 0 -> new_id > 0`), preserve Formation-scanned
         // frontline stats; on any mid-battle replacement or death (`old_id != 0`), reset stale
         // fodder stats, skill cooldowns, and cached NP immediately.
@@ -253,6 +203,7 @@ impl SceneRunner {
                 && any_skill_ready
             {
                 self.pre_attack_hougu_ready = Some(self.detect.is_hougu_ready(frame));
+                self.capture_card_field(frame);
                 self.peeking_cards = true;
                 self.peek_attempted_this_turn = true;
                 self.cmd_settle.seed_transition(frame);
@@ -556,6 +507,7 @@ impl SceneRunner {
             }
         }
         self.pre_attack_hougu_ready = Some(pre_vision.is_hougu_ready());
+        self.capture_card_field(frame);
 
         self.skills_done = true;
         self.cmd_settle.seed_transition(frame);
@@ -601,6 +553,14 @@ impl SceneRunner {
         }
     }
 
+    fn capture_card_field(&mut self, frame: &RgbImage) {
+        self.command_owners = None;
+        let hint = self.frontline_stats.iter().position(|s| s.is_support);
+        self.support_field_slot = self.card_owners.capture(
+            &self.detect, frame, self.field_servants, hint,
+        );
+    }
+
     pub(super) fn step_battle_command(
         &mut self,
         frame: &RgbImage,
@@ -632,6 +592,23 @@ impl SceneRunner {
             }
         }
         self.scan_and_record_sealed_np_slots(frame);
+        let reused_hand = if !self.peeking_cards && !self.skills_cast_this_turn && self.turn_card_lock_slot.is_none() {
+            self.peeked_hand
+        } else {
+            None
+        };
+        let owners = if let Some(slot) = self.turn_card_lock_slot {
+            [slot.min(2); 5]
+        } else if let Some((_, slots, _)) = reused_hand {
+            slots
+        } else {
+            let result = self.card_owners.resolve(frame);
+            if result.uncertain.contains(&true) {
+                info!(uncertain = ?result.uncertain, slots = ?result.slots, "card_owner_uncertain");
+            }
+            result.slots
+        };
+        self.command_owners = Some(owners);
         if self.peeking_cards {
             let rt = self.frontline_runtime_stats();
             let vision = FrameBattleVision::new(
@@ -644,9 +621,7 @@ impl SceneRunner {
                 None,
                 Vec::new(),
             )
-            .with_field_portraits(self.field_portraits)
-            .with_support_slot(self.support_field_slot)
-            .with_card_lock_slot(self.turn_card_lock_slot)
+            .with_card_owners(owners)
             .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np);
             let colors = vision.get_card_color();
             let groups = vision.get_card_groups();
@@ -695,9 +670,7 @@ impl SceneRunner {
         .with_enemy_class(enemy_class)
         .with_numeric_ocr_mode(self.config.numeric_ocr_mode)
         .with_numeric_hud(cmd_hud)
-        .with_field_portraits(self.field_portraits)
-        .with_support_slot(self.support_field_slot)
-        .with_card_lock_slot(self.turn_card_lock_slot)
+        .with_card_owners(owners)
         .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np)
         .with_enemy_np_resist(enemy_np_resist)
         .with_enemy_pierce_nuke(enemy_pierce_nuke);

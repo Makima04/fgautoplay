@@ -312,6 +312,9 @@ pub struct RecordedHand {
     pub colors: [i32; 5],
     /// Frontline slot owner (`0..3`) for each of the 5 command cards.
     pub groups: [usize; 5],
+    /// Ambiguous owner. groups retains a compatible best estimate.
+    #[serde(default)]
+    pub uncertain: [bool; 5],
     /// Crit rate percentage divided by 10 (`0..=10`).
     pub crits: [i32; 5],
     pub np_ready: [bool; 3],
@@ -324,6 +327,7 @@ impl Default for RecordedHand {
         Self {
             colors: [-1; 5],
             groups: [0, 1, 2, 0, 1],
+            uncertain: [false; 5],
             crits: [0; 5],
             np_ready: [false; 3],
             np_sealed: [false; 3],
@@ -337,6 +341,8 @@ pub struct RecordedTurnState {
     pub wave_total: i32,
     #[serde(default)]
     pub stars: i32,
+    #[serde(default)]
+    pub support_slot: Option<usize>,
     #[serde(default)]
     pub servants: [RecordedServantState; 3],
     #[serde(default)]

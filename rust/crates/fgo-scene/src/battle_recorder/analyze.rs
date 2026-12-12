@@ -319,29 +319,6 @@ fn normalized_skill_key_from_ai(act: &SkillAction) -> String {
     }
 }
 
-fn class_name_cn(cid: u8) -> &'static str {
-    match cid {
-        0 => "盾兵",
-        1 => "剑兵",
-        2 => "弓兵",
-        3 => "枪兵",
-        4 => "骑兵",
-        5 => "术阶",
-        6 => "暗匿者",
-        7 => "狂战士",
-        8 => "裁定者",
-        9 => "复仇者",
-        10 => "他我",
-        11 => "月之癌",
-        12 => "降临者",
-        13 => "伪装者",
-        14 => "兽",
-        15 => "反兽",
-        20..=23 => "兽王",
-        _ => "未知",
-    }
-}
-
 fn format_card_keys_cn(keys: &str) -> String {
     let parts: Vec<String> = keys
         .chars()
@@ -375,6 +352,9 @@ pub fn analyze_turn_with_buffs(
     _run_mcts: bool,
 ) -> (ShadowAiComparison, [Vec<TimedBuff>; 3]) {
     let mut cmp = ShadowAiComparison::default();
+    if turn.state_before.hand.as_ref().is_some_and(|h| h.uncertain.contains(&true)) {
+        cmp.notes.push("部分指令卡归属不明，模拟使用估计槽位，伤害与决策差异仅供参考".into());
+    }
     let has_any_servant = turn.state_before.servants.iter().any(|s| s.servant_id > 0);
     let has_any_enemy = turn.state_before.enemies.iter().any(|e| e.hp > 0);
     if !has_any_servant || !has_any_enemy {
@@ -858,7 +838,7 @@ pub fn render_markdown_report(session: &RecordedBattleSession) -> String {
             .map(|e| {
                 let cls = e
                     .class_id
-                    .map(|cid| format!("[{}]", class_name_cn(cid)))
+                    .map(|cid| format!("[{}]", crate::field_identity::class_name_cn(cid)))
                     .unwrap_or_default();
                 let mut status_tags: Vec<&str> = Vec::new();
                 if e.invul {
@@ -910,7 +890,8 @@ pub fn render_markdown_report(session: &RecordedBattleSession) -> String {
                         2 => "B",
                         _ => "?",
                     };
-                    format!("卡{}:S{}{c}({}%)", i + 1, h.groups[i] + 1, h.crits[i] * 10)
+                    let owner = if h.uncertain[i] { "?".into() } else { (h.groups[i] + 1).to_string() };
+                    format!("卡{}:S{owner}{c}({}%)", i + 1, h.crits[i] * 10)
                 })
                 .collect();
             out.push_str(&format!("**本回合发牌**: {}\n", cards.join(" · ")));

@@ -55,6 +55,9 @@ fn reconstructs_skill_confirm_cancel_ally_order_change_and_peek_cards() {
 
     let turns = fold_classified_taps(&taps);
     assert_eq!(turns.len(), 1, "PeekCards must keep everything in Turn 1");
+    assert_eq!(turns[0].first_skill_frame.as_deref(), Some("frames/tap_0001.png"));
+    assert_eq!(turns[0].attack_frame.as_deref(), Some("frames/tap_0016.png"));
+    assert_eq!(turns[0].first_command_frame.as_deref(), Some("frames/tap_0017.png"));
     let acts = &turns[0].actions;
     assert_eq!(
         acts,
@@ -115,6 +118,7 @@ fn analyzes_recorded_turn_against_sim_and_lookahead_and_exports_markdown() {
         wave: 1,
         wave_total: 1,
         stars: 10,
+        support_slot: None,
         servants: [
             RecordedServantState {
                 slot: 0,
@@ -189,6 +193,7 @@ fn analyzes_recorded_turn_against_sim_and_lookahead_and_exports_markdown() {
         hand: Some(RecordedHand {
             colors: [2, 2, 0, 0, 1],
             groups: [0, 0, 1, 1, 0],
+            uncertain: [false; 5],
             crits: [2, 2, 2, 2, 2],
             np_ready: [true, false, false],
             np_sealed: [false, false, false],
@@ -348,6 +353,9 @@ fn reconstructs_real_lb1_ivan_recording_into_exact_8_turns_with_break_bars_and_r
         Some([10, 10, 10]),
         "Support Tezcatlipoca 10/10/10 skills must be read from Formation"
     );
+    // Formation evidence cannot pin the departed Caster to slot 2 across replacement.
+    assert_eq!(session.turns[5].state_before.servants[1].servant_id, 284);
+    assert_eq!(session.turns[6].state_before.servants[1].servant_id, 418);
     // Turn 1: Ivan Rider (class_id=4) with 2 Break Bars remaining + exact Atlas World Model metadata.
     assert_eq!(session.turns[0].state_before.enemies[1].class_id, Some(4));
     assert_eq!(session.turns[0].state_before.enemies[1].break_bars, 2);
@@ -387,4 +395,40 @@ fn reconstructs_real_lb1_ivan_recording_into_exact_8_turns_with_break_bars_and_r
         Some(0),
         "Turn 7 C.I.E.L attack into Invincible Ivan must simulate exact 0 damage"
     );
+}
+
+#[test]
+fn intro_counter_noise_and_np_edges_stay_in_one_turn() {
+    let mut intro = tap(1, 100, 748, 437, TapScreenKind::BattleSkill);
+    intro.game_turn = Some(9);
+    let mut status = tap(2, 200, 1070, 121, TapScreenKind::BattleSkill);
+    status.game_turn = Some(11);
+    let turns = fold_classified_taps(&[intro, status, tap(3,300,710,585,TapScreenKind::BattleSkill)]);
+    assert_eq!(turns.len(), 1);
+    assert_eq!(hit_command_card(952,203), Some('8'));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn archer_vii_reconstructs_all_card_owners_without_replacing_initial_hud() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let dir = root.join("artifacts/recordings/20261212_110042_manual");
+    if !dir.join("raw_manifest.json").is_file() { return; }
+    let detect = Detect::from_dir(&root.join("assets/cn"));
+    let session = reconstruct_session(&dir, &detect, &OcrRoiConfig::default(), None, None).unwrap();
+    assert_eq!(session.turns.len(), 7);
+    let classes: Vec<_> = session.manifest.formation_frontline.iter()
+        .map(|s| fgo_battle::parse_class_id(&s.class_text)).collect();
+    assert_eq!(classes, vec![Some(fgo_battle::CLASS_ARCHER); 3]);
+    let first = &session.turns[0].state_before;
+    assert_eq!(first.frame_skill.as_deref(), Some("frames/tap_0024.png"));
+    assert_eq!(first.servants[2].np, 10);
+    for (turn, expected) in session.turns.iter().zip(["22113","32231","33121","33121","13213","22231","22313"]) {
+        let ids = turn.state_before.servants.each_ref().map(|s| s.servant_id);
+        assert_eq!(ids, [450, 142, 450], "turn {}", turn.turn_index);
+        let hand = turn.state_before.hand.as_ref().expect("missing command frame");
+        let slots: String = hand.groups.iter().map(|&s| char::from(b'1' + s as u8)).collect();
+        assert_eq!(slots, expected, "turn {}", turn.turn_index);
+        assert_eq!(turn.state_before.support_slot, Some(2));
+    }
 }
