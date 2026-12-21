@@ -33,7 +33,7 @@ use crate::formation::{
 };
 use crate::fsm::{BattlePhase, ChaldeaGateScope, FlowState, PostBattlePhase, QuestNavMode};
 use crate::liveness::{LivenessReport, LivenessTracker, MAX_ACTIVE_CUTSCENE_TICKS};
-use crate::ocr_rois::OcrRoiConfig;
+use crate::ocr_rois::{OcrRoiConfig, read_battle_numeric_hud_batched};
 use crate::ocr_screen::{
     classify_ocr_with_frame, duel_challenge, duel_stage, find_farm_quest_card_in_ocr, find_goto_interlude_button,
     find_servant_detail_close_tap, has_command_back_button, has_top_left_menu_button,
@@ -50,9 +50,10 @@ use crate::quest_planner::{BattlePlan, QuestPhysics, plan_quest_strategy};
 use crate::roster_scanner::{FormationSubstituteOutcome, ensure_required_servants_in_formation};
 use crate::story_progress::StoryProgressTracker;
 use crate::support::{SupportConfig, SupportOcr};
+use crate::support_ocr::NativeSupportOcr;
 use crate::vision_ocr::{
-    BattleNumericHudOcr, NativeSupportOcr, NumericOcrMode, OcrBox, ocr_image_logical, ocr_roi,
-    ocr_roi_logical, ocr_rois_logical_batched, read_battle_numeric_hud_batched,
+    BattleNumericHudOcr, NumericOcrMode, OcrBox, ocr_image_logical, ocr_roi, ocr_roi_logical,
+    ocr_rois_logical_batched,
 };
 
 pub use self::battle_exec::parse_skill_modal_cooldown;

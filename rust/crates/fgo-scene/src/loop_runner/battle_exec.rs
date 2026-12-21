@@ -18,8 +18,9 @@ use super::SceneRunner;
 use super::battle_vision::FrameBattleVision;
 use crate::formation::FormationSlotStats;
 use crate::fsm::{BattlePhase, FlowState};
+use crate::ocr_rois::benchmark_numeric_ocr;
 use crate::ops::SettleStatus;
-use crate::vision_ocr::{benchmark_numeric_ocr, ocr_int_roi, ocr_roi};
+use crate::vision_ocr::{ocr_int_roi, ocr_roi};
 
 const ATTACK_RETRY_AFTER: u32 = 3;
 const COMMAND_BACK_POS: (i32, i32) = (1150, 658);

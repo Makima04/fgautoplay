@@ -1,4 +1,6 @@
-# fgo_autoplay — 纯 Rust + egui 原生桌面架构
+# fgo_autoplay — 纯 Rust + egui 原生桌面架构（已归档）
+
+> **已归档（2026-12-21）**：旧版 `fgo-gui`（`eframe / egui`）已迁移为原生 Metal `fgo-gpui`（含 VideoToolbox 零拷贝与混合按需 Scrcpy）。最新架构请见 [rust-architecture.md](rust-architecture.md) 与交互依赖图 [graphs/architecture.html](graphs/architecture.html)。
 
 ## 1. 目标
 

@@ -24,7 +24,7 @@ use crate::skill_effects::{
     NpCommandKind, NpEffect, PowerMod, TargetMode, attribute_advantage_mul, find_exact_profile,
     skill_effect_for_form,
 };
-use crate::turn::{class_atk_bonus, scale_by_skill_lv};
+pub(crate) use self::types::{NP_LV_SCALE, class_atk_bonus, effective_atk, scale_by_skill_lv};
 
 pub use self::types::{
     BreakTrigger, DamageRollMode, EnemyDebuff, SimEnemy, SimQuest, SimResult, SimServant,

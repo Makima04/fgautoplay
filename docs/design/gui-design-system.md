@@ -1,11 +1,11 @@
 # DESIGN.md — FGA · 愚人节四格漫画风 (Riyo Manga Edition)
 
-> Authoritative design tokens, layout rules, and anti-slop guardrails for `rust/crates/fgo-gui`.
+> Authoritative design tokens, layout rules, and anti-slop guardrails for `rust/crates/fgo-gpui`.
 > Every aesthetic correction from the user is recorded here so it never has to be repeated.
 
 ## 1. Brand & Identity
 - **App Name**: `FGA` (Window title: `FGA`, macOS bundle: `FGA.app`, subtitle badge: `APRIL EDITION`)
-- **App Icon**: Official FGO April Fools Riyo Chibi Saber (`100100`, bright temple background direct square crop inside native macOS squircle — `rust/crates/fgo-gui/assets/app_icon.png`). Used in `ViewportBuilder::with_icon`, `AppIcon.icns`, the `32×32` sidebar comic sticker brand card, and the idle viewport Q-Saber speech bubble.
+- **App Icon**: Official FGO April Fools Riyo Chibi Saber (`100100`, bright temple background direct square crop inside native macOS squircle — `rust/crates/fgo-gpui/assets/app_icon.png`). Used in `AppIcon.icns`, the `32×32` sidebar comic sticker brand card, and the idle viewport Q-Saber speech bubble.
 - **Visual Direction**: **FGO April Fools / Riyo Manga Edition** — warm bright comic-paper canvas (`#F9F3E6`) with ultra-faint manga halftone dots ONLY in the canvas gutter, spotless `#FFFDF8` comic panel cards with crisp `1.8px` espresso-ink borders (`#362620`) and `3px` hard offset shadows, two-tone Riyo ink-outlined vector icons, and Q-Saber's exact color triad (Saber Royal Blue `#2654A6`, Ahoge Butter Gold `#FCDC80`, Emerald Eye Green `#2C8A6A`, Riyo Crimson `#D64248`).
 
 ## 2. Color Tokens (`theme.rs`)

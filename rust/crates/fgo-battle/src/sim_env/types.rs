@@ -6,11 +6,53 @@ use serde::{Deserialize, Serialize};
 use crate::policy::ServantRuntimeStats;
 use crate::servants_data::servant_spec;
 use crate::skill_effects::{
-    CLASS_ASSASSIN, CLASS_BERSERKER, CLASS_CASTER, CLASS_MOONCANCER, CLASS_RIDER, NpEffect, NpForm,
-    PassiveEffect, PowerMod, TRAIT_ANY, TRAIT_CLASS_EXTRA, TRAIT_CLASS_SEVEN, TRAIT_DEBUFFED,
-    TRAIT_GUTS_ACTIVE, TRAIT_HUMAN_MORTAL, TRAIT_HUMANOID, TRAIT_SERVANT, find_exact_profile,
+    CLASS_ASSASSIN, CLASS_BERSERKER, CLASS_CASTER, CLASS_MOONCANCER, CLASS_RIDER,
+    ExactServantProfile, NpEffect, NpForm, PassiveEffect, PowerMod, TRAIT_ANY,
+    TRAIT_CLASS_EXTRA, TRAIT_CLASS_SEVEN, TRAIT_DEBUFFED, TRAIT_GUTS_ACTIVE, TRAIT_HUMAN_MORTAL,
+    TRAIT_HUMANOID, TRAIT_SERVANT, find_exact_profile,
 };
-use crate::turn::{NP_LV_SCALE, effective_atk};
+
+/// Standard FGO NP1..NP5 scaling curve (NP1=1.00x, NP2=1.33x, NP3=1.50x, NP4=1.58x, NP5=1.67x).
+pub(crate) const NP_LV_SCALE: [f64; 5] = [1.0, 1.333, 1.5, 1.583, 1.667];
+
+/// Standard FGO class ATK multiplier (`NiceClassAttackRate`).
+pub(crate) fn class_atk_bonus(class_id: u8) -> f64 {
+    match class_id {
+        2 => 0.95,         // Archer
+        3 => 1.05,         // Lancer
+        5 | 6 => 0.90,     // Caster / Assassin
+        7 | 8 | 9 => 1.10, // Berserker / Ruler / Avenger
+        _ => 1.00,
+    }
+}
+
+/// Conservative FGO skill-level scaling from Lv.10 static DB value to actual skill level (1..=10).
+pub(crate) fn scale_by_skill_lv(lv10_val: i32, skill_lv: Option<u32>) -> i32 {
+    if lv10_val <= 0 {
+        return 0;
+    }
+    let Some(lv) = skill_lv else { return lv10_val };
+    if lv == 0 {
+        return 0;
+    }
+    let ratio = 0.67 + 0.33 * ((lv.clamp(1, 10) - 1) as f64 / 9.0);
+    ((lv10_val as f64) * ratio).round() as i32
+}
+
+/// Plausibility guard for OCR-derived ATK: reject abnormally truncated readings below
+/// one-third of the servant's LvMax base ATK and fall back to `atk_max`.
+pub(crate) fn effective_atk(
+    runtime: ServantRuntimeStats,
+    profile: Option<&ExactServantProfile>,
+) -> Option<i32> {
+    if let Some(p) = profile.filter(|p| p.atk_max > 0) {
+        return Some(match runtime.real_atk {
+            Some(atk) if atk >= p.atk_max / 3 => atk,
+            _ => p.atk_max,
+        });
+    }
+    runtime.real_atk.filter(|&atk| atk > 0)
+}
 
 /// Complete FGO class affinity multiplier (`attacker` hitting `defender`),
 /// delegating directly to `skill_effects::class_advantage_mul` as single source of truth.

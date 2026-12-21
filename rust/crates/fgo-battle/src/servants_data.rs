@@ -4,16 +4,8 @@
 //! Keeping `EXACT_PROFILES` as the single source of truth eliminates drift between
 //! legacy static tables and newly added servants (e.g. #444 U-Olga Marie).
 
+pub use crate::skill_effects::ServantSpec;
 use crate::skill_effects::find_exact_profile;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct ServantSpec {
-    pub id: i32,
-    pub class_id: u8,
-    pub np_type: u8,           // 0=targeted, 1=area, 2=support
-    pub np_color: u8,          // 0=Arts, 1=Quick, 2=Buster
-    pub skills: [(u8, u8); 3], // legacy fallback slot metadata; exact effects come from `EXACT_PROFILES`
-}
 
 pub const DEFAULT_SERVANT: ServantSpec = ServantSpec {
     id: 0,

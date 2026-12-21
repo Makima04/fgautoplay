@@ -2,39 +2,9 @@
 
 use super::*;
 
-pub(super) fn join_text(boxes: &[OcrBox]) -> String {
-    boxes
-        .iter()
-        .map(|b| b.text.trim())
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
-}
-
-pub(super) fn contains_any(haystack: &str, needles: &[&str]) -> bool {
-    needles.iter().any(|n| haystack.contains(n))
-}
-
-pub(super) fn find_button(boxes: &[OcrBox], labels: &[&str], roi: [f64; 4]) -> Option<(i32, i32)> {
-    let [x0, y0, x1, y1] = roi;
-    boxes
-        .iter()
-        .find(|b| {
-            let cx = 0.5 * (b.x0 + b.x1);
-            let cy = 0.5 * (b.y0 + b.y1);
-            cx >= x0
-                && cx <= x1
-                && cy >= y0
-                && cy <= y1
-                && labels.iter().any(|lbl| b.text.trim().contains(lbl))
-        })
-        .map(|b| {
-            (
-                (0.5 * (b.x0 + b.x1)).round() as i32,
-                (0.5 * (b.y0 + b.y1)).round() as i32,
-            )
-        })
-}
+pub(super) use crate::ocr_utils::{
+    contains_any, find_button_contains as find_button, join_text,
+};
 
 pub(super) fn find_centered_close_modal(boxes: &[OcrBox]) -> Option<(i32, i32)> {
     boxes

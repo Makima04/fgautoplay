@@ -7,9 +7,14 @@ use std::path::Path;
 use image::RgbImage;
 use serde::{Deserialize, Serialize};
 
+use std::time::Instant;
+
+use crate::pixel_digits::{pixel_int_roi, pixel_np_roi, pixel_stage_pair_roi};
 use crate::vision_ocr::{
-    ocr_int_roi, ocr_np_roi, ocr_roi, ocr_stage_pair_roi, parse_int_digits, parse_np_percent,
-    parse_stage_pair,
+    BattleNumericHudOcr, HudStripField, NumericOcrMode, ocr_int_roi, ocr_int_roi_fast, ocr_np_roi,
+    ocr_np_roi_fast, ocr_roi, ocr_stage_pair_roi, ocr_stage_pair_roi_fast, parse_int_digits,
+    parse_np_percent, parse_stage_pair, read_stage_pair_with_mode, roi_has_bright_pixels,
+    run_hud_strip_ocr,
 };
 
 pub const DEFAULT_SERVANT_NP_ROIS: [[u32; 4]; 3] = [
@@ -242,6 +247,170 @@ impl RoiTarget {
         };
         (raw, parsed)
     }
+}
+
+/// Stitch all numeric battle HUD ROIs into a single padded vertical strip and recognize them
+/// in one `Accurate(en-US)` / `Fast(en-US)` Vision OCR call (~48ms vs 200-310ms for serial ROIs).
+/// When `include_bottom_hud == false` (e.g. `BattleCommand`, where command cards cover the bottom),
+/// only the 4 top-bar ROIs (`enemy_hp[0..3]` + `stage_pair`) are packed.
+pub fn read_battle_numeric_hud_batched(
+    frame: &RgbImage,
+    rois: &OcrRoiConfig,
+    mode: NumericOcrMode,
+    include_bottom_hud: bool,
+) -> BattleNumericHudOcr {
+    let mut out = BattleNumericHudOcr {
+        has_bottom_hud: include_bottom_hud,
+        ..Default::default()
+    };
+
+    if mode == NumericOcrMode::Template {
+        let mut missing: Vec<(HudStripField, [u32; 4], u32)> = Vec::new();
+        for i in 0..3 {
+            let r = rois.enemy_hp[i];
+            out.enemy_hp[i] = pixel_int_roi(frame, r[0], r[1], r[2], r[3], 0, 9_999_999);
+            if out.enemy_hp[i].is_none() {
+                missing.push((HudStripField::EnemyHp(i), r, 2));
+            }
+        }
+        out.stage_pair = pixel_stage_pair_roi(frame, rois.stage_pair);
+        if out.stage_pair.is_none() {
+            missing.push((HudStripField::StagePair, rois.stage_pair, 2));
+        }
+        if include_bottom_hud {
+            for i in 0..3 {
+                let r = rois.servant_hp[i];
+                out.servant_hp[i] = pixel_int_roi(frame, r[0], r[1], r[2], r[3], 0, 200_000);
+                if out.servant_hp[i].is_none() {
+                    missing.push((HudStripField::ServantHp(i), r, 2));
+                }
+            }
+            for i in 0..3 {
+                let r = rois.servant_np[i];
+                out.servant_np[i] = pixel_np_roi(frame, r[0], r[1], r[2], r[3]);
+                if out.servant_np[i].is_none() {
+                    missing.push((HudStripField::ServantNp(i), r, 2));
+                }
+            }
+            let sr = rois.crit_stars;
+            out.crit_stars = pixel_int_roi(frame, sr[0], sr[1], sr[2], sr[3], 0, 99);
+            if out.crit_stars.is_none() {
+                missing.push((HudStripField::CritStars, sr, 3));
+            }
+        }
+        run_hud_strip_ocr(frame, &missing, true, &mut out);
+        if out.stage_pair.is_none() && roi_has_bright_pixels(frame, rois.stage_pair, 150, 4) {
+            out.stage_pair = Some(ocr_stage_pair_roi_fast(frame, rois.stage_pair));
+        }
+        return out;
+    }
+
+    let mut specs: Vec<(HudStripField, [u32; 4], u32)> = Vec::with_capacity(if include_bottom_hud { 11 } else { 4 });
+    for i in 0..3 {
+        specs.push((HudStripField::EnemyHp(i), rois.enemy_hp[i], 2));
+    }
+    specs.push((HudStripField::StagePair, rois.stage_pair, 2));
+    if include_bottom_hud {
+        for i in 0..3 {
+            specs.push((HudStripField::ServantHp(i), rois.servant_hp[i], 2));
+        }
+        for i in 0..3 {
+            specs.push((HudStripField::ServantNp(i), rois.servant_np[i], 2));
+        }
+        specs.push((HudStripField::CritStars, rois.crit_stars, 3));
+    }
+
+    let fast = mode == NumericOcrMode::Fast;
+    run_hud_strip_ocr(frame, &specs, fast, &mut out);
+
+    // Particles and the vertical gauge border can attach a spurious leading digit.
+    // Retry with an inset left edge and enough padding for the final digit.
+    if include_bottom_hud && !fast {
+        for (slot, &[x, y, right, bottom]) in rois.servant_hp.iter().enumerate() {
+            if out.servant_hp[slot].is_none_or(|hp| hp > 100_000)
+                && roi_has_bright_pixels(frame, rois.servant_hp[slot], 150, 4)
+                && right > x + 16 && bottom > y + 3
+            {
+                out.servant_hp[slot] = ocr_int_roi(frame, x + 16, y + 3, (right + 9).min(frame.width()), bottom, 3, 1, 100_000);
+            }
+        }
+    }
+
+    // Fail-safe fallback for stage_pair (e.g. if slash `/` was missed on a noisy frame),
+    // gated on bright text pixels so blank synthetic test frames never trigger extra OCRs.
+    if out.stage_pair.is_none() && roi_has_bright_pixels(frame, rois.stage_pair, 150, 4) {
+        out.stage_pair = Some(read_stage_pair_with_mode(frame, rois.stage_pair, mode));
+    }
+    out
+}
+
+/// Compare Vision `Accurate` vs preprocessed Vision `Fast` on all 10 battle HUD ROIs
+/// and return a compact accuracy + latency comparison string for `latest.log` / CLI benchmarks.
+pub fn benchmark_numeric_ocr(frame: &RgbImage, rois: &OcrRoiConfig) -> String {
+    let t_acc = Instant::now();
+    let acc_ehp: [Option<i32>; 3] = std::array::from_fn(|i| {
+        let r = rois.enemy_hp[i];
+        ocr_int_roi(frame, r[0], r[1], r[2], r[3], 2, 0, 9_999_999)
+    });
+    let acc_shp: [Option<i32>; 3] = std::array::from_fn(|i| {
+        let r = rois.servant_hp[i];
+        ocr_int_roi(frame, r[0], r[1], r[2], r[3], 2, 0, 9_999_999)
+    });
+    let acc_np: [Option<i32>; 3] = std::array::from_fn(|i| {
+        let r = rois.servant_np[i];
+        ocr_np_roi(frame, r[0], r[1], r[2], r[3], 2)
+    });
+    let acc_st = ocr_stage_pair_roi(frame, rois.stage_pair);
+    let acc_ms = t_acc.elapsed().as_secs_f64() * 1000.0;
+
+    let t_fast = Instant::now();
+    let fast_ehp: [Option<i32>; 3] = std::array::from_fn(|i| {
+        let r = rois.enemy_hp[i];
+        ocr_int_roi_fast(frame, r[0], r[1], r[2], r[3], 3, 0, 9_999_999)
+    });
+    let fast_shp: [Option<i32>; 3] = std::array::from_fn(|i| {
+        let r = rois.servant_hp[i];
+        ocr_int_roi_fast(frame, r[0], r[1], r[2], r[3], 3, 0, 9_999_999)
+    });
+    let fast_np: [Option<i32>; 3] = std::array::from_fn(|i| {
+        let r = rois.servant_np[i];
+        ocr_np_roi_fast(frame, r[0], r[1], r[2], r[3], 3)
+    });
+    let fast_st = ocr_stage_pair_roi_fast(frame, rois.stage_pair);
+    let fast_ms = t_fast.elapsed().as_secs_f64() * 1000.0;
+
+    let mut fast_ok = 0u32;
+    let mut total = 0u32;
+    let mut fast_diffs = Vec::new();
+
+    let mut cmp_opt = |label: &str, gt: Option<i32>, fv: Option<i32>| {
+        let Some(g) = gt else { return };
+        total += 1;
+        if fv == Some(g) {
+            fast_ok += 1;
+        } else {
+            fast_diffs.push(format!("{label}:{fv:?}!={g}"));
+        }
+    };
+    for i in 0..3 {
+        cmp_opt(&format!("e{}", i + 1), acc_ehp[i], fast_ehp[i]);
+        cmp_opt(&format!("s{}", i + 1), acc_shp[i], fast_shp[i]);
+        cmp_opt(&format!("np{}", i + 1), acc_np[i], fast_np[i]);
+    }
+    total += 1;
+    if fast_st == acc_st {
+        fast_ok += 1;
+    } else {
+        fast_diffs.push(format!("st:{fast_st:?}!={acc_st:?}"));
+    }
+
+    let mut out = format!(
+        "ocr_bench(acc={acc_ms:.1}ms fast={fast_ms:.1}ms[{fast_ok}/{total}])"
+    );
+    if !fast_diffs.is_empty() {
+        out.push_str(&format!(" fast_diff=[{}]", fast_diffs.join(",")));
+    }
+    out
 }
 
 #[cfg(test)]

@@ -2,7 +2,7 @@
 
 use crate::policy::{ServantRuntimeStats, UNKNOWN};
 use crate::servants_data::ServantSpec;
-use crate::skill_effects::{ExactServantProfile, PassiveEffect, find_exact_profile};
+use crate::skill_effects::{PassiveEffect, find_exact_profile};
 
 use super::ActiveBuffs;
 
@@ -55,19 +55,7 @@ pub(super) const BASE_CARD_DMG: f64 = 4_500.0;
 const AREA_NP_DMG: i32 = 22_000;
 const SINGLE_NP_DMG: i32 = 52_000;
 
-/// Standard FGO NP1..NP5 scaling curve (NP1=1.00x, NP2=1.33x, NP3=1.50x, NP4=1.58x, NP5=1.67x).
-pub(crate) const NP_LV_SCALE: [f64; 5] = [1.0, 1.333, 1.5, 1.583, 1.667];
-
-/// Standard FGO class ATK multiplier (`NiceClassAttackRate`).
-pub(crate) fn class_atk_bonus(class_id: u8) -> f64 {
-    match class_id {
-        2 => 0.95,         // Archer
-        3 => 1.05,         // Lancer
-        5 | 6 => 0.90,     // Caster / Assassin
-        7 | 8 | 9 => 1.10, // Berserker / Ruler / Avenger
-        _ => 1.00,
-    }
-}
+use crate::sim_env::{NP_LV_SCALE, class_atk_bonus, effective_atk, scale_by_skill_lv};
 
 #[derive(Clone, Default)]
 pub(super) struct SimOutcome {
@@ -137,36 +125,8 @@ fn detect_chain(color: &[i32; 8], card: &[usize], sealed: &[bool; 5]) -> ChainTy
     }
 }
 
-/// Conservative FGO skill-level scaling from Lv.10 static DB value to actual skill level (1..=10).
-pub(crate) fn scale_by_skill_lv(lv10_val: i32, skill_lv: Option<u32>) -> i32 {
-    if lv10_val <= 0 {
-        return 0;
-    }
-    let Some(lv) = skill_lv else { return lv10_val };
-    if lv == 0 {
-        return 0;
-    }
-    let ratio = 0.67 + 0.33 * ((lv.clamp(1, 10) - 1) as f64 / 9.0);
-    ((lv10_val as f64) * ratio).round() as i32
-}
-
 pub(super) fn scale_charge_by_skill_lv(lv10_charge: i32, skill_lv: Option<u32>) -> i32 {
     scale_by_skill_lv(lv10_charge, skill_lv)
-}
-
-/// Plausibility guard for OCR-derived ATK: reject abnormally truncated readings below
-/// one-third of the servant's LvMax base ATK and fall back to `atk_max`.
-pub(crate) fn effective_atk(
-    runtime: ServantRuntimeStats,
-    profile: Option<&ExactServantProfile>,
-) -> Option<i32> {
-    if let Some(p) = profile.filter(|p| p.atk_max > 0) {
-        return Some(match runtime.real_atk {
-            Some(atk) if atk >= p.atk_max / 3 => atk,
-            _ => p.atk_max,
-        });
-    }
-    runtime.real_atk.filter(|&atk| atk > 0)
 }
 
 pub(super) fn estimate_np_dmg(

@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::ocr_screen::{
     is_fullscreen_servant_card_preview, is_master_mission_menu, is_present_box_screen,
 };
+use crate::ocr_utils::contains_any;
 use crate::vision_ocr::OcrBox;
 
 /// High-level non-combat navigation screens modeled in the topology graph.
@@ -718,10 +719,6 @@ impl ScreenGraph {
         let step = self.next_step(current, target, boxes)?;
         Some((current, step.tap, step.reason))
     }
-}
-
-fn contains_any(haystack: &str, needles: &[&str]) -> bool {
-    needles.iter().any(|n| haystack.contains(n))
 }
 
 fn has_header_title(boxes: &[OcrBox], keywords: &[&str]) -> bool {

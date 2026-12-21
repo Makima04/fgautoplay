@@ -14,7 +14,8 @@ use fgo_device::DeviceIo;
 use image::RgbImage;
 
 use crate::formation::{OwnedMysticCode, RosterCache};
-use crate::vision_ocr::{OcrBox, ocr_roi};
+use crate::ocr_utils::{box_center, join_text as joined_text};
+use crate::vision_ocr::ocr_roi;
 
 pub const FORMATION_MASTER_EQUIP_POS: (i32, i32) = (75, 675);
 pub const MASTER_EQUIP_CLOSE_POS: (i32, i32) = (85, 45);
@@ -40,22 +41,6 @@ pub struct MysticCodeScanResult {
     pub owned: Vec<OwnedMysticCode>,
     pub equipped_mc_id: Option<u32>,
     pub returned_to_formation: bool,
-}
-
-fn box_center(b: &OcrBox) -> (i32, i32) {
-    (
-        (0.5 * (b.x0 + b.x1)).round() as i32,
-        (0.5 * (b.y0 + b.y1)).round() as i32,
-    )
-}
-
-fn joined_text(boxes: &[OcrBox]) -> String {
-    boxes
-        .iter()
-        .map(|b| b.text.trim())
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
 }
 
 fn parse_level_out_of_10(text: &str) -> Option<u8> {

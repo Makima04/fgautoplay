@@ -36,7 +36,7 @@ use fgo_device::DeviceIo;
 use image::RgbImage;
 use serde::{Deserialize, Serialize};
 
-use crate::auto_raise::parse_left_level_pair;
+use crate::ocr_utils::parse_left_level_pair;
 use crate::operation::{
     frame_mean_abs_diff, has_loading_indicator, GotoScreenOp, OperationGuard, OperationRoundResult,
 };

@@ -12,12 +12,7 @@ use crate::formation::FormationSlotStats;
 
 pub const RECORDING_FORMAT_VERSION: u32 = 1;
 
-pub fn now_unix_secs() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
-}
+pub use crate::run_record::now_unix_secs;
 
 pub fn now_unix_ms() -> u64 {
     SystemTime::now()

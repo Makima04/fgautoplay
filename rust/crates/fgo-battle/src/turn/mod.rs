@@ -24,7 +24,7 @@ use self::card_eval::{
     BASE_CARD_DMG, MIN_ROLL, SimOutcome, estimate_np_dmg, estimate_np_dmg_with_resist,
     infer_resist_mul, is_better_outcome, scale_charge_by_skill_lv, simulate_hand,
 };
-pub(crate) use self::card_eval::{NP_LV_SCALE, class_atk_bonus, effective_atk, scale_by_skill_lv};
+pub(crate) use crate::sim_env::{class_atk_bonus, effective_atk, scale_by_skill_lv};
 
 /// Optional card-selection intent passed from a macro lookahead planner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

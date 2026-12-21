@@ -1644,7 +1644,14 @@ def main() -> int:
 //! triggers, sacrifice/retreat, passives, class/attribute affinity, and CN OCR aliases.
 //! Regenerate via: `python3 tools/gen_servant_db.py`
 
-use crate::servants_data::ServantSpec;
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ServantSpec {
+    pub id: i32,
+    pub class_id: u8,
+    pub np_type: u8,           // 0=targeted, 1=area, 2=support
+    pub np_color: u8,          // 0=Arts, 1=Quick, 2=Buster
+    pub skills: [(u8, u8); 3], // legacy fallback slot metadata; exact effects come from `EXACT_PROFILES`
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TargetMode {

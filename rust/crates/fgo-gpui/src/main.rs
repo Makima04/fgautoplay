@@ -9,20 +9,13 @@ mod servants;
 mod theme;
 mod viewport;
 mod worker;
-mod ui_chrome;
-mod tab_dashboard;
-mod tab_pipeline;
-mod tab_auto_raise;
-mod tab_ce_bomb;
-mod tab_replay;
-mod tab_config;
-mod tab_logs;
+mod views;
 
 use std::collections::{BTreeSet, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 use async_channel::{Receiver, Sender};
 use fgo_device::ScrcpyFrameStream;
@@ -33,7 +26,7 @@ use fgo_scene::{
     RecordedBattleSession, RecordingSessionSummary, RosterCache, RunRecordStore, SceneConfig,
     StoryProgressTracker, SupportConfig, delete_recorded_session, describe_battle_script,
     export_session_to_fga, format_cst_pretty, list_recorded_sessions, load_recorded_session,
-    recordings_root,
+    now_unix_secs, recordings_root,
 };
 use crate::servants::{
     ClassFilter, RarityFilter, class_icon_path, format_qp_cn, format_with_commas,
@@ -296,13 +289,6 @@ fn resolve_app_icon(root: &Path) -> PathBuf {
         }
     }
     root.join("rust/crates/fgo-gpui/assets/app_icon.png")
-}
-
-fn now_unix_secs() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
 }
 
 fn fallback_label(code: &str) -> &'static str {

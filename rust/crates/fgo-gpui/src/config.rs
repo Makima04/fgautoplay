@@ -1,4 +1,4 @@
-//! Persistent UI settings (`config/ui_settings.json`) shared 1:1 with `fgo-gui`.
+//! Persistent UI settings (`config/ui_settings.json`) for `fgo-gpui`.
 
 use std::fs;
 use std::path::Path;

@@ -10,6 +10,7 @@ pub mod loop_runner;
 pub mod mystic_code;
 pub mod ocr_rois;
 pub mod ocr_screen;
+mod ocr_utils;
 pub mod operation;
 pub mod ops;
 pub mod pipeline;
@@ -22,6 +23,7 @@ pub mod run_record;
 pub mod screen_graph;
 pub mod story_progress;
 pub mod support;
+pub mod support_ocr;
 pub mod vision_ocr;
 
 pub use auto_raise::{
@@ -63,7 +65,9 @@ pub use mystic_code::{
     is_master_equip_screen, read_master_equip_panel, scan_owned_mystic_codes,
     scan_owned_mystic_codes_with_cancel,
 };
-pub use ocr_rois::{OcrRoiConfig, RoiTarget};
+pub use ocr_rois::{
+    OcrRoiConfig, RoiTarget, benchmark_numeric_ocr, read_battle_numeric_hud_batched,
+};
 pub use operation::{
     ApRecoveryOp, ApplePolicy, GotoScreenOp, OperationGuard, OperationRoundResult,
 };
@@ -93,8 +97,8 @@ pub use support::{
     SupportConfig, SupportOcr, SupportRow, class_id_to_support_tab, normalize_servant_name,
     resolve_support_alias_and_class, servant_name_matches,
 };
+pub use support_ocr::NativeSupportOcr;
 pub use vision_ocr::{
-    BattleNumericHudOcr, NativeSupportOcr, NumericOcrMode, OcrBox, benchmark_numeric_ocr,
-    ocr_image, ocr_image_accurate_en, ocr_image_logical, ocr_roi, ocr_roi_logical,
-    ocr_rois_logical_batched, read_battle_numeric_hud_batched,
+    BattleNumericHudOcr, NumericOcrMode, OcrBox, ocr_image, ocr_image_accurate_en,
+    ocr_image_logical, ocr_roi, ocr_roi_logical, ocr_rois_logical_batched,
 };

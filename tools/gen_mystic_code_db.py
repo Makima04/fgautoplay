@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_PATH = ROOT / "tools" / ".cache" / "nice_mystic_code_cn.json"
-OUT_RS = ROOT / "rust" / "crates" / "fgo-battle" / "src" / "mystic_codes.rs"
+OUT_RS = ROOT / "rust" / "crates" / "fgo-battle" / "src" / "mystic_codes" / "mod.rs"
 URL_CN = "https://api.atlasacademy.io/export/CN/nice_mystic_code.json"
 
 ALIASES: dict[int, list[str]] = {

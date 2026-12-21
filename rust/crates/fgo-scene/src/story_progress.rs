@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::ocr_utils::box_center;
 use crate::vision_ocr::OcrBox;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -333,13 +334,6 @@ fn resolve_section_index(ch: &MainChapter, sec_num: usize, cur_idx: usize) -> Op
         }
     }
     best.map(|(_, idx)| idx)
-}
-
-fn box_center(b: &OcrBox) -> (i32, i32) {
-    (
-        (0.5 * (b.x0 + b.x1)).round() as i32,
-        (0.5 * (b.y0 + b.y1)).round() as i32,
-    )
 }
 
 impl StoryProgressTracker {

@@ -17,6 +17,7 @@ artifacts/*
 !artifacts/raw/
 !artifacts/raw/**
 config/*.json
+config/dex_faces/
 
 # Offline Atlas Academy caches & bundled ADB
 tools/.cache/

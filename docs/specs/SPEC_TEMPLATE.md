@@ -22,7 +22,7 @@
 ## 5. 验收标准 (Definition of Done)
 - [ ] 新增/更新的单元测试名称与断言：
 - [ ] 真机样本截图回归校验（如 `artifacts/raw/10_attack.png` / `logs/last_unknown.png`）：
-- [ ] `cargo test --workspace` 全部通过且 `fgo-gui` 编译无警告。
+- [ ] `cargo test --workspace` 全部通过且 `fgo-gpui` 编译无警告。
 
 ## 6. 止损规则
 - 同一问题连续修 3 次未通过验收 → 立即停止并回滚到上一个可用 commit，重新定位根因。

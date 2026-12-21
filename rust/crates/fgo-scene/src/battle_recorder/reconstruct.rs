@@ -29,12 +29,9 @@ use crate::loop_runner::battle_exec::parse_skill_modal_cooldown;
 use crate::loop_runner::battle_vision::ocr_enemy_class_slot;
 use crate::card_owner::OwnerTracker;
 use crate::field_identity::{self, IdentityHint};
-use crate::ocr_rois::OcrRoiConfig;
+use crate::ocr_rois::{OcrRoiConfig, read_battle_numeric_hud_batched};
 use crate::ocr_screen::has_command_back_button;
-use crate::vision_ocr::{
-    NumericOcrMode, ocr_int_roi, ocr_roi, parse_int_digits,
-    read_battle_numeric_hud_batched,
-};
+use crate::vision_ocr::{NumericOcrMode, ocr_int_roi, ocr_roi, parse_int_digits};
 
 const COMMAND_BACK_POS: (i32, i32) = (1150, 658);
 

@@ -8,6 +8,7 @@
 use fgo_detect::{SCREEN_PRIORITY, Screen};
 
 use crate::fsm::{DialogScope, FlowState, PostBattlePhase, QuestNavMode};
+use crate::ocr_utils::{box_center, contains_any};
 use crate::vision_ocr::OcrBox;
 
 mod chaldea;
@@ -46,13 +47,6 @@ impl OcrScreenHit {
     fn new(screen: Screen, tap: Option<(i32, i32)>, reason: &'static str) -> Self {
         Self { screen, tap, reason }
     }
-}
-
-fn box_center(b: &OcrBox) -> (i32, i32) {
-    (
-        (0.5 * (b.x0 + b.x1)).round() as i32,
-        (0.5 * (b.y0 + b.y1)).round() as i32,
-    )
 }
 
 fn in_rect(b: &OcrBox, x0: f64, y0: f64, x1: f64, y1: f64) -> bool {
@@ -249,10 +243,6 @@ pub(crate) fn is_fullscreen_servant_card_preview(boxes: &[OcrBox]) -> bool {
         && stat_boxes.iter().any(|b| b.cy() > 360.0))
         || (!stat_boxes.is_empty()
             && contains_any(&full_text, &["攻击力", "生命值", "生虾值", "攻击", "生命"]))
-}
-
-fn contains_any(haystack: &str, needles: &[&str]) -> bool {
-    needles.iter().any(|n| haystack.contains(n))
 }
 
 /// Classify a frame's OCR boxes strictly within the FSM's `allowed` screen set,
