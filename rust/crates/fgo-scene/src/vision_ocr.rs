@@ -131,16 +131,27 @@ pub fn ocr_image_accurate_en(img: &RgbImage) -> Vec<OcrBox> {
 /// all returned `OcrBox` coordinates back into the `1280×720` logical coordinate space.
 pub fn ocr_image_logical(img: &RgbImage) -> Vec<OcrBox> {
     let (w, h) = img.dimensions();
+    if w == 0 || h == 0 {
+        return Vec::new();
+    }
+    if w == fgo_device::LOGIC_WIDTH && h == fgo_device::LOGIC_HEIGHT {
+        return ocr_image_inner(img, OcrProfile::AccurateZhEn);
+    }
+    let vp = fgo_device::Viewport::from_frame(w, h);
+    if vp.border_x == 0 && vp.border_y == 0 && w > fgo_device::LOGIC_WIDTH {
+        // Normalize full-frame 16:9 HD captures (e.g. 1920x1080) to logical 720p to match
+        // loop_runner's Tier 3 path and avoid macOS 27.3 Vision's 1080p modal orientation flip.
+        let norm = vp.normalize(img);
+        return ocr_image_inner(&norm, OcrProfile::AccurateZhEn);
+    }
     let mut boxes = ocr_image_inner(img, OcrProfile::AccurateZhEn);
-    if w > 0 && h > 0 && (w != fgo_device::LOGIC_WIDTH || h != fgo_device::LOGIC_HEIGHT) {
-        let sx = fgo_device::LOGIC_WIDTH as f64 / w as f64;
-        let sy = fgo_device::LOGIC_HEIGHT as f64 / h as f64;
-        for b in &mut boxes {
-            b.x0 *= sx;
-            b.x1 *= sx;
-            b.y0 *= sy;
-            b.y1 *= sy;
-        }
+    let sx = fgo_device::LOGIC_WIDTH as f64 / w as f64;
+    let sy = fgo_device::LOGIC_HEIGHT as f64 / h as f64;
+    for b in &mut boxes {
+        b.x0 *= sx;
+        b.x1 *= sx;
+        b.y0 *= sy;
+        b.y1 *= sy;
     }
     boxes
 }

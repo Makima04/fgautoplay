@@ -682,22 +682,57 @@ fn final_wave_empty(wave: &str, enemies: &str) -> bool {
         && matches!(enemies.trim(), "还剩0名" | "還剩0名")
 }
 
-/// A recording can stop at the victory banner, before the rewards screen.
-fn final_banner(frame: &RgbImage) -> bool {
-    if frame.dimensions() != (1280, 720) { return false; }
+fn victory_banner_text_matches(text: &str) -> bool {
+    const SLOTS: [[char; 2]; 4] = [['战', '戰'], ['斗', '鬥'], ['结', '結'], ['束', '束']];
+    let chars: Vec<char> = text.chars().collect();
+    let mut pos = 0usize;
+    let mut matched = 0usize;
+    for pair in SLOTS {
+        if let Some(rel) = chars[pos..].iter().position(|c| pair.contains(c)) {
+            matched += 1;
+            pos += rel + 1;
+        }
+    }
+    matched >= 3
+}
+
+fn final_banner_parts(frame: &RgbImage) -> Option<(String, String, String)> {
+    if frame.dimensions() != (1280, 720) {
+        return None;
+    }
     let read = |img, x, y, r, b, scale| {
         ocr_roi(img, x, y, r, b, scale).into_iter().map(|b| b.text).collect::<String>()
     };
-    if !final_wave_empty(&read(frame, 870, 0, 985, 45, 2), &read(frame, 870, 42, 990, 81, 2)) {
-        return false;
+    // Trim wave/enemies ROIs to exclude the chest icon and right-edge background glow.
+    let wave = read(frame, 870, 0, 950, 45, 2);
+    let enemies = read(frame, 870, 42, 970, 81, 2);
+    if !final_wave_empty(&wave, &enemies) {
+        return Some((wave, enemies, String::new()));
     }
-    // Repack the widely spaced white glyphs on the logical CN HUD for Vision.
+    // Repack the widely spaced white glyphs into a smooth, blue-glow-suppressed line
+    // and downscale 2× so anti-aliased strokes stay readable under macOS 27.3 Vision.
     let line = RgbImage::from_fn(520, 150, |x, y| {
         let left = [145, 435, 665, 940][(x / 130) as usize];
-        let p = frame.get_pixel(left + x % 130, 285 + y);
-        image::Rgb([if p.0.iter().all(|v| *v >= 230) { 0 } else { 255 }; 3])
+        let p = frame.get_pixel(left + x % 130, 285 + y).0;
+        let m = p[0].min(p[1]).min(p[2]) as i32;
+        let v = if m <= 195 {
+            255u8
+        } else if m >= 235 {
+            0u8
+        } else {
+            ((235 - m) * 255 / 40) as u8
+        };
+        image::Rgb([v; 3])
     });
-    read(&line, 0, 0, 520, 150, 1).replace('結', "结") == "战斗结束"
+    let small = image::imageops::resize(&line, 260, 75, image::imageops::FilterType::Triangle);
+    Some((wave, enemies, read(&small, 0, 0, 260, 75, 1)))
+}
+
+/// A recording can stop at the victory banner, before the rewards screen.
+fn final_banner(frame: &RgbImage) -> bool {
+    final_banner_parts(frame).is_some_and(|(wave, enemies, banner)| {
+        final_wave_empty(&wave, &enemies) && victory_banner_text_matches(&banner)
+    })
 }
 
 #[test]
@@ -706,6 +741,27 @@ fn terminal_requires_final_wave_and_no_enemies() {
     assert!(!final_wave_empty("1/3", "还剩0名"));
     assert!(!final_wave_empty("1/1", "还剩1名"));
     assert!(!final_wave_empty("", "还剩0名"));
+    assert!(victory_banner_text_matches("战斗结束"));
+    assert!(victory_banner_text_matches("战斗結束"));
+    assert!(victory_banner_text_matches("战斗結来"));
+    assert!(!victory_banner_text_matches("战斗絹味"));
+    assert!(!victory_banner_text_matches("战斗"));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn final_banner_accepts_victory_and_rejects_early_frames() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../artifacts/recordings/20261212_110042_manual");
+    if !dir.join("raw_manifest.json").is_file() {
+        return;
+    }
+    for name in ["frames/tap_0024.png", "frames/tap_0099.png", "frames/tap_0100.png"] {
+        let frame = load_rel_image(&dir, name).expect("load non-victory frame");
+        assert!(!final_banner(&frame), "expected false on {name}: {:?}", final_banner_parts(&frame));
+    }
+    let victory = load_rel_image(&dir, "frames/tap_0102.png").expect("load victory frame");
+    assert!(final_banner(&victory), "expected true on frames/tap_0102.png: {:?}", final_banner_parts(&victory));
 }
 
 /// Read FGO's real combat turn number (`回合数  N回合` at top-right `[872..985, 76..116]`).

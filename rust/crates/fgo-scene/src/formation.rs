@@ -1189,7 +1189,9 @@ fn read_formation_slots_with_ce<const N: usize>(
             // Modern FGO CN Formation prints active skills + NP (`10/10/10 ✝5`) together on
             // `x0+28..x0+194, y=400..434` (trimming the leading flower icon at `x0+16..x0+27`).
             let mid_boxes = ocr_roi(frame, (x0 + 28).min(w), 400, (x0 + 194).min(w), 434, 3);
-            let num_boxes = ocr_roi(frame, x0, 518, x1, 598, 1);
+            // 2× upscale with slight top margin prevents macOS 27.3 Vision from dropping `120级`
+            // beside the 5 command-card icons.
+            let num_boxes = ocr_roi(frame, x0, 516, x1, 598, 2);
             (top_boxes, class_boxes, mid_boxes, num_boxes)
         });
         (slot_ocr, ce_h.join().unwrap_or_else(|_| vec![None; N]))
