@@ -12,14 +12,17 @@ use fgo_device::{DeviceIo, LOGIC_HEIGHT};
 use image::RgbImage;
 
 use super::SceneRunner;
+use super::support_choice::{GuestPick, sim_pick, unique_guest};
 use crate::fsm::FlowState;
 use crate::mystic_code::equip_mystic_code_from_formation;
 use crate::quest_planner::BattlePlan;
 use crate::support::{
     SMART_PICK_THRESHOLD, SUPPORT_REFRESH_CONFIRM_POS, SUPPORT_REFRESH_POS, SupportEvalContext,
-    detect_support_skill_form, has_recommend_support_tab, is_instant_pick_carry,
-    is_support_class_selected, servant_name_matches, strict_tactic_row_qualifies,
-    support_class_tab_pos, support_list_card_diff, support_scrollbar_at_bottom,
+    detect_support_restricted_class_on_frame, detect_support_skill_form,
+    find_sole_lit_class_tab_pos, has_recommend_support_tab_in_ocr, is_instant_pick_carry,
+    is_support_class_selected_at, nearest_10_tab_class_name, servant_name_matches,
+    strict_tactic_row_qualifies, support_class_tab_pos_with_layout, support_list_card_diff,
+    support_scrollbar_at_bottom,
 };
 use crate::vision_ocr::OcrBox;
 
@@ -64,11 +67,65 @@ impl SceneRunner {
             BattlePlan::StandardFrontline => (None, Vec::new()),
         };
 
-        // Choose active class tab: data-driven quest tactic (`SoloAnchor`) overrides tab selection;
-        // otherwise only use `recommend` if the `推荐` tab actually exists on this quest's Support
-        // screen, falling back to `counter_support_tab(enemy_class)` or `berserker`.
-        let recommend_available = has_recommend_support_tab(frame);
-        let active_tab: String = if let Some(tab) = tactic_tab {
+        // Choose active class tab:
+        // 1. Live class-restriction banner (e.g. Grand Duel `「编制限制」只可编入魔术师`) ALWAYS
+        //    directs Support selection to that exact class tab (never `recommend` / `ALL`).
+        // 2. Data-driven quest tactic (`SoloAnchor` / `AntiNukeFrontline`).
+        // 3. Smart selection (`recommend` only when the 11-tab `推荐` button actually exists,
+        //    else `counter_support_tab(enemy_class)` / `berserker`).
+        let sole_lit_pos = find_sole_lit_class_tab_pos(frame);
+        let recommend_available = sole_lit_pos.is_none()
+            && self.config.nav_mode != crate::fsm::QuestNavMode::GrandDuel
+            && has_recommend_support_tab_in_ocr(frame, full_ocr);
+        let restricted_tab = if let Some((cx, _)) = sole_lit_pos {
+            Some(nearest_10_tab_class_name(cx))
+        } else {
+            detect_support_restricted_class_on_frame(frame, full_ocr, recommend_available)
+        };
+        let recommend_available = recommend_available && restricted_tab.is_none();
+        let ordinary_gate = self.config.nav_mode == crate::fsm::QuestNavMode::ChaldeaGate
+            && self.support_cfg.smart_selection
+            && self.config.battle_script.trim().is_empty()
+            && matches!(battle_plan, BattlePlan::StandardFrontline)
+            && restricted_tab.is_none();
+        if matches!(self.guest_pick, GuestPick::Tapped) {
+            return Ok(("wait".into(), None, None, "guest_await_formation".into()));
+        }
+        let previous_guest = std::mem::take(&mut self.guest_pick);
+        // Verify the only guest before class selection or friend stat filters.
+        let mut guest_rows = None;
+        let scrollbar_bottom = support_scrollbar_at_bottom(frame);
+        if let (true, None, Some(ocr)) = (ordinary_gate, scrollbar_bottom, &mut self.support_ocr) {
+            let rows = ocr.read_rows_with_context(frame, hd_frame, full_ocr);
+            if let [row] = rows.as_slice() {
+                // State-scoped OCR starts at x=260 and cuts off the guest label.
+                let list = crate::vision_ocr::ocr_roi_logical(frame, 45, 174, 1210, 720, 1);
+                if let Some(guest) = unique_guest(frame, &list, &rows) {
+                    if !matches!(previous_guest, GuestPick::Seen(prev) if prev == guest) {
+                        self.guest_pick = GuestPick::Seen(guest);
+                        return Ok(("wait".into(), None, None, "guest_verify_1/2".into()));
+                    }
+                    let pos = guest.click;
+                    device.tap(pos.0, pos.1)?;
+                    self.guest_pick = GuestPick::Tapped;
+                    self.picked_support_id = guest.servant_id();
+                    self.picked_support_stats = self.picked_support_id
+                        .map(|_| (row.level, row.np_level, row.skills));
+                    self.picked_support_form = self.picked_support_id
+                        .map_or(0, |id| detect_support_skill_form(frame, id, row.anchor_y));
+                    self.state = FlowState::FormingParty;
+                    return Ok((
+                        "pick_friend".into(), Some(pos), None,
+                        format!("picked={} phase=unique_guest verified=2/2 id={:?}",
+                            row.servant_name, self.picked_support_id),
+                    ));
+                }
+            }
+            guest_rows = Some(rows);
+        }
+        let active_tab: String = if let Some(tab) = restricted_tab {
+            tab.to_string()
+        } else if let Some(tab) = tactic_tab {
             tab
         } else if self.support_cfg.smart_selection {
             if recommend_available && self.support_refreshes < self.support_cfg.max_list_refresh {
@@ -84,8 +141,10 @@ impl SceneRunner {
 
         // Step 1: Switch to the active class filter tab and verify its cyan selection glow.
         const MAX_SUPPORT_CLASS_ATTEMPTS: u32 = 3;
-        if let Some(pos) = support_class_tab_pos(&active_tab) {
-            if is_support_class_selected(frame, &active_tab) {
+        let active_tab_pos = sole_lit_pos
+            .or_else(|| support_class_tab_pos_with_layout(&active_tab, recommend_available));
+        if let Some(pos) = active_tab_pos {
+            if is_support_class_selected_at(frame, pos) {
                 self.support_class_attempts = MAX_SUPPORT_CLASS_ATTEMPTS;
             } else if self.streak == 1 && self.support_class_attempts == 0 {
                 return Ok((
@@ -127,7 +186,6 @@ impl SceneRunner {
             None => "default",
         };
 
-        let scrollbar_bottom = support_scrollbar_at_bottom(frame);
         if self.support_scrolls > 0 {
             if let Some(prev) = &self.last_support_frame {
                 if let Some(diff) = support_list_card_diff(prev, frame) {
@@ -154,7 +212,7 @@ impl SceneRunner {
         let mut seen_names = Vec::new();
         let mut scroll_phase: Option<&'static str> = None;
         if let Some(ocr) = &mut self.support_ocr {
-            let rows = ocr.read_rows_with_context(frame, hd_frame, full_ocr);
+            let rows = guest_rows.unwrap_or_else(|| ocr.read_rows_with_context(frame, hd_frame, full_ocr));
             // If the scrollbar thumb is near the bottom (`>=696`) while the final visible card is
             // still `clipped_bot`, allow one more scroll to bring that final card completely into
             // view before refreshing (stagnation guard prevents any extra spin at true bottom).
@@ -166,17 +224,37 @@ impl SceneRunner {
                 reached_bottom = false;
             }
             if self.support_cfg.smart_selection {
+                let has_battle_script = !self.config.battle_script.trim().is_empty();
+                let script_hint = if has_battle_script {
+                    fgo_battle::parse_battle_script(&self.config.battle_script)
+                        .ok()
+                        .map(|s| {
+                            fgo_battle::infer_script_support_hint(
+                                &s,
+                                self.support_field_slot.unwrap_or(2),
+                            )
+                        })
+                } else {
+                    None
+                };
                 let ctx = SupportEvalContext {
                     single_enemy_quest,
                     enemy_class,
                     avoid_good,
                     active_tab: active_tab.clone(),
                     prefer_servants: tactic_prefer_servants.clone(),
+                    script_hint: script_hint.clone(),
                 };
                 let mut valid_rows: Vec<(&crate::support::SupportRow, i32, i32, u8)> = Vec::new();
                 for row in &rows {
                     if row.servant_name.is_empty() {
                         continue;
+                    }
+                    if ordinary_gate {
+                        if let Some(clip) = row.edge_clip_tag() {
+                            seen_names.push(format!("{}({clip})", row.servant_name));
+                            continue;
+                        }
                     }
                     if let Some((sc, sid)) = self.support_cfg.score_row(row, &ctx) {
                         let form = detect_support_skill_form(frame, sid, row.anchor_y);
@@ -211,7 +289,7 @@ impl SceneRunner {
                             .any(|want| servant_name_matches(&r.servant_name, want))
                     });
                 let best_pick: Option<(&crate::support::SupportRow, i32, i32, u8)> =
-                    if !valid_rows.is_empty() && !has_tactic_pref_match {
+                    if !valid_rows.is_empty() && !has_tactic_pref_match && !has_battle_script {
                         let mut sim_waves = self.quest_intel.upcoming_waves(&intel_key, 0);
                         if sim_waves.is_empty() && self.current_quest != intel_key {
                             sim_waves = self.quest_intel.upcoming_waves(&self.current_quest, 0);
@@ -291,13 +369,19 @@ impl SceneRunner {
                                         start_np: 50,
                                     })
                                     .collect();
-                                let ranked = evaluate_support_candidates(
+                                let mut ranked = evaluate_support_candidates(
                                     &quest,
                                     &my_frontline,
                                     &sim_cands,
                                     self.active_mystic_code(),
                                     &[11, 29],
                                 );
+                                if ordinary_gate {
+                                    ranked.sort_by(|a, b| {
+                                        b.win_rate.total_cmp(&a.win_rate)
+                                            .then_with(|| a.avg_turns.total_cmp(&b.avg_turns))
+                                    });
+                                }
                                 for r in &ranked {
                                     let (row, sc, _, form) = valid_rows[r.candidate_idx];
                                     seen_names.push(format!(
@@ -307,13 +391,18 @@ impl SceneRunner {
                                         r.avg_turns
                                     ));
                                 }
+                                let sim_any_won = ranked.iter().any(|r| r.win_rate >= 0.01);
                                 ranked.first().map(|top| {
-                                    sim_top_perf = Some((top.win_rate, top.avg_turns));
-                                    sim_note = format!(
-                                        " sim={:.0}%/{:.1}T",
-                                        top.win_rate * 100.0,
-                                        top.avg_turns
-                                    );
+                                    if sim_any_won || ordinary_gate {
+                                        sim_top_perf = Some((top.win_rate, top.avg_turns));
+                                        sim_note = format!(
+                                            " sim={:.0}%/{:.1}T",
+                                            top.win_rate * 100.0,
+                                            top.avg_turns
+                                        );
+                                    } else {
+                                        sim_note = " sim=blind".to_string();
+                                    }
                                     valid_rows[top.candidate_idx]
                                 })
                             } else {
@@ -349,7 +438,7 @@ impl SceneRunner {
                     self.support_refreshes < self.support_cfg.max_list_refresh.min(1);
                 let min_score = if exhausted_search {
                     1
-                } else if !reached_bottom
+                } else if !ordinary_gate && !reached_bottom
                     && self.support_refreshes == 1
                     && self.support_best_seen_score > SMART_PICK_THRESHOLD
                 {
@@ -383,9 +472,16 @@ impl SceneRunner {
                         })
                         .max_by_key(|&(row, sc, _, _)| (sc, std::cmp::Reverse(row.anchor_y)));
                     (best_strict, tag)
+                } else if let (true, Some((wins, turns))) = (ordinary_gate, sim_top_perf) {
+                    let (accept, tag) = sim_pick(wins, turns, sim_wave_count, strict_carry_pass, exhausted_search);
+                    scroll_phase = Some(tag);
+                    (best_pick.filter(|_| accept), tag)
                 } else {
+                    let script_wants_pure_support = script_hint
+                        .as_ref()
+                        .is_some_and(|h| h.allow_support_servant && !h.uses_np);
                     let picked = best_pick.filter(|&(row, sc, _, _)| {
-                        if strict_carry_pass {
+                        if strict_carry_pass && !script_wants_pure_support {
                             if !is_instant_pick_carry(row, sc) {
                                 return false;
                             }
@@ -402,7 +498,9 @@ impl SceneRunner {
                             sc >= min_score
                         }
                     });
-                    let tag = if strict_carry_pass {
+                    let tag = if ordinary_gate {
+                        if strict_carry_pass { "no_sim_carry" } else { "no_sim_score" }
+                    } else if strict_carry_pass {
                         "carry_115_np5"
                     } else {
                         "smart"
@@ -438,10 +536,33 @@ impl SceneRunner {
                     }
                     None => {}
                 }
+                let resolve_target_sid = |name: &str| -> Option<i32> {
+                    lookup_servant_id_by_ocr(name, &active_tab)
+                        .or_else(|| lookup_servant_id_by_ocr(name, ""))
+                };
+                // Group multi-ascension aliases of the same servant (e.g. `雨之魔女梣` / `救世主梣` /
+                // `水妃摩根` -> `#385`) into a single equivalence group so they are all matched on
+                // Pass 0 and ranked jointly by `(np, lv, sk_sum)` instead of treating aliases as
+                // post-refresh fallbacks.
+                let mut target_groups: Vec<(Option<i32>, Vec<&str>)> = Vec::new();
+                for &t in &targets {
+                    let sid = resolve_target_sid(t);
+                    if let Some(id) = sid {
+                        if let Some((_, grp)) = target_groups.iter_mut().find(|(g_sid, _)| *g_sid == Some(id)) {
+                            grp.push(t);
+                            continue;
+                        }
+                    }
+                    target_groups.push((sid, vec![t]));
+                }
                 let primary_only = self.support_refreshes == 0
                     && self.support_cfg.max_list_refresh > 0
-                    && targets.len() > 1;
-                let active_targets: &[&str] = if primary_only { &targets[..1] } else { &targets };
+                    && target_groups.len() > 1;
+                let active_groups = if primary_only {
+                    &target_groups[..1]
+                } else {
+                    &target_groups[..]
+                };
                 let phase_tag = if primary_only { "primary" } else { "fallback" };
                 scroll_phase = Some(phase_tag);
 
@@ -464,11 +585,13 @@ impl SceneRunner {
                         seen_names.push(row.servant_name.clone());
                     }
                 }
-                for &want in active_targets {
+                for (_, group) in active_groups {
                     let best = rows
                         .iter()
                         .filter(|row| {
-                            servant_name_matches(&row.servant_name, want)
+                            group
+                                .iter()
+                                .any(|want| servant_name_matches(&row.servant_name, want))
                                 && self.support_cfg.stats_ok(row.level, row.np_level, row.skills)
                         })
                         .max_by_key(|row| {
@@ -561,10 +684,12 @@ impl SceneRunner {
                 Some(pos),
                 None,
                 format!(
-                    "refresh={}/{} prev_tab={active_tab} bottom={}",
+                    "refresh={}/{} prev_tab={active_tab} bottom={} phase={} seen=[{}]",
                     self.support_refreshes,
                     self.support_cfg.max_list_refresh,
-                    bottom_reason.unwrap_or("unknown")
+                    bottom_reason.unwrap_or("unknown"),
+                    scroll_phase.unwrap_or("manual"),
+                    seen_names.join(",")
                 ),
             ));
         }
@@ -583,7 +708,7 @@ impl SceneRunner {
                     seen_names.join(",")
                 ),
             ))
-        } else if self.support_cfg.fallback == "first" {
+        } else if self.support_cfg.fallback == "first" && !ordinary_gate {
             let pos = self.support_cfg.first_click;
             device.tap(pos.0, pos.1)?;
             self.state = FlowState::FormingParty;

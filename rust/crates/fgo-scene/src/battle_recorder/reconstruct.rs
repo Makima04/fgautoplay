@@ -87,6 +87,7 @@ pub struct FoldedTurn {
     pub actions: Vec<SemanticAction>,
     pub raw_tap_seqs: Vec<usize>,
     pub first_skill_frame: Option<String>,
+    pub cooldown_frame: Option<String>,
     pub first_command_frame: Option<String>,
     pub attack_frame: Option<String>,
     pub start_ts_ms: u64,
@@ -478,6 +479,14 @@ pub fn fold_classified_taps(taps: &[ClassifiedTap]) -> Vec<FoldedTurn> {
                     });
                 } else if let Some((s, k)) = hit_servant_skill(tap.lx, tap.ly) {
                     master_drawer_open = false;
+                    // A tap during the intro can expose HP/NP before the skill bar appears.
+                    // Only use a later pre-tap image before any recorded action or retry.
+                    if !same_unconfirmed_servant_tap
+                        && !cur.actions.is_empty()
+                        && cur.actions.iter().all(|a| matches!(a, SemanticAction::UnclassifiedTap { .. }))
+                    {
+                        cur.cooldown_frame = tap.pre_frame_file.clone();
+                    }
                     pending_skill = Some(PendingModalSkill::Servant {
                         servant: s,
                         skill: k,
@@ -666,6 +675,39 @@ pub fn is_result_screen_ocr(frame: &RgbImage) -> bool {
     bot_text.contains("请点击游戏界面")
 }
 
+fn final_wave_empty(wave: &str, enemies: &str) -> bool {
+    let Some((current, total)) = wave.trim().split_once('/') else { return false };
+    matches!((current.trim().parse::<u32>(), total.trim().parse::<u32>()),
+        (Ok(n), Ok(m)) if n > 0 && n == m)
+        && matches!(enemies.trim(), "还剩0名" | "還剩0名")
+}
+
+/// A recording can stop at the victory banner, before the rewards screen.
+fn final_banner(frame: &RgbImage) -> bool {
+    if frame.dimensions() != (1280, 720) { return false; }
+    let read = |img, x, y, r, b, scale| {
+        ocr_roi(img, x, y, r, b, scale).into_iter().map(|b| b.text).collect::<String>()
+    };
+    if !final_wave_empty(&read(frame, 870, 0, 985, 45, 2), &read(frame, 870, 42, 990, 81, 2)) {
+        return false;
+    }
+    // Repack the widely spaced white glyphs on the logical CN HUD for Vision.
+    let line = RgbImage::from_fn(520, 150, |x, y| {
+        let left = [145, 435, 665, 940][(x / 130) as usize];
+        let p = frame.get_pixel(left + x % 130, 285 + y);
+        image::Rgb([if p.0.iter().all(|v| *v >= 230) { 0 } else { 255 }; 3])
+    });
+    read(&line, 0, 0, 520, 150, 1).replace('結', "结") == "战斗结束"
+}
+
+#[test]
+fn terminal_requires_final_wave_and_no_enemies() {
+    assert!(final_wave_empty("3/3", "还剩0名"));
+    assert!(!final_wave_empty("1/3", "还剩0名"));
+    assert!(!final_wave_empty("1/1", "还剩1名"));
+    assert!(!final_wave_empty("", "还剩0名"));
+}
+
 /// Read FGO's real combat turn number (`回合数  N回合` at top-right `[872..985, 76..116]`).
 pub fn ocr_battle_turn_number(frame: &RgbImage) -> Option<u32> {
     let boxes = ocr_roi(frame, 872, 76, 985, 116, 3);
@@ -749,6 +791,18 @@ pub fn extract_turn_state_from_frames(
     extract_with_hints(detect, ocr_rois, skill_frame, cmd_frame, hints, frame_skill_rel, frame_cmd_rel)
 }
 
+fn skill_bar(detect: &Detect, sf: &RgbImage, s: usize, sid: i32) -> ([bool; 3], [u8; 3]) {
+    let mut ready = [false; 3];
+    let mut cd = [0u8; 3];
+    for k in 0..3 {
+        ready[k] = detect.is_skill_ready(sf, s, k);
+        if !ready[k] && sid > 0 {
+            cd[k] = ocr_skill_cooldown_turns(sf, s, k).unwrap_or(1);
+        }
+    }
+    (ready, cd)
+}
+
 fn extract_with_hints(
     detect: &Detect,
     ocr_rois: &OcrRoiConfig,
@@ -791,14 +845,7 @@ fn extract_with_hints(
                 }
             };
             let np = hud.servant_np[s].unwrap_or(UNKNOWN);
-            let mut ready = [false; 3];
-            let mut cd = [0u8; 3];
-            for k in 0..3 {
-                ready[k] = detect.is_skill_ready(sf, s, k);
-                if !ready[k] && sid > 0 {
-                    cd[k] = ocr_skill_cooldown_turns(sf, s, k).unwrap_or(1);
-                }
-            }
+            let (ready, cd) = skill_bar(detect, sf, s, sid);
             let name = if sid > 0 {
                 find_exact_profile(sid)
                     .map(|p| p.name.to_string())
@@ -1036,7 +1083,7 @@ pub fn reconstruct_session(
     let mut saw_victory = manifest
         .keyframes
         .iter()
-        .any(|k| k.kind == KeyframeKind::BattleResult);
+        .any(|k| k.kind == KeyframeKind::BattleResult && load_rel_image(session_dir, &k.frame_file).is_some());
     let mut saw_defeat = manifest
         .keyframes
         .iter()
@@ -1172,6 +1219,15 @@ pub fn reconstruct_session(
             best_skill_rel,
             best_cmd_rel,
         );
+        if let Some(rel) = &ft.cooldown_frame {
+            if let Some(bar) = load_rel_image(session_dir, rel) {
+                for (slot, servant) in state_before.servants.iter_mut().enumerate() {
+                    (servant.skill_ready, servant.skill_cd) =
+                        skill_bar(detect, &bar, slot, servant.servant_id);
+                }
+                state_before.frame_cooldown = Some(rel.clone());
+            }
+        }
         if let Some(cf) = cmd_img.as_ref() {
             attach_hand(&mut state_before, detect, attack_img.as_ref().or(skill_img.as_ref()), cf, &mut tracker);
         } else {
@@ -1233,15 +1289,17 @@ pub fn reconstruct_session(
     }
 
     // 4b. Enrich enemy slots with Atlas Academy World Model metadata (exact Break Bar HPs,
-    //     Sky/Earth/Man/Star/Beast attribute, and trait bitmask) from `data/quests/main/`.
+    //     Sky/Earth/Man/Star/Beast attribute, and trait bitmask) from `data/quests/main/` & `grand/`.
     if let Some(assets_dir) = detect.assets_dir() {
         let mut qbank = crate::quest_intel::QuestIntelBank::default();
-        for cand in [
-            assets_dir.join("../../../data/quests/main"),
-            assets_dir.join("../../data/quests/main"),
-        ] {
-            if cand.is_dir() && qbank.load_static_dir(&cand) > 0 {
-                break;
+        for sub in ["main", "grand", "daily"] {
+            for cand in [
+                assets_dir.join(format!("../../../data/quests/{sub}")),
+                assets_dir.join(format!("../../data/quests/{sub}")),
+            ] {
+                if cand.is_dir() && qbank.load_static_dir(&cand) > 0 {
+                    break;
+                }
             }
         }
         if qbank.static_quest_count() > 0 {
@@ -1281,6 +1339,12 @@ pub fn reconstruct_session(
     }
 
     // 5. Compute cross-turn actual outcome deltas.
+    if !saw_victory && !saw_defeat && !turns.is_empty() {
+        saw_victory = manifest.raw_events.last()
+            .and_then(|event| event.pre_frame_file.as_deref())
+            .and_then(|file| load_rel_image(session_dir, file))
+            .is_some_and(|frame| final_banner(&frame));
+    }
     let cleared = if saw_victory {
         Some(true)
     } else if saw_defeat {

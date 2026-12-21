@@ -182,7 +182,15 @@ pub struct UpcomingEnemySpec {
     pub bar_hps: Vec<i32>,
 }
 
+/// Persistent class-filtered upDamageSpecial from a verified field skill.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FieldDamageBonus {
+    pub class_id: u8,
+    pub per_mille: i32,
+}
+
 pub trait BattleVision {
+    fn field_damage_bonus(&self) -> Option<FieldDamageBonus> { None }
     /// An offline simulation already owns exact cooldowns, buffs and enemy state.
     fn simulated_state(&self) -> Option<&crate::BattleSimEnv> { None }
     fn skill_cooldown(&self, _slot: usize, _skill: usize) -> Option<u8> { None }

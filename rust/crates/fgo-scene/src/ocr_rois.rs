@@ -235,7 +235,8 @@ impl RoiTarget {
             }
             RoiTarget::CritStars => {
                 let v = parse_int_digits(&raw, 0, 99)
-                    .or_else(|| ocr_int_roi(frame, r[0], r[1], r[2], r[3], 3, 0, 99));
+                    .or_else(|| ocr_int_roi(frame, r[0], r[1], r[2], r[3], 2, 0, 99))
+                    .or_else(|| crate::pixel_digits::pixel_int_roi(frame, r[0], r[1], r[2], r[3], 0, 99));
                 v.map(|n| format!("{n}星")).unwrap_or_else(|| "未识别".into())
             }
         };

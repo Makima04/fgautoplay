@@ -252,7 +252,7 @@ pub(super) fn simulate_hand(
     extra_aoe: &[bool; 3],
     np_types: &[u8; 3],
     grants_solemn: &[bool; 3],
-    support_np_party_atk: &[f64; 3],
+    support_np_party_atk: &[Option<f64>; 3],
     np_dmgs: &[i32; 3],
     np_resist_loss: &[i32; 3],
     active_buffs: &[ActiveBuffs; 3],
@@ -382,6 +382,7 @@ pub(super) fn simulate_hand(
                     };
                     np_utility -= cost + resist_opportunity_cost;
                 }
+                _ if support_np_party_atk[s].is_none() => {}
                 _ => {
                     // Support NP (np_type == 2): zero direct damage; apply data-driven party ATK
                     // / enemy DEF-down boost from `profile.np_effect` (e.g. Castoria +30% ATK,
@@ -389,14 +390,15 @@ pub(super) fn simulate_hand(
                     // when enemy NP is full or an ally is low HP.
                     let enemies_still_alive = !has_known_hp || sim_hp.iter().any(|&h| h > 0);
                     if support_np_useful && enemies_still_alive {
-                        support_np_atk_bonus += support_np_party_atk[s];
+                        let bonus = support_np_party_atk[s].unwrap_or_default();
+                        support_np_atk_bonus += bonus;
                         let pos_val = if support_np_survival {
                             match pos {
                                 0 => 22_000.0,
                                 1 => 16_000.0,
                                 _ => 8_000.0,
                             }
-                        } else if support_np_party_atk[s] > 0.0 {
+                        } else if bonus > 0.0 {
                             match pos {
                                 0 => 4_000.0,
                                 1 => 2_000.0,

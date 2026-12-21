@@ -1,0 +1,5063 @@
+{
+  "war_id": 8396,
+  "name": "冠位戴冠战 剑士",
+  "long_name": "冠位戴冠战 剑士",
+  "quest_count": 16,
+  "synced_count": 15,
+  "boss_names": [
+    "空位・宮本武蔵"
+  ],
+  "quests": [
+    {
+      "quest_id": 94145400,
+      "name": "冠位解放战〔剑士〕",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 5,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 306200,
+          "enemy_hp": [
+            306200,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                306200,
+                443990
+              ],
+              "atk": 4235,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145401,
+      "name": "冠位钻研战〔剑士〕 Ⅰ",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 352130,
+          "enemy_hp": [
+            352130,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                352130
+              ],
+              "atk": 4675,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145402,
+      "name": "冠位钻研战〔剑士〕 Ⅱ",
+      "type": "event",
+      "recommend_lv": "100+",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": null
+    },
+    {
+      "quest_id": 94145403,
+      "name": "冠位钻研战〔剑士〕 Ⅲ",
+      "type": "event",
+      "recommend_lv": "100++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 698136,
+          "enemy_hp": [
+            698136,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                698136
+              ],
+              "atk": 5312,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145404,
+      "name": "冠位钻研战〔剑士〕 Ⅳ",
+      "type": "event",
+      "recommend_lv": "100+++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 949220,
+          "enemy_hp": [
+            949220,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                949220
+              ],
+              "atk": 5525,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145405,
+      "name": "冠位钻研战〔剑士〕 Ⅴ",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1347280,
+          "enemy_hp": [
+            1347280,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                1347280
+              ],
+              "atk": 5737,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145406,
+      "name": "冠位钻研战〔剑士〕 Ⅵ",
+      "type": "event",
+      "recommend_lv": "100★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1952025,
+          "enemy_hp": [
+            1952025,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                1952025
+              ],
+              "atk": 5950,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145407,
+      "name": "冠位钻研战〔剑士〕 Ⅶ",
+      "type": "event",
+      "recommend_lv": "100★★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 3153860,
+          "enemy_hp": [
+            3153860,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                3153860
+              ],
+              "atk": 6162,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145410,
+      "name": "冠位认定战〔剑士〕",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 5,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 459300,
+          "enemy_hp": [
+            459300,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                459300,
+                566470,
+                765500,
+                1033425
+              ],
+              "atk": 8836,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970707,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "弱体解除",
+                      "val": {
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "チャージ減少耐性アップ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5859,
+                          "type": "upResistanceDelayNpturn",
+                          "name": "チャージ減少耐性アップ",
+                          "detail": "チャージ減少効果に対する耐性をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "宝具威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 138,
+                          "type": "upNpdamage",
+                          "name": "宝具威力アップ",
+                          "detail": "宝具で与えるダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5752,
+                          "type": "donotAct",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 6038,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 4286,
+                          "type": "addIndividuality",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145431,
+      "name": "冠位钻研战〔剑士〕 Ⅰ",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 352130,
+          "enemy_hp": [
+            352130,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                352130
+              ],
+              "atk": 4675,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145432,
+      "name": "冠位钻研战〔剑士〕 Ⅱ",
+      "type": "event",
+      "recommend_lv": "100+",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 500637,
+          "enemy_hp": [
+            500637,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                500637
+              ],
+              "atk": 5100,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145433,
+      "name": "冠位钻研战〔剑士〕 Ⅲ",
+      "type": "event",
+      "recommend_lv": "100++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 698136,
+          "enemy_hp": [
+            698136,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                698136
+              ],
+              "atk": 5312,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145434,
+      "name": "冠位钻研战〔剑士〕 Ⅳ",
+      "type": "event",
+      "recommend_lv": "100+++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 949220,
+          "enemy_hp": [
+            949220,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                949220
+              ],
+              "atk": 5525,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145435,
+      "name": "冠位钻研战〔剑士〕 Ⅴ",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1347280,
+          "enemy_hp": [
+            1347280,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                1347280
+              ],
+              "atk": 5737,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145436,
+      "name": "冠位钻研战〔剑士〕 Ⅵ",
+      "type": "event",
+      "recommend_lv": "100★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1952025,
+          "enemy_hp": [
+            1952025,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                1952025
+              ],
+              "atk": 5950,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94145437,
+      "name": "冠位钻研战〔剑士〕 Ⅶ",
+      "type": "event",
+      "recommend_lv": "100★★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 1,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 3153860,
+          "enemy_hp": [
+            3153860,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "空位・宮本武蔵",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 9699907,
+              "bar_hps": [
+                3153860
+              ],
+              "atk": 6162,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderFemale",
+                "attributeHuman",
+                "alignmentChaotic",
+                "alignmentGood",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "divine",
+                "divineOrDemonOrUndead",
+                "hominidaeServant",
+                "immuneToPigify",
+                "saberClassServant",
+                "classSaber",
+                "classGrandSaber"
+              ],
+              "skills": [
+                {
+                  "id": 970703,
+                  "name": "無生にて死なず EX",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "無生",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5852,
+                          "type": "gutsRatio",
+                          "name": "無生",
+                          "detail": "HPが0になった時、HPを回復して耐える<発動時に自身の行動回数がダウンする特殊なガッツ状態>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 970704,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5844,
+                          "type": "gutsFunction",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970705,
+                  "name": "一芸万能 EX",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クイックアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 100,
+                          "type": "upCommandall",
+                          "name": "Quickアップ",
+                          "detail": "Quickカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "アーツアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 101,
+                          "type": "upCommandall",
+                          "name": "Artsアップ",
+                          "detail": "Artsカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossNp",
+                      "target": "enemyAll",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 2000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "攻撃力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 127,
+                          "type": "downAtk",
+                          "name": "攻撃力ダウン",
+                          "detail": "攻撃力をダウン"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "enemyAll",
+                      "popup": "防御力ダウン",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 148,
+                          "type": "downDefence",
+                          "name": "防御力ダウン",
+                          "detail": "防御力をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970706,
+                  "name": "虚空断ち承る EX",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "subState",
+                      "target": "self",
+                      "popup": "宝具封印解除",
+                      "val": {
+                        "Rate": 5000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "ヒット数アップ：宝具",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5853,
+                          "type": "multiattack",
+                          "name": "ヒット数アップ：宝具",
+                          "detail": "宝具攻撃のヒット数が2倍になる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5855,
+                          "type": "upDamage",
+                          "name": "威力アップ",
+                          "detail": "宝具攻撃で与えるダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    }
+  ]
+}

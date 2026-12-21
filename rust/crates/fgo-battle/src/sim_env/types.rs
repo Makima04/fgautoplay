@@ -28,6 +28,8 @@ pub fn grants_solemn_defense_np(servant_id: i32) -> bool {
 pub struct TimedBuff {
     pub atk_up: i32,
     pub card_up: [i32; 3],
+    /// Sub-percent remainder in per mille for Arts, Quick, Buster and critical damage.
+    pub command_remainder: [u8; 4],
     pub extra_up: i32,
     pub np_dmg_up: i32,
     /// NP damage buff boost % (`buffRate`, e.g. Oberon S3 = `100` -> 2x `np_dmg_up`).
@@ -661,10 +663,13 @@ impl SimServant {
     }
 
     pub fn total_card_up(&self, col: usize) -> i32 {
+        self.card_up_per_mille(col) / 10
+    }
+
+    pub(crate) fn card_up_per_mille(&self, col: usize) -> i32 {
         let c = col.min(2);
-        self.passive().card_up[c]
-            + self.runtime.ce_effect.card_up[c]
-            + self.buffs.iter().map(|b| b.card_up[c]).sum::<i32>()
+        (self.passive().card_up[c] + self.runtime.ce_effect.card_up[c]) * 10
+            + self.buffs.iter().map(|b| b.card_up[c] * 10 + i32::from(b.command_remainder[c])).sum::<i32>()
     }
 
     pub fn total_extra_up(&self) -> i32 {
@@ -678,9 +683,12 @@ impl SimServant {
     }
 
     pub fn total_crit_up(&self) -> i32 {
-        self.passive().crit_up
-            + self.runtime.ce_effect.crit_up
-            + self.buffs.iter().map(|b| b.crit_up).sum::<i32>()
+        self.crit_up_per_mille() / 10
+    }
+
+    pub(crate) fn crit_up_per_mille(&self) -> i32 {
+        (self.passive().crit_up + self.runtime.ce_effect.crit_up) * 10
+            + self.buffs.iter().map(|b| b.crit_up * 10 + i32::from(b.command_remainder[3])).sum::<i32>()
     }
 
     pub fn total_np_gain_up(&self) -> i32 {

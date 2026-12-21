@@ -793,7 +793,6 @@ fn batch_gap_merges_future_skill_needs_and_respects_budget_fallback() {
         "技能强化",
         raw_step_gap.clone(),
         AutoRaiseStage::UpgradeSkills,
-        false,
     );
     assert!(matches!(r_full, OperationRoundResult::Retry { .. }));
     assert_eq!(op_full.stage(), AutoRaiseStage::BuyPurePrism);
@@ -808,7 +807,6 @@ fn batch_gap_merges_future_skill_needs_and_respects_budget_fallback() {
         "技能强化",
         raw_step_gap.clone(),
         AutoRaiseStage::UpgradeSkills,
-        false,
     );
     assert!(matches!(r_partial, OperationRoundResult::Retry { .. }));
     assert_eq!(op_partial.stage(), AutoRaiseStage::BuyPurePrism);
@@ -821,7 +819,6 @@ fn batch_gap_merges_future_skill_needs_and_respects_budget_fallback() {
         "技能强化",
         raw_step_gap.clone(),
         AutoRaiseStage::UpgradeSkills,
-        false,
     );
     assert_eq!(op_exact.stage(), AutoRaiseStage::BuyPurePrism);
     assert_eq!(op_exact.pending_purchases[0].deficit, 10);
@@ -832,7 +829,6 @@ fn batch_gap_merges_future_skill_needs_and_respects_budget_fallback() {
         "技能强化",
         raw_step_gap,
         AutoRaiseStage::UpgradeSkills,
-        false,
     );
     assert!(matches!(r_low, OperationRoundResult::Fail { .. }));
     assert!(matches!(
@@ -852,22 +848,19 @@ fn direct_source_jump_matches_real_pure_prism_source_card_and_skips_sufficient_i
         return;
     }
 
-    // 1. Real 30_sources_initial.png (`真理之卵 所需8 持有31`, even with red jewels in artwork):
-    //    MUST NOT match as missing (red_px in `所需` band == 0)!
+    // The initial screen shows the first prism card for 真理之卵 (31 owned).
+    // The requested shortage is the next item, so the first row must be skipped.
     let img30 = image::open(&p30).unwrap().to_rgb8();
     let boxes30 = ocr_image(&img30);
-    assert_eq!(
-        find_missing_pure_prism_source_tap(&img30, &boxes30),
-        None,
-        "sufficient 真理之卵 must not trigger direct Pure Prism jump"
-    );
+    assert_eq!(ocr_shop::find_visible_pure_prism_source_cards(&img30, &boxes30).len(), 1);
 
-    // 2. Real 32_sources_shortage_prism.png (`煌星碎片 所需10 持有0` + `通过「純净檯镜兑换亅获得`):
+    // 2. Real 32_sources_shortage_prism.png (`通过「純净檯镜兑换亅获得`):
     //    MUST match and tap inside the bright white Pure Prism teleport card!
     let img32 = image::open(&p32).unwrap().to_rgb8();
     let boxes32 = ocr_image(&img32);
-    let tap32 = find_missing_pure_prism_source_tap(&img32, &boxes32)
-        .expect("red shortage 煌星碎片 must match Pure Prism source card");
+    let cards32 = ocr_shop::find_visible_pure_prism_source_cards(&img32, &boxes32);
+    assert_eq!(cards32.len(), 1, "32_sources_shortage_prism must detect 1 Pure Prism card");
+    let tap32 = cards32[0].0;
     assert_eq!(tap32.0, 700);
     assert!(
         (280..=350).contains(&tap32.1),
@@ -881,6 +874,7 @@ fn direct_source_jump_matches_real_pure_prism_source_card_and_skips_sufficient_i
     op.stage = AutoRaiseStage::BuyPurePrism;
     op.return_stage = AutoRaiseStage::UpgradeSkills;
     op.try_direct_source_jump = true;
+    op.source_jump_target_prism_ordinals = vec![1];
     op.pending_purchases.push(MaterialGap {
         item_name: "煌星碎片".into(),
         needed: 20,
@@ -1173,24 +1167,25 @@ fn upgrade_skills_post_confirm_connecting_race_survives_and_skips_anim() {
         assert!(matches!(r_fade, OperationRoundResult::Wait { ref detail, .. } if detail.starts_with("skip_skill_anim")));
     }
 
-    // 5. Return to SkillEnhance(9-9-4): anim_state clears to Idle and immediately selects Skill 3!
+    // 5. Return to SkillEnhance(9-9-4): anim_state clears to Idle and skips redundant
+    //    `select_skill_slot` since Skill 3 remains selected -> taps `强化` directly!
     let r_next = op.step(&blank, &skill_screen(4, None), false, &mut dev);
     assert!(
-        matches!(r_next, OperationRoundResult::Retry { ref detail, .. } if detail == "select_skill_slot"),
-        "after returning to SkillEnhance(9-9-4), must resume Skill 3 upgrade, got {r_next:?}"
+        matches!(r_next, OperationRoundResult::Retry { ref detail, .. } if detail == "tap_execute_skill_enhance"),
+        "after returning to SkillEnhance(9-9-4) on same skill, must skip select_skill_slot and tap enhance, got {r_next:?}"
     );
     assert_eq!(op.current_skills(), [9, 9, 4]);
     assert_eq!(op.anim_state, EnhanceAnimState::Idle);
 
     // 6. Fast-complete shortcut: if SkillEnhance already shows incremented skill level (9-9-5)
-    //    directly after confirm, PendingStart clears immediately on the same tick!
+    //    directly after confirm, PendingStart clears immediately and taps `强化` directly!
     let _ = op.step(&blank, &skill_screen(4, None), false, &mut dev); // cooldown
     let _ = op.step(&blank, &confirm_modal, false, &mut dev); // confirm -> PendingStart
     let _ = op.step(&blank, &skill_screen(4, None), false, &mut dev); // cooldown
     let r_fast = op.step(&blank, &skill_screen(5, None), false, &mut dev);
     assert!(
-        matches!(r_fast, OperationRoundResult::Retry { ref detail, .. } if detail == "select_skill_slot"),
-        "fast-complete incremented skill level must clear PendingStart immediately, got {r_fast:?}"
+        matches!(r_fast, OperationRoundResult::Retry { ref detail, .. } if detail == "tap_execute_skill_enhance"),
+        "fast-complete incremented same skill must clear PendingStart and tap enhance directly, got {r_fast:?}"
     );
     assert_eq!(op.current_skills(), [9, 9, 5]);
     assert_eq!(op.anim_state, EnhanceAnimState::Idle);
@@ -1543,141 +1538,6 @@ fn decoupled_raise_level_and_raise_skills_modes_skip_disabled_stages() {
 }
 
 #[test]
-fn sources_modal_cross_frame_tracking_handles_silver_bronze_and_scrolled_off_icons() {
-    // Helper to paint a synthetic 1280×720 `主要获取来源` modal background (dark teal-blue).
-    let make_modal_bg = || RgbImage::from_pixel(1280, 720, Rgb([52, 87, 107]));
-    let paint_rect = |img: &mut RgbImage, x0: u32, y0: u32, x1: u32, y1: u32, rgb: [u8; 3]| {
-        for y in y0..y1 {
-            for x in x0..x1 {
-                img.put_pixel(x, y, Rgb(rgb));
-            }
-        }
-    };
-    // Paint a left material card with custom ribbon color (silver / bronze / gold) and optional red `所需` strip.
-    let paint_left_card = |img: &mut RgbImage, y_bottom: u32, ribbon_rgb: [u8; 3], red_shortage: bool| {
-        // Card interior dark translucent text strip above the bottom ribbon
-        paint_rect(img, 230, y_bottom - 52, 358, y_bottom - 12, [40, 42, 46]);
-        // Bottom `道具` ribbon (12px tall)
-        paint_rect(img, 232, y_bottom - 12, 358, y_bottom, ribbon_rgb);
-        // `所需` text + digit pixels inside `y_bottom - 50 .. y_bottom - 29`
-        let ink = if red_shortage { [235, 35, 45] } else { [245, 245, 245] };
-        paint_rect(img, 235, y_bottom - 44, 268, y_bottom - 35, ink);
-        paint_rect(img, 318, y_bottom - 44, 345, y_bottom - 35, ink);
-    };
-    let paint_white_prism_card = |img: &mut RgbImage, cy: u32| {
-        paint_rect(img, 420, cy - 35, 1020, cy + 90, [242, 240, 232]);
-    };
-
-    // 1. Silver 2★ (`术之魔石`) & Bronze 1★ (`术之辉石`) shortage on Frame 0 with daily quests
-    //    (NO OCR `所需`/`持有` boxes -> proves universal ribbon detector alone catches both!),
-    //    followed by Frame 1 where left icon scrolled off top and white Pure Prism card appears.
-    for (label, ribbon_rgb) in [
-        ("silver 2★ 术之魔石", [176, 176, 176]),
-        ("bronze 1★ 术之辉石", [142, 129, 103]),
-    ] {
-        let mut frame0 = make_modal_bg();
-        paint_left_card(&mut frame0, 295, ribbon_rgb, true);
-        paint_white_prism_card(&mut frame0, 200); // daily quest card 1
-        let boxes0 = vec![
-            ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
-            ob("在每日任务「术之修炼场 极级」获得", 556.0, 184.0, 966.0, 216.0),
-            ob("在每日任务「术之修炼场 超级」获得", 556.0, 346.0, 966.0, 380.0),
-        ];
-        let (tap0, carry0) = resolve_missing_pure_prism_source_tap(&frame0, &boxes0, None, false);
-        assert_eq!(tap0, None, "{label}: Frame 0 has only daily quests");
-        assert_eq!(
-            carry0,
-            Some(true),
-            "{label}: bottom ribbon detector must detect shortage and carry Some(true)"
-        );
-
-        // Frame 1: left column is empty teal-blue; white `通过「纯净棱镜兑换」获得` scrolls in!
-        let mut frame1 = make_modal_bg();
-        paint_white_prism_card(&mut frame1, 282);
-        let boxes1 = vec![
-            ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
-            ob("通过「纯净棱镜兑换」获得", 556.0, 266.0, 862.0, 298.0),
-        ];
-        let (tap1, carry1) = resolve_missing_pure_prism_source_tap(&frame1, &boxes1, carry0, false);
-        assert!(
-            tap1.is_some(),
-            "{label}: Frame 1 MUST inherit Some(true) and tap scrolled-in Pure Prism card!"
-        );
-        assert_eq!(carry1, Some(true));
-
-        // Verify end-to-end FSM carries state across `scroll_sources_modal` -> `tap_pure_prism_source_jump`!
-        let mut op = AutoRaiseOp::with_single_record(AutoRaiseConfig::default(), None);
-        let mut dev = DummyDevice::new();
-        op.stage = AutoRaiseStage::BuyPurePrism;
-        op.return_stage = AutoRaiseStage::UpgradeSkills;
-        op.try_direct_source_jump = true;
-        op.pending_purchases.push(MaterialGap {
-            item_name: "术之魔石".into(),
-            needed: 5,
-            owned: 0,
-            deficit: 35,
-            step_deficit: 5,
-            buyable_with_pure_prism: true,
-            unit_pure_prisms: 2,
-        });
-        let r0 = op.step(&frame0, &boxes0, false, &mut dev);
-        assert!(
-            matches!(r0, OperationRoundResult::Retry { tap: None, ref detail, .. } if detail.starts_with("scroll_sources_modal(1/28")),
-            "{label}: expected scroll_sources_modal(1/28...), got {r0:?}"
-        );
-        let _ = op.step(&frame0, &boxes0, false, &mut dev); // cooldown
-        let r1 = op.step(&frame1, &boxes1, false, &mut dev);
-        assert!(
-            matches!(r1, OperationRoundResult::Retry { tap: Some(_), ref detail, .. } if detail == "tap_pure_prism_source_jump"),
-            "{label}: expected tap_pure_prism_source_jump on Frame 1, got {r1:?}"
-        );
-    }
-
-    // 2. Sufficient section (white `所需`) with daily quests -> scrolls off top ->
-    //    its own Pure Prism card MUST inherit `Some(false)` and be SKIPPED!
-    let mut suf0 = make_modal_bg();
-    paint_left_card(&mut suf0, 295, [223, 181, 25], false);
-    let suf_boxes0 = vec![
-        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
-        ob("在每日任务「剑之修炼场 极级」获得", 556.0, 184.0, 966.0, 216.0),
-    ];
-    let (tap_s0, carry_s0) = resolve_missing_pure_prism_source_tap(&suf0, &suf_boxes0, None, false);
-    assert_eq!(tap_s0, None);
-    assert_eq!(carry_s0, Some(false));
-
-    let mut suf1 = make_modal_bg();
-    paint_white_prism_card(&mut suf1, 282);
-    let suf_boxes1 = vec![
-        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
-        ob("通过「纯净棱镜兑换」获得", 556.0, 266.0, 862.0, 298.0),
-    ];
-    let (tap_s1, carry_s1) = resolve_missing_pure_prism_source_tap(&suf1, &suf_boxes1, carry_s0, false);
-    assert_eq!(
-        tap_s1, None,
-        "scrolled-off sufficient section must NEVER tap its Pure Prism card"
-    );
-    assert_eq!(carry_s1, Some(false));
-
-    // 3. Single-material `all_materials_shortage = true` fast-path taps empty-left white card,
-    //    but NEVER overrides an explicitly visible sufficient header!
-    let (tap_all, _) = resolve_missing_pure_prism_source_tap(&suf1, &suf_boxes1, None, true);
-    assert!(tap_all.is_some());
-    let mut suf_with_prism = make_modal_bg();
-    paint_left_card(&mut suf_with_prism, 295, [223, 181, 25], false);
-    paint_white_prism_card(&mut suf_with_prism, 200);
-    let suf_prism_boxes = vec![
-        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
-        ob("通过「纯净棱镜兑换」获得", 556.0, 184.0, 862.0, 216.0),
-    ];
-    let (tap_guarded, _) =
-        resolve_missing_pure_prism_source_tap(&suf_with_prism, &suf_prism_boxes, None, true);
-    assert_eq!(
-        tap_guarded, None,
-        "explicit sufficient header must override all_materials_shortage"
-    );
-}
-
-#[test]
 fn select_servant_strong_match_confirms_single_transient_mismatch_before_blacklisting() {
     let blank = RgbImage::new(64, 64);
     let merlin = ServantEnhanceRecord {
@@ -1836,46 +1696,6 @@ fn post_ascension_uses_direct_goto_servant_enhance_shortcut_on_real_screenshot()
     );
 }
 
-#[cfg(target_os = "macos")]
-#[test]
-fn real_silver_gem_sources_38_39_detects_shortage_and_carries_across_scroll() {
-    let raw = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../artifacts/raw/auto_raise");
-    let p38 = raw.join("38_sources_silver_gem_shortage_initial.png");
-    let p39 = raw.join("39_sources_silver_gem_shortage_prism.png");
-    if !p38.is_file() || !p39.is_file() {
-        return;
-    }
-    let img38 = image::open(&p38).unwrap().to_rgb8();
-    let img39 = image::open(&p39).unwrap().to_rgb8();
-    let boxes38 = ocr_image(&img38);
-    let boxes39 = ocr_image(&img39);
-
-    // Frame 0 (`38`): 2★ silver `术之魔石` (12 needed / 11 owned, red `所需 12` on bright silver card)
-    // with 3 open `术之修炼场` daily quests -> MUST detect shortage & carry `Some(true)`!
-    let (tap38, carry38) = resolve_missing_pure_prism_source_tap(&img38, &boxes38, None, false);
-    assert_eq!(tap38, None);
-    assert_eq!(
-        carry38,
-        Some(true),
-        "38_sources_silver_gem_shortage_initial must detect silver-card red shortage"
-    );
-
-    // Frame 2 (`39`): left column empty teal-blue; white `通过「纯净棱镜兑换」获得` centered ->
-    // inherits `Some(true)` -> taps white card; with `Some(false)` (sufficient) -> skips!
-    let (tap39_shortage, _) =
-        resolve_missing_pure_prism_source_tap(&img39, &boxes39, carry38, false);
-    assert!(
-        matches!(tap39_shortage, Some((700, y)) if (290..=380).contains(&y)),
-        "39_sources_silver_gem_shortage_prism must tap white Pure Prism card when carrying Some(true), got {tap39_shortage:?}"
-    );
-    let (tap39_sufficient, _) =
-        resolve_missing_pure_prism_source_tap(&img39, &boxes39, Some(false), false);
-    assert_eq!(
-        tap39_sufficient, None,
-        "39_sources_silver_gem_shortage_prism must NOT tap when carrying Some(false)"
-    );
-}
-
 #[test]
 fn dynamic_ascension_anim_survives_long_moving_cutscene_and_exits_on_frozen_screen() {
     let mut op = AutoRaiseOp::with_single_record(AutoRaiseConfig::default(), None);
@@ -1896,7 +1716,7 @@ fn dynamic_ascension_anim_survives_long_moving_cutscene_and_exits_on_frozen_scre
         let f = RgbImage::from_pixel(64, 64, Rgb([i.wrapping_mul(17), i.wrapping_mul(9), 120]));
         let r = op.step(&f, &[], false, &mut dev);
         assert!(
-            matches!(r, OperationRoundResult::Wait { ref detail, .. } if detail.starts_with("skip_ascend_anim") && detail.contains("stag=0/14")),
+            matches!(r, OperationRoundResult::Wait { ref detail, .. } if detail.starts_with("skip_ascend_anim") && detail.contains("stag=0/36")),
             "moving cutscene frame {i} must reset stagnation to 0, got {r:?}"
         );
     }
@@ -1910,12 +1730,12 @@ fn dynamic_ascension_anim_survives_long_moving_cutscene_and_exits_on_frozen_scre
     let next_page = RgbImage::from_pixel(64, 64, Rgb([180, 180, 180]));
     let r_adv = op.step(&next_page, &[], false, &mut dev);
     assert!(
-        matches!(r_adv, OperationRoundResult::Wait { ref detail, .. } if detail.contains("stag=0/14")),
+        matches!(r_adv, OperationRoundResult::Wait { ref detail, .. } if detail.contains("stag=0/36")),
         "frame change after tap must reset stagnation, got {r_adv:?}"
     );
 
-    // 14 consecutive static unresponsive frames cleanly exit Playing -> Idle (no 90s hang!).
-    for _ in 0..13 {
+    // 36 consecutive static unresponsive frames cleanly exit Playing -> Idle (no 90s hang!).
+    for _ in 0..35 {
         let r = op.step(&next_page, &[], false, &mut dev);
         assert!(matches!(r, OperationRoundResult::Wait { ref detail, .. } if detail.starts_with("skip_ascend_anim")));
     }
@@ -1923,7 +1743,7 @@ fn dynamic_ascension_anim_survives_long_moving_cutscene_and_exits_on_frozen_scre
     assert_eq!(op.anim_state, EnhanceAnimState::Idle);
     assert!(
         matches!(r_exit, OperationRoundResult::Wait { ref detail, .. } if detail.starts_with("goto_ASCENSION_")),
-        "after 14 frozen ticks must exit anim to GotoScreenOp, got {r_exit:?}"
+        "after 36 frozen ticks must exit anim to GotoScreenOp, got {r_exit:?}"
     );
 }
 
@@ -2055,7 +1875,6 @@ fn exchange_modal_cancels_wrong_item_and_halts_on_restock_no_progress_and_shop_b
             unit_pure_prisms: 1,
         }],
         AutoRaiseStage::Ascend,
-        false,
     );
     assert!(
         matches!(r_guard, OperationRoundResult::Fail { ref reason } if reason.contains("防死循环熔断")),
@@ -2205,79 +2024,6 @@ fn real_pure_prism_shop_44_45_exact_silver_piece_matching() {
 
 #[cfg(target_os = "macos")]
 #[test]
-fn real_caster_piece_sources_42_43_survives_h264_420_and_taps_pure_prism() {
-    let raw = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../artifacts/raw/auto_raise");
-    let p42 = raw.join("42_sources_caster_piece_initial.png");
-    let p43 = raw.join("43_sources_caster_piece_prism.png");
-    if !p42.is_file() || !p43.is_file() {
-        return;
-    }
-    let img42 = image::open(&p42).unwrap().to_rgb8();
-    let img43 = image::open(&p43).unwrap().to_rgb8();
-    let boxes42 = ocr_image(&img42);
-    let boxes43 = ocr_image(&img43);
-
-    // Simulate Scrcpy H.264 YUV 4:2:0 2×2 chroma subsampling on `42_sources_caster_piece_initial.png`!
-    let mut img42_420 = img42.clone();
-    let (fw, fh) = img42.dimensions();
-    for y in (0..fh.saturating_sub(1)).step_by(2) {
-        for x in (0..fw.saturating_sub(1)).step_by(2) {
-            let coords = [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)];
-            let mut ys = [0.0f64; 4];
-            let mut cb_sum = 0.0f64;
-            let mut cr_sum = 0.0f64;
-            for (k, &(px, py)) in coords.iter().enumerate() {
-                let [r, g, b] = img42.get_pixel(px, py).0;
-                let (rf, gf, bf) = (r as f64, g as f64, b as f64);
-                ys[k] = 0.299 * rf + 0.587 * gf + 0.114 * bf;
-                cb_sum += -0.1687 * rf - 0.3313 * gf + 0.5 * bf + 128.0;
-                cr_sum += 0.5 * rf - 0.4187 * gf - 0.0813 * bf + 128.0;
-            }
-            let cb = cb_sum / 4.0;
-            let cr = cr_sum / 4.0;
-            for (k, &(px, py)) in coords.iter().enumerate() {
-                let r = (ys[k] + 1.402 * (cr - 128.0)).clamp(0.0, 255.0).round() as u8;
-                let g = (ys[k] - 0.34414 * (cb - 128.0) - 0.71414 * (cr - 128.0))
-                    .clamp(0.0, 255.0)
-                    .round() as u8;
-                let b = (ys[k] + 1.772 * (cb - 128.0)).clamp(0.0, 255.0).round() as u8;
-                img42_420.put_pixel(px, py, Rgb([r, g, b]));
-            }
-        }
-    }
-    let boxes42_420 = ocr_image(&img42_420);
-
-    for (label, frame, boxes) in [
-        ("lossless 42", &img42, &boxes42),
-        ("H.264 4:2:0 42", &img42_420, &boxes42_420),
-    ] {
-        let (tap42, carry42) = resolve_missing_pure_prism_source_tap(frame, boxes, None, false);
-        assert_eq!(tap42, None, "{label}: Frame 0 has daily quests");
-        assert_eq!(
-            carry42,
-            Some(true),
-            "{label}: silver 术阶银棋 (12/6) MUST detect shortage & carry Some(true)"
-        );
-        let (tap43, _) = resolve_missing_pure_prism_source_tap(&img43, &boxes43, carry42, false);
-        assert!(
-            matches!(tap43, Some((700, y)) if (490..=555).contains(&y)),
-            "{label}: 43_sources_caster_piece_prism MUST tap `通过「纯净楼镜兑换亅获得`, got {tap43:?}"
-        );
-    }
-
-    // Regression safety: sufficient gold piece (`10_material_sources_modal.png`: 4/39) stays Some(false)!
-    let p10 = raw.join("10_material_sources_modal.png");
-    if p10.is_file() {
-        let img10 = image::open(&p10).unwrap().to_rgb8();
-        let boxes10 = ocr_image(&img10);
-        let (tap10, carry10) = resolve_missing_pure_prism_source_tap(&img10, &boxes10, None, false);
-        assert_eq!(tap10, None);
-        assert_eq!(carry10, Some(false), "10_material_sources_modal (4/39) must remain sufficient");
-    }
-}
-
-#[cfg(target_os = "macos")]
-#[test]
 fn real_41_aesc_select_servant_verifies_via_strong_visual_and_class_fallback() {
     let p41 = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../artifacts/raw/auto_raise/41_aesc_single_char_nameplate.png");
@@ -2416,6 +2162,7 @@ fn modal_wrong_item_oscillation_halts_and_sources_modal_uses_adaptive_fast_strid
     op_src.stage = AutoRaiseStage::BuyPurePrism;
     op_src.return_stage = AutoRaiseStage::UpgradeSkills;
     op_src.try_direct_source_jump = true;
+    op_src.source_jump_target_prism_ordinals = vec![1];
     op_src.pending_purchases.push(MaterialGap {
         item_name: "禁断书页".into(),
         needed: 5,
@@ -2425,40 +2172,46 @@ fn modal_wrong_item_oscillation_halts_and_sources_modal_uses_adaptive_fast_strid
         buyable_with_pure_prism: true,
         unit_pure_prisms: 2,
     });
-    let suf_header_boxes = vec![
+    let quests_only = vec![
         ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
-        ob("所需", 236.0, 248.0, 270.0, 266.0),
-        ob("12", 320.0, 248.0, 352.0, 266.0),
-        ob("持有", 236.0, 268.0, 270.0, 286.0),
-        ob("40", 320.0, 268.0, 352.0, 286.0),
         ob("在每日任务「术之修炼场 超级」获得", 556.0, 184.0, 966.0, 216.0),
     ];
-    // Scroll 14 times inside sufficient section (exceeding old cap 12!) -> every swipe fast 370px!
+    // Scroll 14 times before reaching 1st Pure Prism entry (exceeding old cap 12!) -> fast 280px!
     for k in 1..=14 {
-        let r = op_src.step(&blank, &suf_header_boxes, false, &mut dev_src);
+        let r = op_src.step(&blank, &quests_only, false, &mut dev_src);
         assert!(
-            matches!(r, OperationRoundResult::Retry { ref detail, .. } if *detail == format!("scroll_sources_modal({k}/28, carry=F, fast)")),
-            "scroll {k} in sufficient section must use fast stride up to 28, got {r:?}"
+            matches!(r, OperationRoundResult::Retry { ref detail, .. } if *detail == format!("scroll_sources_modal({k}/28, prism=0/[1], fast)")),
+            "scroll {k} before 1st Pure Prism entry must use controlled fast stride up to 28, got {r:?}"
         );
-        let _ = op_src.step(&blank, &suf_header_boxes, false, &mut dev_src); // cooldown
+        let _ = op_src.step(&blank, &quests_only, false, &mut dev_src); // cooldown
     }
-    assert_eq!(dev_src.swipe_coords.last().copied(), Some((720, 540, 720, 170)));
+    assert_eq!(dev_src.swipe_coords.last().copied(), Some((720, 510, 720, 230)));
 
-    // Once Material #2 (`禁断书页`: 5 needed, 0 owned) appears -> switches to precision 240px!
-    let short_header_boxes = vec![
+    // When Material #1's Pure Prism card appears, it skips ordinal 0 and switches to precision 210px!
+    let suf_terminal_prism_boxes = vec![
         ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
-        ob("所需", 236.0, 248.0, 270.0, 266.0),
-        ob("5", 320.0, 248.0, 352.0, 266.0),
-        ob("持有", 236.0, 268.0, 270.0, 286.0),
-        ob("0", 320.0, 268.0, 352.0, 286.0),
+        ob("通过「纯净棱镜兑换」获得", 556.0, 266.0, 862.0, 298.0),
+        ob("关闭", 605.0, 615.0, 675.0, 655.0),
+    ];
+    let r15 = op_src.step(&blank, &suf_terminal_prism_boxes, false, &mut dev_src);
+    assert!(
+        matches!(r15, OperationRoundResult::Retry { ref detail, .. } if detail == "scroll_sources_modal(15/28, prism=1/[1], prec)"),
+        "skipping 1st Pure Prism entry must increment prism=1 and switch to prec, got {r15:?}"
+    );
+    assert_eq!(dev_src.swipe_coords.last().copied(), Some((720, 480, 720, 270)));
+    let _ = op_src.step(&blank, &suf_terminal_prism_boxes, false, &mut dev_src); // cooldown
+
+    // Material #2 quests -> stays precision 210px while approaching target ordinal 1!
+    let mat2_quests = vec![
+        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
         ob("在第1部 第4章『伦敦』的自由关卡获得", 556.0, 184.0, 966.0, 216.0),
     ];
-    let r15 = op_src.step(&blank, &short_header_boxes, false, &mut dev_src);
+    let r16 = op_src.step(&blank, &mat2_quests, false, &mut dev_src);
     assert!(
-        matches!(r15, OperationRoundResult::Retry { ref detail, .. } if detail == "scroll_sources_modal(15/28, carry=T, prec)"),
-        "shortage section must switch to precision stride, got {r15:?}"
+        matches!(r16, OperationRoundResult::Retry { ref detail, .. } if detail == "scroll_sources_modal(16/28, prism=1/[1], prec)"),
+        "after 1st Pure Prism entry must stay precision stride, got {r16:?}"
     );
-    assert_eq!(dev_src.swipe_coords.last().copied(), Some((720, 490, 720, 250)));
+    assert_eq!(dev_src.swipe_coords.last().copied(), Some((720, 480, 720, 270)));
 }
 
 #[cfg(target_os = "macos")]
@@ -2800,4 +2553,409 @@ fn select_servant_closes_picker_directly_when_deselected_card_matches_target() {
     );
     assert_eq!(op.stage(), AutoRaiseStage::UpgradeSkills);
     assert_eq!(op.verified_screen_servant, Some((NavScreen::SkillEnhance, 385)));
+}
+
+#[test]
+fn same_skill_upgrade_skips_reselect_while_switching_skill_taps_new_slot() {
+    let blank = RgbImage::new(1280, 720);
+    let mut cfg = AutoRaiseConfig::default();
+    cfg.target_skills = [9, 9, 9];
+    let mut op = AutoRaiseOp::with_single_record(cfg, None);
+    let mut dev = DummyDevice::new();
+    op.stage = AutoRaiseStage::UpgradeSkills;
+
+    let skill_screen = |s1: u8, s2: u8, s3: u8| {
+        vec![
+            ob("技能强化", 1034.0, 6.0, 1268.0, 64.0),
+            ob("重新选择", 204.0, 20.0, 294.0, 48.0),
+            ob("请点击「强化」按钮", 332.0, 120.0, 504.0, 148.0),
+            ob("持有技能", 374.0, 165.0, 468.0, 192.0),
+            ob(&format!("等级 {s1}/10"), 545.0, 290.0, 645.0, 320.0),
+            ob(&format!("等级 {s2}/10"), 835.0, 290.0, 935.0, 320.0),
+            ob(&format!("等级 {s3}/10"), 1125.0, 290.0, 1225.0, 320.0),
+            ob("强化", 1100.0, 650.0, 1180.0, 690.0),
+        ]
+    };
+    let confirm_modal = vec![
+        ob("是否进行技能强化？", 480.0, 200.0, 780.0, 240.0),
+        ob("决定", 810.0, 575.0, 865.0, 610.0),
+    ];
+
+    // S1 (Lv.8 -> 9): first selects slot 0, executes, confirms.
+    let r1 = op.step(&blank, &skill_screen(8, 1, 1), false, &mut dev);
+    assert!(matches!(r1, OperationRoundResult::Retry { ref detail, .. } if detail == "select_skill_slot"));
+    let _ = op.step(&blank, &skill_screen(8, 1, 1), false, &mut dev); // cooldown
+    let r2 = op.step(&blank, &skill_screen(8, 1, 1), false, &mut dev);
+    assert!(matches!(r2, OperationRoundResult::Retry { ref detail, .. } if detail == "tap_execute_skill_enhance"));
+    let _ = op.step(&blank, &skill_screen(8, 1, 1), false, &mut dev); // cooldown
+    let _ = op.step(&blank, &confirm_modal, false, &mut dev); // confirm
+    let _ = op.step(&blank, &skill_screen(8, 1, 1), false, &mut dev); // cooldown
+
+    // S1 reaches Lv.9 -> active_skill_idx advances to S2 (slot 1) -> MUST tap `select_skill_slot` at SKILL_SLOT_CENTERS[1]!
+    let r_s2_sel = op.step(&blank, &skill_screen(9, 1, 1), false, &mut dev);
+    assert!(
+        matches!(r_s2_sel, OperationRoundResult::Retry { tap: Some(pos), ref detail, .. } if detail == "select_skill_slot" && pos == SKILL_SLOT_CENTERS[1]),
+        "advancing from S1 to S2 must select slot 1, got {r_s2_sel:?}"
+    );
+    let _ = op.step(&blank, &skill_screen(9, 1, 1), false, &mut dev); // cooldown
+    let _ = op.step(&blank, &skill_screen(9, 1, 1), false, &mut dev); // tap_execute_skill_enhance
+    let _ = op.step(&blank, &skill_screen(9, 1, 1), false, &mut dev); // cooldown
+    let _ = op.step(&blank, &confirm_modal, false, &mut dev); // confirm
+    let _ = op.step(&blank, &skill_screen(9, 1, 1), false, &mut dev); // cooldown
+
+    // S2 advances to Lv.2 (still S2!) -> MUST skip `select_skill_slot` and tap `强化` directly!
+    let r_s2_next = op.step(&blank, &skill_screen(9, 2, 1), false, &mut dev);
+    assert!(
+        matches!(r_s2_next, OperationRoundResult::Retry { ref detail, .. } if detail == "tap_execute_skill_enhance"),
+        "same skill S2 Lv.2->3 must skip select_skill_slot, got {r_s2_next:?}"
+    );
+}
+
+#[test]
+fn sources_modal_closed_daily_quests_and_unclicked_modal_fallback_recover_cleanly() {
+    let blank = RgbImage::new(1280, 720);
+
+    // 1. Closed gray daily quests + `通过活动获得` + centered `关闭` (even with top title dropped!):
+    //    MUST still be recognized by `is_sources_modal` and keep scrolling instead of `wait_direct_shop_jump`!
+    let closed_daily_no_header = vec![
+        ob("在每日任务「狂之修炼场 超级」获得", 540.0, 175.0, 960.0, 210.0),
+        ob("在每日任务「狂之修炼场 上级」获得", 540.0, 340.0, 960.0, 375.0),
+        ob("通过活动获得", 540.0, 500.0, 720.0, 535.0),
+        ob("关闭", 605.0, 615.0, 675.0, 655.0),
+    ];
+    assert!(is_sources_modal(&closed_daily_no_header));
+
+    let mut op = AutoRaiseOp::with_single_record(AutoRaiseConfig::default(), None);
+    let mut dev = DummyDevice::new();
+    op.stage = AutoRaiseStage::BuyPurePrism;
+    op.return_stage = AutoRaiseStage::UpgradeSkills;
+    op.try_direct_source_jump = true;
+    op.source_jump_target_prism_ordinals = vec![1];
+    op.pending_purchases.push(MaterialGap {
+        item_name: "凤凰羽毛".into(),
+        needed: 10,
+        owned: 0,
+        deficit: 10,
+        step_deficit: 10,
+        buyable_with_pure_prism: true,
+        unit_pure_prisms: 2,
+    });
+    let r_scroll = op.step(&blank, &closed_daily_no_header, false, &mut dev);
+    assert!(
+        matches!(r_scroll, OperationRoundResult::Retry { ref detail, .. } if detail.starts_with("scroll_sources_modal(1/28")),
+        "closed daily quests modal without header must keep scrolling, got {r_scroll:?}"
+    );
+    let _ = op.step(&blank, &closed_daily_no_header, false, &mut dev); // cooldown
+
+    // 2. If `source_jump_tapped == false` and an unrecognized modal with centered `关闭` appears:
+    //    waits only 3 ticks (`wait_sources_modal`), then closes it via `close_sources_modal_fallback`!
+    let unknown_close_modal = vec![
+        ob("未知提示弹窗", 540.0, 260.0, 740.0, 300.0),
+        ob("关闭", 605.0, 615.0, 675.0, 655.0),
+    ];
+    for k in 1..=3 {
+        let rw = op.step(&blank, &unknown_close_modal, false, &mut dev);
+        assert!(
+            matches!(rw, OperationRoundResult::Wait { ref detail, .. } if *detail == format!("wait_sources_modal({k}/3)")),
+            "tick {k} must debounce via wait_sources_modal, got {rw:?}"
+        );
+    }
+    let r_close = op.step(&blank, &unknown_close_modal, false, &mut dev);
+    assert!(
+        matches!(r_close, OperationRoundResult::Retry { tap: Some(_), ref detail, .. } if detail == "close_sources_modal_fallback"),
+        "after 3 ticks on unrecognized modal with 关闭 must dismiss modal before GotoScreenOp, got {r_close:?}"
+    );
+    assert!(!op.try_direct_source_jump);
+
+    // 3. `AutoRaiseStopReason::summary_cn()` preserves `(ocr=[...])` diagnostic snippet!
+    let reason = AutoRaiseStopReason::RetryLimitExceeded {
+        detail: "goto_PURE_PRISM_SHOP_unknown_screen(ocr=[主要获取来源|狂之修炼场])".to_string(),
+    };
+    assert!(reason.summary_cn().contains("(ocr=[主要获取来源|狂之修炼场])"));
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn real_47_sources_closed_daily_quests_stays_recognized_and_scrolls() {
+    let p47 = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../artifacts/raw/auto_raise/47_sources_closed_daily_quests.png");
+    if !p47.is_file() {
+        return;
+    }
+    let img47 = image::open(&p47).unwrap().to_rgb8();
+    let boxes47 = ocr_image(&img47);
+    assert!(
+        is_sources_modal(&boxes47),
+        "47_sources_closed_daily_quests.png must be recognized as sources modal, ocr={:?}",
+        boxes47.iter().map(|b| b.text.as_str()).collect::<Vec<_>>()
+    );
+    // Even if Vision OCR drops the top `主要获取来源` header under H.264 compression, structural fallback still holds!
+    let no_header: Vec<OcrBox> = boxes47
+        .into_iter()
+        .filter(|b| b.cy() > 125.0)
+        .collect();
+    assert!(
+        is_sources_modal(&no_header),
+        "47_sources_closed_daily_quests.png without top header must still match structural sources modal fallback"
+    );
+}
+
+fn simulate_yuv420(src: &RgbImage) -> RgbImage {
+    let mut out = src.clone();
+    let (fw, fh) = src.dimensions();
+    for y in (0..fh.saturating_sub(1)).step_by(2) {
+        for x in (0..fw.saturating_sub(1)).step_by(2) {
+            let coords = [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)];
+            let mut ys = [0.0f64; 4];
+            let (mut cb_sum, mut cr_sum) = (0.0f64, 0.0f64);
+            for (k, &(px, py)) in coords.iter().enumerate() {
+                let [r, g, b] = src.get_pixel(px, py).0;
+                let (rf, gf, bf) = (r as f64, g as f64, b as f64);
+                ys[k] = 0.299 * rf + 0.587 * gf + 0.114 * bf;
+                cb_sum += -0.1687 * rf - 0.3313 * gf + 0.5 * bf + 128.0;
+                cr_sum += 0.5 * rf - 0.4187 * gf - 0.0813 * bf + 128.0;
+            }
+            let (cb, cr) = (cb_sum / 4.0, cr_sum / 4.0);
+            for (k, &(px, py)) in coords.iter().enumerate() {
+                let r = (ys[k] + 1.402 * (cr - 128.0)).clamp(0.0, 255.0).round() as u8;
+                let g = (ys[k] - 0.34414 * (cb - 128.0) - 0.71414 * (cr - 128.0))
+                    .clamp(0.0, 255.0)
+                    .round() as u8;
+                let b = (ys[k] + 1.772 * (cb - 128.0)).clamp(0.0, 255.0).round() as u8;
+                out.put_pixel(px, py, Rgb([r, g, b]));
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn material_slot_text_red_survives_h264_420_without_false_positive() {
+    let raw = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../artifacts/raw/auto_raise");
+    let p33 = raw.join("33_red_gem_false_shortage.png");
+    let p15 = raw.join("15_skill_missing_materials.png");
+    if p33.is_file() && p15.is_file() {
+        let img33_420 = simulate_yuv420(&image::open(&p33).unwrap().to_rgb8());
+        let img15_420 = simulate_yuv420(&image::open(&p15).unwrap().to_rgb8());
+        assert!(!is_material_slot_text_red(&img33_420, MATERIAL_SLOT_X0[0]));
+        assert!(!is_material_slot_text_red(&img15_420, MATERIAL_SLOT_X0[0]));
+        assert!(is_material_slot_text_red(&img15_420, MATERIAL_SLOT_X0[1]));
+    }
+}
+
+#[ignore = "requires live ADB/Scrcpy device at 127.0.0.1:5555 with 主要获取来源 open; stops cleanly upon reaching PurePrismShop without spending prisms"]
+#[test]
+fn live_device_sources_modal_jumps_to_phoenix_feather_pure_prism() {
+    use std::thread;
+    use std::time::Duration;
+    use fgo_device::{AdbDevice, ScrcpyDevice};
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let mut sc = ScrcpyDevice::new("127.0.0.1:5555", Some(&root));
+    let mut dev: Box<dyn DeviceIo> = match sc.connect() {
+        Ok(()) => Box::new(sc),
+        Err(err) => {
+            println!("[LIVE_SRC] Scrcpy fallback to ADB: {err}");
+            let mut adb = AdbDevice::new("127.0.0.1:5555", Some(&root));
+            adb.connect().expect("adb connect 127.0.0.1:5555");
+            Box::new(adb)
+        }
+    };
+
+    let mut op = AutoRaiseOp::with_single_record(AutoRaiseConfig::default(), None);
+    op.stage = AutoRaiseStage::BuyPurePrism;
+    op.return_stage = AutoRaiseStage::UpgradeSkills;
+    op.try_direct_source_jump = true;
+    op.source_jump_target_prism_ordinals = vec![1];
+    op.pending_purchases.push(MaterialGap {
+        item_name: "凤凰羽毛".into(),
+        needed: 4,
+        owned: 2,
+        deficit: 10,
+        step_deficit: 2,
+        buyable_with_pure_prism: true,
+        unit_pure_prisms: 2,
+    });
+
+    let mut jumped_to_shop = false;
+    for step_idx in 1..=60 {
+        let frame = dev.screenshot().expect("live screenshot");
+        let boxes = if op.in_cooldown() {
+            Vec::new()
+        } else {
+            ocr_image(&frame)
+        };
+        if !boxes.is_empty() && classify_nav_screen(&boxes) == Some(NavScreen::PurePrismShop) {
+            let row = find_shop_item_row(&frame, &boxes, "凤凰羽毛");
+            println!("[LIVE_SRC] step {step_idx}: landed in PurePrismShop, row={row:?}");
+            assert!(row.is_some(), "PurePrismShop must display target `凤凰羽毛` after direct jump");
+            jumped_to_shop = true;
+            break;
+        }
+        let res = op.step(&frame, &boxes, false, dev.as_mut());
+        println!("[LIVE_SRC] step {step_idx}: {res:?}");
+        match res {
+            OperationRoundResult::Retry { wait_ms, ref detail, .. } => {
+                assert!(
+                    detail != "close_sources_modal_fallback",
+                    "MUST NOT skip 凤凰羽毛 and fall back to close_sources_modal_fallback!"
+                );
+                thread::sleep(Duration::from_millis(wait_ms.max(150)));
+            }
+            OperationRoundResult::Wait { wait_ms, .. } => {
+                thread::sleep(Duration::from_millis(wait_ms.max(150)));
+            }
+            other => panic!("unexpected result during live direct-source jump: {other:?}"),
+        }
+    }
+    assert!(jumped_to_shop, "failed to reach PurePrismShop within 60 steps");
+}
+
+#[test]
+fn sources_modal_ordinal_mode_skips_first_and_taps_second_pure_prism_entry_without_guessing() {
+    let blank = RgbImage::new(64, 64);
+    let lilith = ServantEnhanceRecord {
+        id: 440,
+        name: "莉莉丝".into(),
+        class_name: "berserker".into(),
+        class_cn: "狂战士".into(),
+        rarity: 5,
+        natural_max_level: 90,
+        ascensions: vec![],
+        skills: vec![
+            EnhanceStageCost::default(),
+            EnhanceStageCost::default(),
+            EnhanceStageCost::default(),
+            EnhanceStageCost::default(),
+            EnhanceStageCost::default(),
+            // Skill Lv.6 -> 7 (`skills[5]`): Material #0 sufficient, Material #1 shortage
+            EnhanceStageCost {
+                qp: 5_000_000,
+                items: vec![
+                    EnhanceItemCost {
+                        id: 6207,
+                        name: "狂之秘石".into(),
+                        amount: 12,
+                        pure_prism_buyable: true,
+                        unit_pure_prisms: 3,
+                    },
+                    EnhanceItemCost {
+                        id: 6501,
+                        name: "凤凰羽毛".into(),
+                        amount: 4,
+                        pure_prism_buyable: true,
+                        unit_pure_prisms: 2,
+                    },
+                ],
+            },
+        ],
+    };
+    let mut cfg = AutoRaiseConfig::default();
+    cfg.queue = vec![AutoRaiseTarget::new(440)];
+    cfg.auto_buy_pure_prism = true;
+    cfg.max_pure_prisms = 100;
+    let mut op = AutoRaiseOp::with_single_record(cfg, Some(lilith));
+    op.active_skill_idx = 2;
+    op.current_skills = [9, 9, 6];
+    op.observed_skills = [Some(9), Some(9), Some(6)];
+    let mut dev = DummyDevice::new();
+
+    // Outside the modal: only Material #1 (`凤凰羽毛`) is missing -> records target ordinal `[1]`.
+    let r_init = op.handle_material_gaps(
+        "技能强化",
+        vec![MaterialGap {
+            item_name: "凤凰羽毛".into(),
+            needed: 4,
+            owned: 2,
+            deficit: 2,
+            step_deficit: 2,
+            buyable_with_pure_prism: true,
+            unit_pure_prisms: 2,
+        }],
+        AutoRaiseStage::UpgradeSkills,
+    );
+    assert!(matches!(r_init, OperationRoundResult::Retry { .. }));
+    assert_eq!(op.source_jump_target_prism_ordinals, vec![1]);
+
+    // 1. Inside Material #0 (`狂之秘石`, no Pure Prism card yet) -> fast scroll, prism=0/[1].
+    let quests_only = vec![
+        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
+        ob("在每日任务「狂之修炼场 极级」获得", 556.0, 200.0, 966.0, 230.0),
+        ob("关闭", 605.0, 615.0, 675.0, 655.0),
+    ];
+    let r1 = op.step(&blank, &quests_only, false, &mut dev);
+    assert!(
+        matches!(r1, OperationRoundResult::Retry { tap: None, ref detail, .. } if detail == "scroll_sources_modal(1/28, prism=0/[1], fast)"),
+        "expected fast scroll before 1st Pure Prism card, got {r1:?}"
+    );
+    let _ = op.step(&blank, &quests_only, false, &mut dev); // cooldown
+
+    // 2. 1st Pure Prism card (`狂之秘石`) enters at cy=420 -> skipped, seen becomes 1, switches to prec!
+    let prism1_low = vec![
+        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
+        ob("通过「纯净棱镜兑换」获得", 556.0, 405.0, 862.0, 435.0),
+        ob("关闭", 605.0, 615.0, 675.0, 655.0),
+    ];
+    let r2 = op.step(&blank, &prism1_low, false, &mut dev);
+    assert!(
+        matches!(r2, OperationRoundResult::Retry { tap: None, ref detail, .. } if detail == "scroll_sources_modal(2/28, prism=1/[1], prec)"),
+        "1st Pure Prism card must be skipped and increment seen=1, got {r2:?}"
+    );
+    let _ = op.step(&blank, &prism1_low, false, &mut dev); // cooldown
+
+    // 3. Same 1st Pure Prism card moved upward to cy=220 on next frame -> MUST deduplicate (NOT tap!).
+    let prism1_high = vec![
+        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
+        ob("通过「纯净棱镜兑换」获得", 556.0, 205.0, 862.0, 235.0),
+        ob("关闭", 605.0, 615.0, 675.0, 655.0),
+    ];
+    let r3 = op.step(&blank, &prism1_high, false, &mut dev);
+    assert!(
+        matches!(r3, OperationRoundResult::Retry { tap: None, ref detail, .. } if detail == "scroll_sources_modal(3/28, prism=1/[1], prec)"),
+        "same upward-scrolling 1st Pure Prism card must deduplicate without tapping, got {r3:?}"
+    );
+    let _ = op.step(&blank, &prism1_high, false, &mut dev); // cooldown
+
+    // 4. Intermediate quests of Material #1 (`凤凰羽毛`) with NO left header at all -> prec scroll.
+    let r4 = op.step(&blank, &quests_only, false, &mut dev);
+    assert!(
+        matches!(r4, OperationRoundResult::Retry { tap: None, ref detail, .. } if detail == "scroll_sources_modal(4/28, prism=1/[1], prec)"),
+        "expected prec scroll inside target material section, got {r4:?}"
+    );
+    let _ = op.step(&blank, &quests_only, false, &mut dev); // cooldown
+
+    // 5. 2nd Pure Prism card (`凤凰羽毛`) appears with ZERO left header -> taps immediately!
+    let prism2 = vec![
+        ob("主要获取来源", 540.0, 35.0, 740.0, 75.0),
+        ob("通过「纯净棱镜兑换」获得", 556.0, 280.0, 862.0, 310.0),
+        ob("关闭", 605.0, 615.0, 675.0, 655.0),
+    ];
+    let r5 = op.step(&blank, &prism2, false, &mut dev);
+    assert!(
+        matches!(r5, OperationRoundResult::Retry { tap: Some((700, 325)), ref detail, .. } if detail == "tap_pure_prism_source_jump"),
+        "2nd Pure Prism card must be tapped immediately without modal header guessing, got {r5:?}"
+    );
+}
+
+#[test]
+fn final_ascension_split_ocr_banner_triggers_tap_dismiss_instead_of_waiting_timeout() {
+    // Exact OCR from `logs/latest.log:10126` (`last_auto_raise_fail.png` on Final Ascension):
+    // `英灵从者圣肖像进化` split across `英灵从` + `者圣銷像 进化` with typo `銷` for `肖`.
+    let boxes = vec![
+        ob("英灵从", 220.0, 440.0, 430.0, 495.0),
+        ob("A rcher", 740.0, 420.0, 860.0, 455.0),
+        ob("者圣銷像 进化", 440.0, 440.0, 960.0, 495.0),
+        ob("……大海的，记忆。回晕，开不黑暗。", 120.0, 520.0, 760.0, 560.0),
+    ];
+    let blank = RgbImage::new(64, 64);
+    let mut op = AutoRaiseOp::with_single_record(AutoRaiseConfig::default(), None);
+    op.stage = AutoRaiseStage::Ascend;
+    let mut dev = DummyDevice::new();
+
+    let r = op.step(&blank, &boxes, false, &mut dev);
+    assert!(
+        matches!(r, OperationRoundResult::Wait { ref detail, .. } if detail == "tap_dismiss_ascend_result_banner"),
+        "split Final Ascension OCR must trigger tap_dismiss_ascend_result_banner, got {r:?}"
+    );
+    assert_eq!(dev.taps.len(), 1);
 }

@@ -1044,19 +1044,24 @@ fn castoria_solemn_defense_oc_chain_scales_hits_and_prefers_trailing_np_chain() 
     env_oc3.execute_cards("687", 0);
     assert_eq!(env_oc3.party[2].solemn_def_hits, 3);
 
-    // 4. Policy ordering check: when both Merlin ('6') and Castoria ('7') NPs are chained,
-    //    Merlin NP must lead before Castoria NP ('6' before '7') to stack OC2 Solemn Defense!
-    let env_pol = make_env();
+    // 4. Any preceding NP can raise OC. Replay the actual policy decision.
+    let mut selected = make_env();
     let mut policy = LookaheadPolicy::new().with_rollout_seeds(2);
-    policy.begin_turn(&env_pol, 1);
-    let keys = policy.select_cards(&env_pol);
-    let top3: String = keys.chars().take(3).collect();
-    let p6 = top3.find('6');
-    let p7 = top3.find('7');
-    assert!(
-        p6.is_some() && p7.is_some() && p6.unwrap() < p7.unwrap(),
-        "Expected Merlin NP ('6') before Castoria NP ('7') for OC2 Solemn Defense, got top3={top3}"
-    );
+    policy.begin_turn(&selected, 1);
+    let cards: String = policy.select_cards(&selected).chars().take(3).collect();
+    selected.execute_cards(&cards, 0);
+    assert!(selected.party[2].solemn_def_hits >= 2, "expected OC2+ from {cards}");
+    selected.finish_turn_phase();
+    assert_eq!(selected.party[2].hp, 16_000);
+    assert!(selected.party[2].solemn_def_hits >= 1);
+
+    // 5. Reverse the same pair as case 2. OC depends on order, not just NP count.
+    let mut reversed = make_env();
+    reversed.execute_cards("762", 0);
+    assert_eq!(reversed.total_nps_cast, 2);
+    assert_eq!(reversed.party[2].solemn_def_hits, 1);
+    reversed.finish_turn_phase();
+    assert_eq!(reversed.party[2].solemn_def_hits, 0);
 }
 
 #[test]
@@ -1238,13 +1243,23 @@ fn noop_pruning_and_lossless_por_eliminate_redundant_actions() {
         "injured-ally heal must NOT be pruned"
     );
 
-    // 2. 300% NP overflow pure charge (Ibuki S3 = self +50% NP only) must be pruned as no-op.
+    // 2. Association S2 only charges NP. Check the same skill at and below cap.
+    let mut charge = full_env.clone().with_mystic_code(Some((30, 10)));
+    for (start, end, noop) in [(300, 300, true), (280, 300, false)] {
+        charge.party[2].np = start;
+        let mut after = charge.clone();
+        after.apply_skill_action(SkillAction::master(1, 3));
+        assert_eq!(after.total_skills_cast, 1);
+        assert_eq!(after.party[2].np, end);
+        assert_eq!(is_physical_noop(&charge, &after), noop);
+    }
+
+    // Ibuki S3 also changes star distribution, even at the NP cap.
     let mut after_overflow_np = full_env.clone();
     after_overflow_np.apply_skill_action(SkillAction::servant(2, 2, 0));
-    assert!(
-        is_physical_noop(&full_env, &after_overflow_np),
-        "pure NP charge at 300% NP cap must be pruned as physical no-op"
-    );
+    assert_eq!(after_overflow_np.party[2].np, 300);
+    assert!(after_overflow_np.party[2].buffs.iter().any(|b| b.star_weight != [0; 3]));
+    assert!(!is_physical_noop(&full_env, &after_overflow_np));
 
     // 3. Atlas M3 (CD-2) on a servant with all CDs = 0 is a no-op; with CD = 5 is NOT.
     let atlas_env = BattleSimEnv::new(

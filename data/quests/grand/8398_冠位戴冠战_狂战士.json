@@ -1,0 +1,3374 @@
+{
+  "war_id": 8398,
+  "name": "冠位戴冠战 狂战士",
+  "long_name": "冠位戴冠战 狂战士",
+  "quest_count": 16,
+  "synced_count": 16,
+  "boss_names": [
+    "ヘラクレス・イーコール"
+  ],
+  "quests": [
+    {
+      "quest_id": 94146500,
+      "name": "冠位解放战〔狂战士〕",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 5,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 274952,
+          "enemy_hp": [
+            274952,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                274952
+              ],
+              "atk": 6050,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146501,
+      "name": "冠位钻研战〔狂战士〕 Ⅰ",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 390413,
+          "enemy_hp": [
+            390413,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                390413
+              ],
+              "atk": 7480,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146502,
+      "name": "冠位钻研战〔狂战士〕 Ⅱ",
+      "type": "event",
+      "recommend_lv": "100+",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 560179,
+          "enemy_hp": [
+            560179,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                560179
+              ],
+              "atk": 8160,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146503,
+      "name": "冠位钻研战〔狂战士〕 Ⅲ",
+      "type": "event",
+      "recommend_lv": "100++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 790122,
+          "enemy_hp": [
+            790122,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                790122
+              ],
+              "atk": 8500,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146504,
+      "name": "冠位钻研战〔狂战士〕 Ⅳ",
+      "type": "event",
+      "recommend_lv": "100+++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1080241,
+          "enemy_hp": [
+            1080241,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                1080241
+              ],
+              "atk": 8840,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146505,
+      "name": "冠位钻研战〔狂战士〕 Ⅴ",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1530342,
+          "enemy_hp": [
+            1530342,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                1530342
+              ],
+              "atk": 9180,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146506,
+      "name": "冠位钻研战〔狂战士〕 Ⅵ",
+      "type": "event",
+      "recommend_lv": "100★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 2220171,
+          "enemy_hp": [
+            2220171,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                2220171
+              ],
+              "atk": 9520,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146507,
+      "name": "冠位钻研战〔狂战士〕 Ⅶ",
+      "type": "event",
+      "recommend_lv": "100★★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 3600806,
+          "enemy_hp": [
+            3600806,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                3600806
+              ],
+              "atk": 9860,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146510,
+      "name": "冠位认定战〔狂战士〕",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 5,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 880632,
+          "enemy_hp": [
+            880632,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                880632,
+                978480,
+                1418796
+              ],
+              "atk": 6600,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146531,
+      "name": "冠位钻研战〔狂战士〕 Ⅰ",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 390413,
+          "enemy_hp": [
+            390413,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                390413
+              ],
+              "atk": 7480,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146532,
+      "name": "冠位钻研战〔狂战士〕 Ⅱ",
+      "type": "event",
+      "recommend_lv": "100+",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 560179,
+          "enemy_hp": [
+            560179,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                560179
+              ],
+              "atk": 8160,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146533,
+      "name": "冠位钻研战〔狂战士〕 Ⅲ",
+      "type": "event",
+      "recommend_lv": "100++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 790122,
+          "enemy_hp": [
+            790122,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                790122
+              ],
+              "atk": 8500,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146534,
+      "name": "冠位钻研战〔狂战士〕 Ⅳ",
+      "type": "event",
+      "recommend_lv": "100+++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1080241,
+          "enemy_hp": [
+            1080241,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                1080241
+              ],
+              "atk": 8840,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146535,
+      "name": "冠位钻研战〔狂战士〕 Ⅴ",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1530342,
+          "enemy_hp": [
+            1530342,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                1530342
+              ],
+              "atk": 9180,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146536,
+      "name": "冠位钻研战〔狂战士〕 Ⅵ",
+      "type": "event",
+      "recommend_lv": "100★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 2220171,
+          "enemy_hp": [
+            2220171,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                2220171
+              ],
+              "atk": 9520,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94146537,
+      "name": "冠位钻研战〔狂战士〕 Ⅶ",
+      "type": "event",
+      "recommend_lv": "100★★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 7,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 3600806,
+          "enemy_hp": [
+            3600806,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ヘラクレス・イーコール",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 13697571,
+              "bar_hps": [
+                3600806
+              ],
+              "atk": 9860,
+              "charge_turn": 5,
+              "can_evade": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderMale",
+                "attributeSky",
+                "alignmentChaotic",
+                "alignmentMadness",
+                "humanoid",
+                "weakToEnumaElish",
+                "divine",
+                "giant",
+                "divineOrDemonOrUndead",
+                "skyOrEarthServant",
+                "skyOrEarthExceptPseudoAndDemiServant",
+                "servantsWithSkyAttribute",
+                "greekMythologyMales",
+                "associatedToTheArgo",
+                "immuneToPigify",
+                "hominidaeServant",
+                "classBerserker",
+                "classGrandBerserker"
+              ],
+              "skills": [
+                {
+                  "id": 970625,
+                  "name": "心砕の天つ風 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "心砕",
+                      "val": {
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5867,
+                          "type": "donotSkill",
+                          "name": "心砕",
+                          "detail": "スキルを使用できなくなる<自身の宝具を使用することで解除可能>"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "",
+                      "val": {
+                        "Value": 970692,
+                        "Value2": 1,
+                        "Rate": 5000,
+                        "Turn": -1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5847,
+                          "type": "treasureDeviceAfterFunctionMainOnly",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970626,
+                  "name": "心眼（偽） B",
+                  "detail": "",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 360,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970627,
+                  "name": "不撓不屈 A",
+                  "detail": "",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 500,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 5868,
+                          "type": "gutsRatio",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える(他のガッツ状態と重複可能)"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ時発動(Busterアップ)",
+                      "val": {
+                        "Value": 970693,
+                        "Value2": 1,
+                        "Rate": 1000,
+                        "Turn": 5,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2925,
+                          "type": "gutsFunction",
+                          "name": "ガッツ時発動(Busterアップ)",
+                          "detail": "ガッツ発動時、Busterカードの性能をアップ"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    }
+  ]
+}

@@ -704,14 +704,6 @@ impl Turn {
                         }
                     }
                 }
-            } else if is_boss_wave
-                && !save_damage_buffs
-                && !self.master_used[0]
-                && self.servants[dps].id != 0
-            {
-                actions.push(SkillAction::master(0, dps + 1));
-                self.master_used[0] = true;
-                self.master_countdown[0] = 1;
             }
         }
 
@@ -812,11 +804,6 @@ impl Turn {
                                 }
                             }
                         }
-                    } else {
-                        let r = act.target.saturating_sub(1).min(2);
-                        self.active_buffs[r].atk_up += 30;
-                        self.active_buffs[r].np_dmg_up += 20;
-                        self.active_buffs[r].turns_left = self.active_buffs[r].turns_left.max(1);
                     }
                 }
                 _ => {}
@@ -963,13 +950,17 @@ impl Turn {
         let mut passives = [PassiveEffect::EMPTY; 3];
         let mut extra_aoe = [false; 3];
         let mut np_types = [1u8; 3];
-        let grants_solemn: [bool; 3] =
-            std::array::from_fn(|i| crate::sim_env::grants_solemn_defense_np(self.servants[i].id));
-        let support_np_party_atk: [f64; 3] = std::array::from_fn(|i| {
-            let Some(p) = find_exact_profile(self.servants[i].id) else {
-                return 0.0;
-            };
-            let e = p.np_effect;
+        let active_nps: [_; 3] = std::array::from_fn(|i| {
+            find_exact_profile(self.servants[i].id)
+                .map(|p| p.active_np(self.runtime_stats[i].skill_form))
+        });
+        let grants_solemn = active_nps.map(|np| np.is_some_and(|n| n.np_effect.solemn_defense));
+        // None means there is no modeled effect to score, even in a survival turn.
+        let support_np_party_atk = active_nps.map(|np| {
+            let e = np?.np_effect;
+            if e == crate::skill_effects::NpEffect::EMPTY {
+                return None;
+            }
             let mut bonus = 0.0;
             if e.atk_up_party && e.atk_up > 0 {
                 bonus += e.atk_up as f64 / 100.0;
@@ -977,7 +968,7 @@ impl Turn {
             if e.enemy_def_down > 0 {
                 bonus += e.enemy_def_down as f64 / 100.0;
             }
-            bonus
+            Some(bonus)
         });
         let mut np_dmgs = [0i32; 3];
         let mut np_resist_loss = [0i32; 3];
@@ -1027,14 +1018,13 @@ impl Turn {
                     card_base_dmg[i] = 0.23 * (a as f64) * class_mul * MIN_ROLL * fc_scale;
                 }
             }
-            np_types[i] = if self.servants[i].id != 0 {
-                self.servants[i].np_type
-            } else {
-                1
-            };
+            let active_np = active_nps[i];
+            if self.servants[i].id != 0 {
+                np_types[i] = active_np.map_or(self.servants[i].np_type, |np| np.np_type);
+            }
             if ready[i] && np_types[i] != 2 {
                 let np_pierce_invul =
-                    ally_pierce_invul || profile.is_some_and(|p| p.np_effect.pierce_invul);
+                    ally_pierce_invul || active_np.is_some_and(|np| np.np_effect.pierce_invul);
                 let np_sure_hit = np_pierce_invul || ally_sure_hit;
                 let np_blocked = if np_types[i] == 1 {
                     (all_living_invul && !np_pierce_invul) || (all_living_evade && !np_sure_hit)

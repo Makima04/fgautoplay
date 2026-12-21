@@ -21,7 +21,7 @@ use crate::mystic_codes::master_skill_effect;
 use crate::policy::{BattlePolicy, SkillAction, SkillKind};
 use crate::servants_data::servant_spec;
 use crate::skill_effects::{
-    NpEffect, PowerMod, TargetMode, attribute_advantage_mul, find_exact_profile,
+    NpCommandKind, NpEffect, PowerMod, TargetMode, attribute_advantage_mul, find_exact_profile,
     skill_effect_for_form,
 };
 use crate::turn::{class_atk_bonus, scale_by_skill_lv};
@@ -91,6 +91,7 @@ pub struct BattleSimEnv {
     pub mystic_code: Option<(u32, u8)>,
     pub master_skill_cd: [u8; 3],
     pub roll_mode: DamageRollMode,
+    pub field_damage_bonus: Option<crate::policy::FieldDamageBonus>,
     pub facecard_dmg_scale: f64,
     pub facecard_dmg_scales: [f64; 3],
     pub np_dmg_scales: [f64; 3],
@@ -122,6 +123,7 @@ impl BattleSimEnv {
             mystic_code: None,
             master_skill_cd: [0; 3],
             roll_mode: DamageRollMode::Expected,
+            field_damage_bonus: None,
             facecard_dmg_scale: 1.0,
             facecard_dmg_scales: [1.0; 3],
             np_dmg_scales: [1.0; 3],
@@ -930,19 +932,6 @@ impl BattleSimEnv {
                     if eff.is_card_shuffle {
                         self.deal_hand();
                     }
-                } else {
-                    // Legacy fallback when no Mystic Code is specified: +30% ATK & +20% NP dmg for 1 turn.
-                    self.master_skill_cd[act.skill] = 10;
-                    self.total_skills_cast += 1;
-                    let r = act.target.saturating_sub(1).min(2);
-                    if self.party[r].hp > 0 {
-                        self.party[r].buffs.push(TimedBuff {
-                            atk_up: 30,
-                            np_dmg_up: 20,
-                            turns_left: 1,
-                            ..Default::default()
-                        });
-                    }
                 }
             }
             SkillKind::OrderChange => {
@@ -997,6 +986,45 @@ impl BattleSimEnv {
             en.hp = en.guts_hp.min(en.max_hp).max(1);
             en.guts_hp = 0;
         }
+    }
+
+    fn apply_np_command_buffs(&mut self, caster: usize, np: &NpEffect, oc: u8, pre: bool) {
+        let level = self.party[caster].runtime.np_level.unwrap_or(1).clamp(1, 5) as usize;
+        for effect in np.command_buffs.iter().filter(|effect| effect.pre == pre) {
+            let value = effect.values[oc.clamp(1, 5) as usize - 1][level - 1];
+            let mut buff = TimedBuff { turns_left: effect.turns, ..Default::default() };
+            match effect.kind {
+                NpCommandKind::Cards(colors) => {
+                    for (i, enabled) in colors.into_iter().enumerate() {
+                        if enabled {
+                            buff.card_up[i] = value / 10;
+                            buff.command_remainder[i] = (value % 10) as u8;
+                        }
+                    }
+                }
+                NpCommandKind::Critical => {
+                    buff.crit_up = value / 10;
+                    buff.command_remainder[3] = (value % 10) as u8;
+                }
+            }
+            for (slot, ally) in self.party.iter_mut().enumerate() {
+                let receives = match effect.target {
+                    TargetMode::SelfOnly => slot == caster,
+                    TargetMode::Party => true,
+                    TargetMode::OtherAllies => slot != caster,
+                    TargetMode::SingleAlly | TargetMode::Enemy => false,
+                };
+                if receives && ally.hp > 0 {
+                    ally.buffs.push(buff);
+                }
+            }
+        }
+    }
+
+    fn field_damage_mul(&self, class_id: u8) -> f64 {
+        self.field_damage_bonus
+            .filter(|bonus| bonus.class_id == class_id)
+            .map_or(1.0, |bonus| (1.0 + bonus.per_mille as f64 / 1000.0).max(0.001))
     }
 
     pub fn execute_cards(&mut self, keys: &str, initial_target: i32) {
@@ -1092,6 +1120,7 @@ impl BattleSimEnv {
                 let np_eff = self.party[s_idx].np_effect();
 
                 // Apply data-driven pre-damage / support NP buffs (extracted from Atlas Academy JSON).
+                self.apply_np_command_buffs(s_idx, &np_eff, oc_level, true);
                 let eff_atk_up = np_eff.atk_up + np_eff.atk_up_oc_step * oc_steps;
                 if np_eff.atk_up_pre && eff_atk_up > 0 {
                     let b = TimedBuff {
@@ -1235,26 +1264,13 @@ impl BattleSimEnv {
                     next_stars += np_eff.star_gain;
                 }
 
-                if np_type == 2 {
-                    if np_eff == NpEffect::EMPTY {
-                        for s in &mut self.party {
-                            if s.hp > 0 {
-                                s.buffs.push(TimedBuff {
-                                    atk_up: 20,
-                                    turns_left: 3,
-                                    ..Default::default()
-                                });
-                                s.invul_turns = s.invul_turns.max(1);
-                            }
-                        }
-                    }
-                } else {
+                if np_type != 2 {
                 let s = &self.party[s_idx];
                 let atk_class = s.class_id();
                 let atk_attr = s.attribute();
                 let col_mod = [1.0, 0.8, 1.5][np_col.min(2)];
                 let s_atk_up = s.total_atk_up();
-                let s_card_up = s.total_card_up(np_col);
+                let s_card_up = s.card_up_per_mille(np_col);
                 let s_np_dmg_up = s.total_np_dmg_up();
                 let s_np_dmg_boost = s.total_np_dmg_boost();
                 let eff_np_dmg_up_total =
@@ -1339,7 +1355,7 @@ impl BattleSimEnv {
                     let atk_mul =
                         (1.0 + (s_atk_up + en_def_down - en_def_up) as f64 / 100.0).max(0.05);
                     let card_mul =
-                        (1.0 + (s_card_up + en_card_res_down) as f64 / 100.0).max(0.1);
+                        (1.0 + (s_card_up + 10 * en_card_res_down) as f64 / 1000.0).max(0.1);
                     let powermod = self.party[s_idx].total_powermod(def_traits);
                     let power_mul =
                         (1.0 + (eff_np_dmg_up_total + powermod as f64) / 100.0).max(0.1);
@@ -1351,6 +1367,7 @@ impl BattleSimEnv {
                         * card_mul
                         * power_mul
                         * se_mul
+                        * self.field_damage_mul(atk_class)
                         * roll
                         + flat_dmg as f64)
                         * np_res_mul) as i32;
@@ -1396,6 +1413,7 @@ impl BattleSimEnv {
                 }
                 }
                 // Post-NP flat NP refund/battery (e.g. Tezcatlipoca +10% party, Artoria/C.I.E.L/Phantasmoon +20% self).
+                self.apply_np_command_buffs(s_idx, &np_eff, oc_level, false);
                 if np_eff.self_np_charge > 0 {
                     self.party[s_idx].add_np(np_eff.self_np_charge);
                 }
@@ -1603,9 +1621,9 @@ impl BattleSimEnv {
             let attr_mul = attribute_advantage_mul(atk_attr, def_attr);
             let atk_mul =
                 (1.0 + (s.total_atk_up() + en_def_down - en_def_up) as f64 / 100.0).max(0.05);
-            let card_mul = (1.0 + (s.total_card_up(col) + en_res_down) as f64 / 100.0).max(0.1);
+            let card_mul = (1.0 + (s.card_up_per_mille(col) + 10 * en_res_down) as f64 / 1000.0).max(0.1);
             let powermod = s.total_powermod(def_traits) as f64 / 100.0;
-            let crit_up = s.total_crit_up() as f64 / 100.0;
+            let crit_up = s.crit_up_per_mille() as f64 / 1000.0;
             let crit_rate = face_card_crit_rate(self.hand_crit[idx], first_quick);
             // Exact FGO crit + powermod expectation: (1-p)*(1+pm) + p*2*(1+pm+crit_up).
             let crit_power_mul =
@@ -1628,6 +1646,7 @@ impl BattleSimEnv {
                     * (pos_mul * col_atk * card_mul + first_add)
                     * atk_mul
                     * crit_power_mul
+                    * self.field_damage_mul(atk_class)
                     * self.facecard_dmg_scales[srv]
                     + buster_chain_bonus) as i32
                     + s.flat_dmg()
@@ -1719,6 +1738,7 @@ impl BattleSimEnv {
                     * (1.0 + first_add)
                     * extra_mul
                     * extra_buff_mul
+                    * self.field_damage_mul(atk_class)
                     * self.facecard_dmg_scales[srv];
                 let extra_profile = find_exact_profile(s.id);
                 let extra_weights = extra_profile.map_or(&[100][..], |p| p.hit_weights[3]);

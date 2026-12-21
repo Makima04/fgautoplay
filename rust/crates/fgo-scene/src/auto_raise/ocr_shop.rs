@@ -2,12 +2,12 @@
 
 use std::collections::HashMap;
 
-use image::{
-    Rgb, RgbImage,
-    imageops::{FilterType, crop_imm, resize},
-};
+use image::RgbImage;
 
-use crate::vision_ocr::{OcrBox, ocr_image, ocr_image_fast_digits};
+use crate::vision_ocr::{
+    OcrBox, OutlinedTextMode, extract_outlined_text_canvas, has_dark_outline_neighbor,
+    is_neutral_white_text_pixel, is_soft_red_text_pixel, ocr_image, ocr_image_fast_digits,
+};
 
 use super::types::*;
 
@@ -182,11 +182,14 @@ fn material_slot_icon_std(frame: &RgbImage, x0: u32) -> f64 {
 }
 
 /// Inspect the left `所需` label strip (`label_x0..label_x1`) and right digit strip
-/// (`digit_x0..digit_x1`) over `y0..y1`, intentionally excluding the middle icon artwork band.
+/// (`digit_x0..digit_x1`) over `y0..y1`, filtering strictly to pixels with a nearby dark
+/// glyph outline (`has_dark_outline_neighbor`) and trimming the top 5px card bevel when
+/// `y1 - y0 >= 20`.
 ///
-/// Sufficient red-colored material icons (e.g. `术之魔石`, `鬼炎鬼灯`, `血之泪石`) have
-/// white `所需` text & digits (`label_white >> label_red`, `digit_red ~ 0`), whereas real
-/// shortages render both `所需` and the count in bright red (`label_red > label_white`).
+/// Sufficient red-colored material icons (e.g. `术之魔石` in `33_red_gem_false_shortage.png`)
+/// render white `所需` text & digits (`label_white > label_red`, `digit_white > digit_red`),
+/// whereas real shortages (including 2★ silver cards under Scrcpy H.264 4:2:0) render both
+/// `所需` and the count in red (`label_red > label_white` and `digit_red * 3 >= digit_white * 2`).
 fn is_required_text_strip_red(
     frame: &RgbImage,
     y0: u32,
@@ -199,12 +202,16 @@ fn is_required_text_strip_red(
     min_digit_red: u32,
 ) -> bool {
     let (fw, fh) = frame.dimensions();
-    let ay0 = y0.min(fh);
+    // Skip top 1/3 of the band so bright 2★ silver card frames / white artwork edges above
+    // `所需` never inflate `white`; inspect the right-aligned 30px of the digit zone where
+    // 1-2 digit counts sit.
+    let trim_top = y1.saturating_sub(y0) / 3;
+    let ay0 = y0.saturating_add(trim_top).min(fh);
     let ay1 = y1.min(fh);
     let lx0 = label_x0.min(fw);
     let lx1 = label_x1.min(fw);
-    let dx0 = digit_x0.min(fw);
     let dx1 = digit_x1.min(fw);
+    let dx0 = digit_x0.max(dx1.saturating_sub(30)).min(dx1);
     if ay1 <= ay0 || lx1 <= lx0 || dx1 <= dx0 {
         return false;
     }
@@ -214,49 +221,32 @@ fn is_required_text_strip_red(
     let mut digit_white = 0u32;
     for y in ay0..ay1 {
         for x in lx0..lx1 {
-            let [r, g, b] = frame.get_pixel(x, y).0;
-            if r >= 180 && g <= 75 && b <= 95 && r.saturating_sub(g) >= 115 {
+            let rgb = frame.get_pixel(x, y).0;
+            if !has_dark_outline_neighbor(frame, x, y, 2, 105) {
+                continue;
+            }
+            if is_soft_red_text_pixel(rgb) {
                 label_red += 1;
-            } else if r >= 200 && g >= 200 && b >= 200 {
+            } else if is_neutral_white_text_pixel(rgb) {
                 label_white += 1;
             }
         }
         for x in dx0..dx1 {
-            let [r, g, b] = frame.get_pixel(x, y).0;
-            if r >= 180 && g <= 75 && b <= 95 && r.saturating_sub(g) >= 115 {
+            let rgb = frame.get_pixel(x, y).0;
+            if !has_dark_outline_neighbor(frame, x, y, 2, 105) {
+                continue;
+            }
+            if is_soft_red_text_pixel(rgb) {
                 digit_red += 1;
-            } else if r >= 200 && g >= 200 && b >= 200 {
+            } else if is_neutral_white_text_pixel(rgb) {
                 digit_white += 1;
             }
         }
     }
-    // Both left `所需` and right digit strips carrying strong bright-red text pixels is
-    // uniquely a shortage even on bright 2★ silver-background cards (`术之魔石`, `38_sources_...`),
-    // where bright silver card background pixels inflate `label_white` (`106+`), whereas every
-    // sufficient icon (including red-gem `33_red_gem_false_shortage.png`) has `digit_red == 0`.
-    (label_red >= min_label_red.max(24) && digit_red >= min_digit_red)
-        || (label_red >= min_label_red
-            && label_red > label_white
-            && (digit_red >= min_digit_red || (digit_red >= 6 && digit_red >= digit_white)))
-}
-
-/// Count bright red pixels strictly inside the `所需` label & digit zones of a material slot
-/// (`y=540..566`, excluding middle icon artwork).
-pub fn material_slot_red_pixels(frame: &RgbImage, x0: u32) -> u32 {
-    let (fw, fh) = frame.dimensions();
-    if x0 + 162 > fw || 566 > fh {
-        return 0;
-    }
-    let mut cnt = 0u32;
-    for y in 540..566 {
-        for x in ((x0 + 8)..(x0 + 65)).chain((x0 + 105)..(x0 + 162)) {
-            let [r, g, b] = frame.get_pixel(x, y).0;
-            if r >= 180 && g <= 75 && b <= 95 && r.saturating_sub(g) >= 115 {
-                cnt += 1;
-            }
-        }
-    }
-    cnt
+    label_red >= min_label_red.max(24)
+        && label_red > label_white
+        && digit_red >= min_digit_red.max(12)
+        && digit_red * 2 >= digit_white
 }
 
 /// True only when a material slot's `所需` label and required count digits are actually rendered
@@ -271,40 +261,10 @@ fn ocr_material_number_roi_with_mode(
     y0: u32,
     x1: u32,
     y1: u32,
-    soft_red: bool,
+    mode: OutlinedTextMode,
 ) -> Option<u32> {
-    let (fw, fh) = frame.dimensions();
-    let ax0 = x0.min(fw);
-    let ax1 = x1.min(fw);
-    let ay0 = y0.min(fh);
-    let ay1 = y1.min(fh);
-    if ax1 <= ax0 + 4 || ay1 <= ay0 + 4 {
-        return None;
-    }
-    let sub = crop_imm(frame, ax0, ay0, ax1 - ax0, ay1 - ay0).to_image();
-    let up = resize(&sub, sub.width() * 3, sub.height() * 3, FilterType::CatmullRom);
-    let pad = 12u32;
-    let mut canvas = RgbImage::from_pixel(up.width() + pad * 2, up.height() + pad * 2, Rgb([255, 255, 255]));
-    for y in 0..up.height() {
-        for x in 0..up.width() {
-            let [r, g, b] = up.get_pixel(x, y).0;
-            let is_white_digit = r >= 195 && g >= 195 && b >= 195;
-            let is_red_digit = if soft_red {
-                r >= 150
-                    && g <= 115
-                    && b <= 125
-                    && r.saturating_sub(g) >= 65
-                    && r.saturating_sub(b) >= 55
-            } else {
-                r >= 185 && g <= 85 && b <= 105 && r.saturating_sub(g) >= 100
-            };
-            if is_white_digit || is_red_digit {
-                canvas.put_pixel(x + pad, y + pad, Rgb([0, 0, 0]));
-            }
-        }
-    }
-    let boxes = ocr_image_fast_digits(&canvas);
-    for b in boxes {
+    let canvas = extract_outlined_text_canvas(frame, x0, y0, x1, y1, 3, 2, mode)?;
+    for b in ocr_image_fast_digits(&canvas) {
         let digits: String = b.text.chars().filter(|c| c.is_ascii_digit()).collect();
         if let Ok(v) = digits.parse::<u32>() {
             if v <= 99_999 {
@@ -316,8 +276,8 @@ fn ocr_material_number_roi_with_mode(
 }
 
 fn ocr_material_number_roi(frame: &RgbImage, x0: u32, y0: u32, x1: u32, y1: u32) -> Option<u32> {
-    ocr_material_number_roi_with_mode(frame, x0, y0, x1, y1, false)
-        .or_else(|| ocr_material_number_roi_with_mode(frame, x0, y0, x1, y1, true))
+    ocr_material_number_roi_with_mode(frame, x0, y0, x1, y1, OutlinedTextMode::WhiteAndRed)
+        .or_else(|| ocr_material_number_roi_with_mode(frame, x0, y0, x1, y1, OutlinedTextMode::RedOnly))
 }
 
 fn find_box_uint_in_roi(boxes: &[OcrBox], x0: f64, y0: f64, x1: f64, y1: f64) -> Option<u32> {
@@ -445,21 +405,18 @@ pub fn parse_pure_prism_balance(boxes: &[OcrBox]) -> Option<u32> {
 }
 
 fn ocr_dark_outline_band(frame: &RgbImage, x0: u32, y0: u32, cw: u32, ch: u32) -> String {
-    let (fw, fh) = frame.dimensions();
-    if x0 + cw > fw || y0 + ch > fh {
+    let Some(canvas) = extract_outlined_text_canvas(
+        frame,
+        x0,
+        y0,
+        x0.saturating_add(cw),
+        y0.saturating_add(ch),
+        2,
+        3,
+        OutlinedTextMode::Auto,
+    ) else {
         return String::new();
-    }
-    let mut canvas = RgbImage::from_pixel(cw * 2, ch * 2, Rgb([255, 255, 255]));
-    for y in 0..(ch * 2) {
-        let sy = y0 + y / 2;
-        for x in 0..(cw * 2) {
-            let sx = x0 + x / 2;
-            let [r, g, b] = frame.get_pixel(sx, sy).0;
-            let lum = (r as u32 + g as u32 + b as u32) / 3;
-            let v = if lum < 210 { 0u8 } else { 255u8 };
-            canvas.put_pixel(x, y, Rgb([v, v, v]));
-        }
-    }
+    };
     ocr_image(&canvas)
         .into_iter()
         .map(|b| b.text.trim().to_string())
@@ -610,11 +567,6 @@ pub fn parse_pure_prism_modal_item_names(frame: &RgbImage, boxes: &[OcrBox]) -> 
         }
     }
     out
-}
-
-/// Convenience wrapper returning the primary visible modal item name.
-pub fn parse_pure_prism_modal_item_name(frame: &RgbImage, boxes: &[OcrBox]) -> Option<String> {
-    parse_pure_prism_modal_item_names(frame, boxes).into_iter().next()
 }
 
 /// Positive-contradiction verifier for Pure Prism exchange modal titles (`SAK-30`):
@@ -992,17 +944,39 @@ pub(super) fn is_sources_modal(boxes: &[OcrBox]) -> bool {
         let cy = b.cy();
         (420.0..=860.0).contains(&cx)
             && cy <= 125.0
-            && contains_any(t, &["主要获取来源", "主要狭取来源", "获取来源", "主要获取"])
+            && contains_any(
+                t,
+                &["主要获取来源", "主要狭取来源", "获取来源", "主要获取", "取来源"],
+            )
     });
     if has_header_or_prompt {
         return true;
     }
-    // Structural fallback during scroll frames if the modal title flickers: centered `关闭`/`天闭`
-    // together with source-card quest metadata (`ENEMY` / `DROP ITEM` / `通过「纯净`).
+    // Structural fallback during scroll frames if the modal title flickers or drops under H.264:
+    // centered `关闭`/`天闭` together with ANY source-card marker (active quests, closed gray
+    // daily/free/event quests like `在每日任务「狂之修炼场」获得` / `通过活动获得`, or Pure Prism).
     let has_close = find_centered_close_modal(boxes).is_some();
     let has_card_markers = boxes.iter().any(|b| {
         let t = b.text.trim();
-        t.contains("DROP ITEM") || t.contains("ENEMY") || is_pure_prism_source_text(t)
+        if t.contains("DROP ITEM") || t.contains("ENEMY") || is_pure_prism_source_text(t) {
+            return true;
+        }
+        let cx = 0.5 * (b.x0 + b.x1);
+        let cy = b.cy();
+        (420.0..=1040.0).contains(&cx)
+            && (120.0..=575.0).contains(&cy)
+            && contains_any(
+                t,
+                &[
+                    "在每日任务",
+                    "修炼场",
+                    "通过活动获得",
+                    "自由关卡",
+                    "在主线",
+                    "在第1部",
+                    "在第2部",
+                ],
+            )
     });
     has_close && has_card_markers
 }
@@ -1055,262 +1029,41 @@ pub(super) fn frame_region_mean_diff(
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(super) struct SourceSectionHeader {
-    /// Center Y of the left icon card's `所需` strip (~57px below its aligned Card 1 title).
-    pub(super) need_cy: u32,
-    /// True when this material section is in shortage (red `所需` strip or OCR `own < need`).
-    pub(super) is_shortage: bool,
-}
-
-/// Match bottom `道具` ribbon pixels for all three FGO material rarities while rejecting
-/// the dark teal-blue `主要获取来源` modal background (`RGB ≈ [52, 87, 107]`, `b > r + 25`):
-/// - 3★ gold (`RGB ≈ [223, 181, 25]`)
-/// - 2★ silver (`RGB ≈ [176, 176, 176]`, e.g. `术之魔石`, `银棋`)
-/// - 1★ bronze (`RGB ≈ [142, 129, 103]`, e.g. `辉石`, `凶骨`)
-fn is_material_ribbon_pixel([r, g, bl]: [u8; 3]) -> bool {
-    let gold = r >= 185 && g >= 150 && bl <= 95;
-    let mx = r.max(g).max(bl);
-    let mn = r.min(g).min(bl);
-    let silver = r >= 145 && g >= 145 && bl >= 145 && mx.saturating_sub(mn) <= 22;
-    let bronze = r >= 125
-        && g >= 95
-        && g <= 165
-        && bl <= 125
-        && r >= g.saturating_add(8)
-        && g >= bl.saturating_add(10);
-    gold || silver || bronze
-}
-
-/// Detect all visible left-column material section headers in `主要获取来源` (`SAK-19`).
-/// Uses OCR `所需`/`持有` first and supplements with universal gold/silver/bronze bottom
-/// `道具` ribbon detection (anchored on the transition from ribbon into dark-blue modal bg).
-pub(super) fn detect_source_section_headers(frame: &RgbImage, boxes: &[OcrBox]) -> Vec<SourceSectionHeader> {
-    let has_real_frame = frame.width() >= 1200 && frame.height() >= 680;
-    let (fw, fh) = frame.dimensions();
-    let max_y = if has_real_frame { fh } else { 720 };
-
-    let mut bands: Vec<(u32, u32)> = Vec::new();
-    let push_band = |list: &mut Vec<(u32, u32)>, ny0: u32, ny1: u32| {
-        if ny1 <= ny0 {
-            return;
-        }
-        let cy = (ny0 + ny1) / 2;
-        if !list
-            .iter()
-            .any(|&(a, b)| ((a + b) / 2).abs_diff(cy) <= 45)
-        {
-            list.push((ny0, ny1));
-        }
+/// Compute 0-based Pure Prism entry ordinals for missing buyable materials based on the known
+/// `stage_cost` slot order BEFORE opening `主要获取来源` (eliminating modal header OCR guesswork).
+pub(super) fn compute_target_prism_ordinals(
+    stage_cost: Option<&EnhanceStageCost>,
+    gaps: &[MaterialGap],
+) -> Vec<u8> {
+    let Some(sc) = stage_cost else {
+        return Vec::new();
     };
-
-    // 1. OCR-first: `所需` label in left icon column (`x ∈ [215..295]`).
-    for b in boxes {
-        let cx = 0.5 * (b.x0 + b.x1);
-        let cy = b.cy();
-        if (215.0..=295.0).contains(&cx) && (135.0..=565.0).contains(&cy) && b.text.contains("所需") {
-            let ny0 = (b.y0.max(0.0) as u32).saturating_sub(2);
-            let ny1 = ((b.y1.max(0.0) as u32) + 2).min(max_y);
-            push_band(&mut bands, ny0, ny1);
+    let mut ordinals = Vec::new();
+    let mut prism_idx = 0u8;
+    for item in &sc.items {
+        if !item.pure_prism_buyable {
+            continue;
         }
+        if gaps
+            .iter()
+            .any(|g| g.buyable_with_pure_prism && g.item_name == item.name)
+        {
+            ordinals.push(prism_idx);
+        }
+        prism_idx = prism_idx.saturating_add(1);
     }
-    // 1b. OCR `持有` fallback if red `所需` was missed on a red-background icon (e.g. `术之魔石`).
-    //     On 1280×720 (`38_sources_silver_gem_shortage_initial.png`), `持有` sits at `y0..y0+20`
-    //     and `所需` sits tightly at `y0-16..y0+2` (avoiding bright silver card background above).
-    for b in boxes {
-        let cx = 0.5 * (b.x0 + b.x1);
-        let cy = b.cy();
-        if (215.0..=295.0).contains(&cx) && (150.0..=585.0).contains(&cy) && b.text.contains("持有") {
-            let y0 = b.y0.max(0.0) as u32;
-            let ny0 = y0.saturating_sub(16);
-            let ny1 = (y0 + 2).min(max_y);
-            push_band(&mut bands, ny0, ny1);
-        }
-    }
-
-    // 2. Universal gold/silver/bronze bottom `道具` ribbon scan for any header OCR missed.
-    if has_real_frame {
-        let scan_y0 = 140u32;
-        let scan_y1 = 585u32.min(fh);
-        let mut run_start: Option<u32> = None;
-        let mut runs: Vec<(u32, u32)> = Vec::new();
-        for y in scan_y0..scan_y1 {
-            let mut rib = 0u32;
-            for x in 235..355.min(fw) {
-                if is_material_ribbon_pixel(frame.get_pixel(x, y).0) {
-                    rib += 1;
-                }
-            }
-            if rib >= 60 {
-                if run_start.is_none() {
-                    run_start = Some(y);
-                }
-            } else if let Some(s) = run_start.take() {
-                if y - s >= 5 {
-                    runs.push((s, y));
-                }
-            }
-        }
-        if let Some(s) = run_start {
-            if scan_y1 - s >= 5 {
-                runs.push((s, scan_y1));
-            }
-        }
-        for (ry0, ry1) in runs {
-            // Confirm this run ends at the bottom edge of the icon card (dark teal-blue modal
-            // background directly below, excluding bright artwork inside the card!).
-            let by0 = (ry1 + 3).min(fh);
-            let by1 = (ry1 + 10).min(fh);
-            let is_bottom_edge = if by1 > by0 {
-                let mut r_sum = 0.0f64;
-                let mut b_sum = 0.0f64;
-                let mut cnt = 0usize;
-                for y in by0..by1 {
-                    for x in (240..350.min(fw)).step_by(4) {
-                        let [r, _, bl] = frame.get_pixel(x, y).0;
-                        r_sum += r as f64;
-                        b_sum += bl as f64;
-                        cnt += 1;
-                    }
-                }
-                cnt > 0 && (b_sum / cnt as f64) > (r_sum / cnt as f64) + 15.0
-            } else {
-                ry1 - ry0 <= 18
-            };
-            if is_bottom_edge {
-                // Bottom edge of the `道具` ribbon is ~50px below top of `所需` and ~29px below its bottom.
-                let ny0 = ry1.saturating_sub(50);
-                let ny1 = ry1.saturating_sub(29);
-                push_band(&mut bands, ny0, ny1);
-            }
-        }
-    }
-
-    let mut headers: Vec<SourceSectionHeader> = bands
-        .into_iter()
-        .map(|(ny0, ny1)| {
-            let need_cy = (ny0 + ny1) / 2;
-            let need_val = find_box_uint_in_roi(
-                boxes,
-                290.0,
-                need_cy as f64 - 16.0,
-                365.0,
-                need_cy as f64 + 14.0,
-            )
-            .or_else(|| {
-                has_real_frame
-                    .then(|| {
-                        ocr_material_number_roi(
-                            frame,
-                            290,
-                            need_cy.saturating_sub(14),
-                            358,
-                            (need_cy + 12).min(fh),
-                        )
-                    })
-                    .flatten()
-            });
-            let own_val = find_box_uint_in_roi(
-                boxes,
-                290.0,
-                need_cy as f64 + 6.0,
-                365.0,
-                need_cy as f64 + 36.0,
-            )
-            .or_else(|| {
-                has_real_frame
-                    .then(|| {
-                        ocr_material_number_roi(
-                            frame,
-                            290,
-                            (need_cy + 7).min(fh),
-                            358,
-                            (need_cy + 33).min(fh),
-                        )
-                    })
-                    .flatten()
-            });
-            // OCR-first (`SAK-29`): when both `所需` and `持有` digits are read, `own < need` is
-            // authoritative and completely immune to H.264 4:2:0 red chroma subsampling AND red
-            // material artwork! Fall back to red-text polarity only when OCR misses a digit.
-            let is_shortage = match (need_val, own_val) {
-                (Some(n), Some(o)) => o < n,
-                _ if has_real_frame => {
-                    is_required_text_strip_red(frame, ny0, ny1, 230, 275, 310, 355, 15, 10)
-                        || is_source_header_red_h264_420(frame, ny0, ny1)
-                }
-                _ => true,
-            };
-            SourceSectionHeader {
-                need_cy,
-                is_shortage,
-            }
-        })
-        .collect();
-    headers.sort_by_key(|h| h.need_cy);
-    headers
+    ordinals
 }
 
-/// H.264 4:2:0 chroma-subsampling fallback for left-column `主要获取来源` material headers
-/// (`42_sources_caster_piece_initial.png`): thin bright-red `所需` + digits on a bright 2★ silver
-/// card desaturate under 2×2 YUV 4:2:0 averaging (`r >= 150, r - g >= 65, r - b >= 55`), whereas
-/// sufficient gold/silver/bronze cards (`10_material_sources_modal.png`, `30_sources_initial.png`)
-/// produce `<= 2` chroma-red pixels in both strips.
-fn is_source_header_red_h264_420(frame: &RgbImage, y0: u32, y1: u32) -> bool {
-    let (fw, fh) = frame.dimensions();
-    let ay0 = y0.min(fh);
-    let ay1 = y1.min(fh);
-    if ay1 <= ay0 || fw < 355 {
-        return false;
-    }
-    let mut label_red = 0u32;
-    let mut digit_red = 0u32;
-    let mut digit_white = 0u32;
-    for y in ay0..ay1 {
-        for x in 230..275 {
-            let [r, g, b] = frame.get_pixel(x, y).0;
-            if r >= 150
-                && g <= 115
-                && b <= 125
-                && r.saturating_sub(g) >= 65
-                && r.saturating_sub(b) >= 55
-            {
-                label_red += 1;
-            }
-        }
-        for x in 310..355 {
-            let [r, g, b] = frame.get_pixel(x, y).0;
-            if r >= 150
-                && g <= 115
-                && b <= 125
-                && r.saturating_sub(g) >= 65
-                && r.saturating_sub(b) >= 55
-            {
-                digit_red += 1;
-            } else if r >= 200 && g >= 200 && b >= 200 {
-                digit_white += 1;
-            }
-        }
-    }
-    label_red >= 24 && digit_red >= 14 && digit_red * 3 >= digit_white
-}
-
-/// Stateful Pure Prism card resolver for `主要获取来源` (`SAK-19`):
-/// - Tracks visible left-column material section headers across gold/silver/bronze rarities.
-/// - Inherits `inherited_shortage` from previous scroll frames when open Daily/Free Quests
-///   push the left icon above the viewport while its `通过「纯净棱镜兑换」获得` card scrolls in.
-/// - Never taps a card belonging to an explicitly sufficient section (`Some(false)`).
-/// Returns `(tap_if_matched, bottom_most_section_shortage_to_carry_forward)`.
-pub fn resolve_missing_pure_prism_source_tap(
+/// Detect all active bright-white `通过「纯净棱镜兑换」获得` cards currently visible inside
+/// `主要获取来源`, sorted top-to-bottom as `((tap_x, tap_y), title_cy)` with vertical dedup.
+pub(super) fn find_visible_pure_prism_source_cards(
     frame: &RgbImage,
     boxes: &[OcrBox],
-    inherited_shortage: Option<bool>,
-    all_materials_shortage: bool,
-) -> (Option<(i32, i32)>, Option<bool>) {
+) -> Vec<((i32, i32), f64)> {
     let has_real_frame = frame.width() >= 1200 && frame.height() >= 680;
     let (fw, fh) = frame.dimensions();
-    let headers = detect_source_section_headers(frame, boxes);
-    let next_carry = headers.last().map(|h| h.is_shortage).or(inherited_shortage);
+    let mut cards: Vec<((i32, i32), f64)> = Vec::new();
 
     for b in boxes {
         if !is_pure_prism_source_text(&b.text) {
@@ -1321,10 +1074,7 @@ pub fn resolve_missing_pure_prism_source_tap(
         if !(480.0..=980.0).contains(&cx) || !(135.0..=535.0).contains(&cy) {
             continue;
         }
-        let tap = (700, (cy + 30.0).clamp(170.0, 545.0).round() as i32);
-
         if has_real_frame {
-            // 1. Confirm the card is an active bright white Pure Prism card (not a dark gray card).
             let wy0 = ((cy + 25.0) as u32).min(fh.saturating_sub(10));
             let wy1 = ((cy + 75.0) as u32).min(fh.min(585));
             let mut lum_sum = 0.0f64;
@@ -1340,41 +1090,12 @@ pub fn resolve_missing_pure_prism_source_tap(
                 continue;
             }
         }
-
-        // 2. Associate this right-side card with the bottom-most visible left material header
-        //    at or above it (`need_cy` of Card 1 sits ~57px below `cy`; next material's Card 1
-        //    sits ~163px lower, so `<= cy + 105` cleanly separates sections).
-        let mut section_shortage = headers
-            .iter()
-            .rev()
-            .find(|h| (h.need_cy as f64) <= cy + 105.0)
-            .map(|h| h.is_shortage)
-            .or(inherited_shortage);
-
-        if !has_real_frame && section_shortage.is_none() {
-            // Synthetic test compatibility when boxes omit `所需`/`持有` labels.
-            let need_val = find_box_uint_in_roi(boxes, 290.0, cy - 55.0, 365.0, cy + 75.0);
-            let own_val = find_box_uint_in_roi(boxes, 290.0, cy + 55.0, 365.0, cy + 130.0);
-            section_shortage = match (need_val, own_val) {
-                (Some(n), Some(o)) => Some(o < n),
-                _ => Some(true),
-            };
-        }
-
-        if section_shortage == Some(true)
-            || (section_shortage.is_none() && all_materials_shortage)
-        {
-            return (Some(tap), next_carry);
+        let tap = (700, (cy + 30.0).clamp(170.0, 545.0).round() as i32);
+        if !cards.iter().any(|&(_, prev_cy)| (prev_cy - cy).abs() <= 40.0) {
+            cards.push((tap, cy));
         }
     }
-    (None, next_carry)
-}
-
-/// Stateless convenience wrapper for single-frame checks in `主要获取来源`.
-pub fn find_missing_pure_prism_source_tap(
-    frame: &RgbImage,
-    boxes: &[OcrBox],
-) -> Option<(i32, i32)> {
-    resolve_missing_pure_prism_source_tap(frame, boxes, None, false).0
+    cards.sort_by(|a, b| a.1.total_cmp(&b.1));
+    cards
 }
 

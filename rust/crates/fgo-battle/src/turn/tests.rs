@@ -445,9 +445,18 @@ fn t1_single_boss_funnels_castoria_charge_and_buffs_into_ciel_with_card_lock() {
         "master skill should be disabled by default: {default_actions:?}"
     );
 
+    let mut unknown = Turn::new();
+    unknown.auto_master_skill = true;
+    unknown.begin_turn(&vision, 1);
+    unknown.apply_planned_buffs(&[SkillAction::master(0, 1)]);
+    assert_eq!(unknown.active_buffs[0].atk_up, 0);
+    assert_eq!(unknown.active_buffs[0].np_dmg_up, 0);
+    assert!(unknown.skill_actions(&vision).iter().all(|a| a.kind != crate::policy::SkillKind::Master));
+
     let mut turn = Turn::new();
     turn.auto_master_skill = true;
     turn.begin_turn(&vision, 1);
+    turn.mystic_code = Some((50, 10));
     let actions = turn.skill_actions(&vision);
     assert!(actions.iter().any(|a| a.servant == 1 && a.skill == 0 && a.target == 0), "{actions:?}");
     assert!(actions.iter().any(|a| a.servant == 0 && a.skill == 2), "{actions:?}");

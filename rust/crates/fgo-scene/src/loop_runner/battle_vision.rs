@@ -22,14 +22,21 @@ pub(super) struct FrameBattleVision<'a> {
     field_servants: [i32; 3],
     runtime_stats: [ServantRuntimeStats; 3],
     skill_cd: [[u8; 3]; 3],
+    backline_servants: Vec<i32>,
+    backline_runtime: Vec<ServantRuntimeStats>,
+    backline_np: Vec<i32>,
+    backline_hp: Vec<i32>,
     upcoming_max_hp: Option<i32>,
     upcoming_waves: Vec<[i32; 3]>,
+    upcoming_wave_enemies: Vec<Vec<fgo_battle::UpcomingEnemySpec>>,
     cached_hougu_ready: Option<[bool; 3]>,
     on_command_screen: bool,
+    np_seal_scanned: bool,
     turn_sealed_np: [bool; 3],
     enemy_np_resist: (u8, u8),
     enemy_pierce_nuke: bool,
     peeked_hand: Option<([i32; 5], [usize; 5], [i32; 5])>,
+    reuse_peeked_on_command: bool,
     enemy_class: Option<u8>,
     fallback_np: [i32; 3],
     numeric_ocr_mode: NumericOcrMode,
@@ -37,16 +44,20 @@ pub(super) struct FrameBattleVision<'a> {
     master_skill_cd: [u8; 3],
     calibration: Option<&'a BattleCalibration>,
     quest_intel: Option<(&'a QuestIntelBank, String)>,
+    battle_turn: u32,
     stage_cache: Cell<Option<(i32, i32)>>,
     np_cache: [Cell<Option<i32>>; 3],
     enemy_hp_cache: [Cell<Option<i32>>; 3],
     servant_hp_cache: [Cell<Option<i32>>; 3],
     stars_cache: Cell<Option<i32>>,
-    card_groups_cache: Cell<Option<[usize; 5]>>,
     wave_rem_cache: Cell<Option<i32>>,
     enemy_class_cache: [Cell<Option<Option<u8>>>; 3],
     enemy_buffs_cache: [Cell<Option<BuffIconFlags>>; 3],
     ally_buffs_cache: [Cell<Option<BuffIconFlags>>; 3],
+    hougu_sealed_cache: Cell<Option<[bool; 3]>>,
+    card_color_cache: Cell<Option<[i32; 5]>>,
+    card_groups_cache: Cell<Option<[usize; 5]>>,
+    card_crit_cache: Cell<Option<[i32; 5]>>,
 }
 
 impl<'a> FrameBattleVision<'a> {
@@ -68,14 +79,21 @@ impl<'a> FrameBattleVision<'a> {
             field_servants,
             runtime_stats,
             skill_cd,
+            backline_servants: Vec::new(),
+            backline_runtime: Vec::new(),
+            backline_np: Vec::new(),
+            backline_hp: Vec::new(),
             upcoming_max_hp,
             upcoming_waves,
+            upcoming_wave_enemies: Vec::new(),
             cached_hougu_ready: None,
             on_command_screen: false,
+            np_seal_scanned: false,
             turn_sealed_np: [false; 3],
             enemy_np_resist: (0, 0),
             enemy_pierce_nuke: false,
             peeked_hand: None,
+            reuse_peeked_on_command: false,
             enemy_class: None,
             fallback_np: [UNKNOWN; 3],
             numeric_ocr_mode: NumericOcrMode::Accurate,
@@ -83,17 +101,35 @@ impl<'a> FrameBattleVision<'a> {
             master_skill_cd: [0; 3],
             calibration: None,
             quest_intel: None,
+            battle_turn: 0,
             stage_cache: Cell::new(None),
             np_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             enemy_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             servant_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             stars_cache: Cell::new(None),
-            card_groups_cache: Cell::new(None),
             wave_rem_cache: Cell::new(None),
             enemy_class_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             enemy_buffs_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             ally_buffs_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
+            hougu_sealed_cache: Cell::new(None),
+            card_color_cache: Cell::new(None),
+            card_groups_cache: Cell::new(None),
+            card_crit_cache: Cell::new(None),
         }
+    }
+
+    pub(super) fn with_backline(
+        mut self,
+        servants: Vec<i32>,
+        runtime: Vec<ServantRuntimeStats>,
+        np: Vec<i32>,
+        hp: Vec<i32>,
+    ) -> Self {
+        self.backline_servants = servants;
+        self.backline_runtime = runtime;
+        self.backline_np = np;
+        self.backline_hp = hp;
+        self
     }
 
     pub(super) fn with_quest_intel(
@@ -102,6 +138,19 @@ impl<'a> FrameBattleVision<'a> {
         quest_key: impl Into<String>,
     ) -> Self {
         self.quest_intel = Some((bank, quest_key.into()));
+        self
+    }
+
+    pub(super) fn with_upcoming_wave_enemies(
+        mut self,
+        waves: Vec<Vec<fgo_battle::UpcomingEnemySpec>>,
+    ) -> Self {
+        self.upcoming_wave_enemies = waves;
+        self
+    }
+
+    pub(super) fn with_battle_turn(mut self, battle_turn: u32) -> Self {
+        self.battle_turn = battle_turn;
         self
     }
 
@@ -202,6 +251,11 @@ impl<'a> FrameBattleVision<'a> {
         self
     }
 
+    pub(super) fn with_np_seal_scanned(mut self, scanned: bool) -> Self {
+        self.np_seal_scanned = scanned;
+        self
+    }
+
     pub(super) fn with_turn_sealed_np(mut self, turn_sealed_np: [bool; 3]) -> Self {
         self.turn_sealed_np = turn_sealed_np;
         self
@@ -222,6 +276,15 @@ impl<'a> FrameBattleVision<'a> {
         peeked: Option<([i32; 5], [usize; 5], [i32; 5])>,
     ) -> Self {
         self.peeked_hand = peeked;
+        self
+    }
+
+    pub(super) fn with_reused_command_hand(
+        mut self,
+        peeked: Option<([i32; 5], [usize; 5], [i32; 5])>,
+    ) -> Self {
+        self.peeked_hand = peeked;
+        self.reuse_peeked_on_command = peeked.is_some();
         self
     }
 
@@ -307,10 +370,13 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
             self.np_cache[pos].set(Some(v));
             v
         };
-        let pixel_ready = self
-            .cached_hougu_ready
-            .map(|ready| ready[pos])
-            .unwrap_or_else(|| self.detect.is_hougu_ready(self.frame)[pos]);
+        let pixel_ready = match self.cached_hougu_ready {
+            Some(ready) if self.on_command_screen => {
+                ready[pos] || self.detect.is_hougu_ready(self.frame)[pos]
+            }
+            Some(ready) => ready[pos],
+            None => self.detect.is_hougu_ready(self.frame)[pos],
+        };
         let sealed = self.is_hougu_sealed()[pos];
         reconcile_np_observation(raw, self.fallback_np[pos], pixel_ready, sealed)
     }
@@ -336,6 +402,15 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         v
     }
 
+    fn skill_cooldown(&self, slot: usize, skill: usize) -> Option<u8> {
+        let cd = *self.skill_cd.get(slot)?.get(skill)?;
+        (cd > 0 || self.is_skill_ready(slot, skill)).then_some(cd)
+    }
+
+    fn master_cooldown(&self, skill: usize) -> Option<u8> {
+        self.master_skill_cd.get(skill).copied()
+    }
+
     fn is_skill_ready(&self, servant: usize, skill: usize) -> bool {
         if servant >= 3 || skill >= 3 || self.skill_cd[servant][skill] > 0 {
             return false;
@@ -351,22 +426,26 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
 
     fn is_hougu_ready(&self) -> [bool; 3] {
         // On `BattleCommand`, prefer the unobstructed `BattleSkill` pre-attack snapshot when
-        // available, falling back to OCR/pixel readiness on mid-battle takeovers (`turn=0`).
+        // available, while merging live bottom-bar readiness (`pre[i] || live[i]`) as a
+        // defense-in-depth recovery if a post-skill transition frame missed a ready slot.
         let mut out = if let Some(pre) = self.cached_hougu_ready {
-            pre
+            if self.on_command_screen {
+                let live = self.detect.is_hougu_ready(self.frame);
+                std::array::from_fn(|i| pre[i] || live[i])
+            } else {
+                pre
+            }
         } else {
             let pixel_ready = self.detect.is_hougu_ready(self.frame);
             std::array::from_fn(|i| self.get_field_servant_np(i) >= 100 || pixel_ready[i])
         };
-        // Always apply per-turn sealed-NP blacklist, and on `BattleCommand` frames also run
-        // NP-seal OCR/template checks (NP cards do not exist on `BattleSkill` frames).
-        if self.on_command_screen {
+        // Always apply per-turn sealed-NP blacklist; on `BattleCommand` frames that have NOT
+        // already been scanned by `scan_and_record_sealed_np_slots`, run cached NP-seal checks.
+        if self.on_command_screen && !self.np_seal_scanned {
+            let sealed = self.is_hougu_sealed();
             for i in 0..3 {
-                if out[i] {
-                    let sealed = self.turn_sealed_np[i]
-                        || is_hougu_sealed_ocr(self.frame, i)
-                        || self.detect.is_hougu_sealed(self.frame, i);
-                    out[i] = !sealed;
+                if sealed[i] {
+                    out[i] = false;
                 }
             }
         } else {
@@ -380,15 +459,19 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn is_hougu_sealed(&self) -> [bool; 3] {
-        if self.on_command_screen {
-            std::array::from_fn(|i| {
-                self.turn_sealed_np[i]
-                    || is_hougu_sealed_ocr(self.frame, i)
-                    || self.detect.is_hougu_sealed(self.frame, i)
-            })
-        } else {
-            self.turn_sealed_np
+        if !self.on_command_screen || self.np_seal_scanned {
+            return self.turn_sealed_np;
         }
+        if let Some(cached) = self.hougu_sealed_cache.get() {
+            return cached;
+        }
+        let sealed = std::array::from_fn(|i| {
+            self.turn_sealed_np[i]
+                || is_hougu_sealed_ocr(self.frame, i)
+                || self.detect.is_hougu_sealed(self.frame, i)
+        });
+        self.hougu_sealed_cache.set(Some(sealed));
+        sealed
     }
 
     fn get_enemy_np_resist(&self) -> (u8, u8) {
@@ -400,16 +483,21 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_card_color(&self) -> [i32; 5] {
-        if !self.on_command_screen {
+        if !self.on_command_screen || self.reuse_peeked_on_command {
             if let Some((cols, _, _)) = self.peeked_hand {
                 return cols;
             }
         }
-        self.detect.get_card_color(self.frame)
+        if let Some(cached) = self.card_color_cache.get() {
+            return cached;
+        }
+        let cols = self.detect.get_card_color(self.frame);
+        self.card_color_cache.set(Some(cols));
+        cols
     }
 
     fn get_card_groups(&self) -> [usize; 5] {
-        if !self.on_command_screen {
+        if !self.on_command_screen || self.reuse_peeked_on_command {
             if let Some((_, grps, _)) = self.peeked_hand {
                 return grps;
             }
@@ -426,12 +514,17 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
     }
 
     fn get_card_critical_rate(&self) -> [i32; 5] {
-        if !self.on_command_screen {
+        if !self.on_command_screen || self.reuse_peeked_on_command {
             if let Some((_, _, crit)) = self.peeked_hand {
                 return crit;
             }
         }
-        self.detect.get_card_critical_rate(self.frame)
+        if let Some(cached) = self.card_crit_cache.get() {
+            return cached;
+        }
+        let crits = self.detect.get_card_critical_rate(self.frame);
+        self.card_crit_cache.set(Some(crits));
+        crits
     }
 
     fn get_stars(&self) -> i32 {
@@ -494,6 +587,10 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         self.upcoming_waves.clone()
     }
 
+    fn upcoming_wave_enemies(&self) -> Vec<Vec<fgo_battle::UpcomingEnemySpec>> {
+        self.upcoming_wave_enemies.clone()
+    }
+
     fn get_enemy_class(&self, pos: usize) -> Option<u8> {
         if let Some(c) = self.enemy_class {
             return Some(c);
@@ -521,6 +618,34 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
         self.enemy_world_intel(pos)
             .map(|en| en.remaining_bar_hps(bb))
             .unwrap_or_default()
+    }
+
+    fn get_enemy_break_triggers(&self, pos: usize) -> Vec<Vec<fgo_battle::BreakTrigger>> {
+        let bb = self.get_enemy_break_bars(pos);
+        if bb == 0 {
+            return Vec::new();
+        }
+        self.enemy_world_intel(pos)
+            .map(|en| en.remaining_break_triggers(bb))
+            .unwrap_or_default()
+    }
+
+    fn get_enemy_np_is_aoe(&self, pos: usize) -> bool {
+        self.enemy_world_intel(pos).is_some_and(|en| en.np_is_aoe)
+    }
+
+    fn get_enemy_np_pre_buff_clear(&self, pos: usize) -> bool {
+        self.enemy_world_intel(pos)
+            .is_some_and(|en| en.np_pre_buff_clear)
+    }
+
+    fn get_enemy_t1_pre_attack_buff_clear(&self, pos: usize) -> u8 {
+        if self.battle_turn <= 1 {
+            self.enemy_world_intel(pos)
+                .map_or(0, |en| en.t1_pre_attack_buff_clear)
+        } else {
+            0
+        }
     }
 
     fn get_enemy_base_atk(&self, pos: usize) -> i32 {
@@ -578,6 +703,29 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
 
     fn is_master_skill_ready(&self, skill: usize) -> bool {
         skill < 3 && self.master_skill_cd[skill] == 0
+    }
+
+    fn get_backline_len(&self) -> usize {
+        self.backline_servants.len()
+    }
+
+    fn get_backline_servant(&self, idx: usize) -> i32 {
+        self.backline_servants.get(idx).copied().unwrap_or(0)
+    }
+
+    fn get_backline_servant_np(&self, idx: usize) -> i32 {
+        self.backline_np.get(idx).copied().unwrap_or(0)
+    }
+
+    fn get_backline_servant_hp(&self, idx: usize) -> i32 {
+        self.backline_hp.get(idx).copied().unwrap_or(UNKNOWN)
+    }
+
+    fn get_backline_servant_runtime(&self, idx: usize) -> ServantRuntimeStats {
+        self.backline_runtime
+            .get(idx)
+            .copied()
+            .unwrap_or_default()
     }
 
     fn get_np_dmg_scale(&self, servant_id: i32) -> f64 {
@@ -861,5 +1009,52 @@ mod tests {
         .with_command_screen(Some([true, false, false]), [false; 3]);
 
         assert_eq!(vision.get_field_servant_np(0), 300);
+    }
+
+    #[test]
+    fn command_screen_recovers_live_np_bar_readiness_while_respecting_seals() {
+        let detect = Detect::from_bank(std::collections::HashMap::new());
+        let mut frame = RgbImage::new(1280, 720);
+        // Paint slot 2's right-end NP bar bright white (`x: 245+319*2..262+319*2, y: 678..684`)
+        // to simulate a settled BattleCommand frame after a stale pre-ATTACK snapshot missed slot 2.
+        for y in 678..684u32 {
+            for x in (245 + 319 * 2)..(262 + 319 * 2) {
+                frame.put_pixel(x, y, image::Rgb([240, 230, 140]));
+            }
+        }
+        let rois = OcrRoiConfig::default();
+        let vision = FrameBattleVision::new(
+            &detect,
+            &frame,
+            &rois,
+            [284, 37, 385],
+            [ServantRuntimeStats::default(); 3],
+            [[0; 3]; 3],
+            None,
+            Vec::new(),
+        )
+        .with_fallback_np([100, UNKNOWN, UNKNOWN])
+        .with_command_screen(Some([true, false, false]), [false; 3])
+        .with_np_seal_scanned(true);
+
+        assert_eq!(vision.is_hougu_ready(), [true, false, true]);
+        assert_eq!(vision.get_field_servant_np(2), 100);
+
+        // Sealed slot 2 must still be masked to `false` even when the NP bar is bright.
+        let sealed_vision = FrameBattleVision::new(
+            &detect,
+            &frame,
+            &rois,
+            [284, 37, 385],
+            [ServantRuntimeStats::default(); 3],
+            [[0; 3]; 3],
+            None,
+            Vec::new(),
+        )
+        .with_fallback_np([100, UNKNOWN, UNKNOWN])
+        .with_command_screen(Some([true, false, false]), [false, false, true])
+        .with_np_seal_scanned(true);
+
+        assert_eq!(sealed_vision.is_hougu_ready(), [true, false, false]);
     }
 }

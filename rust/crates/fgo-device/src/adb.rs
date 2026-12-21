@@ -9,7 +9,6 @@ use image::RgbImage;
 use thiserror::Error;
 use tracing::{info, warn};
 
-use crate::keymap::key_pos;
 use crate::viewport::Viewport;
 
 pub const DEFAULT_RECONNECT_RETRIES: usize = 3;
@@ -133,12 +132,6 @@ impl AdbDevice {
         self.raw_supported = None;
         info!(serial = %self.serial, "adb connected (viewport calibrates on first frame)");
         Ok(())
-    }
-
-    pub fn press(&mut self, key: &str) -> Result<(i32, i32), DeviceError> {
-        let (lx, ly) = key_pos(key).ok_or_else(|| DeviceError::UnknownKey(key.to_string()))?;
-        self.tap(lx, ly)?;
-        Ok((lx, ly))
     }
 
     fn capture_raw_rgba(&self) -> Result<RgbImage, DeviceError> {

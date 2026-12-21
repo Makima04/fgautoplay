@@ -24,6 +24,7 @@ use crate::vision_ocr::{OcrBox, ocr_roi};
 
 /// Logical 1280×720 left edges of the 3 frontline servant cards on `队伍确认`.
 const FRONT_SLOT_XS: [u32; 3] = [40, 238, 435];
+const ALL_SLOT_XS: [u32; 6] = [40, 238, 435, 657, 858, 1059];
 
 /// Live-verified 1280×720 center coordinates of all 6 Formation slots (`第一`..`第六`),
 /// measured on CN 1920×1080 (`(201,510)..(1731,510)` ÷ 1.5).
@@ -278,6 +279,19 @@ pub struct LastFrontlineSnapshot {
     pub servant_ids: [i32; 3],
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LastBacklineSnapshot {
+    pub backline: [FormationSlotStats; 3],
+    /// Confirmed backline servant IDs (`0` = not yet bound or empty slot).
+    #[serde(default)]
+    pub servant_ids: [i32; 3],
+    /// Frontline servant IDs when this backline was recorded (to guard `再来一次` / restart restore).
+    #[serde(default)]
+    pub frontline_ids: [i32; 3],
+    #[serde(default)]
+    pub support_id: Option<i32>,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct AccountRoster {
     #[serde(default)]
@@ -298,6 +312,10 @@ pub struct AccountRoster {
     /// restarts that skip `FORMATION` still recover real Lv/ATK/NP/CE stats.
     #[serde(default)]
     pub last_frontline: Option<LastFrontlineSnapshot>,
+    /// Most recently launched Formation backline so `再来一次` / mid-battle restarts that skip
+    /// `FORMATION` still preserve reserve Lv/ATK/NP/CE/IDs for `OrderChange` & damage simulation.
+    #[serde(default)]
+    pub last_backline: Option<LastBacklineSnapshot>,
 }
 
 /// Persistent per-account cache of owned servants' ATK, CE, active skill & NP levels (`config/roster.json`).
@@ -337,10 +355,6 @@ impl RosterCache {
         fs::write(path, body)
     }
 
-    pub fn apply_to_slot(&self, slot: &mut FormationSlotStats) {
-        self.apply_to_slot_for("default", slot);
-    }
-
     /// Fill missing `skills` / `np_level` / `ce_name` on an owned slot from the account's cache
     /// (falling back to legacy global `entries` when present).
     pub fn apply_to_slot_for(&self, account: &str, slot: &mut FormationSlotStats) {
@@ -370,10 +384,6 @@ impl RosterCache {
                 slot.ce_mlb = true;
             }
         }
-    }
-
-    pub fn record_slot(&mut self, slot: &FormationSlotStats) -> bool {
-        self.record_slot_for("default", slot)
     }
 
     /// Record newly observed `skills` / `np_level` / `ce_name` for an owned slot under `account`.
@@ -891,6 +901,81 @@ impl RosterCache {
         }
         restored
     }
+
+    /// Persist the most recently launched Formation backline so `再来一次` or mid-battle restarts
+    /// that skip `FORMATION` still retain reserve Lv/ATK/NP/CE/IDs.
+    pub fn record_last_backline(
+        &mut self,
+        account: &str,
+        backline: &[FormationSlotStats; 3],
+        servant_ids: [i32; 3],
+        support_id: Option<i32>,
+        frontline_ids: [i32; 3],
+    ) -> bool {
+        let has_any = backline.iter().any(|s| s.level.is_some() || s.atk.is_some())
+            || servant_ids.iter().any(|&id| id > 0);
+        if !has_any {
+            return false;
+        }
+        let acct = self.accounts.entry(norm_account(account)).or_default();
+        let snap = LastBacklineSnapshot {
+            backline: backline.clone(),
+            servant_ids,
+            frontline_ids,
+            support_id,
+        };
+        if acct.last_backline.as_ref() == Some(&snap) {
+            return false;
+        }
+        acct.last_backline = Some(snap);
+        true
+    }
+
+    /// Restore cached `last_backline` stats & IDs when starting Turn 1 without passing `FORMATION`
+    /// (e.g. `再来一次` repeat quest), guarded by `frontline_ids` or `support_id` match.
+    pub fn restore_last_backline(
+        &self,
+        account: &str,
+        field_servants: [i32; 3],
+        backline: &mut [FormationSlotStats; 3],
+    ) -> Option<[i32; 3]> {
+        let acct = self.accounts.get(&norm_account(account))?;
+        let snap = acct.last_backline.as_ref()?;
+        let has_bound_front = snap.frontline_ids.iter().any(|&id| id > 0);
+        let matches_lineup = if has_bound_front {
+            (0..3).all(|i| {
+                field_servants[i] <= 0
+                    || snap.frontline_ids[i] <= 0
+                    || field_servants[i] == snap.frontline_ids[i]
+            })
+        } else if let Some(sup_id) = snap.support_id {
+            let sup_slot = acct
+                .last_frontline
+                .as_ref()
+                .and_then(|lf| lf.frontline.iter().position(|s| s.is_support));
+            sup_slot.is_some_and(|idx| field_servants[idx] == sup_id)
+        } else {
+            false
+        };
+        if !matches_lineup {
+            return None;
+        }
+        let mut restored = false;
+        for i in 0..3 {
+            if backline[i].level.is_none()
+                && backline[i].atk.is_none()
+                && (snap.backline[i].level.is_some() || snap.backline[i].atk.is_some())
+            {
+                backline[i] = snap.backline[i].clone();
+                restored = true;
+            }
+        }
+        if restored || snap.servant_ids.iter().any(|&id| id > 0) {
+            Some(snap.servant_ids)
+        } else {
+            None
+        }
+    }
 }
 
 /// Parse the first integer in `[min_val, max_val]` from an OCR text slice (ignoring commas/spaces).
@@ -1071,26 +1156,47 @@ pub fn read_frontline_stats_with_ce(
     frame: &RgbImage,
     ce_bank: &CeTemplateBank,
 ) -> [FormationSlotStats; 3] {
+    read_formation_slots_with_ce(frame, ce_bank, FRONT_SLOT_XS)
+}
+
+/// Read all 6 Formation slots (`第一`..`第六`, frontline `0..3` + backline `3..6`) including
+/// class, level, HP, ATK, NP level, active skill levels, support badge, and equipped CE.
+pub fn read_all_formation_stats_with_ce(
+    frame: &RgbImage,
+    ce_bank: &CeTemplateBank,
+) -> [FormationSlotStats; 6] {
+    read_formation_slots_with_ce(frame, ce_bank, ALL_SLOT_XS)
+}
+
+fn read_formation_slots_with_ce<const N: usize>(
+    frame: &RgbImage,
+    ce_bank: &CeTemplateBank,
+    slot_xs: [u32; N],
+) -> [FormationSlotStats; N] {
+    let w = frame.width();
     let (slot_ocr, ce_matches) = std::thread::scope(|s| {
-        let ce_h = s.spawn(|| -> [Option<String>; 3] {
-            std::array::from_fn(|slot| ce_bank.match_slot(frame, FRONT_SLOT_XS[slot]))
+        let ce_h = s.spawn(|| -> Vec<Option<String>> {
+            slot_xs
+                .iter()
+                .map(|&x0| ce_bank.match_slot(frame, x0))
+                .collect()
         });
-        let slot_ocr: [_; 3] = std::array::from_fn(|slot| {
-            let x0 = FRONT_SLOT_XS[slot];
-            let x1 = x0 + 190;
+        let slot_ocr: [_; N] = std::array::from_fn(|slot| {
+            let x0 = slot_xs[slot];
+            let x1 = (x0 + 190).min(w);
             let top_boxes = ocr_roi(frame, x0, 175, x1, 228, 1);
-            let class_boxes = ocr_roi(frame, x0, 194, x0 + 86, 230, 3);
+            let class_boxes = ocr_roi(frame, x0, 194, (x0 + 86).min(w), 230, 3);
             // Modern FGO CN Formation prints active skills + NP (`10/10/10 ✝5`) together on
             // `x0+28..x0+194, y=400..434` (trimming the leading flower icon at `x0+16..x0+27`).
-            let mid_boxes = ocr_roi(frame, x0 + 28, 400, x0 + 194, 434, 3);
+            let mid_boxes = ocr_roi(frame, (x0 + 28).min(w), 400, (x0 + 194).min(w), 434, 3);
             let num_boxes = ocr_roi(frame, x0, 518, x1, 598, 1);
             (top_boxes, class_boxes, mid_boxes, num_boxes)
         });
-        (slot_ocr, ce_h.join().unwrap_or_default())
+        (slot_ocr, ce_h.join().unwrap_or_else(|_| vec![None; N]))
     });
 
     std::array::from_fn(|slot| {
-        let x0 = FRONT_SLOT_XS[slot];
+        let x0 = slot_xs[slot];
         let (ref top_boxes, ref class_boxes, ref mid_boxes, ref num_boxes) = slot_ocr[slot];
 
         let mut class_buf = String::new();
@@ -1750,5 +1856,75 @@ mod tests {
             cache.last_frontline_servant_id("default", 1, &partial),
             Some(284)
         );
+    }
+
+    #[test]
+    fn last_backline_snapshot_restores_across_restart_and_rejects_mismatch() {
+        let mut cache = RosterCache::default();
+        let frontline = [
+            FormationSlotStats {
+                slot: 0,
+                level: Some(90),
+                atk: Some(11_484),
+                ..Default::default()
+            },
+            FormationSlotStats {
+                slot: 1,
+                level: Some(90),
+                atk: Some(11_860),
+                ..Default::default()
+            },
+            FormationSlotStats {
+                slot: 2,
+                level: Some(120),
+                atk: Some(18_531),
+                is_support: true,
+                ..Default::default()
+            },
+        ];
+        let backline = [
+            FormationSlotStats::default(),
+            FormationSlotStats {
+                slot: 4,
+                level: Some(90),
+                atk: Some(10_598),
+                np_level: Some(2),
+                skills: Some([10, 10, 10]),
+                ce_name: Some("万华镜".into()),
+                ..Default::default()
+            },
+            FormationSlotStats {
+                slot: 5,
+                level: Some(80),
+                atk: Some(8_120),
+                ..Default::default()
+            },
+        ];
+
+        assert!(cache.record_last_frontline("default", &frontline, Some(444), [150, 284, 444]));
+        assert!(cache.record_last_backline("default", &backline, [0, 37, 50], Some(444), [150, 284, 444]));
+
+        // Matching frontline restores backline stats & 3-slot IDs.
+        let mut restored = std::array::from_fn(|i| FormationSlotStats {
+            slot: 3 + i,
+            ..Default::default()
+        });
+        let ids = cache.restore_last_backline("default", [150, 284, 444], &mut restored);
+        assert_eq!(ids, Some([0, 37, 50]));
+        assert_eq!(restored[0].atk, None);
+        assert_eq!(restored[1].atk, Some(10_598));
+        assert_eq!(restored[1].ce_name.as_deref(), Some("万华镜"));
+        assert_eq!(restored[2].atk, Some(8_120));
+
+        // Mismatched frontline rejects stale backline.
+        let mut wrong = std::array::from_fn(|i| FormationSlotStats {
+            slot: 3 + i,
+            ..Default::default()
+        });
+        assert_eq!(
+            cache.restore_last_backline("default", [418, 284, 444], &mut wrong),
+            None
+        );
+        assert_eq!(wrong[1].atk, None);
     }
 }

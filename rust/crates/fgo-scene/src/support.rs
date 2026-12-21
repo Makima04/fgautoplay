@@ -97,24 +97,37 @@ impl SupportConfig {
         if tokens.is_empty() {
             return self.clone();
         }
-        let mut resolved_names: Vec<String> = Vec::with_capacity(tokens.len());
+        let mut resolved_names: Vec<String> = Vec::with_capacity(tokens.len() * 2);
         let mut resolved_tab: Option<&'static str> = None;
         let mut primary_is_support = false;
+        let mut push_unique = |s: String| {
+            if !s.is_empty() && !resolved_names.iter().any(|existing| existing == &s) {
+                resolved_names.push(s);
+            }
+        };
         for (idx, tok) in tokens.iter().enumerate() {
             let (name, tab) = resolve_support_alias_and_class(tok);
             if resolved_tab.is_none() {
                 resolved_tab = tab;
             }
+            let matched_profile = lookup_servant_id_by_ocr(&name, tab.unwrap_or(""))
+                .or_else(|| lookup_servant_id_by_ocr(&name, ""))
+                .and_then(find_exact_profile);
             if idx == 0 {
-                if let Some(sid) = lookup_servant_id_by_ocr(&name, tab.unwrap_or(""))
-                    .or_else(|| lookup_servant_id_by_ocr(&name, ""))
-                {
-                    if let Some(p) = find_exact_profile(sid) {
-                        primary_is_support = p.np_type == 2 || is_support_servant(p);
+                if let Some(p) = matched_profile {
+                    primary_is_support = p.np_type == 2 || is_support_servant(p);
+                }
+            }
+            push_unique(name);
+            if let Some(p) = matched_profile {
+                push_unique(p.name.to_string());
+                for &alias in p.aliases {
+                    // A shortened shared name can point to an entirely different servant.
+                    if !p.name.starts_with(alias) || alias == p.name {
+                        push_unique(alias.to_string());
                     }
                 }
             }
-            resolved_names.push(name);
         }
         let mut out = self.clone();
         out.enabled = true;
@@ -211,8 +224,22 @@ impl SupportConfig {
                     }
                 }
             }
-        } else if !self.stats_ok(row.level, row.np_level, row.skills) {
-            return None;
+        } else {
+            let script_wants_pure_support = ctx
+                .script_hint
+                .as_ref()
+                .is_some_and(|h| h.allow_support_servant && !h.uses_np);
+            let stats_pass = if script_wants_pure_support {
+                let mut relaxed = self.clone();
+                relaxed.min_level = relaxed.min_level.min(90);
+                relaxed.min_np_level = 0;
+                relaxed.stats_ok(row.level, row.np_level, row.skills)
+            } else {
+                self.stats_ok(row.level, row.np_level, row.skills)
+            };
+            if !stats_pass {
+                return None;
+            }
         }
         let matches_target = self
             .target_names()
@@ -228,8 +255,20 @@ impl SupportConfig {
         if !self.smart_selection && !matches_target && !matches_tactic_pref {
             return None;
         }
+        if let Some(hint) = &ctx.script_hint {
+            if let Some(p) = profile {
+                if !fgo_battle::profile_matches_script_hint(p, hint) {
+                    return None;
+                }
+            }
+        }
+        let script_allows_support = ctx
+            .script_hint
+            .as_ref()
+            .is_some_and(|h| h.allow_support_servant);
         if !matches_target
             && !matches_tactic_pref
+            && !script_allows_support
             && profile.is_some_and(|p| p.np_type == 2 || is_support_servant(p))
         {
             return None;
@@ -301,6 +340,14 @@ impl SupportConfig {
         if matches_tactic_pref {
             score += 120;
         }
+        if ctx
+            .script_hint
+            .as_ref()
+            .is_some_and(|h| h.allow_support_servant && !h.uses_np)
+            && profile.is_some_and(|p| p.np_type == 2 || is_support_servant(p))
+        {
+            score += 110;
+        }
 
         score += (row.np_level.unwrap_or(1) as i32).min(5) * 8;
         score += (row.level.unwrap_or(100).saturating_sub(80) as i32) / 2;
@@ -320,6 +367,8 @@ pub struct SupportEvalContext {
     pub active_tab: String,
     /// Optional quest-tactic preferred servant names (e.g. `["赫拉克勒斯"]` for `SoloAnchor`).
     pub prefer_servants: Vec<String>,
+    /// Optional FGA battle-script support signature constraint (skills targeting + NP usage).
+    pub script_hint: Option<fgo_battle::BattleScriptSupportHint>,
 }
 
 /// Minimum score to immediately pick a support row without scrolling further.
@@ -637,7 +686,9 @@ pub fn resolve_support_alias_and_class(input: &str) -> (String, Option<&'static 
         "水妖兰" | "泳装妖兰" => Some(("美露莘", "extra")),
         "道满" | "芦屋道满" => Some(("芦屋道满", "extra")),
         "太公望" => Some(("太公望", "rider")),
-        "梣" | "水妃" | "雨之魔女" | "雨之魔女梣" => Some(("雨之魔女梣", "caster")),
+        "梣" | "水妃" | "水妃摩根" | "救世主梣" | "雨之魔女" | "雨之魔女梣" => {
+            Some(("雨之魔女梣", "caster"))
+        }
         _ => None,
     };
     if let Some((canon, tab)) = alias {
@@ -672,14 +723,179 @@ pub fn support_class_tab_pos(class_filter: &str) -> Option<(i32, i32)> {
     }
 }
 
-/// Detect whether the configured class-filter diamond tab currently shows FGO's active cyan/blue
-/// selection glow. Sampling only the lower half (`y in [cy..cy+31]`) cleanly avoids class-advantage
-/// arrows placed at the top-left of unselected tabs (measured on CN 1280×720: active ≈ 217px,
-/// inactive = 0px).
-pub fn is_support_class_selected(frame: &RgbImage, class_filter: &str) -> bool {
-    let Some((cx, cy)) = support_class_tab_pos(class_filter) else {
-        return true;
-    };
+/// Layout-aware Support class tab coordinates (`11`-tab bar with leading `推荐` vs `10`-tab bar
+/// without `推荐`, as used on Grand Duel / class-restricted quests where the 10-tab strip starts
+/// after the left arrow with measured 61px spacing: `all=124, saber=185, ..., caster=429, ..., mix=673`).
+pub fn support_class_tab_pos_with_layout(class_filter: &str, has_recommend: bool) -> Option<(i32, i32)> {
+    if has_recommend {
+        return support_class_tab_pos(class_filter);
+    }
+    match class_filter.trim().to_ascii_lowercase().as_str() {
+        "all" => Some((124, 128)),
+        "saber" => Some((185, 128)),
+        "archer" => Some((246, 128)),
+        "lancer" => Some((307, 128)),
+        "rider" => Some((368, 128)),
+        "caster" => Some((429, 128)),
+        "assassin" => Some((490, 128)),
+        "berserker" => Some((551, 128)),
+        "extra" => Some((612, 128)),
+        "mix" => Some((673, 128)),
+        _ => None,
+    }
+}
+
+fn parse_restricted_class_banner_text(banner: &str) -> Option<&'static str> {
+    if !banner.contains("只可编入") && !banner.contains("编制限制") && !banner.contains("可编入") {
+        return None;
+    }
+    if banner.contains("魔术师")
+        || banner.contains("魔水师")
+        || banner.contains("魔木师")
+        || banner.contains("术阶")
+    {
+        Some("caster")
+    } else if banner.contains("剑士") || banner.contains("剑阶") {
+        Some("saber")
+    } else if banner.contains("弓兵") || banner.contains("弓阶") {
+        Some("archer")
+    } else if banner.contains("枪兵") || banner.contains("枪阶") {
+        Some("lancer")
+    } else if banner.contains("骑兵") || banner.contains("骑阶") {
+        Some("rider")
+    } else if banner.contains("暗匿者") || banner.contains("杀阶") {
+        Some("assassin")
+    } else if banner.contains("狂战士") || banner.contains("狂阶") {
+        Some("berserker")
+    } else if banner.contains("额外职阶") || banner.contains("额外") {
+        Some("extra")
+    } else {
+        None
+    }
+}
+
+/// Parse class restriction banner on Support selection (e.g. `「编制限制」只可编入魔术师` on Grand Duel)
+/// and return the canonical Support tab key (`"caster"`, `"saber"`, etc.).
+pub fn detect_support_restricted_class(full_ocr: &[crate::vision_ocr::OcrBox]) -> Option<&'static str> {
+    let banner: String = full_ocr
+        .iter()
+        .filter(|b| b.cy() < 120.0 && 0.5 * (b.x0 + b.x1) >= 160.0 && 0.5 * (b.x0 + b.x1) <= 720.0)
+        .map(|b| b.text.trim())
+        .collect();
+    parse_restricted_class_banner_text(&banner)
+}
+
+/// Detect class restriction banner from `full_ocr`, falling back to a fast targeted ROI OCR
+/// (`x=180..680, y=10..105`) directly on `frame` when `Screen::Support` was matched by template
+/// (Tier 2) and `full_ocr` is empty.
+/// Crop strictly the 8-class icon strip (`x=158..640, y=108..148`, cleanly excluding `ALL` at
+/// `x≈124` on the left and `Mix/合` at `x≈673` on the right) and run a 1D sliding-window
+/// brightness peak finder to locate the exact pixel center `(cx, 128)` of the sole enabled/lit
+/// class icon on class-restricted quests (e.g. Grand Duel), with zero hardcoded per-class coords.
+pub fn find_sole_lit_class_tab_pos(frame: &RgbImage) -> Option<(i32, i32)> {
+    const STRIP_X0: u32 = 158;
+    const STRIP_X1: u32 = 640;
+    const STRIP_Y0: u32 = 108;
+    const STRIP_Y1: u32 = 148;
+    const WIN_HALF: usize = 18;
+    const MIN_PEAK_SEP: usize = 52;
+
+    let (w, h) = frame.dimensions();
+    if w < STRIP_X1 || h < STRIP_Y1 {
+        return None;
+    }
+    let strip_w = (STRIP_X1 - STRIP_X0) as usize;
+    let mut col_bright = vec![0u32; strip_w];
+    for x in STRIP_X0..STRIP_X1 {
+        let mut cnt = 0u32;
+        for y in STRIP_Y0..STRIP_Y1 {
+            let [r, g, b] = frame.get_pixel(x, y).0;
+            if r.max(g).max(b) >= 150 {
+                cnt += 1;
+            }
+        }
+        col_bright[(x - STRIP_X0) as usize] = cnt;
+    }
+
+    // Prefix sums for O(N) 36px sliding-window brightness score at every candidate center.
+    let mut prefix = vec![0u32; strip_w + 1];
+    for i in 0..strip_w {
+        prefix[i + 1] = prefix[i] + col_bright[i];
+    }
+    let mut win_scores = vec![0u32; strip_w];
+    for c in WIN_HALF..(strip_w - WIN_HALF) {
+        win_scores[c] = prefix[c + WIN_HALF] - prefix[c - WIN_HALF];
+    }
+
+    let (right, &best_score) = win_scores.iter().enumerate().max_by_key(|&(_, s)| s)?;
+    // Center a flat maximum instead of picking the right edge of the lit icon.
+    let left = win_scores[..right].iter().rposition(|&s| s != best_score).map_or(0, |i| i+1);
+    let best_c = (left + right) / 2;
+    let second_score = win_scores
+        .iter()
+        .enumerate()
+        .filter(|&(c, _)| c.abs_diff(best_c) >= MIN_PEAK_SEP)
+        .map(|(_, &s)| s)
+        .max()
+        .unwrap_or(0);
+
+    if best_score >= 30 && best_score >= second_score.saturating_mul(2).max(second_score + 25) {
+        Some((STRIP_X0 as i32 + best_c as i32, 128))
+    } else {
+        None
+    }
+}
+
+/// Map a detected class-tab center `cx` back to its human-readable class name for logging.
+pub fn nearest_10_tab_class_name(cx: i32) -> &'static str {
+    const SLOTS: [(&str, i32); 8] = [
+        ("saber", 185),
+        ("archer", 246),
+        ("lancer", 307),
+        ("rider", 368),
+        ("caster", 429),
+        ("assassin", 490),
+        ("berserker", 551),
+        ("extra", 612),
+    ];
+    SLOTS
+        .iter()
+        .min_by_key(|&&(_, sx)| (cx - sx).abs())
+        .map_or("restricted", |&(name, _)| name)
+}
+
+pub fn detect_sole_enabled_support_class(
+    frame: &RgbImage,
+    _has_recommend: bool,
+) -> Option<&'static str> {
+    find_sole_lit_class_tab_pos(frame).map(|(cx, _)| nearest_10_tab_class_name(cx))
+}
+
+pub fn detect_support_restricted_class_on_frame(
+    frame: &RgbImage,
+    full_ocr: &[crate::vision_ocr::OcrBox],
+    has_recommend: bool,
+) -> Option<&'static str> {
+    if let Some(tab) = detect_support_restricted_class(full_ocr) {
+        return Some(tab);
+    }
+    if let Some(tab) = detect_sole_enabled_support_class(frame, has_recommend) {
+        return Some(tab);
+    }
+    if full_ocr.is_empty() {
+        let boxes = crate::vision_ocr::ocr_roi(frame, 180, 10, 680, 105, 2);
+        let banner: String = boxes.iter().map(|b| b.text.trim()).collect();
+        return parse_restricted_class_banner_text(&banner);
+    }
+    None
+}
+
+/// Detect whether the class-filter diamond tab at logical `pos` currently shows FGO's active
+/// cyan/blue selection glow. Sampling only the lower half (`y in [cy..cy+31]`) cleanly avoids
+/// class-advantage arrows placed at the top-left of unselected tabs (measured on CN 1280×720:
+/// active ≈ 217px, inactive = 0px).
+pub fn is_support_class_selected_at(frame: &RgbImage, pos: (i32, i32)) -> bool {
+    let (cx, cy) = pos;
     let (w, h) = frame.dimensions();
     let x0 = (cx - 28).max(0) as u32;
     let x1 = ((cx + 29) as u32).min(w);
@@ -698,6 +914,13 @@ pub fn is_support_class_selected(frame: &RgbImage, class_filter: &str) -> bool {
     cyan_px >= 25
 }
 
+pub fn is_support_class_selected(frame: &RgbImage, class_filter: &str) -> bool {
+    let Some(pos) = support_class_tab_pos(class_filter) else {
+        return true;
+    };
+    is_support_class_selected_at(frame, pos)
+}
+
 /// Detect whether FGO's top-left `推荐` ("Recommend") Support class tab is absent
 /// on a real Support screen (returns `true` if `"推荐"` is present or on synthetic blank
 /// test frames where no tab text is rendered).
@@ -707,6 +930,35 @@ pub fn has_recommend_support_tab(frame: &RgbImage) -> bool {
         return true;
     }
     boxes.iter().any(|b| b.text.contains("推荐"))
+}
+
+/// OCR-assisted check for the 11-tab (`推荐` present) vs 10-tab (`推荐` absent) Support header.
+pub fn has_recommend_support_tab_in_ocr(
+    frame: &RgbImage,
+    full_ocr: &[crate::vision_ocr::OcrBox],
+) -> bool {
+    if full_ocr.iter().any(|b| {
+        b.cy() >= 95.0
+            && b.cy() <= 165.0
+            && 0.5 * (b.x0 + b.x1) <= 160.0
+            && b.text.contains("推荐")
+    }) {
+        return true;
+    }
+    if detect_support_restricted_class(full_ocr).is_some() {
+        return false;
+    }
+    // In the 10-tab layout (no `推荐`), the `合` (Mix) tab sits at x≈637 instead of x≈698.
+    if full_ocr.iter().any(|b| {
+        b.cy() >= 95.0
+            && b.cy() <= 165.0
+            && 0.5 * (b.x0 + b.x1) >= 595.0
+            && 0.5 * (b.x0 + b.x1) <= 668.0
+            && b.text.trim() == "合"
+    }) {
+        return false;
+    }
+    has_recommend_support_tab(frame)
 }
 
 /// Detect ascension-gated skill form (`0` = Asc 1/2, `1` = Asc 3) for dual-form supports
@@ -1162,5 +1414,153 @@ mod tests {
         assert_eq!(castoria_cfg.min_level, 90);
         assert_eq!(castoria_cfg.min_np_level, 0);
         assert!(castoria_cfg.stats_ok(Some(90), Some(1), Some([10, 10, 10])));
+    }
+
+    #[test]
+    fn grand_duel_class_restriction_selects_10_tab_caster_coordinate() {
+        let ocr = vec![
+            crate::vision_ocr::OcrBox {
+                text: "「编制限制」".into(),
+                x0: 290.0,
+                y0: 24.0,
+                x1: 420.0,
+                y1: 52.0,
+                score: 0.98,
+            },
+            crate::vision_ocr::OcrBox {
+                text: "只可编入魔术师".into(),
+                x0: 290.0,
+                y0: 54.0,
+                x1: 440.0,
+                y1: 82.0,
+                score: 0.98,
+            },
+            crate::vision_ocr::OcrBox {
+                text: "合".into(),
+                x0: 620.0,
+                y0: 112.0,
+                x1: 654.0,
+                y1: 144.0,
+                score: 0.98,
+            },
+        ];
+        let blank = RgbImage::new(1280, 720);
+        assert_eq!(detect_support_restricted_class(&ocr), Some("caster"));
+        assert!(!has_recommend_support_tab_in_ocr(&blank, &ocr));
+        assert_eq!(
+            support_class_tab_pos_with_layout("caster", false),
+            Some((429, 128))
+        );
+        assert_eq!(
+            support_class_tab_pos_with_layout("caster", true),
+            Some((455, 128))
+        );
+    }
+
+    #[test]
+    fn sole_lit_class_tab_finder_locates_exact_center_without_hardcoded_coords() {
+        let mut frame = RgbImage::from_pixel(1280, 720, image::Rgb([40, 45, 55]));
+        // Paint bright ALL (x=124) and Mix/合 (x=673) outside the 8-class strip, plus one lit icon at x=429.
+        for cx in [124u32, 429, 673] {
+            for y in 114..142 {
+                for x in (cx - 22)..(cx + 22) {
+                    frame.put_pixel(x, y, image::Rgb([235, 240, 250]));
+                }
+            }
+        }
+        let pos = find_sole_lit_class_tab_pos(&frame).expect("must detect sole lit icon");
+        assert!((pos.0 - 429).abs() <= 2, "got pos={pos:?}");
+        assert_eq!(pos.1, 128);
+        assert_eq!(nearest_10_tab_class_name(pos.0), "caster");
+
+        // Selected state with wide cyan glow around Caster (x=429) must STILL resolve to 429
+        // so `is_support_class_selected_at` immediately passes instead of falling back to retries.
+        for y in 108..156u32 {
+            for x in (429 - 28)..(429 + 29) {
+                frame.put_pixel(x, y, image::Rgb([70, 200, 250]));
+            }
+        }
+        let selected_pos = find_sole_lit_class_tab_pos(&frame)
+            .expect("must still detect sole lit icon after selection glow");
+        assert!((selected_pos.0 - 429).abs() <= 2, "got selected_pos={selected_pos:?}");
+        assert!(is_support_class_selected_at(&frame, selected_pos));
+    }
+
+    #[test]
+    fn farm_override_expands_multi_ascension_aliases_for_aesc() {
+        let cfg = SupportConfig::default().with_farm_override("雨之魔女梣");
+        assert_eq!(cfg.class_filter, "caster");
+        assert!(!cfg.smart_selection);
+        let targets = cfg.target_names();
+        assert!(targets.contains(&"雨之魔女梣"), "targets={targets:?}");
+        assert!(targets.contains(&"救世主梣"), "targets={targets:?}");
+        assert!(targets.contains(&"水妃摩根"), "targets={targets:?}");
+
+        let ctx = SupportEvalContext {
+            active_tab: "caster".into(),
+            ..Default::default()
+        };
+        let row = SupportRow {
+            anchor_y: 240,
+            servant_name: "水妃摩根".to_string(),
+            level: Some(120),
+            np_level: Some(5),
+            skills: Some([10, 10, 10]),
+            click: (300, 240),
+        };
+        let (_score, sid) = cfg
+            .score_row(&row, &ctx)
+            .expect("水妃摩根 must match 雨之魔女梣 override");
+        assert_eq!(sid, 385);
+    }
+
+    #[test]
+    fn script_hint_allows_pure_support_and_enforces_skill_targeting() {
+        let cfg = SupportConfig::default();
+        let make_row = |name: &str, lv: u32, np: u32| SupportRow {
+            anchor_y: 240,
+            servant_name: name.to_string(),
+            level: Some(lv),
+            np_level: Some(np),
+            skills: Some([10, 10, 10]),
+            click: (300, 240),
+        };
+
+        // Pure-support script for Castoria: slot 2 casts S1 (no target), S2->slot1, S3->slot1, no NP.
+        let sup_script = fgo_battle::parse_battle_script("gh1i14").expect("valid");
+        let sup_hint = fgo_battle::infer_script_support_hint(&sup_script, 2);
+        let sup_ctx = SupportEvalContext {
+            active_tab: "caster".into(),
+            script_hint: Some(sup_hint),
+            ..Default::default()
+        };
+        let (castoria_sc, castoria_id) = cfg
+            .score_row(&make_row("阿尔托莉雅·卡斯特", 90, 1), &sup_ctx)
+            .expect("Lv.90 NP1 Castoria must qualify under pure-support script hint");
+        assert_eq!(castoria_id, 284);
+        assert!(castoria_sc >= SMART_PICK_THRESHOLD, "castoria_sc={castoria_sc}");
+        assert_eq!(
+            cfg.score_row(&make_row("水妃摩根", 120, 5), &sup_ctx),
+            None,
+            "Aesc must be rejected when script requires single-ally S2/S3"
+        );
+
+        // DPS script for Aesc: slot 2 casts S1/S2/S3 (all non-single-ally) + NP.
+        let dps_script = fgo_battle::parse_battle_script("hgf3deajx22fd36,ib3e6").expect("valid");
+        let dps_hint = fgo_battle::infer_script_support_hint(&dps_script, 2);
+        let dps_ctx = SupportEvalContext {
+            active_tab: "caster".into(),
+            script_hint: Some(dps_hint),
+            ..Default::default()
+        };
+        let (_aesc_sc, aesc_id) = cfg
+            .score_row(&make_row("水妃摩根", 120, 5), &dps_ctx)
+            .expect("Aesc must match DPS script hint");
+        assert_eq!(aesc_id, 385);
+        assert_eq!(
+            cfg.score_row(&make_row("阿尔托莉雅·卡斯特", 120, 5), &dps_ctx),
+            None,
+            "Castoria must be rejected under Aesc DPS script hint"
+        );
     }
 }

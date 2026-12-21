@@ -3,6 +3,7 @@
 pub(crate) mod battle_exec;
 pub(crate) mod battle_vision;
 mod map_nav;
+mod support_choice;
 #[cfg(test)]
 mod tests;
 
@@ -12,7 +13,8 @@ use std::time::Instant;
 
 use fgo_battle::{
     ALIGNMENT_GOOD, BattleCalibration, BattlePolicy, BattleVision, HeuristicPolicy,
-    LookaheadPolicy, SkillKind, TurnPlanSummary, UNKNOWN, find_exact_profile,
+    LookaheadPolicy, ScriptedFallbackPolicy, SkillKind, TurnPlanSummary, UNKNOWN,
+    find_exact_profile, parse_battle_script,
 };
 use fgo_detect::{BattleHudSnapshot, Detect, Screen};
 use fgo_device::{DeviceIo, LOGIC_HEIGHT};
@@ -24,19 +26,21 @@ use self::battle_vision::{FrameBattleVision, format_damage_check};
 use crate::formation::{
     CeTemplateBank, FormationSlotStats, RosterCache, SoloAnchorFormationAction,
     detect_support_slot_in_formation, execute_formation_slot_swap, parse_np_banner_level,
-    plan_solo_anchor_formation_step, read_frontline_stats_with_ce,
+    plan_solo_anchor_formation_step, read_all_formation_stats_with_ce, read_frontline_stats_with_ce,
 };
-use crate::fsm::{BattlePhase, ChaldeaGateScope, FlowState, QuestNavMode};
+use crate::fsm::{BattlePhase, ChaldeaGateScope, FlowState, PostBattlePhase, QuestNavMode};
 use crate::liveness::{LivenessReport, LivenessTracker, MAX_ACTIVE_CUTSCENE_TICKS};
 use crate::ocr_rois::OcrRoiConfig;
 use crate::ocr_screen::{
-    classify_ocr_boxes_for_mode, find_farm_quest_card_in_ocr, find_goto_interlude_button,
+    classify_ocr_with_frame, duel_challenge, duel_stage, find_farm_quest_card_in_ocr, find_goto_interlude_button,
     find_servant_detail_close_tap, has_command_back_button, has_top_left_menu_button,
-    is_loading_or_battle_transition, summarize_ocr_boxes,
+    is_loading_or_battle_transition, scan_grand_duel_cards, summarize_ocr_boxes,
+    tier2_5_rois_for_state,
 };
 use crate::operation::{ApRecoveryOp, ApplePolicy, OperationRoundResult};
 use crate::ops::{
     ScrollDecision, ScrollDir, ScrollListConfig, ScrollListOp, SettleGate, SettleStatus,
+    roi_mean_abs_diff,
 };
 use crate::quest_intel::QuestIntelBank;
 use crate::quest_planner::{BattlePlan, QuestPhysics, plan_quest_strategy};
@@ -45,7 +49,7 @@ use crate::story_progress::StoryProgressTracker;
 use crate::support::{SupportConfig, SupportOcr};
 use crate::vision_ocr::{
     BattleNumericHudOcr, NativeSupportOcr, NumericOcrMode, OcrBox, ocr_image_logical, ocr_roi,
-    ocr_roi_logical, read_battle_numeric_hud_batched,
+    ocr_roi_logical, ocr_rois_logical_batched, read_battle_numeric_hud_batched,
 };
 
 pub use self::battle_exec::parse_skill_modal_cooldown;
@@ -98,6 +102,13 @@ const MAX_MAP_RECENTER_ATTEMPTS: u32 = 2;
 const MAP_EXIT_FALLBACK: (i32, i32) = (115, 42);
 const QUEST_TAP_DY: i32 = 55;
 const TAP_COOLDOWN: u32 = 3;
+const DIALOG_FRIEND_FALLBACK_AT: u32 = 4;
+const DIALOG_STUCK_LIMIT: u32 = 8;
+
+fn needs_unknown_diagnostic(in_battle_anim: bool, streak: u32, stopping: bool) -> bool {
+    // Repeated animation waits do not need a ranking of every screen template.
+    stopping || streak == 1 || (!in_battle_anim && streak % 5 == 0)
+}
 
 fn default_skill_wait_ms() -> u64 {
     1600
@@ -154,6 +165,8 @@ pub struct SceneConfig {
     #[serde(default)]
     pub apple_policy: ApplePolicy,
     #[serde(default)]
+    pub refill_limit: Option<u32>,
+    #[serde(default)]
     pub repeat_quest: bool,
     #[serde(default)]
     pub nav_mode: QuestNavMode,
@@ -165,6 +178,11 @@ pub struct SceneConfig {
     pub farm_support_servant: String,
     #[serde(default)]
     pub farm_max_runs: u32,
+    /// Optional fixed battle script in FGA AutoSkill syntax (empty = pure auto-battle).
+    #[serde(default)]
+    pub battle_script: String,
+    #[serde(default)]
+    pub allow_axis_fallback: bool,
 }
 
 impl Default for SceneConfig {
@@ -185,12 +203,15 @@ impl Default for SceneConfig {
             skill_wait_ms: default_skill_wait_ms(),
             card_wait_ms: default_card_wait_ms(),
             apple_policy: ApplePolicy::Stop,
+            refill_limit: None,
             repeat_quest: false,
             nav_mode: QuestNavMode::MainStory,
             chaldea_gate_scope: ChaldeaGateScope::Both,
             farm_quest_keyword: String::new(),
             farm_support_servant: String::new(),
             farm_max_runs: 0,
+            battle_script: String::new(),
+            allow_axis_fallback: false,
         }
     }
 }
@@ -212,6 +233,8 @@ pub struct TickResult {
     pub plan_summary: Option<TurnPlanSummary>,
     pub story_progress: String,
     pub detail: String,
+    /// Set once when Run 1 with a fixed FGA battle script auto-locks the cleared support servant.
+    pub auto_filled_support: Option<String>,
 }
 
 pub struct SceneRunner {
@@ -235,6 +258,11 @@ pub struct SceneRunner {
     pub(super) current_quest: String,
     pub(super) field_servants: [i32; 3],
     pub(super) frontline_stats: [FormationSlotStats; 3],
+    pub(super) backline_stats: [FormationSlotStats; 3],
+    pub(super) backline_servants: Vec<i32>,
+    pub(super) backline_skill_cd: Vec<[u8; 3]>,
+    pub(super) backline_np: Vec<i32>,
+    pub(super) pending_order_change: Option<(usize, usize)>,
     pub(super) picked_support_id: Option<i32>,
     pub(super) picked_support_stats: Option<(Option<u32>, Option<u32>, Option<[u32; 3]>)>,
     pub(super) picked_support_form: u8,
@@ -258,6 +286,7 @@ pub struct SceneRunner {
     pub(super) skills_planned: bool,
     pub(super) skill_replan_done: bool,
     pub(super) skills_cast_this_turn: bool,
+    pub(super) post_skill_hud_wait_ticks: u8,
     pub(super) turn_eval_report: Option<String>,
     pub(super) last_known_np: [i32; 3],
     pub(super) last_turn_stage: i32,
@@ -267,6 +296,7 @@ pub struct SceneRunner {
     pub(super) last_turn_ocr_total_dmg: Option<i32>,
     pub(super) last_turn_np_refund_est: Option<(usize, i32, i32)>,
     pub(super) pending_dmg_report: Option<String>,
+    pub(super) pending_auto_filled_support: Option<String>,
     pub(super) zero_dmg_turns: u32,
     pub(super) n: u32,
     pub(super) last_screen: Option<Screen>,
@@ -292,6 +322,14 @@ pub struct SceneRunner {
     pub(super) empty_spot_settle: SettleGate,
     pub(super) cmd_settle: SettleGate,
     pub(super) result_next_cool: u32,
+    pub(super) friend_cool: u32,
+    pub(super) last_dialog_sig: Option<(&'static str, Option<(i32, i32)>)>,
+    pub(super) dialog_same_sig_streak: u32,
+    pub(super) dialog_prev_frame: Option<RgbImage>,
+    pub(super) grand_duel_scroll: ScrollListOp,
+    pub(super) grand_duel_saw_locked: bool,
+    requested_duel_stage: Option<u8>,
+    confirmed_duel_stage: Option<u8>,
     pub(super) last_quest_detail_reason: Option<&'static str>,
     pub(super) map_cool: u32,
     pub(super) map_tap_attempts: u32,
@@ -308,6 +346,7 @@ pub struct SceneRunner {
     pub(super) support_refreshes: u32,
     pub(super) support_class_attempts: u32,
     pub(super) support_stagnant_scrolls: u32,
+    guest_pick: support_choice::GuestPick,
     pub(super) support_best_seen_score: i32,
     pub(super) last_support_frame: Option<RgbImage>,
     pub(super) last_support_refresh_at: Option<Instant>,
@@ -324,8 +363,10 @@ pub struct SceneRunner {
     pub(super) command_owners: Option<[usize; 5]>,
     pub(super) support_field_slot: Option<usize>,
     pub(super) turn_card_lock_slot: Option<usize>,
+    delayed_card_lock: Option<(usize, i32)>,
     pub(super) ocr_rois: OcrRoiConfig,
     pub(super) ap_recovery: ApRecoveryOp,
+    invalid_script: bool,
     pub(super) liveness: LivenessTracker,
     pub(super) last_liveness: Option<LivenessReport>,
     pub(super) quests_completed: u32,
@@ -335,13 +376,17 @@ pub struct SceneRunner {
 }
 
 impl SceneRunner {
-    pub fn new(detect: Detect, config: SceneConfig, support_cfg: SupportConfig) -> Self {
+    pub fn new(detect: Detect, mut config: SceneConfig, support_cfg: SupportConfig) -> Self {
+        if !matches!(config.nav_mode, QuestNavMode::GrandDuel | QuestNavMode::FreeFarm) {
+            config.battle_script.clear();
+            config.farm_support_servant.clear();
+        }
         #[cfg(target_os = "macos")]
         let support_ocr: Option<Box<dyn SupportOcr>> = Some(Box::new(NativeSupportOcr::new()));
         #[cfg(not(target_os = "macos"))]
         let support_ocr: Option<Box<dyn SupportOcr>> = None;
 
-        let policy: Box<dyn BattlePolicy> = if config.use_lookahead {
+        let base_policy: Box<dyn BattlePolicy> = if config.use_lookahead {
             Box::new(
                 LookaheadPolicy::new()
                     .with_auto_master_skill(config.auto_master_skill)
@@ -349,6 +394,30 @@ impl SceneRunner {
             )
         } else {
             Box::new(HeuristicPolicy::new().with_auto_master_skill(config.auto_master_skill))
+        };
+        let mut invalid_script = false;
+        let policy: Box<dyn BattlePolicy> = if !config.battle_script.trim().is_empty() {
+            match parse_battle_script(&config.battle_script) {
+                Ok(script) => {
+                    info!(
+                        turns = script.turns.len(),
+                        raw = %config.battle_script.trim(),
+                        "battle_script_loaded"
+                    );
+                    Box::new(ScriptedFallbackPolicy::new(script, base_policy).with_strict_axis(!config.allow_axis_fallback))
+                }
+                Err(err) => {
+                    invalid_script = true;
+                    warn!(
+                        error = %err,
+                        raw = %config.battle_script.trim(),
+                        "battle_script_invalid"
+                    );
+                    base_policy
+                }
+            }
+        } else {
+            base_policy
         };
 
         let apple_policy = config.apple_policy;
@@ -373,6 +442,11 @@ impl SceneRunner {
             current_quest: "default".to_string(),
             field_servants: [0; 3],
             frontline_stats: Default::default(),
+            backline_stats: Default::default(),
+            backline_servants: Vec::new(),
+            backline_skill_cd: Vec::new(),
+            backline_np: Vec::new(),
+            pending_order_change: None,
             picked_support_id: None,
             picked_support_stats: None,
             picked_support_form: 0,
@@ -396,6 +470,7 @@ impl SceneRunner {
             skills_planned: false,
             skill_replan_done: false,
             skills_cast_this_turn: false,
+            post_skill_hud_wait_ticks: 0,
             turn_eval_report: None,
             last_known_np: [UNKNOWN; 3],
             last_turn_stage: 0,
@@ -405,6 +480,7 @@ impl SceneRunner {
             last_turn_ocr_total_dmg: None,
             last_turn_np_refund_est: None,
             pending_dmg_report: None,
+            pending_auto_filled_support: None,
             zero_dmg_turns: 0,
             n: 0,
             last_screen: None,
@@ -430,6 +506,18 @@ impl SceneRunner {
             empty_spot_settle: SettleGate::new([520, 100, 1235, 585], 2.5, 1, 3),
             cmd_settle: SettleGate::new([55, 340, 1225, 600], 3.5, 1, 3),
             result_next_cool: 0,
+            friend_cool: 0,
+            last_dialog_sig: None,
+            dialog_same_sig_streak: 0,
+            dialog_prev_frame: None,
+            grand_duel_scroll: ScrollListOp::new(ScrollListConfig {
+                swipe_y_top: 250,
+                swipe_y_bot: 490,
+                ..ScrollListConfig::chaldea_gate()
+            }),
+            grand_duel_saw_locked: false,
+            requested_duel_stage: None,
+            confirmed_duel_stage: None,
             last_quest_detail_reason: None,
             map_cool: 0,
             map_tap_attempts: 0,
@@ -446,6 +534,7 @@ impl SceneRunner {
             support_refreshes: 0,
             support_class_attempts: 0,
             support_stagnant_scrolls: 0,
+            guest_pick: Default::default(),
             support_best_seen_score: 0,
             last_support_frame: None,
             last_support_refresh_at: None,
@@ -462,8 +551,10 @@ impl SceneRunner {
             command_owners: None,
             support_field_slot: None,
             turn_card_lock_slot: None,
+            delayed_card_lock: None,
             ocr_rois: OcrRoiConfig::default(),
             ap_recovery: ApRecoveryOp::new(apple_policy),
+            invalid_script,
             liveness: LivenessTracker::new(),
             last_liveness: None,
             quests_completed: 0,
@@ -778,6 +869,27 @@ impl SceneRunner {
         )
     }
 
+    pub(super) fn upcoming_wave_enemies_validated(
+        &self,
+        stage: i32,
+        stage_total: i32,
+        enemy_hp: [i32; 3],
+    ) -> Vec<Vec<fgo_battle::UpcomingEnemySpec>> {
+        let key = self.active_quest_intel_key();
+        self.quest_intel
+            .upcoming_wave_enemies_validated(&key, stage, stage_total, enemy_hp)
+    }
+
+    fn record_screen(&mut self, screen: Screen) {
+        self.n += 1;
+        if self.last_screen == Some(screen) {
+            self.streak += 1;
+        } else {
+            self.streak = 1;
+            self.last_screen = Some(screen);
+        }
+    }
+
     pub fn tick(&mut self, device: &mut dyn DeviceIo) -> (TickResult, Option<RgbImage>) {
         let t0 = Instant::now();
         self.active_battle_hud_ocr = None;
@@ -791,7 +903,6 @@ impl SceneRunner {
                 return (self.handle_device_error(device, &err.to_string(), t0), None);
             }
         };
-        let ocr_frame = hd_frame.as_ref().unwrap_or(&frame);
 
         let allowed = self.state.allowed_screens();
         let mut screen = Screen::Unknown;
@@ -877,7 +988,7 @@ impl SceneRunner {
         {
             let diag = fgo_detect::cardstrip::diagnose_command_cards(&frame);
             if diag.has_strip || diag.dense_slots >= 3 {
-                let br_boxes = ocr_roi_logical(ocr_frame, 1050, 620, 1280, 720, 1);
+                let br_boxes = ocr_roi_logical(&frame, 1050, 620, 1280, 720, 1);
                 if has_command_back_button(&br_boxes) {
                     screen = Screen::BattleCommand;
                     ocr_reason = Some("anchor_cmd_back");
@@ -885,13 +996,38 @@ impl SceneRunner {
             }
         }
 
-        // Tier 3: Full-frame Vision OCR classifier for all text-bearing screens, modals, and
-        // semantic `BattleCommand` fallback.
+        // Tier 2.5: State-scoped batched 720p ROI OCR (~40-70ms, 18-34% of 1080p pixels).
+        // Covers the current FSM state's primary anchors and any centered blocking modals while
+        // skipping irrelevant background HUD/artwork; misses fall through cleanly to Tier 3.
         if screen == Screen::Unknown && run_heavy_probes {
-            ocr_boxes = ocr_image_logical(ocr_frame);
-            if let Some(hit) =
-                classify_ocr_boxes_for_mode(&ocr_boxes, allowed, self.config.nav_mode)
-            {
+            if let Some(rois) = tier2_5_rois_for_state(self.state) {
+                let scoped_boxes = ocr_rois_logical_batched(&frame, rois);
+                if let Some(hit) = classify_ocr_with_frame(
+                    &scoped_boxes,
+                    allowed,
+                    self.config.nav_mode,
+                    self.state,
+                    Some(&frame),
+                ) {
+                    ocr_boxes = scoped_boxes;
+                    screen = hit.screen;
+                    ocr_tap = hit.tap;
+                    ocr_reason = Some(hit.reason);
+                }
+            }
+        }
+
+        // Tier 3: Full-frame 720p Vision OCR fallback for all text-bearing screens, modals, and
+        // semantic `BattleCommand` fallback (hd_frame remains reserved for small-font HUD/Support OCR).
+        if screen == Screen::Unknown && run_heavy_probes {
+            ocr_boxes = ocr_image_logical(&frame);
+            if let Some(hit) = classify_ocr_with_frame(
+                &ocr_boxes,
+                allowed,
+                self.config.nav_mode,
+                self.state,
+                Some(&frame),
+            ) {
                 screen = hit.screen;
                 ocr_tap = hit.tap;
                 ocr_reason = Some(hit.reason);
@@ -956,13 +1092,7 @@ impl SceneRunner {
             }
         }
 
-        self.n += 1;
-        if self.last_screen == Some(screen) {
-            self.streak += 1;
-        } else {
-            self.streak = 1;
-            self.last_screen = Some(screen);
-        }
+        self.record_screen(screen);
         // Stop screens evaluated before actions.
         let mut stop = if screen == Screen::Movie {
             self.loading_streak = 0;
@@ -1063,7 +1193,7 @@ impl SceneRunner {
 
         if screen == Screen::Unknown
             && detail.is_empty()
-            && (self.streak == 1 || self.streak % 5 == 0 || stop.is_some())
+            && needs_unknown_diagnostic(in_battle_anim, self.streak, stop.is_some())
         {
             let tmpl_diag = self.detect.diagnose_unknown(&frame);
             let ocr_diag = summarize_ocr_boxes(&ocr_boxes, 8);
@@ -1092,15 +1222,15 @@ impl SceneRunner {
             "tick"
         );
         let battle_hud = if matches!(screen, Screen::BattleSkill | Screen::BattleCommand) {
-            let is_modal_step = matches!(
+            let skip_hud_ocr = matches!(
                 act_name.as_str(),
                 "skill_confirm"
                     | "skill_cancel"
                     | "skill_select_ally"
                     | "dispatch_skill"
                     | "dispatch_master_skill"
-            );
-            if is_modal_step {
+            ) || (screen == Screen::BattleCommand && act_name == "wait");
+            if skip_hud_ocr {
                 if let Some(mut cached) = self.last_battle_hud.clone() {
                     cached.skill_cooldowns = self.skill_cd;
                     for s in 0..3 {
@@ -1141,7 +1271,8 @@ impl SceneRunner {
                 .with_numeric_hud(snap_hud);
                 if screen == Screen::BattleCommand {
                     vision = vision
-                        .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np);
+                        .with_command_screen(self.pre_attack_hougu_ready, self.turn_sealed_np)
+                        .with_np_seal_scanned(true);
                 }
                 hud.stage = vision.get_stage();
                 hud.stage_total = vision.get_stage_total();
@@ -1155,14 +1286,7 @@ impl SceneRunner {
                     vision.get_field_servant_np(1),
                     vision.get_field_servant_np(2),
                 ];
-                hud.hougu_ready = if screen == Screen::BattleCommand {
-                    let base = self
-                        .pre_attack_hougu_ready
-                        .unwrap_or_else(|| self.detect.is_hougu_ready(&frame));
-                    std::array::from_fn(|i| base[i] && !self.turn_sealed_np[i])
-                } else {
-                    vision.is_hougu_ready()
-                };
+                hud.hougu_ready = vision.is_hougu_ready();
                 hud.field_servants = self.field_servants;
                 hud.skill_cooldowns = self.skill_cd;
                 for s in 0..3 {
@@ -1200,6 +1324,7 @@ impl SceneRunner {
                 plan_summary,
                 story_progress: self.story_progress.summary_label(),
                 detail,
+                auto_filled_support: self.pending_auto_filled_support.take(),
             },
             Some(frame),
         )
@@ -1275,6 +1400,7 @@ impl SceneRunner {
             plan_summary: None,
             story_progress: self.story_progress.summary_label(),
             detail: format!("err={msg}"),
+            auto_filled_support: None,
         }
     }
 
@@ -1301,6 +1427,14 @@ impl SceneRunner {
         if screen != Screen::Result {
             self.result_next_cool = 0;
         }
+        if screen != Screen::FriendRequest {
+            self.friend_cool = 0;
+        }
+        if screen != Screen::Dialog {
+            self.last_dialog_sig = None;
+            self.dialog_same_sig_streak = 0;
+            self.dialog_prev_frame = None;
+        }
         if screen != Screen::StoryMap {
             self.map_cool = 0;
             self.map_tap_attempts = 0;
@@ -1308,6 +1442,8 @@ impl SceneRunner {
         if !matches!(screen, Screen::QuestDetail | Screen::EmptySpot) {
             self.quest_cool = 0;
             self.farm_list_scrolls = 0;
+            self.grand_duel_scroll.reset();
+            self.grand_duel_saw_locked = false;
             self.last_quest_detail_reason = None;
         }
         if screen != Screen::Formation {
@@ -1372,6 +1508,9 @@ impl SceneRunner {
             }
             self.empty_progress_spots.clear();
         }
+        if screen != Screen::Support && matches!(self.guest_pick, support_choice::GuestPick::Seen(_)) {
+            self.guest_pick = support_choice::GuestPick::Idle;
+        }
         if !matches!(
             screen,
             Screen::Support | Screen::Dialog | Screen::Banner | Screen::Unknown
@@ -1380,6 +1519,7 @@ impl SceneRunner {
             self.support_refreshes = 0;
             self.support_class_attempts = 0;
             self.support_stagnant_scrolls = 0;
+            self.guest_pick = support_choice::GuestPick::Idle;
             self.support_best_seen_score = 0;
             self.last_support_frame = None;
         }
@@ -1412,6 +1552,7 @@ impl SceneRunner {
             self.skills_planned = false;
             self.skill_replan_done = false;
             self.skills_cast_this_turn = false;
+            self.post_skill_hud_wait_ticks = 0;
             self.turn_eval_report = None;
             self.last_known_np = [UNKNOWN; 3];
             if screen != Screen::Result {
@@ -1426,6 +1567,7 @@ impl SceneRunner {
             self.pending_skills.clear();
             self.last_skill_target = 0;
             self.last_dispatched_skill = None;
+            self.pending_order_change = None;
             self.skill_resolution_pending = false;
             self.skill_was_confirmed = false;
             self.skill_cd = [[0; 3]; 3];
@@ -1438,6 +1580,9 @@ impl SceneRunner {
             self.seen_setup = false;
             self.field_servants = [0; 3];
             self.picked_support_id = None;
+            self.backline_servants.clear();
+            self.backline_skill_cd.clear();
+            self.backline_np.clear();
             self.pre_attack_hougu_ready = None;
             self.turn_sealed_np = [false; 3];
             self.pre_seal_cmd_cards.clear();
@@ -1448,6 +1593,7 @@ impl SceneRunner {
             self.command_owners = None;
             self.support_field_slot = None;
             self.turn_card_lock_slot = None;
+            self.delayed_card_lock = None;
             return;
         }
         let in_fight = matches!(
@@ -1461,6 +1607,7 @@ impl SceneRunner {
             self.skills_planned = false;
             self.skill_replan_done = false;
             self.skills_cast_this_turn = false;
+            self.post_skill_hud_wait_ticks = 0;
             self.turn_eval_report = None;
             self.last_known_np = [UNKNOWN; 3];
             self.last_turn_pred_raw_dmg = 0;
@@ -1473,6 +1620,7 @@ impl SceneRunner {
             self.pending_skills.clear();
             self.last_skill_target = 0;
             self.last_dispatched_skill = None;
+            self.pending_order_change = None;
             self.skill_resolution_pending = false;
             self.skill_was_confirmed = false;
             self.skill_cd = [[0; 3]; 3];
@@ -1485,6 +1633,9 @@ impl SceneRunner {
             self.field_servants = [0; 3];
             if !matches!(screen, Screen::Formation | Screen::Support) {
                 self.picked_support_id = None;
+                self.backline_servants.clear();
+                self.backline_skill_cd.clear();
+                self.backline_np.clear();
             }
             self.pre_attack_hougu_ready = None;
             self.turn_sealed_np = [false; 3];
@@ -1496,11 +1647,12 @@ impl SceneRunner {
             self.command_owners = None;
             self.support_field_slot = None;
             self.turn_card_lock_slot = None;
+            self.delayed_card_lock = None;
         } else if screen == Screen::BattleCommand && !self.peeking_cards {
             self.skills_done = false;
             self.skills_planned = false;
             self.skill_replan_done = false;
-            self.skills_cast_this_turn = false;
+            self.post_skill_hud_wait_ticks = 0;
             self.turn_eval_report = None;
             self.pending_skills.clear();
             self.last_skill_target = 0;
@@ -1511,7 +1663,6 @@ impl SceneRunner {
             self.ally_modal_attempts = 0;
             self.turn_opened = false;
             self.peek_attempted_this_turn = false;
-            self.peeked_hand = None;
         }
     }
 
@@ -1524,6 +1675,31 @@ impl SceneRunner {
         ocr_reason: Option<&'static str>,
         device: &mut dyn DeviceIo,
     ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError> {
+        if self.invalid_script {
+            return Ok(("invalid_script".into(), None, Some("invalid_script".into()), String::new()));
+        }
+        let challenge = screen == Screen::Dialog && duel_challenge(ocr_boxes);
+        if matches!(screen, Screen::Support | Screen::Formation | Screen::BattleSkill)
+            || challenge || (screen == Screen::QuestDetail && self.streak >= 2)
+        {
+            self.ap_recovery.confirm_transition();
+        }
+        // Searching for an apple and waiting for its result can both look like
+        // ApEmpty. Screen streaks also restart on overlays, so use the refill's own budget.
+        if matches!(screen, Screen::Dialog | Screen::ApEmpty | Screen::QuestDetail) {
+            if let Some((waited, limit)) = self.ap_recovery.observe_pending_modal() {
+                return Ok((
+                    "wait".into(),
+                    None,
+                    (waited > limit).then(|| "ap_unverified".into()),
+                    format!("ap_pending waited={waited}/{limit} screen={screen:?}"),
+                ));
+            }
+        }
+        if screen == Screen::Unknown && self.ap_recovery.awaiting_result() {
+            // Let the existing liveness guard handle black frames without blind taps.
+            return Ok(("wait".into(), None, None, "ap_pending unknown".into()));
+        }
         self.active_battle_hud_ocr = None;
         if matches!(
             screen,
@@ -1549,6 +1725,12 @@ impl SceneRunner {
             ));
         }
 
+        // Capture `picked_support_id` before `remember(Screen::Result)` clears it.
+        let cleared_support_id = if screen == Screen::Result {
+            self.picked_support_id
+        } else {
+            None
+        };
         self.remember(screen);
 
         if screen == Screen::QuestDetail && self.streak == 1 {
@@ -1623,10 +1805,60 @@ impl SceneRunner {
                             "restored_last_frontline"
                         );
                     }
+                    if self.backline_servants.is_empty() {
+                        if let Some(back_ids) = self.roster.restore_last_backline(
+                            &acct,
+                            self.field_servants,
+                            &mut self.backline_stats,
+                        ) {
+                            for i in 0..3 {
+                                let s = &self.backline_stats[i];
+                                let sid = back_ids[i];
+                                let occupied = sid > 0
+                                    || s.level.is_some()
+                                    || s.atk.is_some()
+                                    || s.hp.is_some()
+                                    || s.is_support;
+                                let start_np = if occupied {
+                                    s.ce_name
+                                        .as_deref()
+                                        .and_then(|name| fgo_battle::ce_passive_by_name(name, s.ce_mlb))
+                                        .map_or(0, |e| e.start_np)
+                                } else {
+                                    0
+                                };
+                                self.backline_servants.push(sid);
+                                self.backline_skill_cd.push([0; 3]);
+                                self.backline_np.push(start_np);
+                            }
+                            info!(
+                                back_ids = ?self.backline_servants,
+                                back = %format!(
+                                    "[{}, {}, {}]",
+                                    self.backline_stats[0].compact_label(),
+                                    self.backline_stats[1].compact_label(),
+                                    self.backline_stats[2].compact_label(),
+                                ),
+                                "restored_last_backline"
+                            );
+                        }
+                    }
                 } else if self.formation_scans > 0 && self.battle_turn == 1 {
                     if self.roster.record_last_frontline(
                         &acct,
                         &self.frontline_stats,
+                        self.picked_support_id,
+                        self.field_servants,
+                    ) {
+                        roster_dirty = true;
+                    }
+                    let back_ids: [i32; 3] = std::array::from_fn(|i| {
+                        self.backline_servants.get(i).copied().unwrap_or(0)
+                    });
+                    if self.roster.record_last_backline(
+                        &acct,
+                        &self.backline_stats,
+                        back_ids,
                         self.picked_support_id,
                         self.field_servants,
                     ) {
@@ -1658,16 +1890,57 @@ impl SceneRunner {
                     }
                 }
             }
-            self.turn_card_lock_slot = None;
+            self.turn_card_lock_slot = self.delayed_card_lock.take()
+                .filter(|&(pos, sid)| self.field_servants[pos] == sid)
+                .map(|(pos, _)| pos);
             self.sync_skill_states_from_frame(frame);
 
-            let turn_hud = self.cached_battle_numeric_hud(frame, true);
+            let mut turn_hud = self.cached_battle_numeric_hud(frame, true);
             let (stage, stage_total) = turn_hud.stage_pair_or_default();
-            let enemy_hp = turn_hud.enemy_hp_or_unknown();
+            let mut enemy_hp = turn_hud.enemy_hp_or_unknown();
+            let is_fresh_wave = self.battle_turn == 1 || stage != self.last_turn_stage;
+            if is_fresh_wave && !crate::quest_intel::is_cacheable_quest_key(&self.current_quest) {
+                if let Some(matched_name) = self
+                    .quest_intel
+                    .identify_static_quest_by_wave(stage, stage_total, enemy_hp)
+                {
+                    info!(
+                        stage,
+                        stage_total,
+                        quest = %matched_name,
+                        "static_quest_identified"
+                    );
+                    self.current_quest = matched_name;
+                }
+            }
+            let intel_key = self.active_quest_intel_key();
+            if is_fresh_wave {
+                if let Some(repaired) = self
+                    .quest_intel
+                    .repair_wave_start_hp(&intel_key, stage, stage_total, enemy_hp)
+                {
+                    info!(
+                        stage,
+                        quest = %intel_key,
+                        raw_hp = ?enemy_hp,
+                        repaired_hp = ?repaired,
+                        "hp_ocr_repaired"
+                    );
+                    enemy_hp = repaired;
+                    for i in 0..3 {
+                        if repaired[i] > 0 {
+                            turn_hud.enemy_hp[i] = Some(repaired[i]);
+                        }
+                    }
+                    self.active_battle_hud_ocr = Some(turn_hud);
+                }
+            }
             let rt = self.frontline_runtime_stats();
             let active_mc = self.active_mystic_code();
             let (upcoming, upcoming_w) =
                 self.upcoming_intel_validated(stage, stage_total, enemy_hp);
+            let upcoming_rich =
+                self.upcoming_wave_enemies_validated(stage, stage_total, enemy_hp);
             let enemy_class = self.active_enemy_class();
             let vision = FrameBattleVision::new(
                 &self.detect,
@@ -1679,9 +1952,12 @@ impl SceneRunner {
                 upcoming,
                 upcoming_w,
             )
+            .with_upcoming_wave_enemies(upcoming_rich)
             .with_fallback_np(self.last_known_np)
             .with_mystic_code(active_mc, self.master_skill_cd)
             .with_calibration(&self.calibration)
+            .with_quest_intel(&self.quest_intel, intel_key.clone())
+            .with_battle_turn(self.battle_turn)
             .with_enemy_class(enemy_class)
             .with_numeric_ocr_mode(self.config.numeric_ocr_mode)
             .with_numeric_hud(turn_hud);
@@ -1693,7 +1969,6 @@ impl SceneRunner {
             self.policy.begin_turn(&vision, self.battle_turn);
             drop(vision);
 
-            let intel_key = self.active_quest_intel_key();
             self.quest_intel
                 .record_wave(&intel_key, stage, stage_total, enemy_hp);
             // Compare previous turn's predicted damage against observed HP delta / `总伤害` OCR,
@@ -1788,6 +2063,7 @@ impl SceneRunner {
             self.pre_attack_hougu_ready = None;
             self.turn_sealed_np = [false; 3];
             self.pre_seal_cmd_cards.clear();
+            self.post_skill_hud_wait_ticks = 0;
             self.turn_opened = true;
         }
 
@@ -1802,9 +2078,15 @@ impl SceneRunner {
 
         match screen {
             Screen::ApEmpty => {
+                if self.config.refill_limit.is_some_and(|n| self.apples_used() >= n)
+                    || (self.config.nav_mode == QuestNavMode::FreeFarm && self.config.farm_max_runs > 0
+                        && self.quests_completed >= self.config.farm_max_runs)
+                {
+                    return Ok(("ap_limit".into(), None, Some("ap_limit".into()), String::new()));
+                }
                 match self
                     .ap_recovery
-                    .step(ocr_boxes, self.config.dry_run, device)
+                    .step_with_frame(frame, ocr_boxes, self.config.dry_run, device)
                 {
                     OperationRoundResult::Success {
                         status,
@@ -1818,7 +2100,12 @@ impl SceneRunner {
                         Ok(("wait".into(), None, None, detail))
                     }
                     OperationRoundResult::Fail { reason } => {
-                        Ok(("ap_empty".into(), None, Some(reason.clone()), reason))
+                        let stop = if reason.starts_with("ap_unverified field=") {
+                            "ap_unverified"
+                        } else {
+                            &reason
+                        };
+                        Ok(("ap_empty".into(), None, Some(stop.into()), reason))
                     }
                 }
             }
@@ -1833,6 +2120,39 @@ impl SceneRunner {
                 ))
             }
             Screen::Dialog => {
+                if challenge && matches!(self.config.nav_mode, QuestNavMode::GrandDuel | QuestNavMode::FreeFarm) {
+                    let expected = if self.config.nav_mode == QuestNavMode::FreeFarm {
+                        duel_stage(&self.config.farm_quest_keyword).or(self.confirmed_duel_stage)
+                    } else { self.requested_duel_stage };
+                    let header = |boxes: &[OcrBox]| boxes.iter()
+                        .filter(|b| (85.0..=155.0).contains(&b.cy()) && b.x0 >= 240.0 && b.x1 <= 1060.0)
+                        .map(|b| b.text.as_str()).collect::<String>();
+                    let mut title = header(ocr_boxes);
+                    if duel_stage(&title).is_none() {
+                        let src = self.active_hd_frame.as_ref().unwrap_or(frame);
+                        title = header(&ocr_roi_logical(src, 270, 77, 1020, 161, 2));
+                    }
+                    let stage = duel_stage(&title);
+                    if stage.is_none() || (expected.is_some() && expected != stage) {
+                        return Ok(("duel_mismatch".into(), None, Some("duel_mismatch".into()),
+                            format!("expected={expected:?} observed={title}")));
+                    }
+                    self.confirmed_duel_stage = stage;
+                    self.quest_cool = TAP_COOLDOWN;
+                }
+                if matches!(self.state, FlowState::PostBattle(_))
+                    && matches!(
+                        ocr_reason,
+                        Some(
+                            "ocr_dialog_repeat"
+                                | "ocr_dialog_reward"
+                                | "ocr_dialog_daily_mission"
+                                | "ocr_dialog_upgrade_reward"
+                        )
+                    )
+                {
+                    self.state = FlowState::PostBattle(PostBattlePhase::RepeatOrExit);
+                }
                 if ocr_reason == Some("ocr_dialog_box_full") {
                     let preview = summarize_ocr_boxes(ocr_boxes, 4);
                     return Ok((
@@ -1925,6 +2245,63 @@ impl SceneRunner {
                     self.active_quest_is_main = false;
                 }
                 if let Some(pos) = ocr_tap.or_else(|| self.detect.find_confirm(frame)) {
+                    let sig = (ocr_reason.unwrap_or("confirm"), Some(pos));
+                    let visual_unchanged = self.dialog_prev_frame.as_ref().is_some_and(|prev| {
+                        roi_mean_abs_diff(prev, frame, [180, 100, 1100, 660]) < 3.0
+                    });
+                    if self.last_dialog_sig == Some(sig) && visual_unchanged {
+                        self.dialog_same_sig_streak = self.dialog_same_sig_streak.saturating_add(1);
+                    } else {
+                        self.dialog_same_sig_streak = 1;
+                    }
+                    self.last_dialog_sig = Some(sig);
+                    self.dialog_prev_frame = Some(frame.clone());
+
+                    if self.dialog_same_sig_streak >= DIALOG_STUCK_LIMIT {
+                        return Ok((
+                            "dialog_stuck".into(),
+                            None,
+                            Some("dialog_stuck".into()),
+                            format!(
+                                "reason={} tap={pos:?} streak={} {}",
+                                sig.0,
+                                self.dialog_same_sig_streak,
+                                summarize_ocr_boxes(ocr_boxes, 6)
+                            ),
+                        ));
+                    }
+                    if self.dialog_same_sig_streak == DIALOG_FRIEND_FALLBACK_AT
+                        && ocr_boxes
+                            .iter()
+                            .any(|b| b.text.contains("好友申请") || b.text.contains("申请好友"))
+                    {
+                        if let Some(fb_pos) = ocr_boxes
+                            .iter()
+                            .find(|b| {
+                                let cx = 0.5 * (b.x0 + b.x1);
+                                let cy = b.cy();
+                                cx >= 140.0
+                                    && cx <= 620.0
+                                    && cy >= 480.0
+                                    && cy <= 690.0
+                                    && (b.text.contains("结束") || b.text.contains("不申请"))
+                            })
+                            .map(|b| {
+                                (
+                                    (0.5 * (b.x0 + b.x1)).round() as i32,
+                                    (0.5 * (b.y0 + b.y1)).round() as i32,
+                                )
+                            })
+                        {
+                            device.tap(fb_pos.0, fb_pos.1)?;
+                            return Ok((
+                                "dialog_fallback_decline_friend".into(),
+                                Some(fb_pos),
+                                None,
+                                format!("from={} streak={}", sig.0, self.dialog_same_sig_streak),
+                            ));
+                        }
+                    }
                     device.tap(pos.0, pos.1)?;
                     if ocr_reason == Some("ocr_dialog_np_unusable") {
                         if self.last_turn_np_slots.is_empty() {
@@ -1988,11 +2365,16 @@ impl SceneRunner {
                         summarize_ocr_boxes(ocr_boxes, 8),
                     ));
                 }
+                if self.friend_cool > 0 {
+                    self.friend_cool -= 1;
+                    return Ok(("wait".into(), None, None, "friend_request_cooldown".into()));
+                }
                 // If declining repeatedly fails to dismiss the screen (streak >= 6), alternate
                 // probing the centered notice `关闭` button (640, 560) to escape translucent
                 // foreground modals (e.g. friend-list full) that OCR bleed-through can obscure.
                 if self.streak >= 6 && self.streak % 2 == 0 {
                     let close_pos = (640, 560);
+                    self.friend_cool = 2;
                     device.tap(close_pos.0, close_pos.1)?;
                     return Ok((
                         "friend_request_probe_close".into(),
@@ -2002,6 +2384,7 @@ impl SceneRunner {
                     ));
                 }
                 let pos = ocr_tap.unwrap_or((330, 610));
+                self.friend_cool = 2;
                 device.tap(pos.0, pos.1)?;
                 Ok((
                     "decline_friend".into(),
@@ -3034,7 +3417,7 @@ impl SceneRunner {
                         self.quest_cool -= 1;
                         return Ok(("wait".into(), None, None, "quest_cooldown".into()));
                     }
-                    if self.streak == 1 && self.quest_tap_attempts == 0 {
+                    if self.streak == 1 {
                         return Ok(("wait".into(), None, None, "quest_fadein_wait".into()));
                     }
                     if self.quest_tap_attempts >= MAX_QUEST_ATTEMPTS {
@@ -3073,6 +3456,130 @@ impl SceneRunner {
                     }
                     return Ok(("decide_miss".into(), None, None, String::new()));
                 }
+                if self.config.nav_mode == QuestNavMode::GrandDuel {
+                    self.active_quest_is_main = false;
+                    const MAX_QUEST_ATTEMPTS: u32 = 4;
+                    if self.quest_cool > 0 {
+                        self.quest_cool -= 1;
+                        return Ok(("wait".into(), None, None, "quest_cooldown".into()));
+                    }
+                    if self.streak == 1 {
+                        return Ok(("wait".into(), None, None, "quest_fadein_wait".into()));
+                    }
+                    // Focused 2× ROI OCR strictly on the right-hand quest card list (`x=480..1245, y=100..615`)
+                    // using native HD frames when available so small digits (`通关次数 0/1`), `新!`, and
+                    // `首次报酬`/`-完成-` are read cleanly without left-side portrait/HUD clutter.
+                    let hd_src = self.active_hd_frame.as_ref().unwrap_or(frame);
+                    let roi_boxes = ocr_roi_logical(hd_src, 480, 100, 1245, 615, 2);
+                    let card_boxes: &[OcrBox] = if roi_boxes.is_empty() {
+                        ocr_boxes
+                    } else {
+                        &roi_boxes
+                    };
+                    let scan = scan_grand_duel_cards(card_boxes);
+                    if scan.cleared_vii.is_some() || (self.confirmed_duel_stage == Some(7) && self.quest_counted_this_clear) {
+                        return Ok(("grand_duel_all_cleared".into(), None, Some("grand_duel_all_cleared".into()), "VII confirmed".into()));
+                    }
+                    if scan.has_locked_progression {
+                        self.grand_duel_saw_locked = true;
+                    }
+                    if let Some((x, y)) = scan.target_tap {
+                        if self.quest_tap_attempts >= MAX_QUEST_ATTEMPTS {
+                            return Ok((
+                                "quest_stuck".into(),
+                                None,
+                                Some("quest_stuck".into()),
+                                format!(
+                                    "grand_duel target='{}' attempts={}",
+                                    scan.target_label, self.quest_tap_attempts
+                                ),
+                            ));
+                        }
+                        let (tx, ty) = match self.quest_tap_attempts {
+                            0 => (x.clamp(640, 1080), y.clamp(135, 560)),
+                            1 => ((x - 70).clamp(620, 1080), y.clamp(135, 560)),
+                            2 => ((x + 50).clamp(620, 1080), (y + 16).clamp(135, 560)),
+                            _ => (x.clamp(620, 1080), (y - 16).clamp(135, 560)),
+                        };
+                        self.quest_tap_attempts += 1;
+                        self.requested_duel_stage = duel_stage(&scan.target_label);
+                        self.grand_duel_scroll.reset();
+                        self.grand_duel_saw_locked = false;
+                        self.quest_cool = TAP_COOLDOWN;
+                        device.tap(tx, ty)?;
+                        return Ok((
+                            "decide".into(),
+                            Some((tx, ty)),
+                            None,
+                            format!(
+                                "grand_duel target='{}' cleared={} attempt={}/{}",
+                                scan.target_label,
+                                self.quests_completed,
+                                self.quest_tap_attempts,
+                                MAX_QUEST_ATTEMPTS
+                            ),
+                        ));
+                    }
+                    match self.grand_duel_scroll.next_action(
+                        frame,
+                        card_boxes,
+                        None,
+                        ScrollDir::Down,
+                    ) {
+                        ScrollDecision::Swipe {
+                            dir,
+                            from,
+                            to,
+                            duration_ms,
+                            step,
+                            max_steps,
+                            flipped_at_edge,
+                        } => {
+                            device.swipe(from.0, from.1, to.0, to.1, duration_ms)?;
+                            self.quest_cool = 2;
+                            let edge_tag = if flipped_at_edge { " edge_flip" } else { "" };
+                            return Ok((
+                                "grand_duel_scroll".into(),
+                                None,
+                                None,
+                                format!(
+                                    "dir={} scroll={step}/{max_steps}{edge_tag} visible={} locked={}",
+                                    dir.as_str(),
+                                    scan.visible_cards,
+                                    scan.has_locked_progression
+                                ),
+                            ));
+                        }
+                        ScrollDecision::Exhausted {
+                            total_swipes,
+                            touched_top,
+                            touched_bottom,
+                        } => {
+                            let (reason, detail) = if self.grand_duel_saw_locked {
+                                (
+                                    "grand_duel_blocked",
+                                    format!(
+                                        "locked_remaining swipes={total_swipes} top={touched_top} bot={touched_bottom}"
+                                    ),
+                                )
+                            } else {
+                                (
+                                    "grand_duel_unverified",
+                                    format!(
+                                        "cleared={} swipes={total_swipes} top={touched_top} bot={touched_bottom}",
+                                        self.quests_completed
+                                    ),
+                                )
+                            };
+                            return Ok((
+                                reason.into(),
+                                None,
+                                Some(reason.into()),
+                                detail,
+                            ));
+                        }
+                    }
+                }
                 if self.config.nav_mode == QuestNavMode::FreeFarm {
                     self.active_quest_is_main = false;
                     if self.config.farm_max_runs > 0
@@ -3101,7 +3608,14 @@ impl SceneRunner {
                         return Ok(("wait".into(), None, None, "quest_fadein_wait".into()));
                     }
                     let kw = self.config.farm_quest_keyword.trim();
-                    if let Some((x, y)) = find_farm_quest_card_in_ocr(ocr_boxes, kw) {
+                    let target = if let Some(stage @ 1..=7) = duel_stage(kw) {
+                        let hd = self.active_hd_frame.as_ref().unwrap_or(frame);
+                        let boxes = ocr_roi_logical(hd, 480, 100, 1245, 615, 2);
+                        scan_grand_duel_cards(&boxes).cleared_stages[usize::from(stage - 1)]
+                    } else {
+                        find_farm_quest_card_in_ocr(ocr_boxes, kw)
+                    };
+                    if let Some((x, y)) = target {
                         if self.quest_tap_attempts >= MAX_QUEST_ATTEMPTS {
                             return Ok((
                                 "quest_stuck".into(),
@@ -3238,6 +3752,9 @@ impl SceneRunner {
                 if self.form_cool > 0 {
                     self.form_cool -= 1;
                     return Ok(("wait".into(), None, None, String::new()));
+                }
+                if self.streak == 1 && self.formation_scans == 0 {
+                    return Ok(("wait".into(), None, None, "formation_fadein_wait".into()));
                 }
                 // Account-aware quest strategy preparation on `队伍确认`:
                 // - `SoloAnchor`: switch party preset / swap `+ 助战` into backline slot via `变更配置`
@@ -3392,11 +3909,13 @@ impl SceneRunner {
                 if let Some(pos) = ocr_tap.or_else(|| self.detect.find_start(frame)) {
                     if self.formation_scans == 0 {
                         self.frontline_stats = Default::default();
+                        self.backline_stats = Default::default();
                     }
                     let prev_stats = self.frontline_stats.clone();
-                    let sample = read_frontline_stats_with_ce(frame, &self.ce_bank);
+                    let prev_backline = self.backline_stats.clone();
+                    let sample_all = read_all_formation_stats_with_ce(frame, &self.ce_bank);
                     for i in 0..3 {
-                        self.frontline_stats[i].merge_sample(&sample[i]);
+                        self.frontline_stats[i].merge_sample(&sample_all[i]);
                         if self.frontline_stats[i].is_support {
                             self.frontline_stats[i].skill_form = self.picked_support_form;
                             if let Some((lv, np, sk)) = self.picked_support_stats {
@@ -3416,35 +3935,110 @@ impl SceneRunner {
                                 .apply_to_slot_for(acct, &mut self.frontline_stats[i]);
                         }
                     }
+                    for i in 0..3 {
+                        self.backline_stats[i].merge_sample(&sample_all[i + 3]);
+                        if self.backline_stats[i].is_support {
+                            self.backline_stats[i].skill_form = self.picked_support_form;
+                            if let Some((lv, np, sk)) = self.picked_support_stats {
+                                if self.backline_stats[i].level.is_none() {
+                                    self.backline_stats[i].level = lv;
+                                }
+                                if self.backline_stats[i].np_level.is_none() {
+                                    self.backline_stats[i].np_level = np;
+                                }
+                                if self.backline_stats[i].skills.is_none() {
+                                    self.backline_stats[i].skills = sk;
+                                }
+                            }
+                        } else {
+                            let acct = self.story_progress.active_account();
+                            self.roster
+                                .apply_to_slot_for(acct, &mut self.backline_stats[i]);
+                        }
+                    }
                     self.formation_scans += 1;
 
                     let missing_owned_skills = self
                         .frontline_stats
                         .iter()
-                        .any(|s| !s.is_support && s.level.is_some() && s.skills.is_none());
-                    let gained_new_info =
-                        self.formation_scans == 1 || self.frontline_stats != prev_stats;
+                        .chain(self.backline_stats.iter())
+                        .any(|s| {
+                            !s.is_support
+                                && (s.level.is_some()
+                                    || s.atk.is_some()
+                                    || s.hp.is_some()
+                                    || !s.class_text.is_empty())
+                                && s.skills.is_none()
+                        });
+                    let gained_new_info = self.formation_scans == 1
+                        || self.frontline_stats != prev_stats
+                        || self.backline_stats != prev_backline;
                     if missing_owned_skills && self.formation_scans < 3 && gained_new_info {
                         let summary = format!(
-                            "scan={}/3 front=[{}, {}, {}]",
+                            "scan={}/3 front=[{}, {}, {}] back=[{}, {}, {}]",
                             self.formation_scans,
                             self.frontline_stats[0].compact_label(),
                             self.frontline_stats[1].compact_label(),
                             self.frontline_stats[2].compact_label(),
+                            self.backline_stats[0].compact_label(),
+                            self.backline_stats[1].compact_label(),
+                            self.backline_stats[2].compact_label(),
                         );
                         return Ok(("formation_scan".into(), None, None, summary));
                     }
 
                     let acct = self.story_progress.active_account().to_string();
                     let mut cache_updated = false;
-                    for s in &self.frontline_stats {
+                    for s in self.frontline_stats.iter().chain(self.backline_stats.iter()) {
                         if self.roster.record_slot_for(&acct, s) {
                             cache_updated = true;
                         }
                     }
+                    // Populate live backline reserve roster for physics-driven Lookahead OrderChange
+                    // while preserving fixed 3-slot indexing (slots 4..=6).
+                    self.backline_servants.clear();
+                    self.backline_skill_cd.clear();
+                    self.backline_np.clear();
+                    for s in &self.backline_stats {
+                        let occupied = s.level.is_some()
+                            || s.atk.is_some()
+                            || s.hp.is_some()
+                            || s.is_support;
+                        if !occupied {
+                            self.backline_servants.push(0);
+                            self.backline_skill_cd.push([0; 3]);
+                            self.backline_np.push(0);
+                            continue;
+                        }
+                        let sid = if s.is_support {
+                            self.picked_support_id.unwrap_or(0)
+                        } else {
+                            self.roster.find_servant_id_for_slot(&acct, s).unwrap_or(0)
+                        };
+                        let start_np = s
+                            .ce_name
+                            .as_deref()
+                            .and_then(|name| fgo_battle::ce_passive_by_name(name, s.ce_mlb))
+                            .map_or(0, |e| e.start_np);
+                        self.backline_servants.push(sid);
+                        self.backline_skill_cd.push([0; 3]);
+                        self.backline_np.push(start_np);
+                    }
                     if self.roster.record_last_frontline(
                         &acct,
                         &self.frontline_stats,
+                        self.picked_support_id,
+                        [0; 3],
+                    ) {
+                        cache_updated = true;
+                    }
+                    let back_ids: [i32; 3] = std::array::from_fn(|i| {
+                        self.backline_servants.get(i).copied().unwrap_or(0)
+                    });
+                    if self.roster.record_last_backline(
+                        &acct,
+                        &self.backline_stats,
+                        back_ids,
                         self.picked_support_id,
                         [0; 3],
                     ) {
@@ -3498,7 +4092,7 @@ impl SceneRunner {
             Screen::BattleCommand => self.step_battle_command(frame, device),
             Screen::Result => {
                 let mut final_dmg_suffix = String::new();
-                if !self.quest_counted_this_clear {
+                if !self.quest_counted_this_clear && ocr_reason != Some("ocr_result_card") {
                     self.quests_completed += 1;
                     self.quest_counted_this_clear = true;
                 }
@@ -3526,6 +4120,16 @@ impl SceneRunner {
                         self.last_turn_pred_raw_dmg = 0;
                         self.last_turn_pred_eff_dmg = 0;
                         self.last_turn_ocr_total_dmg = None;
+                    }
+                    if !self.config.battle_script.trim().is_empty()
+                        && self.config.farm_support_servant.trim().is_empty()
+                    {
+                        if let Some(p) = cleared_support_id.and_then(find_exact_profile) {
+                            self.config.farm_support_servant = p.name.to_string();
+                            self.support_cfg = self.support_cfg.with_farm_override(p.name);
+                            self.pending_auto_filled_support = Some(p.name.to_string());
+                            final_dmg_suffix.push_str(&format!(" | 自动锁定助战={}", p.name));
+                        }
                     }
                     if self.config.nav_mode == QuestNavMode::MainStory {
                         if ocr_reason == Some("ocr_result_chapter_clear") {

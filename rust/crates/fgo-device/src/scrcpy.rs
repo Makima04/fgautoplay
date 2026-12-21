@@ -315,6 +315,7 @@ impl ScrcpyFrameStream {
 
 pub struct ScrcpyDevice {
     adb_bin: PathBuf,
+    idle_preview: bool,
     serial: String,
     project_root: Option<PathBuf>,
     port: u16,
@@ -338,6 +339,7 @@ impl ScrcpyDevice {
         let adb_bin = resolve_adb_binary(project_root);
         Self {
             adb_bin,
+            idle_preview: false,
             serial: serial.into(),
             project_root: project_root.map(Path::to_path_buf),
             port: SCRCPY_LOCAL_PORT,
@@ -354,6 +356,22 @@ impl ScrcpyDevice {
             control: None,
             server_child: None,
             ffmpeg_child: None,
+        }
+    }
+
+    /// Idle preview owns its connection. Automation and recording use a fresh
+    /// device with the original source cadence.
+    pub fn for_idle_preview(serial: impl Into<String>, project_root: Option<&Path>) -> Self {
+        let mut device = Self::new(serial, project_root);
+        device.idle_preview = true;
+        device
+    }
+
+    fn video_settings(use_vt: bool, idle_preview: bool) -> (u32, u32, u32) {
+        if use_vt {
+            (1920, 16_000_000, if idle_preview { 30 } else { 60 })
+        } else {
+            (1280, 8_000_000, 30)
         }
     }
 
@@ -458,13 +476,7 @@ impl ScrcpyDevice {
             .output();
 
         // 3. Launch scrcpy-server on device (raw Annex-B H.264, control enabled).
-        //    VideoToolbox hardware decode runs at native 1920x1080 @ 60fps (16Mbps);
-        //    FFmpeg CPU fallback stays at 1280x720 @ 30fps (8Mbps).
-        let (max_size, bit_rate, max_fps) = if use_vt {
-            (1920u32, 16_000_000u32, 60u32)
-        } else {
-            (1280u32, 8_000_000u32, 30u32)
-        };
+        let (max_size, bit_rate, max_fps) = Self::video_settings(use_vt, self.idle_preview);
         let server_cmd = format!(
             "CLASSPATH={REMOTE_SERVER_PATH} app_process / com.genymobile.scrcpy.Server {version} \
              tunnel_forward=true audio=false control=true video_codec=h264 max_size={max_size} \
@@ -791,17 +803,17 @@ impl Drop for ScrcpyDevice {
 impl DeviceIo for ScrcpyDevice {
     fn screenshot(&mut self) -> Result<RgbImage, DeviceError> {
         let (logical, _) = self.wait_latest_pair()?;
-        Ok((*logical).clone())
+        Ok(Arc::unwrap_or_clone(logical))
     }
 
     fn screenshot_pair(&mut self) -> Result<(RgbImage, Option<RgbImage>), DeviceError> {
         let (logical, hd) = self.wait_latest_pair()?;
         let hd_opt = if hd.dimensions() != logical.dimensions() {
-            Some((*hd).clone())
+            Some(Arc::unwrap_or_clone(hd))
         } else {
             None
         };
-        Ok(((*logical).clone(), hd_opt))
+        Ok((Arc::unwrap_or_clone(logical), hd_opt))
     }
 
     fn tap(&mut self, lx: i32, ly: i32) -> Result<(), DeviceError> {
@@ -843,6 +855,15 @@ impl DeviceIo for ScrcpyDevice {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn idle_preview_caps_only_its_own_video_source() {
+        assert_eq!(ScrcpyDevice::video_settings(true, true), (1920, 16_000_000, 30));
+        assert_eq!(ScrcpyDevice::video_settings(true, false), (1920, 16_000_000, 60));
+        for idle in [true, false] {
+            assert_eq!(ScrcpyDevice::video_settings(false, idle), (1280, 8_000_000, 30));
+        }
+    }
 
     #[test]
     fn encodes_32_byte_scrcpy_touch_packet() {

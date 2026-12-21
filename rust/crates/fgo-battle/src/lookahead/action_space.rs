@@ -74,12 +74,12 @@ pub(crate) fn combat_state_fingerprint(env: &BattleSimEnv) -> u64 {
         s.pierce_invul_turns.hash(&mut h);
         s.sure_hit_turns.hash(&mut h);
         s.total_atk_up().hash(&mut h);
-        s.total_card_up(0).hash(&mut h);
-        s.total_card_up(1).hash(&mut h);
-        s.total_card_up(2).hash(&mut h);
+        s.card_up_per_mille(0).hash(&mut h);
+        s.card_up_per_mille(1).hash(&mut h);
+        s.card_up_per_mille(2).hash(&mut h);
         s.total_extra_up().hash(&mut h);
         s.total_np_dmg_up().hash(&mut h);
-        s.total_crit_up().hash(&mut h);
+        s.crit_up_per_mille().hash(&mut h);
         s.star_per_turn().hash(&mut h);
         for buff in &s.buffs {
             if buff.star_weight != [0; 3] || buff.star_drop != [0; 4] {

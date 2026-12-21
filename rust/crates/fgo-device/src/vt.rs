@@ -53,18 +53,20 @@ impl SharedPixelBuffer {
         self.ptr
     }
 
-    /// Lazily convert this hardware `CVPixelBuffer` into a CPU `RgbaImage`.
-    pub fn to_rgba(&self) -> Option<RgbaImage> {
+    fn read_pixels(&self, channels: u32) -> Option<Vec<u8>> {
         if self.ptr.is_null() || self.width == 0 || self.height == 0 {
             return None;
         }
-        let byte_len = (self.width as usize) * (self.height as usize) * 4;
+        let byte_len = (self.width as usize)
+            .checked_mul(self.height as usize)?
+            .checked_mul(channels as usize)?;
         let mut buf = vec![0u8; byte_len];
         let mut out_w = 0u32;
         let mut out_h = 0u32;
         let st = unsafe {
-            fgo_vt_pixel_buffer_to_rgba(
+            fgo_vt_pixel_buffer_read(
                 self.ptr,
+                channels,
                 buf.as_mut_ptr(),
                 buf.len(),
                 &mut out_w,
@@ -74,13 +76,17 @@ impl SharedPixelBuffer {
         if st != 0 || out_w != self.width || out_h != self.height {
             return None;
         }
-        RgbaImage::from_raw(out_w, out_h, buf)
+        Some(buf)
+    }
+
+    /// Lazily convert this hardware `CVPixelBuffer` into a CPU `RgbaImage`.
+    pub fn to_rgba(&self) -> Option<RgbaImage> {
+        RgbaImage::from_raw(self.width, self.height, self.read_pixels(4)?)
     }
 
     /// Lazily convert this hardware `CVPixelBuffer` into a CPU `RgbImage`.
     pub fn to_rgb(&self) -> Option<RgbImage> {
-        let rgba = self.to_rgba()?;
-        Some(rgba_to_rgb(&rgba))
+        RgbImage::from_raw(self.width, self.height, self.read_pixels(3)?)
     }
 
     /// Lazily convert this hardware `CVPixelBuffer` into a normalized `1280×720` `RgbImage`.
@@ -154,8 +160,9 @@ type VtFrameCb = extern "C" fn(
 extern "C" {
     fn fgo_vt_pixel_buffer_retain(pb: *mut c_void);
     fn fgo_vt_pixel_buffer_release(pb: *mut c_void);
-    fn fgo_vt_pixel_buffer_to_rgba(
+    fn fgo_vt_pixel_buffer_read(
         pb: *mut c_void,
+        channels: u32,
         dst_buf: *mut u8,
         dst_cap: usize,
         out_w: *mut u32,
@@ -408,6 +415,8 @@ mod tests {
         let rgba = last.pixel_buffer.to_rgba().expect("lazy RGBA readback");
         assert_eq!(rgba.dimensions(), (1920, 1080));
         assert_eq!(rgba.get_pixel(0, 0)[3], 255);
+        let rgb = last.pixel_buffer.to_rgb().expect("direct RGB readback");
+        assert!(rgb.as_raw() == rgba_to_rgb(&rgba).as_raw(), "RGB channel order or stride changed");
         assert!(
             rgba.as_raw().chunks_exact(4).any(|p| p[0] != 0 || p[1] != 0 || p[2] != 0),
             "1080p HD RGBA frame should not be all black"

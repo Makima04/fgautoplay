@@ -291,6 +291,131 @@ pub fn ocr_roi_logical(
         .collect()
 }
 
+#[derive(Debug, Clone, Copy)]
+struct BatchedRoiSlot {
+    canvas_x0: f64,
+    canvas_y0: f64,
+    canvas_y1: f64,
+    logical_x0: f64,
+    logical_y0: f64,
+    logical_x1: f64,
+    logical_y1: f64,
+    inv_sx: f64,
+    inv_sy: f64,
+}
+
+fn remap_batched_roi_boxes(boxes: Vec<OcrBox>, slots: &[BatchedRoiSlot], gap_y: f64) -> Vec<OcrBox> {
+    let half_gap = 0.5 * gap_y;
+    let mut out = Vec::with_capacity(boxes.len());
+    for b in boxes {
+        let cy = b.cy();
+        let slot = slots
+            .iter()
+            .find(|s| cy >= s.canvas_y0 && cy <= s.canvas_y1)
+            .or_else(|| {
+                slots
+                    .iter()
+                    .find(|s| cy >= s.canvas_y0 - half_gap && cy <= s.canvas_y1 + half_gap)
+            });
+        let Some(s) = slot else { continue };
+        let x0 = ((b.x0 - s.canvas_x0).max(0.0) * s.inv_sx + s.logical_x0)
+            .clamp(s.logical_x0, s.logical_x1);
+        let x1 = ((b.x1 - s.canvas_x0).max(0.0) * s.inv_sx + s.logical_x0)
+            .clamp(x0, s.logical_x1);
+        let y0 = ((b.y0 - s.canvas_y0).max(0.0) * s.inv_sy + s.logical_y0)
+            .clamp(s.logical_y0, s.logical_y1);
+        let y1 = ((b.y1 - s.canvas_y0).max(0.0) * s.inv_sy + s.logical_y0)
+            .clamp(y0, s.logical_y1);
+        out.push(OcrBox {
+            text: b.text,
+            score: b.score,
+            x0,
+            y0,
+            x1,
+            y1,
+        });
+    }
+    out
+}
+
+/// Stitch multiple logical `1280×720` ROIs vertically onto a compact padded canvas, run a
+/// single Vision OCR (`AccurateZhEn`) pass, and map every `OcrBox` back to `1280×720` logical
+/// screen coordinates. For a single ROI, delegates directly to [`ocr_roi_logical`].
+pub fn ocr_rois_logical_batched(frame: &RgbImage, rois: &[[u32; 4]]) -> Vec<OcrBox> {
+    if rois.is_empty() {
+        return Vec::new();
+    }
+    if rois.len() == 1 {
+        let r = rois[0];
+        return ocr_roi_logical(frame, r[0], r[1], r[2], r[3], 1);
+    }
+    let (fw, fh) = frame.dimensions();
+    if fw == 0 || fh == 0 {
+        return Vec::new();
+    }
+    let sx = fw as f64 / fgo_device::LOGIC_WIDTH as f64;
+    let sy = fh as f64 / fgo_device::LOGIC_HEIGHT as f64;
+    let inv_sx = 1.0 / sx;
+    let inv_sy = 1.0 / sy;
+
+    const PAD_X: u32 = 8;
+    const PAD_Y: u32 = 8;
+    const GAP_Y: u32 = 24;
+
+    let mut crops: Vec<(RgbImage, [u32; 4], [u32; 4])> = Vec::with_capacity(rois.len());
+    let mut max_w: u32 = 0;
+    let mut total_h: u32 = PAD_Y;
+    for &r in rois {
+        let px0 = ((r[0] as f64) * sx).floor().clamp(0.0, fw as f64) as u32;
+        let py0 = ((r[1] as f64) * sy).floor().clamp(0.0, fh as f64) as u32;
+        let px1 = ((r[2] as f64) * sx).ceil().clamp(px0 as f64, fw as f64) as u32;
+        let py1 = ((r[3] as f64) * sy).ceil().clamp(py0 as f64, fh as f64) as u32;
+        let cw = px1.saturating_sub(px0);
+        let ch = py1.saturating_sub(py0);
+        if cw < 4 || ch < 4 {
+            continue;
+        }
+        let sub = crop_imm(frame, px0, py0, cw, ch).to_image();
+        if !crops.is_empty() {
+            total_h += GAP_Y;
+        }
+        max_w = max_w.max(cw);
+        total_h += ch;
+        crops.push((sub, [px0, py0, px1, py1], r));
+    }
+    if crops.is_empty() {
+        return Vec::new();
+    }
+    if crops.len() == 1 {
+        let (_, _, r) = crops[0];
+        return ocr_roi_logical(frame, r[0], r[1], r[2], r[3], 1);
+    }
+    total_h += PAD_Y;
+
+    let canvas_w = max_w + PAD_X * 2;
+    let mut canvas = RgbImage::from_pixel(canvas_w, total_h, image::Rgb([0, 0, 0]));
+    let mut slots = Vec::with_capacity(crops.len());
+    let mut cursor_y = PAD_Y;
+    for (sub, [px0, py0, px1, py1], _) in crops {
+        let ch = sub.height();
+        image::imageops::overlay(&mut canvas, &sub, PAD_X as i64, cursor_y as i64);
+        slots.push(BatchedRoiSlot {
+            canvas_x0: PAD_X as f64,
+            canvas_y0: cursor_y as f64,
+            canvas_y1: (cursor_y + ch) as f64,
+            logical_x0: (px0 as f64) * inv_sx,
+            logical_y0: (py0 as f64) * inv_sy,
+            logical_x1: (px1 as f64) * inv_sx,
+            logical_y1: (py1 as f64) * inv_sy,
+            inv_sx,
+            inv_sy,
+        });
+        cursor_y += ch + GAP_Y;
+    }
+    let raw_boxes = ocr_image_inner(&canvas, OcrProfile::AccurateZhEn);
+    remap_batched_roi_boxes(raw_boxes, &slots, GAP_Y as f64)
+}
+
 /// Crop a region, apply contrast + padding preprocessing, and run lightweight numeric Vision OCR (Fast, en-US).
 pub fn ocr_roi_fast_digits(
     frame: &RgbImage,
@@ -350,6 +475,180 @@ pub fn ocr_roi_skill_digits_logical(
         }
     }
     ocr_image_inner(&canvas, OcrProfile::FastEn)
+}
+
+/// Foreground ink extraction mode for [`extract_outlined_text_canvas`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OutlinedTextMode {
+    /// Automatically choose dark-stroke extraction on light cards (`median_lum >= 195`) or
+    /// dark-outline-filtered bright/red strokes on darker/colorful backgrounds.
+    Auto,
+    /// Neutral bright-white outlined text (e.g. dark-background titles).
+    WhiteOnly,
+    /// White or red outlined text (e.g. `所需`/`持有` counts, shop modal qty).
+    WhiteAndRed,
+    /// Red outlined text only (isolates red shortage digits over bright white artwork).
+    RedOnly,
+}
+
+/// Returns `true` when `(px, py)` has at least one dark outline/shadow pixel (`lum <= max_dark_lum`)
+/// within `radius` pixels, separating FGO outlined glyphs from bright card borders/artwork.
+pub fn has_dark_outline_neighbor(
+    frame: &RgbImage,
+    px: u32,
+    py: u32,
+    radius: u32,
+    max_dark_lum: u32,
+) -> bool {
+    let (fw, fh) = frame.dimensions();
+    if fw == 0 || fh == 0 {
+        return false;
+    }
+    let y_lo = py.saturating_sub(radius);
+    let y_hi = (py + radius).min(fh - 1);
+    let x_lo = px.saturating_sub(radius);
+    let x_hi = (px + radius).min(fw - 1);
+    for yy in y_lo..=y_hi {
+        for xx in x_lo..=x_hi {
+            let [r, g, b] = frame.get_pixel(xx, yy).0;
+            if (r as u32 + g as u32 + b as u32) / 3 <= max_dark_lum {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Match neutral bright-white FGO glyph pixels (tolerating slight anti-aliasing).
+pub fn is_neutral_white_text_pixel([r, g, b]: [u8; 3]) -> bool {
+    let min_c = r.min(g).min(b);
+    let max_c = r.max(g).max(b);
+    min_c >= 175 && max_c.saturating_sub(min_c) <= 45
+}
+
+/// Match red FGO shortage glyph pixels, tolerant of Scrcpy H.264 YUV 4:2:0 chroma subsampling.
+pub fn is_soft_red_text_pixel([r, g, b]: [u8; 3]) -> bool {
+    r >= 145
+        && g <= 120
+        && b <= 130
+        && r.saturating_sub(g) >= 60
+        && r.saturating_sub(b) >= 50
+}
+
+/// Extract outlined FGO UI text onto a soft-grayscale anti-aliased `scale ×` white-padded canvas.
+///
+/// Uses `has_dark_outline_neighbor` against the full `frame` (preventing bright silver/gold
+/// card borders and white artwork from merging into the text) and writes continuous grayscale ink
+/// (`0..=160` on `255` white) instead of jagged 0/255 hard thresholding.
+pub fn extract_outlined_text_canvas(
+    frame: &RgbImage,
+    x0: u32,
+    y0: u32,
+    x1: u32,
+    y1: u32,
+    scale: u32,
+    outline_radius: u32,
+    mode: OutlinedTextMode,
+) -> Option<RgbImage> {
+    let (fw, fh) = frame.dimensions();
+    let ax0 = x0.min(fw);
+    let ax1 = x1.min(fw);
+    let ay0 = y0.min(fh);
+    let ay1 = y1.min(fh);
+    if ax1 <= ax0 + 3 || ay1 <= ay0 + 3 {
+        return None;
+    }
+    let rw = ax1 - ax0;
+    let rh = ay1 - ay0;
+    let effective_mode = match mode {
+        OutlinedTextMode::Auto => {
+            let mut lums = Vec::with_capacity((rw * rh) as usize / 4 + 1);
+            for y in (ay0..ay1).step_by(2) {
+                for x in (ax0..ax1).step_by(2) {
+                    let [r, g, b] = frame.get_pixel(x, y).0;
+                    lums.push((r as u32 + g as u32 + b as u32) / 3);
+                }
+            }
+            let med = if lums.is_empty() {
+                0
+            } else {
+                let mid = lums.len() / 2;
+                *lums.select_nth_unstable(mid).1
+            };
+            if med >= 195 {
+                OutlinedTextMode::Auto
+            } else {
+                OutlinedTextMode::WhiteAndRed
+            }
+        }
+        other => other,
+    };
+    let mut masked = RgbImage::from_pixel(rw, rh, image::Rgb([255, 255, 255]));
+    for y in 0..rh {
+        let py = ay0 + y;
+        for x in 0..rw {
+            let px = ax0 + x;
+            let rgb @ [r, g, b] = frame.get_pixel(px, py).0;
+            if effective_mode == OutlinedTextMode::Auto {
+                // On light cream shop/modal cards (`median_lum >= 195`), the dark outline & dark
+                // subtitle (`lum < 210`) are already dark ink against the ~230 card background.
+                let lum = (r as u32 + g as u32 + b as u32) / 3;
+                if lum < 210 {
+                    masked.put_pixel(x, y, image::Rgb([0, 0, 0]));
+                }
+                continue;
+            }
+            let white_ink = if matches!(effective_mode, OutlinedTextMode::WhiteOnly | OutlinedTextMode::WhiteAndRed) {
+                let min_c = r.min(g).min(b);
+                let sat = r.max(g).max(b).saturating_sub(min_c);
+                if min_c >= 170 && sat <= 48 && has_dark_outline_neighbor(frame, px, py, outline_radius, 110) {
+                    // Brighter white core -> darker ink (`0..=120`) for Vision CNN edge fidelity.
+                    Some((((230i32 - min_c as i32).max(0) * 120) / 60).clamp(0, 120) as u8)
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            let red_ink = if matches!(effective_mode, OutlinedTextMode::WhiteAndRed | OutlinedTextMode::RedOnly) {
+                if is_soft_red_text_pixel(rgb)
+                    && has_dark_outline_neighbor(frame, px, py, outline_radius, 110)
+                {
+                    let strength = r.saturating_sub(g.max(b));
+                    Some((((130i32 - strength as i32).max(0) * 120) / 80).clamp(0, 120) as u8)
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            if let Some(ink) = match (white_ink, red_ink) {
+                (Some(w), Some(rd)) => Some(w.min(rd)),
+                (Some(w), None) => Some(w),
+                (None, Some(rd)) => Some(rd),
+                (None, None) => None,
+            } {
+                masked.put_pixel(x, y, image::Rgb([ink, ink, ink]));
+            }
+        }
+    }
+    let s = scale.max(1);
+    let (filter, pad) = if effective_mode == OutlinedTextMode::Auto {
+        (FilterType::Nearest, 0u32)
+    } else {
+        (FilterType::CatmullRom, 16u32)
+    };
+    let up = if s > 1 {
+        resize(&masked, rw * s, rh * s, filter)
+    } else {
+        masked
+    };
+    if pad == 0 {
+        return Some(up);
+    }
+    let mut canvas = RgbImage::from_pixel(up.width() + pad * 2, up.height() + pad * 2, image::Rgb([255, 255, 255]));
+    image::imageops::overlay(&mut canvas, &up, pad as i64, pad as i64);
+    Some(canvas)
 }
 
 pub fn parse_np_level(text: &str) -> Option<u32> {
@@ -616,7 +915,7 @@ impl NativeSupportOcr {
                         && b.cy() <= (card.vis_bot + 4) as f64
                 })
                 .collect();
-            if !sliced.is_empty() || !full_ocr.is_empty() {
+            if !sliced.is_empty() || full_ocr.iter().any(|b| b.cy() >= 180.0) {
                 sliced
             } else {
                 let cy0 = card.vis_top.max(0) as u32;
@@ -1017,11 +1316,6 @@ pub fn ocr_stage_pair_roi(frame: &RgbImage, roi: [u32; 4]) -> (i32, i32) {
     (cur, tot.max(cur))
 }
 
-/// OCR the battle wave counter `(stage, stage_total)` from `(880, 10, 940, 40)`.
-pub fn ocr_stage_pair(frame: &RgbImage) -> (i32, i32) {
-    ocr_stage_pair_roi(frame, [880, 10, 940, 40])
-}
-
 /// Selectable backend for numeric battle HUD reads (HP / NP / wave).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -1388,6 +1682,19 @@ pub fn read_battle_numeric_hud_batched(
 
     let fast = mode == NumericOcrMode::Fast;
     run_hud_strip_ocr(frame, &specs, fast, &mut out);
+
+    // Particles and the vertical gauge border can attach a spurious leading digit.
+    // Retry with an inset left edge and enough padding for the final digit.
+    if include_bottom_hud && !fast {
+        for (slot, &[x, y, right, bottom]) in rois.servant_hp.iter().enumerate() {
+            if out.servant_hp[slot].is_none_or(|hp| hp > 100_000)
+                && roi_has_bright_pixels(frame, rois.servant_hp[slot], 150, 4)
+                && right > x + 16 && bottom > y + 3
+            {
+                out.servant_hp[slot] = ocr_int_roi(frame, x + 16, y + 3, (right + 9).min(frame.width()), bottom, 3, 1, 100_000);
+            }
+        }
+    }
 
     // Fail-safe fallback for stage_pair (e.g. if slash `/` was missed on a noisy frame),
     // gated on bright text pixels so blank synthetic test frames never trigger extra OCRs.
@@ -1972,5 +2279,146 @@ mod tests {
             assert_eq!(top_only.servant_np, [None, None, None]);
             assert!(!top_only.has_bottom_hud);
         }
+    }
+
+    #[test]
+    fn extract_outlined_text_canvas_erases_unoutlined_silver_bevel_and_keeps_outlined_glyphs() {
+        let mut frame = RgbImage::from_pixel(1280, 720, image::Rgb([155, 160, 165]));
+        // 1. Bright un-outlined silver bevel strip (`y=240..247`) -> must become pure white!
+        for y in 240..247 {
+            for x in 295..350 {
+                frame.put_pixel(x, y, image::Rgb([225, 225, 225]));
+            }
+        }
+        // 2. Dark-outlined 3px-wide white stroke (`x=306..309`) & H.264 desaturated red stroke (`x=331..334`)
+        for y in 251..262 {
+            for x in 304..311 {
+                frame.put_pixel(x, y, image::Rgb([30, 30, 35]));
+            }
+            for x in 329..336 {
+                frame.put_pixel(x, y, image::Rgb([30, 30, 35]));
+            }
+        }
+        for y in 253..260 {
+            for x in 306..309 {
+                frame.put_pixel(x, y, image::Rgb([242, 242, 242]));
+            }
+            for x in 331..334 {
+                frame.put_pixel(x, y, image::Rgb([165, 85, 92]));
+            }
+        }
+
+        let both = extract_outlined_text_canvas(
+            &frame,
+            290,
+            238,
+            354,
+            265,
+            1,
+            2,
+            OutlinedTextMode::WhiteAndRed,
+        )
+        .expect("canvas");
+        // Pad is 16px: silver bevel row `y=243` -> canvas `y=21`, `x=320` -> canvas `x=46`.
+        assert_eq!(both.get_pixel(46, 21).0, [255, 255, 255]);
+        // White glyph center `(307, 256)` -> canvas `(33, 34)` must be dark ink.
+        assert!(both.get_pixel(33, 34).0[0] <= 120);
+        // Desaturated red glyph center `(332, 256)` -> canvas `(58, 34)` must be dark ink.
+        assert!(both.get_pixel(58, 34).0[0] <= 120);
+
+        // `RedOnly` erases even outlined white strokes while keeping the red glyph.
+        let red_only = extract_outlined_text_canvas(
+            &frame,
+            290,
+            238,
+            354,
+            265,
+            1,
+            2,
+            OutlinedTextMode::RedOnly,
+        )
+        .expect("red canvas");
+        assert_eq!(red_only.get_pixel(33, 34).0, [255, 255, 255]);
+        assert!(red_only.get_pixel(58, 34).0[0] <= 120);
+
+        // `Auto` on a light cream card (`median_lum >= 195`) isolates dark outlines (`lum < 210`).
+        let mut light_card = RgbImage::from_pixel(1280, 720, image::Rgb([240, 226, 206]));
+        for y in 338..354 {
+            for x in 732..742 {
+                if x == 735 || y == 345 {
+                    light_card.put_pixel(x, y, image::Rgb([30, 30, 30]));
+                }
+            }
+        }
+        let auto_light = extract_outlined_text_canvas(
+            &light_card,
+            720,
+            320,
+            800,
+            370,
+            1,
+            3,
+            OutlinedTextMode::Auto,
+        )
+        .expect("light canvas");
+        // Cream background `(725, 325)` -> `(5, 5)` stays pure white (`pad = 0`).
+        assert_eq!(auto_light.get_pixel(5, 5).0, [255, 255, 255]);
+        // Dark outline `(735, 345)` -> `(15, 25)` becomes black ink.
+        assert_eq!(auto_light.get_pixel(15, 25).0, [0, 0, 0]);
+    }
+
+    #[test]
+    fn remap_batched_roi_boxes_maps_vertical_strips_back_to_logical_screen_coords() {
+        let slots = vec![
+            BatchedRoiSlot {
+                canvas_x0: 8.0,
+                canvas_y0: 8.0,
+                canvas_y1: 123.0,
+                logical_x0: 0.0,
+                logical_y0: 0.0,
+                logical_x1: 1280.0,
+                logical_y1: 115.0,
+                inv_sx: 1.0,
+                inv_sy: 1.0,
+            },
+            BatchedRoiSlot {
+                canvas_x0: 8.0,
+                canvas_y0: 147.0,
+                canvas_y1: 246.0,
+                logical_x0: 980.0,
+                logical_y0: 621.0,
+                logical_x1: 1280.0,
+                logical_y1: 720.0,
+                inv_sx: 1.0,
+                inv_sy: 1.0,
+            },
+        ];
+        let raw = vec![
+            OcrBox {
+                text: "助战选择".into(),
+                score: 0.99,
+                x0: 88.0,
+                y0: 28.0,
+                x1: 248.0,
+                y1: 78.0,
+            },
+            OcrBox {
+                text: "开始任务".into(),
+                score: 0.99,
+                x0: 118.0,
+                y0: 161.0,
+                x1: 278.0,
+                y1: 221.0,
+            },
+        ];
+        let mapped = remap_batched_roi_boxes(raw, &slots, 24.0);
+        assert_eq!(mapped.len(), 2);
+        assert_eq!(mapped[0].text, "助战选择");
+        assert!((mapped[0].x0 - 80.0).abs() < 1e-6 && (mapped[0].y0 - 20.0).abs() < 1e-6);
+        assert!((mapped[0].x1 - 240.0).abs() < 1e-6 && (mapped[0].y1 - 70.0).abs() < 1e-6);
+
+        assert_eq!(mapped[1].text, "开始任务");
+        assert!((mapped[1].x0 - 1090.0).abs() < 1e-6 && (mapped[1].y0 - 635.0).abs() < 1e-6);
+        assert!((mapped[1].x1 - 1250.0).abs() < 1e-6 && (mapped[1].y1 - 695.0).abs() < 1e-6);
     }
 }

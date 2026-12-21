@@ -5,6 +5,7 @@
 //! auto-equip when switching to the simulator-selected optimal Mystic Code.
 
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::Duration;
 
@@ -209,8 +210,20 @@ pub fn scan_owned_mystic_codes<F: FnMut(&str)>(
     device: &mut dyn DeviceIo,
     account: &str,
     roster_path: &Path,
+    log_cb: F,
+) -> Result<MysticCodeScanResult, String> {
+    scan_owned_mystic_codes_with_cancel(device, account, roster_path, None, log_cb)
+}
+
+/// Cancellable variant of [`scan_owned_mystic_codes`]: stops cleanly when `cancel` turns `false`.
+pub fn scan_owned_mystic_codes_with_cancel<F: FnMut(&str)>(
+    device: &mut dyn DeviceIo,
+    account: &str,
+    roster_path: &Path,
+    cancel: Option<&AtomicBool>,
     mut log_cb: F,
 ) -> Result<MysticCodeScanResult, String> {
+    let is_cancelled = || cancel.is_some_and(|c| !c.load(Ordering::SeqCst));
     let init_frame = device
         .screenshot()
         .map_err(|e| format!("截屏失败: {e}"))?;
@@ -231,6 +244,10 @@ pub fn scan_owned_mystic_codes<F: FnMut(&str)>(
     let mut initial_equipped_id: Option<u32> = None;
 
     for step in 0..MAX_SCAN_STEPS {
+        if is_cancelled() {
+            log_cb("[MC_SCAN] 收到取消信号，停止扫描御主礼装");
+            break;
+        }
         let mut frame = device
             .screenshot()
             .map_err(|e| format!("截屏失败: {e}"))?;

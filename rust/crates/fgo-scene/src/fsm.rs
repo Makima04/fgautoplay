@@ -21,6 +21,9 @@ pub enum QuestNavMode {
     /// Targeted Free/Event Quest farming: selects a specific quest by keyword (or starts in-place
     /// from Support/Formation), repeats via `连续出击` + AP refill, and supports explicit support servant search.
     FreeFarm,
+    /// Grand Duel (`冠位戴冠战`) progressive unlock: clears unlocked un-cleared `冠位钻研战` I..VII
+    /// one by one (closing post-battle repeat prompt to return to list), stopping once VII is cleared.
+    GrandDuel,
 }
 
 impl QuestNavMode {
@@ -29,6 +32,7 @@ impl QuestNavMode {
             QuestNavMode::MainStory => "主线推进",
             QuestNavMode::ChaldeaGate => "迦勒底之门清本",
             QuestNavMode::FreeFarm => "指定周回",
+            QuestNavMode::GrandDuel => "冠位戴冠战",
         }
     }
 }
@@ -77,6 +81,31 @@ pub enum BattlePhase {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PostBattlePhase {
+    /// Tapping through Bond / EXP / Drops (`战斗结果`, `获得的战利品`, `下一步`).
+    ResultTap,
+    /// Post-battle Friend Request screen (`是否向提供支援的玩家发送好友申请？`).
+    FriendPrompt,
+    /// Repeat-quest (`连续出击`), post-clear reward modals, or exiting back to Support/Map/Home.
+    RepeatOrExit,
+}
+
+/// Flow-scoped dialog category used by `ocr_screen` so modal rules only fire in legal phases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DialogScope {
+    /// Startup or resync (`FlowState::Init`): all dialog rules enabled.
+    Any,
+    /// Active combat (`InBattle`): only battle modals (`无法使用宝具`, `无法使用技能`, generic close).
+    InBattle,
+    /// Pre-battle (`Navigating`, `SelectingSupport`, `FormingParty`).
+    PreBattle,
+    /// Story (`InStory`).
+    InStory,
+    /// Post-battle sub-phase (`PostBattle(PostBattlePhase)`).
+    PostBattle(PostBattlePhase),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FlowState {
     /// Startup or resync: permits all screens to anchor the FSM wherever the user starts.
     Init,
@@ -91,7 +120,7 @@ pub enum FlowState {
     /// Active combat loop with explicit sub-phases.
     InBattle(BattlePhase),
     /// Victory drops, bond/EXP, friend request, repeat-quest, and reward modals.
-    PostBattle,
+    PostBattle(PostBattlePhase),
 }
 
 impl Default for FlowState {
@@ -112,7 +141,23 @@ impl FlowState {
             FlowState::InBattle(BattlePhase::SkillDispatching) => "Battle:Skill",
             FlowState::InBattle(BattlePhase::AwaitingCommand) => "Battle:Cmd",
             FlowState::InBattle(BattlePhase::Animating) => "Battle:Anim",
-            FlowState::PostBattle => "PostBattle",
+            FlowState::PostBattle(PostBattlePhase::ResultTap) => "PostBattle:Result",
+            FlowState::PostBattle(PostBattlePhase::FriendPrompt) => "PostBattle:Friend",
+            FlowState::PostBattle(PostBattlePhase::RepeatOrExit) => "PostBattle:Exit",
+        }
+    }
+
+    /// Scopes `Screen::Dialog` OCR rules to the current flow phase so cross-phase modals
+    /// cannot hijack unrelated screens.
+    pub fn dialog_scope(self) -> DialogScope {
+        match self {
+            FlowState::Init => DialogScope::Any,
+            FlowState::Navigating | FlowState::SelectingSupport | FlowState::FormingParty => {
+                DialogScope::PreBattle
+            }
+            FlowState::InStory => DialogScope::InStory,
+            FlowState::InBattle(_) => DialogScope::InBattle,
+            FlowState::PostBattle(phase) => DialogScope::PostBattle(phase),
         }
     }
 
@@ -201,9 +246,27 @@ impl FlowState {
                 Screen::Result,
                 Screen::Story,
             ],
-            FlowState::PostBattle => &[
+            FlowState::PostBattle(PostBattlePhase::ResultTap)
+            | FlowState::PostBattle(PostBattlePhase::FriendPrompt) => &[
                 Screen::Network,
+                Screen::ApEmpty,
                 Screen::FriendRequest,
+                Screen::Dialog,
+                Screen::Banner,
+                Screen::Result,
+                Screen::Story,
+                Screen::Movie,
+                Screen::Support,
+                Screen::ChaldeaGate,
+                Screen::QuestDetail,
+                Screen::EmptySpot,
+                Screen::StoryMap,
+                Screen::Home,
+                Screen::Loading,
+            ],
+            FlowState::PostBattle(PostBattlePhase::RepeatOrExit) => &[
+                Screen::Network,
+                Screen::ApEmpty,
                 Screen::Dialog,
                 Screen::Banner,
                 Screen::Result,
@@ -265,11 +328,12 @@ impl FlowState {
                 _ => FlowState::InBattle(BattlePhase::SkillPlanning),
             },
             Screen::BattleCommand => FlowState::InBattle(BattlePhase::AwaitingCommand),
-            Screen::Result => FlowState::PostBattle,
+            Screen::Result => FlowState::PostBattle(PostBattlePhase::ResultTap),
+            Screen::FriendRequest => FlowState::PostBattle(PostBattlePhase::FriendPrompt),
             Screen::Defeat | Screen::ApEmpty => FlowState::Init,
             // Transient screens preserve the current FSM state.
             Screen::Dialog | Screen::Banner | Screen::Network | Screen::Unknown
-            | Screen::BattleAnim | Screen::Movie | Screen::Loading | Screen::FriendRequest => self,
+            | Screen::BattleAnim | Screen::Movie | Screen::Loading => self,
         }
     }
 }
@@ -311,7 +375,9 @@ mod tests {
         s = FlowState::InBattle(BattlePhase::AwaitingCommand);
         assert!(s.allowed_screens().contains(&Screen::BattleCommand));
         s = s.on_screen(Screen::Result);
-        assert_eq!(s, FlowState::PostBattle);
+        assert_eq!(s, FlowState::PostBattle(PostBattlePhase::ResultTap));
+        s = s.on_screen(Screen::FriendRequest);
+        assert_eq!(s, FlowState::PostBattle(PostBattlePhase::FriendPrompt));
     }
 
     #[test]
@@ -329,8 +395,38 @@ mod tests {
         }
 
         assert_eq!(FlowState::InStory.on_screen(Screen::EmptySpot), FlowState::Navigating);
-        assert_eq!(FlowState::PostBattle.on_screen(Screen::EmptySpot), FlowState::Navigating);
-        assert!(FlowState::PostBattle.allowed_screens().contains(&Screen::FriendRequest));
+        assert_eq!(
+            FlowState::PostBattle(PostBattlePhase::ResultTap).on_screen(Screen::EmptySpot),
+            FlowState::Navigating
+        );
+        assert!(
+            FlowState::PostBattle(PostBattlePhase::ResultTap)
+                .allowed_screens()
+                .contains(&Screen::FriendRequest)
+        );
         assert!(FlowState::SelectingSupport.allowed_screens().contains(&Screen::Banner));
+    }
+
+    #[test]
+    fn post_battle_subphases_and_dialog_scopes_are_enforced() {
+        let res = FlowState::PostBattle(PostBattlePhase::ResultTap);
+        let fr = FlowState::PostBattle(PostBattlePhase::FriendPrompt);
+        let exit = FlowState::PostBattle(PostBattlePhase::RepeatOrExit);
+
+        assert_eq!(res.label(), "PostBattle:Result");
+        assert_eq!(fr.label(), "PostBattle:Friend");
+        assert_eq!(exit.label(), "PostBattle:Exit");
+
+        assert!(res.allowed_screens().contains(&Screen::ApEmpty));
+        assert!(exit.allowed_screens().contains(&Screen::ApEmpty));
+        assert!(!exit.allowed_screens().contains(&Screen::FriendRequest));
+
+        assert_eq!(FlowState::Init.dialog_scope(), DialogScope::Any);
+        assert_eq!(FlowState::SelectingSupport.dialog_scope(), DialogScope::PreBattle);
+        assert_eq!(
+            FlowState::InBattle(BattlePhase::SkillPlanning).dialog_scope(),
+            DialogScope::InBattle
+        );
+        assert_eq!(fr.dialog_scope(), DialogScope::PostBattle(PostBattlePhase::FriendPrompt));
     }
 }

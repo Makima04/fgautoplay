@@ -79,15 +79,6 @@ impl Detect {
         bank.identify_field_servant(frame, pos)
     }
 
-    /// Lazily load and match the field servant's class icon in slot `pos` (`0..=2`).
-    pub fn get_field_class(&self, frame: &RgbImage, pos: usize) -> Option<i32> {
-        let bank = self.portraits.get_or_init(|| match &self.assets_dir {
-            Some(dir) => PortraitBank::load(dir),
-            None => PortraitBank::empty(),
-        });
-        bank.match_field_class(frame, pos)
-    }
-
     fn buff_bank(&self) -> &BuffIconBank {
         self.buff_icons.get_or_init(|| match &self.assets_dir {
             Some(dir) => BuffIconBank::load_from_assets_dir(dir),
@@ -275,10 +266,6 @@ impl Detect {
 
     /// Fallback `next_node` matcher using only the bottom half (golden V-tip) of `next_node.png`
     /// so sandstorm/fog overlays obscuring the upper "下一个" text still locate the story arrow.
-    pub fn find_next_node_tip(&self, frame: &RgbImage) -> Option<(i32, i32)> {
-        self.find_next_node_tip_min_x(frame, 0)
-    }
-
     pub fn find_next_node_tip_min_x(&self, frame: &RgbImage, min_x: u32) -> Option<(i32, i32)> {
         let probe = probe_by_name("next_node")?;
         let full = self.bank.get(probe.template)?;

@@ -5,6 +5,23 @@ use image::RgbImage;
 
 use crate::keymap::{LOGIC_HEIGHT, LOGIC_WIDTH};
 
+fn resize_logical(raw: &RgbImage) -> RgbImage {
+    // Use the same triangle kernel with antialiasing on the common 3:2 downscale.
+    // The SIMD convolution rounds between passes, so channels may differ by one.
+    if raw.dimensions() == (1920, 1080) {
+        use fast_image_resize::{images, FilterType::Bilinear, PixelType, ResizeAlg, ResizeOptions, Resizer};
+        let src = images::ImageRef::new(raw.width(), raw.height(), raw.as_raw(), PixelType::U8x3)
+            .expect("packed RGB8 input");
+        let mut dst = images::Image::new(LOGIC_WIDTH, LOGIC_HEIGHT, PixelType::U8x3);
+        let opts = ResizeOptions::new().resize_alg(ResizeAlg::Convolution(Bilinear));
+        if Resizer::new().resize(&src, &mut dst, &opts).is_ok() {
+            return RgbImage::from_raw(LOGIC_WIDTH, LOGIC_HEIGHT, dst.into_vec())
+                .expect("packed RGB8 output");
+        }
+    }
+    resize(raw, LOGIC_WIDTH, LOGIC_HEIGHT, FilterType::Triangle)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Viewport {
     pub frame_w: u32,
@@ -46,19 +63,19 @@ impl Viewport {
     }
 
     pub fn normalize(&self, raw: &RgbImage) -> RgbImage {
-        let (w, h) = raw.dimensions();
-        if w == LOGIC_WIDTH && h == LOGIC_HEIGHT && self.border_x == 0 && self.border_y == 0 {
+        let cropped;
+        let input = if self.border_x > 0 || self.border_y > 0 {
+            cropped = crop_imm(raw, self.border_x, self.border_y, self.render_w, self.render_h).to_image();
+            if cropped.dimensions() == (LOGIC_WIDTH, LOGIC_HEIGHT) {
+                return cropped;
+            }
+            &cropped
+        } else if raw.dimensions() == (LOGIC_WIDTH, LOGIC_HEIGHT) {
             return raw.clone();
-        }
-        let cropped = if self.border_x > 0 || self.border_y > 0 {
-            crop_imm(raw, self.border_x, self.border_y, self.render_w, self.render_h).to_image()
         } else {
-            raw.clone()
+            raw
         };
-        if cropped.width() == LOGIC_WIDTH && cropped.height() == LOGIC_HEIGHT {
-            return cropped;
-        }
-        resize(&cropped, LOGIC_WIDTH, LOGIC_HEIGHT, FilterType::Triangle)
+        resize_logical(input)
     }
 
     /// Zero-copy normalization when `raw` is already `1280×720` with no pillarbox/letterbox.
@@ -67,15 +84,7 @@ impl Viewport {
         if w == LOGIC_WIDTH && h == LOGIC_HEIGHT && self.border_x == 0 && self.border_y == 0 {
             return raw;
         }
-        let cropped = if self.border_x > 0 || self.border_y > 0 {
-            crop_imm(&raw, self.border_x, self.border_y, self.render_w, self.render_h).to_image()
-        } else {
-            raw
-        };
-        if cropped.width() == LOGIC_WIDTH && cropped.height() == LOGIC_HEIGHT {
-            return cropped;
-        }
-        resize(&cropped, LOGIC_WIDTH, LOGIC_HEIGHT, FilterType::Triangle)
+        self.normalize(&raw)
     }
 
     pub fn to_device(&self, lx: f64, ly: f64) -> (i32, i32) {

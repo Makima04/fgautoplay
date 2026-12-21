@@ -1,0 +1,13 @@
+{
+  "wars": [
+    {
+      "war_id": 1002,
+      "long_name": "每日任务",
+      "file": "1002_每日任务.json",
+      "quest_count": 47,
+      "synced_count": 46
+    }
+  ],
+  "total_quests": 47,
+  "total_synced": 46
+}

@@ -7,7 +7,9 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
-use crate::ocr_screen::{is_master_mission_menu, is_present_box_screen};
+use crate::ocr_screen::{
+    is_fullscreen_servant_card_preview, is_master_mission_menu, is_present_box_screen,
+};
 use crate::vision_ocr::OcrBox;
 
 /// High-level non-combat navigation screens modeled in the topology graph.
@@ -23,6 +25,7 @@ pub enum NavScreen {
     MasterMission,
     PresentBox,
     MenuOverlay,
+    ServantCardPreview,
     EnhanceMenu,
     ServantEnhance,
     ServantEnhancePicker,
@@ -30,6 +33,9 @@ pub enum NavScreen {
     AscensionPicker,
     SkillEnhance,
     SkillEnhancePicker,
+    CeEnhance,
+    CeEnhancePicker,
+    CeEnhanceMaterialPicker,
     ShopMenu,
     PurePrismShop,
     MyRoom,
@@ -50,6 +56,7 @@ impl NavScreen {
             NavScreen::MasterMission => "MASTER_MISSION",
             NavScreen::PresentBox => "PRESENT_BOX",
             NavScreen::MenuOverlay => "MENU_OVERLAY",
+            NavScreen::ServantCardPreview => "SERVANT_CARD_PREVIEW",
             NavScreen::EnhanceMenu => "ENHANCE_MENU",
             NavScreen::ServantEnhance => "SERVANT_ENHANCE",
             NavScreen::ServantEnhancePicker => "SERVANT_ENHANCE_PICKER",
@@ -57,6 +64,9 @@ impl NavScreen {
             NavScreen::AscensionPicker => "ASCENSION_PICKER",
             NavScreen::SkillEnhance => "SKILL_ENHANCE",
             NavScreen::SkillEnhancePicker => "SKILL_ENHANCE_PICKER",
+            NavScreen::CeEnhance => "CE_ENHANCE",
+            NavScreen::CeEnhancePicker => "CE_ENHANCE_PICKER",
+            NavScreen::CeEnhanceMaterialPicker => "CE_ENHANCE_MATERIAL_PICKER",
             NavScreen::ShopMenu => "SHOP_MENU",
             NavScreen::PurePrismShop => "PURE_PRISM_SHOP",
             NavScreen::MyRoom => "MY_ROOM",
@@ -74,6 +84,7 @@ impl NavScreen {
                 | NavScreen::PresentBox
                 | NavScreen::MasterEquip
                 | NavScreen::MenuOverlay
+                | NavScreen::ServantCardPreview
         )
     }
 }
@@ -214,6 +225,12 @@ impl ScreenGraph {
                     fallback: (1187, 473),
                 },
                 reason: "nav_exit_menu_overlay",
+            },
+            NavEdge {
+                from: NavScreen::ServantCardPreview,
+                to: NavScreen::Home,
+                action: NavAction::FixedTap((640, 360)),
+                reason: "nav_exit_servant_card_preview",
             },
             // Quest preparation chain unwinding back to StoryMap -> Home
             NavEdge {
@@ -401,6 +418,16 @@ impl ScreenGraph {
             },
             NavEdge {
                 from: NavScreen::EnhanceMenu,
+                to: NavScreen::CeEnhance,
+                action: NavAction::OcrButton {
+                    roi: [650.0, 380.0, 1220.0, 530.0],
+                    labels: &["概念礼装强化", "礼装强化"],
+                    fallback: (960, 455),
+                },
+                reason: "nav_enhance_to_ce",
+            },
+            NavEdge {
+                from: NavScreen::EnhanceMenu,
                 to: NavScreen::Ascension,
                 action: NavAction::OcrButton {
                     roi: [650.0, 540.0, 1140.0, 660.0],
@@ -468,6 +495,36 @@ impl ScreenGraph {
                     fallback: (100, 45),
                 },
                 reason: "nav_skill_picker_close",
+            },
+            NavEdge {
+                from: NavScreen::CeEnhance,
+                to: NavScreen::EnhanceMenu,
+                action: NavAction::OcrButton {
+                    roi: TOP_LEFT_ROI,
+                    labels: BACK_HOME,
+                    fallback: (100, 45),
+                },
+                reason: "nav_ce_enhance_back",
+            },
+            NavEdge {
+                from: NavScreen::CeEnhancePicker,
+                to: NavScreen::CeEnhance,
+                action: NavAction::OcrButton {
+                    roi: TOP_LEFT_ROI,
+                    labels: CLOSE_BACK,
+                    fallback: (100, 45),
+                },
+                reason: "nav_ce_picker_close",
+            },
+            NavEdge {
+                from: NavScreen::CeEnhanceMaterialPicker,
+                to: NavScreen::CeEnhance,
+                action: NavAction::OcrButton {
+                    roi: TOP_LEFT_ROI,
+                    labels: CLOSE_BACK,
+                    fallback: (100, 45),
+                },
+                reason: "nav_ce_material_picker_close",
             },
             // Da Vinci Workshop (ShopMenu) <-> PurePrismShop
             NavEdge {
@@ -710,6 +767,9 @@ pub fn classify_nav_screen(boxes: &[OcrBox]) -> Option<NavScreen> {
     if menu_hits >= 3 && has_drawer_close {
         return Some(NavScreen::MenuOverlay);
     }
+    if is_fullscreen_servant_card_preview(boxes) {
+        return Some(NavScreen::ServantCardPreview);
+    }
 
     // My Room -> Dex -> Spirit Origin List (灵基一览)
     if has_header_title(boxes, &["灵基一览"])
@@ -806,6 +866,56 @@ pub fn classify_nav_screen(boxes: &[OcrBox]) -> Option<NavScreen> {
             ],
         ) {
             return Some(NavScreen::SkillEnhance);
+        }
+    }
+    if has_header_title(boxes, &["概念礼装强化", "礼装强化"]) {
+        if contains_any(
+            &full_text,
+            &[
+                "请选择作为强化素材",
+                "作为强化素材的概念礼装",
+                "已选中",
+                "清除全部选择",
+                "强化用素材选择",
+            ],
+        ) {
+            return Some(NavScreen::CeEnhanceMaterialPicker);
+        }
+        // Note: on `CE_ENHANCE`, the right blue banner still reads `请选择想要强化的概念礼装`
+        // even after a base CE is loaded, so never treat `请选择想要强化` alone as a CE picker.
+        let is_ce_base_picker = contains_any(
+            &full_text,
+            &[
+                "持有概念礼装",
+                "所持概念礼装",
+                "选择概念礼装",
+                "选择对象",
+                "统一锁定",
+                "统一标记",
+                "筛选设定",
+                "回到初始设定",
+                "仅在列表中显示",
+            ],
+        ) || (full_text.contains("筛选")
+            && contains_any(&full_text, &["稀有度顺序", "等级顺序", "降序", "升序"]));
+        if is_ce_base_picker {
+            return Some(NavScreen::CeEnhancePicker);
+        }
+        if contains_any(
+            &full_text,
+            &[
+                "推荐选择",
+                "推荐素材选择",
+                "自动选择",
+                "强化用素材",
+                "强化结果",
+                "强化所需量子",
+                "持有量子",
+                "想要强化的概念礼装",
+                "强化",
+            ],
+        ) {
+            return Some(NavScreen::CeEnhance);
         }
     }
     // Picker filter/sort modal may occlude the word `从者` in `从者强化` leaving `强化` in header.
@@ -929,6 +1039,7 @@ pub fn classify_nav_screen(boxes: &[OcrBox]) -> Option<NavScreen> {
             "技能强化",
             "从者强化",
             "灵基再临",
+            "概念礼装强化",
             "技能 等级提升",
             "技能等级提升",
             "SKILL LEVEL UP",
@@ -1091,6 +1202,49 @@ mod tests {
             ob("剩余 100", 860.0, 210.0, 960.0, 245.0),
         ];
         assert_eq!(classify_nav_screen(&pure_prism), Some(NavScreen::PurePrismShop));
+
+        let ce_enhance = vec![
+            ob("返回", 40.0, 20.0, 120.0, 60.0),
+            ob("概念礼装强化", 180.0, 20.0, 380.0, 60.0),
+            ob("请选择想要强化的概念礼装", 420.0, 105.0, 740.0, 138.0),
+            ob("推荐选择", 980.0, 145.0, 1120.0, 185.0),
+            ob("强化", 1040.0, 635.0, 1190.0, 685.0),
+        ];
+        assert_eq!(classify_nav_screen(&ce_enhance), Some(NavScreen::CeEnhance));
+
+        let ce_picker = vec![
+            ob("关闭", 40.0, 20.0, 120.0, 60.0),
+            ob("概念礼装强化", 180.0, 20.0, 380.0, 60.0),
+            ob("持有概念礼装", 420.0, 120.0, 620.0, 155.0),
+        ];
+        assert_eq!(classify_nav_screen(&ce_picker), Some(NavScreen::CeEnhancePicker));
+
+        let ce_material_picker = vec![
+            ob("关闭", 40.0, 20.0, 120.0, 60.0),
+            ob("请选择作为强化素材的概念礼装。", 180.0, 12.0, 480.0, 35.0),
+            ob("概念礼装强化&进化", 780.0, 20.0, 1220.0, 65.0),
+            ob("持有概念礼装: 921/1000", 80.0, 110.0, 340.0, 145.0),
+            ob("已选中: 16/20", 420.0, 110.0, 620.0, 145.0),
+            ob("决定", 1080.0, 635.0, 1210.0, 685.0),
+        ];
+        assert_eq!(
+            classify_nav_screen(&ce_material_picker),
+            Some(NavScreen::CeEnhanceMaterialPicker)
+        );
+
+        let g = ScreenGraph::default_cn();
+        let to_ce = g
+            .shortest_path(NavScreen::Home, NavScreen::CeEnhance)
+            .expect("Home -> CeEnhance should be reachable");
+        let ce_seq: Vec<NavScreen> = to_ce.iter().map(|e| e.to).collect();
+        assert_eq!(
+            ce_seq,
+            vec![
+                NavScreen::MenuOverlay,
+                NavScreen::EnhanceMenu,
+                NavScreen::CeEnhance,
+            ]
+        );
     }
 
     #[test]
@@ -1122,6 +1276,20 @@ mod tests {
         assert_eq!(scr, NavScreen::MenuOverlay);
         assert_eq!(tap, (1186, 473));
         assert_eq!(reason, "nav_exit_menu_overlay");
+
+        let card_preview = vec![
+            ob("UnBeast", 1011.76, 211.81, 1099.13, 504.43),
+            ob("U-奥尔加玛丽", 1090.0, 252.0, 1128.0, 466.0),
+            ob("16896", 1182.0, 438.0, 1240.0, 626.0),
+            ob("生虾值", 1126.31, 14.31, 1185.97, 157.53),
+            ob("22893", 1182.0, 96.0, 1240.0, 286.0),
+        ];
+        let (scr, tap, reason) = g
+            .recovery_exit_tap(&card_preview)
+            .expect("servant card preview should trigger generic recovery");
+        assert_eq!(scr, NavScreen::ServantCardPreview);
+        assert_eq!(tap, (640, 360));
+        assert_eq!(reason, "nav_exit_servant_card_preview");
     }
 
     #[cfg(target_os = "macos")]
@@ -1235,6 +1403,19 @@ mod tests {
         ];
         assert_eq!(
             classify_nav_screen(&pure_prism_period),
+            Some(NavScreen::PurePrismShop)
+        );
+        // Transient `御主任务` progress toast over `PurePrismShop` with `达。芬奇工房` + top-left `返回`
+        // MUST stay `PurePrismShop` (never misclassify as `MasterMission` and tap `返回` to exit!).
+        let pure_prism_with_toast = vec![
+            ob("返回", 50.0, 20.0, 120.0, 56.0),
+            ob("御主任务", 420.0, 18.0, 560.0, 48.0),
+            ob("达。芬奇工房", 945.0, 4.0, 1272.0, 66.0),
+            ob("所持数 12", 520.0, 260.0, 660.0, 290.0),
+            ob("交换时间还剩 1年以上", 738.0, 153.0, 960.0, 180.0),
+        ];
+        assert_eq!(
+            classify_nav_screen(&pure_prism_with_toast),
             Some(NavScreen::PurePrismShop)
         );
     }

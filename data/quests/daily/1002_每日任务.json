@@ -1,0 +1,6919 @@
+{
+  "war_id": 1002,
+  "name": "每日任务",
+  "long_name": "每日任务",
+  "quest_count": 47,
+  "synced_count": 46,
+  "quests": [
+    {
+      "quest_id": 94061601,
+      "name": "每日替换 搜集种火<暗·枪篇> 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 1330,
+          "enemy_hp": [
+            1330,
+            1260,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1330
+              ],
+              "atk": 1131,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 2470,
+          "enemy_hp": [
+            2470,
+            1260,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2470
+              ],
+              "atk": 1311,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4256,
+          "enemy_hp": [
+            4256,
+            2470,
+            1330
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2470
+              ],
+              "atk": 1311,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の手",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1330
+              ],
+              "atk": 1131,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4256
+              ],
+              "atk": 2883,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061602,
+      "name": "每日替换 搜集种火<暗·枪篇> 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4140,
+          "enemy_hp": [
+            4140,
+            4140,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2529,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4788,
+          "enemy_hp": [
+            4788,
+            4140,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4788
+              ],
+              "atk": 2725,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 6696,
+          "enemy_hp": [
+            6696,
+            4370,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4370
+              ],
+              "atk": 2355,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6696
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061603,
+      "name": "每日替换 搜集种火<暗·枪篇> 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9541,
+          "enemy_hp": [
+            9541,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9541,
+          "enemy_hp": [
+            9541,
+            9541,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 31036,
+          "enemy_hp": [
+            31036,
+            9541,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                31036
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061604,
+      "name": "每日替换 搜集种火<暗·枪篇> 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 22990,
+          "enemy_hp": [
+            22990,
+            22990,
+            22990
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 22990,
+          "enemy_hp": [
+            22990,
+            22990,
+            22990
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28690,
+          "enemy_hp": [
+            28690,
+            22990,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                28690
+              ],
+              "atk": 7264,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061605,
+      "name": "每日替换 搜集种火<暗·枪篇> 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28452,
+          "enemy_hp": [
+            28452,
+            28347,
+            26877
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                26877
+              ],
+              "atk": 3622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28452
+              ],
+              "atk": 4591,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28347
+              ],
+              "atk": 3779,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 41208,
+          "enemy_hp": [
+            41208,
+            39797,
+            35620
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                35620
+              ],
+              "atk": 3922,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                39797
+              ],
+              "atk": 5043,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                41208
+              ],
+              "atk": 5193,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 129297,
+          "enemy_hp": [
+            129297,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                129297
+              ],
+              "atk": 6502,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061606,
+      "name": "每日替换 搜集种火<骑·剑篇> 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 1344,
+          "enemy_hp": [
+            1344,
+            1344,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1344
+              ],
+              "atk": 1143,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1344
+              ],
+              "atk": 1143,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 2340,
+          "enemy_hp": [
+            2340,
+            1344,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2340
+              ],
+              "atk": 1242,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1344
+              ],
+              "atk": 1143,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4032,
+          "enemy_hp": [
+            4032,
+            2496,
+            1414
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2496
+              ],
+              "atk": 1324,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1414
+              ],
+              "atk": 1202,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4032
+              ],
+              "atk": 2731,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061607,
+      "name": "每日替换 搜集种火<骑·剑篇> 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 4,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4416,
+          "enemy_hp": [
+            4416,
+            4416,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4416
+              ],
+              "atk": 2380,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4416
+              ],
+              "atk": 2380,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4838,
+          "enemy_hp": [
+            4838,
+            4416,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4416
+              ],
+              "atk": 2380,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4838
+              ],
+              "atk": 2754,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 7142,
+          "enemy_hp": [
+            7142,
+            4416,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4416
+              ],
+              "atk": 2380,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                7142
+              ],
+              "atk": 3905,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061608,
+      "name": "每日替换 搜集种火<骑·剑篇> 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 16740,
+          "enemy_hp": [
+            16740,
+            9642,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                16740
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9642
+              ],
+              "atk": 3905,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9642,
+          "enemy_hp": [
+            9642,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9642
+              ],
+              "atk": 3905,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 29403,
+          "enemy_hp": [
+            29403,
+            9642,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9642
+              ],
+              "atk": 3905,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                29403
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061609,
+      "name": "每日替换 搜集种火<骑·剑篇> 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 21780,
+          "enemy_hp": [
+            21780,
+            21780,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 21780,
+          "enemy_hp": [
+            21780,
+            21780,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28992,
+          "enemy_hp": [
+            28992,
+            24442,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                24442
+              ],
+              "atk": 6309,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                28992
+              ],
+              "atk": 7340,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061610,
+      "name": "每日替换 搜集种火<骑·剑篇> 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 29892,
+          "enemy_hp": [
+            29892,
+            29892,
+            25540
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                29892
+              ],
+              "atk": 4791,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                25540
+              ],
+              "atk": 3480,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                29892
+              ],
+              "atk": 4791,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 38827,
+          "enemy_hp": [
+            38827,
+            37224,
+            35620
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                35620
+              ],
+              "atk": 3922,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                37224
+              ],
+              "atk": 4064,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                38827
+              ],
+              "atk": 4207,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 129297,
+          "enemy_hp": [
+            129297,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                129297
+              ],
+              "atk": 6502,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061611,
+      "name": "每日替换 搜集种火<术·弓篇> 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ]
+    },
+    {
+      "quest_id": 94061612,
+      "name": "每日替换 搜集种火<术·弓篇> 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4508,
+          "enemy_hp": [
+            4508,
+            4508,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4939,
+          "enemy_hp": [
+            4939,
+            4508,
+            4508
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4939
+              ],
+              "atk": 2811,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 6696,
+          "enemy_hp": [
+            6696,
+            4508,
+            4508
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6696
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061613,
+      "name": "每日替换 搜集种火<术·弓篇> 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9843,
+          "enemy_hp": [
+            9843,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9843
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9843,
+          "enemy_hp": [
+            9843,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9843
+              ],
+              "atk": 3987,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 24078,
+          "enemy_hp": [
+            24078,
+            9843,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9843
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                24078
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061614,
+      "name": "每日替换 搜集种火<术·弓篇> 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            23716,
+            23716
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            23716,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 29596,
+          "enemy_hp": [
+            29596,
+            23716,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                29596
+              ],
+              "atk": 7493,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061615,
+      "name": "每日替换 搜集种火<术·弓篇> 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28347,
+          "enemy_hp": [
+            28347,
+            28186,
+            26877
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                26877
+              ],
+              "atk": 3622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28186
+              ],
+              "atk": 4581,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28347
+              ],
+              "atk": 3779,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 42509,
+          "enemy_hp": [
+            42509,
+            37224,
+            35620
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                35620
+              ],
+              "atk": 3922,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                37224
+              ],
+              "atk": 4064,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                42509
+              ],
+              "atk": 5357,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 129297,
+          "enemy_hp": [
+            129297,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                129297
+              ],
+              "atk": 6502,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061616,
+      "name": "每日替换 搜集种火<枪·暗篇> 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 1330,
+          "enemy_hp": [
+            1330,
+            1330,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1330
+              ],
+              "atk": 1131,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1330
+              ],
+              "atk": 1131,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の手Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 2470,
+          "enemy_hp": [
+            2470,
+            1330,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1330
+              ],
+              "atk": 1131,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2470
+              ],
+              "atk": 1311,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4032,
+          "enemy_hp": [
+            4032,
+            2652,
+            1330
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2652
+              ],
+              "atk": 1407,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の手",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1330
+              ],
+              "atk": 1131,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4032
+              ],
+              "atk": 2731,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061617,
+      "name": "每日替换 搜集种火<枪·暗篇> 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4370,
+          "enemy_hp": [
+            4370,
+            4140,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4370
+              ],
+              "atk": 2355,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4692,
+          "enemy_hp": [
+            4692,
+            4536,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4536
+              ],
+              "atk": 2582,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4692
+              ],
+              "atk": 2529,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 6696,
+          "enemy_hp": [
+            6696,
+            4692,
+            4370
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4370
+              ],
+              "atk": 2355,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4692
+              ],
+              "atk": 2529,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6696
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061618,
+      "name": "每日替换 搜集种火<枪·暗篇> 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9541,
+          "enemy_hp": [
+            9541,
+            9541,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9541,
+          "enemy_hp": [
+            9541,
+            9541,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 29403,
+          "enemy_hp": [
+            29403,
+            9541,
+            9541
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                29403
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061619,
+      "name": "每日替换 搜集种火<枪·暗篇> 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 22990,
+          "enemy_hp": [
+            22990,
+            22990,
+            22990
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 22990,
+          "enemy_hp": [
+            22990,
+            22990,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 30804,
+          "enemy_hp": [
+            30804,
+            21780,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                30804
+              ],
+              "atk": 7799,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061620,
+      "name": "每日替换 搜集种火<枪·暗篇> 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28452,
+          "enemy_hp": [
+            28452,
+            28347,
+            26877
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                26877
+              ],
+              "atk": 3622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28452
+              ],
+              "atk": 4591,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28347
+              ],
+              "atk": 3779,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 41208,
+          "enemy_hp": [
+            41208,
+            39797,
+            35620
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                35620
+              ],
+              "atk": 3922,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                39797
+              ],
+              "atk": 5043,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                41208
+              ],
+              "atk": 5193,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 129297,
+          "enemy_hp": [
+            129297,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                129297
+              ],
+              "atk": 6502,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061621,
+      "name": "每日替换 搜集种火<剑·骑篇> 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 1260,
+          "enemy_hp": [
+            1260,
+            1260,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 2496,
+          "enemy_hp": [
+            2496,
+            1344,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1344
+              ],
+              "atk": 1143,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2496
+              ],
+              "atk": 1324,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4032,
+          "enemy_hp": [
+            4032,
+            2340,
+            1344
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2340
+              ],
+              "atk": 1242,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1344
+              ],
+              "atk": 1143,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4032
+              ],
+              "atk": 2731,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061622,
+      "name": "每日替换 搜集种火<剑·骑篇> 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4646,
+          "enemy_hp": [
+            4646,
+            4646,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4646
+              ],
+              "atk": 2504,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の腕Ｃ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4646
+              ],
+              "atk": 2504,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4838,
+          "enemy_hp": [
+            4838,
+            4416,
+            4416
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4416
+              ],
+              "atk": 2380,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4838
+              ],
+              "atk": 2754,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4416
+              ],
+              "atk": 2380,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 6696,
+          "enemy_hp": [
+            6696,
+            4140,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6696
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061623,
+      "name": "每日替换 搜集种火<剑·骑篇> 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 16740,
+          "enemy_hp": [
+            16740,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                16740
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9642,
+          "enemy_hp": [
+            9642,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9642
+              ],
+              "atk": 3905,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 32996,
+          "enemy_hp": [
+            32996,
+            9642,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9642
+              ],
+              "atk": 3905,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                32996
+              ],
+              "atk": 6309,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061624,
+      "name": "每日替换 搜集种火<剑·骑篇> 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 4,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23232,
+          "enemy_hp": [
+            23232,
+            23232,
+            23232
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23232
+              ],
+              "atk": 5996,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23232
+              ],
+              "atk": 5996,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23232
+              ],
+              "atk": 5996,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23232,
+          "enemy_hp": [
+            23232,
+            23232,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23232
+              ],
+              "atk": 5996,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23232
+              ],
+              "atk": 5996,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 27180,
+          "enemy_hp": [
+            27180,
+            23232,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23232
+              ],
+              "atk": 5996,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                27180
+              ],
+              "atk": 6882,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061625,
+      "name": "每日替换 搜集种火<剑·骑篇> 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28751,
+          "enemy_hp": [
+            28751,
+            28347,
+            26877
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                26877
+              ],
+              "atk": 3622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28751
+              ],
+              "atk": 4639,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28347
+              ],
+              "atk": 3779,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 38827,
+          "enemy_hp": [
+            38827,
+            37365,
+            37224
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                37365
+              ],
+              "atk": 4791,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                37224
+              ],
+              "atk": 4064,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                38827
+              ],
+              "atk": 4207,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 129297,
+          "enemy_hp": [
+            129297,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                129297
+              ],
+              "atk": 6502,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061626,
+      "name": "每日替换 搜集种火<弓·术篇> 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 1372,
+          "enemy_hp": [
+            1372,
+            1260,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 2340,
+          "enemy_hp": [
+            2340,
+            1260,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2340
+              ],
+              "atk": 1242,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4032,
+          "enemy_hp": [
+            4032,
+            2548,
+            1372
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2548
+              ],
+              "atk": 1352,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4032
+              ],
+              "atk": 2731,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061627,
+      "name": "每日替换 搜集种火<弓·术篇> 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4508,
+          "enemy_hp": [
+            4508,
+            4140,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4939,
+          "enemy_hp": [
+            4939,
+            4508,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4939
+              ],
+              "atk": 2811,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 6696,
+          "enemy_hp": [
+            6696,
+            4508,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6696
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061628,
+      "name": "每日替换 搜集种火<弓·术篇> 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9843,
+          "enemy_hp": [
+            9843,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9843
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9843,
+          "enemy_hp": [
+            9843,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9843
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 24078,
+          "enemy_hp": [
+            24078,
+            9843,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9843
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                24078
+              ],
+              "atk": 6121,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061629,
+      "name": "每日替换 搜集种火<弓·术篇> 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            23716,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            23716,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 29596,
+          "enemy_hp": [
+            29596,
+            23716,
+            23716
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                29596
+              ],
+              "atk": 7493,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061630,
+      "name": "每日替换 搜集种火<弓·术篇> 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28347,
+          "enemy_hp": [
+            28347,
+            28186,
+            27022
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                27022
+              ],
+              "atk": 4426,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28186
+              ],
+              "atk": 4581,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28347
+              ],
+              "atk": 3779,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 39598,
+          "enemy_hp": [
+            39598,
+            38827,
+            38143
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                38143
+              ],
+              "atk": 4891,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                39598
+              ],
+              "atk": 5047,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                38827
+              ],
+              "atk": 4207,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 129297,
+          "enemy_hp": [
+            129297,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                129297
+              ],
+              "atk": 6502,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061631,
+      "name": "每日替换 搜集种火<随机篇> 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 1414,
+          "enemy_hp": [
+            1414,
+            1330,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1414
+              ],
+              "atk": 1202,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の手Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1330
+              ],
+              "atk": 1131,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 2340,
+          "enemy_hp": [
+            2340,
+            1372,
+            1260
+          ],
+          "enemies": [
+            {
+              "name": "黎明の手Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2340
+              ],
+              "atk": 1242,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の手Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1260
+              ],
+              "atk": 1071,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4032,
+          "enemy_hp": [
+            4032,
+            2470,
+            1372
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2470
+              ],
+              "atk": 1311,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の手",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4032
+              ],
+              "atk": 2731,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061632,
+      "name": "每日替换 搜集种火<随机篇> 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4508,
+          "enemy_hp": [
+            4508,
+            4370,
+            4370
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4370
+              ],
+              "atk": 2355,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4370
+              ],
+              "atk": 2355,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4536,
+          "enemy_hp": [
+            4536,
+            4370,
+            4140
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4140
+              ],
+              "atk": 2231,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4536
+              ],
+              "atk": 2582,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4370
+              ],
+              "atk": 2355,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 6696,
+          "enemy_hp": [
+            6696,
+            4692,
+            4692
+          ],
+          "enemies": [
+            {
+              "name": "黎明の腕Ａ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4692
+              ],
+              "atk": 2529,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の腕Ｂ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4692
+              ],
+              "atk": 2529,
+              "charge_turn": 4
+            },
+            {
+              "name": "黎明の剛腕",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6696
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061633,
+      "name": "每日替换 搜集种火<随机篇> 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9541,
+          "enemy_hp": [
+            9541,
+            9039,
+            9039
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9039
+              ],
+              "atk": 3662,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 9843,
+          "enemy_hp": [
+            9843,
+            9541,
+            9541
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9843
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 32016,
+          "enemy_hp": [
+            32016,
+            9541,
+            9541
+          ],
+          "enemies": [
+            {
+              "name": "黎明の剛腕Ａ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の剛腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                9541
+              ],
+              "atk": 3865,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                32016
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061634,
+      "name": "每日替换 搜集种火<随机篇> 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            22990,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                22990
+              ],
+              "atk": 5934,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            21780,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 27180,
+          "enemy_hp": [
+            27180,
+            23716,
+            21780
+          ],
+          "enemies": [
+            {
+              "name": "黎明の神腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                21780
+              ],
+              "atk": 5622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の神腕Ｂ",
+              "class_id": 2,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 3
+            },
+            {
+              "name": "黎明の神腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                27180
+              ],
+              "atk": 6882,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061635,
+      "name": "每日替换 搜集种火<随机篇> 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 4,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 28347,
+          "enemy_hp": [
+            28347,
+            28186,
+            26877
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28186
+              ],
+              "atk": 4581,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                26877
+              ],
+              "atk": 3622,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                28347
+              ],
+              "atk": 3779,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 41208,
+          "enemy_hp": [
+            41208,
+            37224,
+            35620
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕Ａ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                35620
+              ],
+              "atk": 3922,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｂ",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                37224
+              ],
+              "atk": 4064,
+              "charge_turn": 5
+            },
+            {
+              "name": "黎明の炎腕Ｃ",
+              "class_id": 6,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                41208
+              ],
+              "atk": 5193,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 135175,
+          "enemy_hp": [
+            135175,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "黎明の炎腕",
+              "class_id": 4,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                135175
+              ],
+              "atk": 8015,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061636,
+      "name": "打开宝物库之门 初级",
+      "type": "event",
+      "recommend_lv": "5",
+      "ap": 10,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 1372,
+          "enemy_hp": [
+            1372,
+            1372,
+            1372
+          ],
+          "enemies": [
+            {
+              "name": "亡者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "亡者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "亡者の扉Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 2548,
+          "enemy_hp": [
+            2548,
+            1372,
+            1372
+          ],
+          "enemies": [
+            {
+              "name": "亡者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "亡者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2548
+              ],
+              "atk": 1352,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 5488,
+          "enemy_hp": [
+            5488,
+            1372,
+            1372
+          ],
+          "enemies": [
+            {
+              "name": "亡者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "亡者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                1372
+              ],
+              "atk": 1167,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                5488
+              ],
+              "atk": 2974,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061637,
+      "name": "打开宝物库之门 中级",
+      "type": "event",
+      "recommend_lv": "10",
+      "ap": 20,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4508,
+          "enemy_hp": [
+            4508,
+            2352,
+            2352
+          ],
+          "enemies": [
+            {
+              "name": "亡者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2352
+              ],
+              "atk": 2147,
+              "charge_turn": 5
+            },
+            {
+              "name": "亡者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                2352
+              ],
+              "atk": 2147,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 4508,
+          "enemy_hp": [
+            4508,
+            4508,
+            4508
+          ],
+          "enemies": [
+            {
+              "name": "勇者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 7408,
+          "enemy_hp": [
+            7408,
+            4508,
+            4508
+          ],
+          "enemies": [
+            {
+              "name": "勇者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                4508
+              ],
+              "atk": 2430,
+              "charge_turn": 5
+            },
+            {
+              "name": "聖者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                7408
+              ],
+              "atk": 2811,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061638,
+      "name": "打开宝物库之门 上级",
+      "type": "event",
+      "recommend_lv": "25",
+      "ap": 30,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 10936,
+          "enemy_hp": [
+            10936,
+            6468,
+            6468
+          ],
+          "enemies": [
+            {
+              "name": "勇者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6468
+              ],
+              "atk": 3508,
+              "charge_turn": 5
+            },
+            {
+              "name": "聖者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                10936
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6468
+              ],
+              "atk": 3508,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 10936,
+          "enemy_hp": [
+            10936,
+            6468,
+            6468
+          ],
+          "enemies": [
+            {
+              "name": "勇者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6468
+              ],
+              "atk": 3508,
+              "charge_turn": 5
+            },
+            {
+              "name": "聖者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                10936
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "勇者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                6468
+              ],
+              "atk": 3508,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 26754,
+          "enemy_hp": [
+            26754,
+            10936,
+            10936
+          ],
+          "enemies": [
+            {
+              "name": "聖者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                10936
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "聖者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                10936
+              ],
+              "atk": 3987,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                26754
+              ],
+              "atk": 4749,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061639,
+      "name": "打开宝物库之门 超级",
+      "type": "event",
+      "recommend_lv": "40",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            14464,
+            14464
+          ],
+          "enemies": [
+            {
+              "name": "聖者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                14464
+              ],
+              "atk": 5163,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "聖者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                14464
+              ],
+              "atk": 5163,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 23716,
+          "enemy_hp": [
+            23716,
+            14464,
+            14464
+          ],
+          "enemies": [
+            {
+              "name": "聖者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                14464
+              ],
+              "atk": 5163,
+              "charge_turn": 5
+            },
+            {
+              "name": "聖者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                14464
+              ],
+              "atk": 5163,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 29596,
+          "enemy_hp": [
+            29596,
+            23716,
+            23716
+          ],
+          "enemies": [
+            {
+              "name": "覇者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23716
+              ],
+              "atk": 6121,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                29596
+              ],
+              "atk": 7493,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94061640,
+      "name": "打开宝物库之门 极级",
+      "type": "event",
+      "recommend_lv": "60",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 24483,
+          "enemy_hp": [
+            24483,
+            23755,
+            23027
+          ],
+          "enemies": [
+            {
+              "name": "覇者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23755
+              ],
+              "atk": 5035,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                24483
+              ],
+              "atk": 5170,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                23027
+              ],
+              "atk": 4899,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 31999,
+          "enemy_hp": [
+            31999,
+            31125,
+            30252
+          ],
+          "enemies": [
+            {
+              "name": "覇者の扉Ａ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                30252
+              ],
+              "atk": 5306,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉Ｂ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                31999
+              ],
+              "atk": 5578,
+              "charge_turn": 5
+            },
+            {
+              "name": "覇者の扉Ｃ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                31125
+              ],
+              "atk": 5442,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 132932,
+          "enemy_hp": [
+            132932,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ありがたい黄金像",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65537,
+              "bar_hps": [
+                132932
+              ],
+              "atk": 9513,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94066101,
+      "name": "每日替换 弓之修炼场 极级",
+      "type": "event",
+      "recommend_lv": "80",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 2,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 12422,
+          "enemy_hp": [
+            12422,
+            11810,
+            8878
+          ],
+          "enemies": [
+            {
+              "name": "雀蜂Ａ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                12422
+              ],
+              "atk": 5815,
+              "charge_turn": 3
+            },
+            {
+              "name": "アマゾネス",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 262210,
+              "bar_hps": [
+                8878
+              ],
+              "atk": 5689,
+              "charge_turn": 3
+            },
+            {
+              "name": "雀蜂Ｂ",
+              "class_id": 2,
+              "attribute": 3,
+              "traits": 2359330,
+              "bar_hps": [
+                11810
+              ],
+              "atk": 5557,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 63633,
+          "enemy_hp": [
+            63633,
+            60573,
+            60003
+          ],
+          "enemies": [
+            {
+              "name": "ヒュドラ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 4327440,
+              "bar_hps": [
+                63633
+              ],
+              "atk": 7530,
+              "charge_turn": 3
+            },
+            {
+              "name": "シャドウサーヴァントＡ",
+              "class_id": 2,
+              "attribute": 4,
+              "traits": 674,
+              "bar_hps": [
+                60573
+              ],
+              "atk": 8594,
+              "charge_turn": 3,
+              "can_charge_np": true
+            },
+            {
+              "name": "シャドウサーヴァントＢ",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 9044514,
+              "bar_hps": [
+                60003
+              ],
+              "atk": 8518,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 184653,
+          "enemy_hp": [
+            184653,
+            84488,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ナポレオン",
+              "class_id": 2,
+              "attribute": 4,
+              "traits": 674,
+              "bar_hps": [
+                184653
+              ],
+              "atk": 9052,
+              "charge_turn": 3,
+              "can_charge_np": true
+            },
+            {
+              "name": "トリスタン",
+              "class_id": 2,
+              "attribute": 2,
+              "traits": 9044514,
+              "bar_hps": [
+                84488
+              ],
+              "atk": 8842,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94066102,
+      "name": "每日替换 枪之修炼场 极级",
+      "type": "event",
+      "recommend_lv": "80",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 3,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 12943,
+          "enemy_hp": [
+            12943,
+            12576,
+            9050
+          ],
+          "enemies": [
+            {
+              "name": "粛正騎士Ａ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                12943
+              ],
+              "atk": 5905,
+              "charge_turn": 4
+            },
+            {
+              "name": "バジリスク",
+              "class_id": 3,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                9050
+              ],
+              "atk": 5807,
+              "charge_turn": 4
+            },
+            {
+              "name": "粛正騎士Ｂ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                12576
+              ],
+              "atk": 5760,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 60960,
+          "enemy_hp": [
+            60960,
+            60776,
+            59855
+          ],
+          "enemies": [
+            {
+              "name": "シャドウサーヴァントＡ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 8454658,
+              "bar_hps": [
+                60960
+              ],
+              "atk": 8610,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            },
+            {
+              "name": "シャドウサーヴァントＢ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9175618,
+              "bar_hps": [
+                60776
+              ],
+              "atk": 8500,
+              "charge_turn": 4,
+              "can_charge_np": true
+            },
+            {
+              "name": "シャドウサーヴァントＣ",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 8651298,
+              "bar_hps": [
+                59855
+              ],
+              "atk": 8400,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 201258,
+          "enemy_hp": [
+            201258,
+            87015,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "エルキドゥ",
+              "class_id": 3,
+              "attribute": 1,
+              "traits": 8454658,
+              "bar_hps": [
+                201258
+              ],
+              "atk": 9048,
+              "charge_turn": 4,
+              "can_clear_buffs": true
+            },
+            {
+              "name": "秦良玉",
+              "class_id": 3,
+              "attribute": 3,
+              "traits": 9175618,
+              "bar_hps": [
+                87015
+              ],
+              "atk": 8800,
+              "charge_turn": 4,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94066103,
+      "name": "每日替换 狂之修炼场 极级",
+      "type": "event",
+      "recommend_lv": "80",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 7,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 14006,
+          "enemy_hp": [
+            14006,
+            11942,
+            10380
+          ],
+          "enemies": [
+            {
+              "name": "ストーンゴーレム",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                11942
+              ],
+              "atk": 4717,
+              "charge_turn": 5
+            },
+            {
+              "name": "アイアンゴーレム",
+              "class_id": 7,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                14006
+              ],
+              "atk": 4748,
+              "charge_turn": 5
+            },
+            {
+              "name": "グール・エンビヤ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 132178,
+              "bar_hps": [
+                10380
+              ],
+              "atk": 4661,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 63353,
+          "enemy_hp": [
+            63353,
+            63104,
+            61302
+          ],
+          "enemies": [
+            {
+              "name": "シャドウサーヴァントＡ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 9601602,
+              "bar_hps": [
+                63353
+              ],
+              "atk": 6328,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "シャドウサーヴァントＢ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666002,
+              "bar_hps": [
+                63104
+              ],
+              "atk": 6335,
+              "charge_turn": 5
+            },
+            {
+              "name": "キメラ",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                61302
+              ],
+              "atk": 6054,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 197890,
+          "enemy_hp": [
+            197890,
+            87567,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ガラテア",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 9601602,
+              "bar_hps": [
+                197890
+              ],
+              "atk": 7351,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "茨木童子",
+              "class_id": 7,
+              "attribute": 2,
+              "traits": 11666002,
+              "bar_hps": [
+                87567
+              ],
+              "atk": 6962,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94066104,
+      "name": "每日替换 骑之修炼场 极级",
+      "type": "event",
+      "recommend_lv": "80",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 4,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 12748,
+          "enemy_hp": [
+            12748,
+            12561,
+            9962
+          ],
+          "enemies": [
+            {
+              "name": "ワイバーンドレッド",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                12561
+              ],
+              "atk": 6017,
+              "charge_turn": 5
+            },
+            {
+              "name": "ケンタウロスナイト",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131106,
+              "bar_hps": [
+                12748
+              ],
+              "atk": 5996,
+              "charge_turn": 5
+            },
+            {
+              "name": "ワイバーン",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131076,
+              "bar_hps": [
+                9962
+              ],
+              "atk": 5790,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 64543,
+          "enemy_hp": [
+            64543,
+            64320,
+            23210
+          ],
+          "enemies": [
+            {
+              "name": "マンティコア",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 133120,
+              "bar_hps": [
+                64543
+              ],
+              "atk": 7487,
+              "charge_turn": 5
+            },
+            {
+              "name": "シャドウサーヴァント",
+              "class_id": 4,
+              "attribute": 3,
+              "traits": 8651434,
+              "bar_hps": [
+                64320
+              ],
+              "atk": 8532,
+              "charge_turn": 5
+            },
+            {
+              "name": "ケンタウロスナイト",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 131106,
+              "bar_hps": [
+                23210
+              ],
+              "atk": 6143,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 174452,
+          "enemy_hp": [
+            174452,
+            80378,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アキレウス",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 9044523,
+              "bar_hps": [
+                174452
+              ],
+              "atk": 9039,
+              "charge_turn": 5,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "アストルフォ",
+              "class_id": 4,
+              "attribute": 2,
+              "traits": 9568778,
+              "bar_hps": [
+                80378
+              ],
+              "atk": 8691,
+              "charge_turn": 5
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94066105,
+      "name": "每日替换 术之修炼场 极级",
+      "type": "event",
+      "recommend_lv": "80",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 5,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 13088,
+          "enemy_hp": [
+            13088,
+            12695,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "グリモアＡ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                13088
+              ],
+              "atk": 5993,
+              "charge_turn": 4
+            },
+            {
+              "name": "グリモアＢ",
+              "class_id": 5,
+              "attribute": 1,
+              "traits": 65536,
+              "bar_hps": [
+                12695
+              ],
+              "atk": 5838,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 61327,
+          "enemy_hp": [
+            61327,
+            60846,
+            60733
+          ],
+          "enemies": [
+            {
+              "name": "シャドウサーヴァントＡ",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 9175619,
+              "bar_hps": [
+                61327
+              ],
+              "atk": 8513,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "シャドウサーヴァントＢ",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 9175586,
+              "bar_hps": [
+                60846
+              ],
+              "atk": 8502,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "イフリータ",
+              "class_id": 5,
+              "attribute": 2,
+              "traits": 131152,
+              "bar_hps": [
+                60733
+              ],
+              "atk": 7503,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 173257,
+          "enemy_hp": [
+            173257,
+            81985,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "玄奘三蔵",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 9175619,
+              "bar_hps": [
+                173257
+              ],
+              "atk": 9134,
+              "charge_turn": 5,
+              "can_charge_np": true
+            },
+            {
+              "name": "トーマス・エジソン",
+              "class_id": 5,
+              "attribute": 3,
+              "traits": 9175586,
+              "bar_hps": [
+                81985
+              ],
+              "atk": 8712,
+              "charge_turn": 5,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94066106,
+      "name": "每日替换 暗之修炼场 极级",
+      "type": "event",
+      "recommend_lv": "80",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 6,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 12367,
+          "enemy_hp": [
+            12367,
+            9257,
+            9257
+          ],
+          "enemies": [
+            {
+              "name": "ゴブリン",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 147506,
+              "bar_hps": [
+                12367
+              ],
+              "atk": 6079,
+              "charge_turn": 3
+            },
+            {
+              "name": "心を失った者Ａ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                9257
+              ],
+              "atk": 5884,
+              "charge_turn": 3
+            },
+            {
+              "name": "心を失った者Ｂ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 262178,
+              "bar_hps": [
+                9257
+              ],
+              "atk": 5884,
+              "charge_turn": 3
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 62399,
+          "enemy_hp": [
+            62399,
+            61578,
+            59577
+          ],
+          "enemies": [
+            {
+              "name": "シャドウサーヴァントＡ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 9175747,
+              "bar_hps": [
+                62399
+              ],
+              "atk": 8556,
+              "charge_turn": 3,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "ソウルイーター",
+              "class_id": 6,
+              "attribute": 2,
+              "traits": 133136,
+              "bar_hps": [
+                59577
+              ],
+              "atk": 7631,
+              "charge_turn": 3
+            },
+            {
+              "name": "シャドウサーヴァントＢ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 8651330,
+              "bar_hps": [
+                61578
+              ],
+              "atk": 8501,
+              "charge_turn": 3,
+              "can_evade": true
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 216560,
+          "enemy_hp": [
+            216560,
+            83790,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "クレオパトラ",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 9175747,
+              "bar_hps": [
+                216560
+              ],
+              "atk": 8978,
+              "charge_turn": 3,
+              "can_invul": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "百貌のハサン",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272770,
+              "bar_hps": [
+                83790
+              ],
+              "atk": 8753,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94066107,
+      "name": "每日替换 剑之修炼场 极级",
+      "type": "event",
+      "recommend_lv": "80",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "enemy_class": 1,
+      "total_waves": 3,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 12816,
+          "enemy_hp": [
+            12816,
+            12162,
+            9283
+          ],
+          "enemies": [
+            {
+              "name": "ゾンビ",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 263218,
+              "bar_hps": [
+                9283
+              ],
+              "atk": 5898,
+              "charge_turn": 4
+            },
+            {
+              "name": "ヘルタースケルター",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                12162
+              ],
+              "atk": 5993,
+              "charge_turn": 4
+            },
+            {
+              "name": "アマゾネスクィーン",
+              "class_id": 1,
+              "attribute": 3,
+              "traits": 262338,
+              "bar_hps": [
+                12816
+              ],
+              "atk": 5847,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 2,
+          "field_pos_count": 3,
+          "enemy_count": 3,
+          "max_hp": 61404,
+          "enemy_hp": [
+            61404,
+            23652,
+            22215
+          ],
+          "enemies": [
+            {
+              "name": "ヘルタースケルター",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 98304,
+              "bar_hps": [
+                22215
+              ],
+              "atk": 6272,
+              "charge_turn": 4
+            },
+            {
+              "name": "シャドウサーヴァント",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 8553034,
+              "bar_hps": [
+                61404
+              ],
+              "atk": 8557,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "can_clear_buffs": true
+            },
+            {
+              "name": "黒武者",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 66578,
+              "bar_hps": [
+                23652
+              ],
+              "atk": 6249,
+              "charge_turn": 4
+            }
+          ],
+          "estimated": false
+        },
+        {
+          "stage": 3,
+          "field_pos_count": 3,
+          "enemy_count": 2,
+          "max_hp": 211510,
+          "enemy_hp": [
+            211510,
+            87570,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "ディオスクロイ",
+              "class_id": 1,
+              "attribute": 1,
+              "traits": 9503243,
+              "bar_hps": [
+                211510
+              ],
+              "atk": 9157,
+              "charge_turn": 4,
+              "can_evade": true,
+              "can_charge_np": true
+            },
+            {
+              "name": "フラン",
+              "class_id": 1,
+              "attribute": 2,
+              "traits": 8553034,
+              "bar_hps": [
+                87570
+              ],
+              "atk": 8760,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "can_clear_buffs": true
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    }
+  ]
+}

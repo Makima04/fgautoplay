@@ -221,6 +221,7 @@ impl BattleSimEnv {
             party,
             seed,
         );
+        env.field_damage_bonus = vision.field_damage_bonus();
         let bl_len = vision.get_backline_len().min(3);
         if bl_len > 0 {
             let mut bl = Vec::with_capacity(bl_len);
@@ -298,6 +299,9 @@ impl BattleSimEnv {
 }
 
 impl BattleVision for BattleSimEnv {
+    fn field_damage_bonus(&self) -> Option<crate::policy::FieldDamageBonus> {
+        self.field_damage_bonus
+    }
     fn simulated_state(&self) -> Option<&BattleSimEnv> { Some(self) }
     fn skill_cooldown(&self, slot: usize, skill: usize) -> Option<u8> {
         self.party.get(slot)?.skill_cd.get(skill).copied()

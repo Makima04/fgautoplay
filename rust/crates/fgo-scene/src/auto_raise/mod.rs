@@ -173,17 +173,19 @@ pub struct AutoRaiseOp {
     verified_screen_servant: Option<(NavScreen, i32)>,
     /// Try `主要获取来源 -> 通过「纯净棱镜兑换」获得` direct teleport before falling back to menu nav.
     try_direct_source_jump: bool,
+    /// True only after actually tapping `通过「纯净棱镜兑换」获得` or its jump confirmation.
+    source_jump_tapped: bool,
     source_jump_scrolls: u8,
     source_jump_open_attempts: u8,
     source_jump_wait_ticks: u8,
     source_jump_prev_frame: Option<RgbImage>,
-    /// Shortage state carried across scroll frames for the current left-column material section
-    /// when active Daily/Free Quests push the left icon off the top of `主要获取来源` (`SAK-19`).
-    source_jump_active_section_shortage: Option<bool>,
-    /// True when every required material on the current enhancement step is in shortage
-    /// (e.g. single-material skill steps like Lv.4->5 `术之魔石`), so any white Pure Prism card
-    /// belongs to a missing item unless an explicit sufficient header says otherwise.
-    source_jump_all_shortage: bool,
+    /// Deterministic 0-based Pure Prism entry ordinals computed outside `主要获取来源` from
+    /// `stage_cost` + `gaps` (e.g. `[1]` = skip 1st sufficient material, tap 2nd entry directly).
+    source_jump_target_prism_ordinals: Vec<u8>,
+    /// Number of preceding Pure Prism entries already seen & skipped inside `主要获取来源`.
+    source_jump_seen_prism_count: u8,
+    /// Last skipped Pure Prism card Y center for cross-frame upward-scroll deduplication.
+    source_jump_last_prism_cy: Option<f64>,
     /// True when we arrived in `PurePrismShop` mid-list via direct source teleport.
     shop_scrolled_from_mid: bool,
     shop_prev_frame: Option<RgbImage>,
@@ -249,12 +251,14 @@ impl AutoRaiseOp {
             applied_picker_filters: HashMap::new(),
             verified_screen_servant: None,
             try_direct_source_jump: false,
+            source_jump_tapped: false,
             source_jump_scrolls: 0,
             source_jump_open_attempts: 0,
             source_jump_wait_ticks: 0,
             source_jump_prev_frame: None,
-            source_jump_active_section_shortage: None,
-            source_jump_all_shortage: false,
+            source_jump_target_prism_ordinals: Vec::new(),
+            source_jump_seen_prism_count: 0,
+            source_jump_last_prism_cy: None,
             shop_scrolled_from_mid: false,
             shop_prev_frame: None,
             shop_bottom_streak: 0,
@@ -495,12 +499,14 @@ impl AutoRaiseOp {
         self.selected_skill_slot = None;
         self.verified_screen_servant = None;
         self.try_direct_source_jump = false;
+        self.source_jump_tapped = false;
         self.source_jump_scrolls = 0;
         self.source_jump_open_attempts = 0;
         self.source_jump_wait_ticks = 0;
         self.source_jump_prev_frame = None;
-        self.source_jump_active_section_shortage = None;
-        self.source_jump_all_shortage = false;
+        self.source_jump_target_prism_ordinals.clear();
+        self.source_jump_seen_prism_count = 0;
+        self.source_jump_last_prism_cy = None;
         self.shop_scrolled_from_mid = false;
         self.shop_prev_frame = None;
         self.shop_bottom_streak = 0;
@@ -550,13 +556,15 @@ impl AutoRaiseOp {
             }
             OperationRoundResult::Fail { reason } => {
                 self.verified_screen_servant = None;
+                self.selected_skill_slot = None;
                 Some(self.finish_with(AutoRaiseStopReason::RetryLimitExceeded { detail: reason }))
             }
             other => {
-                // Only invalidate verified servant when we actually navigated away with a tap,
-                // not during a transient loading/unknown frame wait.
+                // Only invalidate verified servant & selected skill slot when we actually
+                // navigated away with a tap, not during a transient loading/unknown frame wait.
                 if matches!(other, OperationRoundResult::Retry { tap: Some(_), .. }) {
                     self.verified_screen_servant = None;
+                    self.selected_skill_slot = None;
                 }
                 Some(other)
             }
@@ -1347,7 +1355,7 @@ impl AutoRaiseOp {
                 .unwrap_or((836, 591));
             self.anim_state = EnhanceAnimState::PendingStart {
                 pending_ticks: 12,
-                max_stagnant: 14,
+                max_stagnant: 36,
                 max_total: 180,
                 prev_level: self.level_observed.then_some(self.current_level),
                 prev_cap: self.level_observed.then_some(self.current_cap),
@@ -1475,14 +1483,7 @@ impl AutoRaiseOp {
         let stage_cost = self.active_record().and_then(|r| r.ascension_cost(asc_idx));
         let gaps = detect_stage_material_gaps(frame, boxes, stage_cost);
         if !gaps.is_empty() {
-            let all_shortage = stage_cost
-                .is_some_and(|sc| !sc.items.is_empty() && gaps.len() >= sc.items.len());
-            return self.handle_material_gaps(
-                "灵基再临",
-                gaps,
-                AutoRaiseStage::Ascend,
-                all_shortage,
-            );
+            return self.handle_material_gaps("灵基再临", gaps, AutoRaiseStage::Ascend);
         }
 
         let tap = find_button(boxes, &["强化", "灵基再临", "进化"], [1020.0, 615.0, 1255.0, 715.0])
@@ -1526,7 +1527,8 @@ impl AutoRaiseOp {
             };
             self.anim_prev_frame = None;
             self.anim_unexpected_ticks = 0;
-            self.selected_skill_slot = None;
+            // Keep `selected_skill_slot` across same-skill consecutive upgrades: FGO preserves
+            // the active skill selection after the level-up animation returns to `技能强化`.
             self.last_restock_check = None;
             self.guard.reset();
             return self.tap_and_retry(tap, dry_run, device, "confirm_skill_enhance");
@@ -1640,14 +1642,7 @@ impl AutoRaiseOp {
                     detail: format!("skill_{}_material_blocked_skip", idx + 1),
                 };
             }
-            let all_shortage = stage_cost
-                .is_some_and(|sc| !sc.items.is_empty() && gaps.len() >= sc.items.len());
-            return self.handle_material_gaps(
-                "技能强化",
-                gaps,
-                AutoRaiseStage::UpgradeSkills,
-                all_shortage,
-            );
+            return self.handle_material_gaps("技能强化", gaps, AutoRaiseStage::UpgradeSkills);
         }
 
         // Extra safety: if red banner `所需道具不足` is visible even when ROI missed it, skip safely.
@@ -1671,7 +1666,6 @@ impl AutoRaiseOp {
         stage_label: &'static str,
         mut gaps: Vec<MaterialGap>,
         return_stage: AutoRaiseStage,
-        all_step_materials_shortage: bool,
     ) -> OperationRoundResult {
         let unbuyable: Vec<MaterialGap> = gaps
             .iter()
@@ -1787,12 +1781,23 @@ impl AutoRaiseOp {
             return_stage,
             AutoRaiseStage::Ascend | AutoRaiseStage::UpgradeSkills
         );
+        self.source_jump_tapped = false;
         self.source_jump_scrolls = 0;
         self.source_jump_open_attempts = 0;
         self.source_jump_wait_ticks = 0;
         self.source_jump_prev_frame = None;
-        self.source_jump_active_section_shortage = None;
-        self.source_jump_all_shortage = all_step_materials_shortage;
+        let stage_cost = self.active_record().and_then(|rec| match return_stage {
+            AutoRaiseStage::Ascend => rec.ascension_cost(rec.ascension_from_cap(self.current_cap)),
+            AutoRaiseStage::UpgradeSkills => self
+                .current_skills
+                .get(self.active_skill_idx)
+                .and_then(|&lv| rec.skill_cost(lv)),
+            _ => None,
+        });
+        self.source_jump_target_prism_ordinals =
+            ocr_shop::compute_target_prism_ordinals(stage_cost, &self.pending_purchases);
+        self.source_jump_seen_prism_count = 0;
+        self.source_jump_last_prism_cy = None;
         self.shop_scrolled_from_mid = false;
         self.shop_prev_frame = None;
         self.shop_bottom_streak = 0;
@@ -1846,9 +1851,11 @@ impl AutoRaiseOp {
             self.stage = self.return_stage;
             self.selected_skill_slot = None;
             self.try_direct_source_jump = false;
+            self.source_jump_tapped = false;
             self.source_jump_prev_frame = None;
-            self.source_jump_active_section_shortage = None;
-            self.source_jump_all_shortage = false;
+            self.source_jump_target_prism_ordinals.clear();
+            self.source_jump_seen_prism_count = 0;
+            self.source_jump_last_prism_cy = None;
             self.shop_scrolled_from_mid = false;
             self.shop_prev_frame = None;
             self.shop_bottom_streak = 0;
@@ -2051,9 +2058,11 @@ impl AutoRaiseOp {
         if self.try_direct_source_jump {
             if current_screen == Some(NavScreen::PurePrismShop) {
                 self.try_direct_source_jump = false;
+                self.source_jump_tapped = false;
                 self.source_jump_prev_frame = None;
-                self.source_jump_active_section_shortage = None;
-                self.source_jump_all_shortage = false;
+                self.source_jump_target_prism_ordinals.clear();
+                self.source_jump_seen_prism_count = 0;
+                self.source_jump_last_prism_cy = None;
                 self.shop_scrolled_from_mid = true;
                 self.shop_prev_frame = None;
                 self.guard.reset();
@@ -2065,20 +2074,48 @@ impl AutoRaiseOp {
             {
                 let tap = find_button(boxes, &["决定", "确认", "是"], [680.0, 520.0, 1020.0, 660.0])
                     .unwrap_or((836, 591));
+                self.source_jump_tapped = true;
                 self.source_jump_wait_ticks = 0;
                 return self.tap_and_retry(tap, dry_run, device, "confirm_direct_shop_jump");
             } else if is_sources_modal(boxes) {
-                let (tap_opt, next_carry) = resolve_missing_pure_prism_source_tap(
-                    frame,
-                    boxes,
-                    self.source_jump_active_section_shortage,
-                    self.source_jump_all_shortage,
-                );
-                self.source_jump_active_section_shortage = next_carry;
-                if let Some(tap) = tap_opt {
+                self.source_jump_wait_ticks = 0;
+                let targets: &[u8] = if self.source_jump_target_prism_ordinals.is_empty() {
+                    &[0]
+                } else {
+                    &self.source_jump_target_prism_ordinals
+                };
+                let cards = ocr_shop::find_visible_pure_prism_source_cards(frame, boxes);
+                let mut hit_tap = None;
+                if cards.is_empty() {
+                    self.source_jump_last_prism_cy = None;
+                } else {
+                    for (tap, cy) in cards {
+                        if self
+                            .source_jump_last_prism_cy
+                            .is_some_and(|prev_cy| cy <= prev_cy + 40.0)
+                        {
+                            // Same skipped Pure Prism card moving upward as we scroll down.
+                            self.source_jump_last_prism_cy = Some(cy);
+                            continue;
+                        }
+                        let ordinal = self.source_jump_seen_prism_count;
+                        if targets.contains(&ordinal) {
+                            hit_tap = Some(tap);
+                            break;
+                        }
+                        self.source_jump_seen_prism_count =
+                            self.source_jump_seen_prism_count.saturating_add(1);
+                        self.source_jump_last_prism_cy = Some(cy);
+                    }
+                }
+                let first_target = targets[0];
+                let diag_tag = format!("prism={}/{targets:?}", self.source_jump_seen_prism_count);
+                let fast_skip = self.source_jump_seen_prism_count < first_target;
+                if let Some(tap) = hit_tap {
+                    self.source_jump_tapped = true;
                     self.source_jump_prev_frame = None;
                     self.source_jump_wait_ticks = 0;
-                    self.source_jump_active_section_shortage = None;
+                    self.source_jump_last_prism_cy = None;
                     return self.tap_and_retry(tap, dry_run, device, "tap_pure_prism_source_jump");
                 }
                 const MAX_SOURCE_JUMP_SCROLLS: u8 = 28;
@@ -2088,9 +2125,11 @@ impl AutoRaiseOp {
                     .is_some_and(|prev| frame_region_mean_diff(prev, frame, 420, 170, 1020, 560) < 2.5);
                 if self.source_jump_scrolls >= MAX_SOURCE_JUMP_SCROLLS || reached_bottom {
                     self.try_direct_source_jump = false;
+                    self.source_jump_tapped = false;
                     self.source_jump_prev_frame = None;
-                    self.source_jump_active_section_shortage = None;
-                    self.source_jump_all_shortage = false;
+                    self.source_jump_target_prism_ordinals.clear();
+                    self.source_jump_seen_prism_count = 0;
+                    self.source_jump_last_prism_cy = None;
                     let close_tap = find_centered_close_modal(boxes).unwrap_or(SOURCES_MODAL_CLOSE_POS);
                     return self.tap_and_retry(
                         close_tap,
@@ -2103,15 +2142,13 @@ impl AutoRaiseOp {
                     self.source_jump_prev_frame = Some(frame.clone());
                 }
                 self.source_jump_scrolls += 1;
-                // Adaptive stride (`SAK-30`): when currently inside a SUFFICIENT material's section
-                // (`carry == Some(false)`, e.g. 10–13 cards of `术之魔石` sitting above missing
-                // `禁断书页`), fast-skip with a 370px swipe (still < 440px viewport so 70px overlap
-                // guarantees zero missed icons); switch to precision 240px swipe on shortage/unknown.
-                let fast_skip = self.source_jump_active_section_shortage == Some(false);
+                // Low-inertia controlled stride: keep swipe velocity <= 400 px/s so Unity
+                // `ScrollRect` never flings past the 440px viewport (`fast`: 280px/700ms;
+                // `prec`: 210px/650ms).
                 let (sy1, sy2, dur_ms, stride_tag) = if fast_skip {
-                    (540, 170, 460, "fast")
+                    (510, 230, 700, "fast")
                 } else {
-                    (490, 250, 480, "prec")
+                    (480, 270, 650, "prec")
                 };
                 if !dry_run {
                     if let Err(err) = device.swipe(720, sy1, 720, sy2, dur_ms) {
@@ -2121,16 +2158,11 @@ impl AutoRaiseOp {
                     }
                 }
                 self.guard.trigger_cooldown();
-                let carry_tag = match self.source_jump_active_section_shortage {
-                    Some(true) => "T",
-                    Some(false) => "F",
-                    None => "-",
-                };
                 return OperationRoundResult::Retry {
                     wait_ms: 450,
                     tap: None,
                     detail: format!(
-                        "scroll_sources_modal({}/{MAX_SOURCE_JUMP_SCROLLS}, carry={carry_tag}, {stride_tag})",
+                        "scroll_sources_modal({}/{MAX_SOURCE_JUMP_SCROLLS}, {diag_tag}, {stride_tag})",
                         self.source_jump_scrolls
                     ),
                 };
@@ -2140,24 +2172,52 @@ impl AutoRaiseOp {
             ) && self.source_jump_open_attempts < 2
             {
                 self.source_jump_open_attempts += 1;
+                self.source_jump_tapped = false;
                 self.source_jump_scrolls = 0;
+                self.source_jump_wait_ticks = 0;
                 self.source_jump_prev_frame = None;
-                self.source_jump_active_section_shortage = None;
+                self.source_jump_seen_prism_count = 0;
+                self.source_jump_last_prism_cy = None;
                 let tap = find_button(boxes, &["主要获取来源", "获取来源"], [620.0, 360.0, 880.0, 440.0])
                     .unwrap_or(SOURCES_BTN_POS);
                 return self.tap_and_retry(tap, dry_run, device, "open_material_sources");
-            } else if current_screen.is_none() && self.source_jump_wait_ticks < 16 {
+            } else if current_screen.is_none()
+                && self.source_jump_tapped
+                && self.source_jump_wait_ticks < 16
+            {
                 self.source_jump_wait_ticks += 1;
                 return OperationRoundResult::Wait {
                     wait_ms: 450,
                     detail: format!("wait_direct_shop_jump({}/16)", self.source_jump_wait_ticks),
                 };
+            } else if current_screen.is_none()
+                && !self.source_jump_tapped
+                && self.source_jump_wait_ticks < 3
+            {
+                self.source_jump_wait_ticks += 1;
+                return OperationRoundResult::Wait {
+                    wait_ms: 400,
+                    detail: format!("wait_sources_modal({}/3)", self.source_jump_wait_ticks),
+                };
             } else {
-                // Direct jump unavailable or timed out -> seamlessly fall back to ScreenGraph menu path!
+                // Direct jump unavailable or modal lost -> close any blocking centered `关闭` modal
+                // before handing off to ScreenGraph menu navigation!
                 self.try_direct_source_jump = false;
+                self.source_jump_tapped = false;
                 self.source_jump_prev_frame = None;
-                self.source_jump_active_section_shortage = None;
-                self.source_jump_all_shortage = false;
+                self.source_jump_target_prism_ordinals.clear();
+                self.source_jump_seen_prism_count = 0;
+                self.source_jump_last_prism_cy = None;
+                if current_screen.is_none() {
+                    if let Some(close_tap) = find_centered_close_modal(boxes) {
+                        return self.tap_and_retry(
+                            close_tap,
+                            dry_run,
+                            device,
+                            "close_sources_modal_fallback",
+                        );
+                    }
+                }
             }
         }
 
@@ -2620,6 +2680,9 @@ fn is_picker_filter_modal(full_text: &str) -> bool {
 /// `40_ascension_final_extra_reward.png`: `技能 等级提升` / `SKILL LEVEL UP` / `请点击游戏界面`
 /// / `追加报酬获得` / `英灵从者圣肖像进化`, tolerating 1-char OCR typos like `请点舍游戏界面`).
 fn is_tap_to_continue_result(full_text: &str) -> bool {
+    if (full_text.contains("英灵从") || full_text.contains("肖像")) && full_text.contains("进化") {
+        return true;
+    }
     contains_any(
         full_text,
         &[
@@ -2629,6 +2692,8 @@ fn is_tap_to_continue_result(full_text: &str) -> bool {
             "点击画面",
             "追加报酬",
             "圣肖像进化",
+            "肖像进化",
+            "英灵从者",
             "稀有魔力棱镜",
             "获得纯净棱镜",
             "技能 等级提升",

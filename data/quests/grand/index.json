@@ -1,0 +1,125 @@
+{
+  "wars": [
+    {
+      "war_id": 8396,
+      "long_name": "冠位戴冠战 剑士",
+      "file": "8396_冠位戴冠战_剑士.json",
+      "quest_count": 16,
+      "synced_count": 15,
+      "boss_names": [
+        "空位・宮本武蔵"
+      ]
+    },
+    {
+      "war_id": 8398,
+      "long_name": "冠位戴冠战 狂战士",
+      "file": "8398_冠位戴冠战_狂战士.json",
+      "quest_count": 16,
+      "synced_count": 16,
+      "boss_names": [
+        "ヘラクレス・イーコール"
+      ]
+    },
+    {
+      "war_id": 8399,
+      "long_name": "冠位戴冠战 枪兵",
+      "file": "8399_冠位戴冠战_枪兵.json",
+      "quest_count": 16,
+      "synced_count": 16,
+      "boss_names": [
+        "ヴァジュラ・マーヤー 　",
+        "ヴァジュラ・マーヤー　 ",
+        "インドラ・マガヴァーン"
+      ]
+    },
+    {
+      "war_id": 8401,
+      "long_name": "冠位戴冠战 额外职阶",
+      "file": "8401_冠位戴冠战_额外职阶.json",
+      "quest_count": 1,
+      "synced_count": 1,
+      "boss_names": [
+        "Ｕ－プラネット・オルガマリー"
+      ]
+    },
+    {
+      "war_id": 8402,
+      "long_name": "冠位戴冠战 额外职阶Ⅰ",
+      "file": "8402_冠位戴冠战_额外职阶Ⅰ.json",
+      "quest_count": 29,
+      "synced_count": 29,
+      "boss_names": [
+        "フレアマリー",
+        "Ｕ－プラネット・オルガマリー",
+        "グランマリー",
+        "グランホーンＬ",
+        "グランホーンＲ"
+      ]
+    },
+    {
+      "war_id": 8403,
+      "long_name": "冠位戴冠战 额外职阶Ⅱ",
+      "file": "8403_冠位戴冠战_额外职阶Ⅱ.json",
+      "quest_count": 29,
+      "synced_count": 26,
+      "boss_names": [
+        "ステラマリー",
+        "Ｕ－プラネット・オルガマリー",
+        "アクアマリー",
+        "アクアフラグメントＡ",
+        "アクアフラグメントＢ"
+      ]
+    },
+    {
+      "war_id": 8404,
+      "long_name": "冠位戴冠战 骑兵",
+      "file": "8404_冠位戴冠战_骑兵.json",
+      "quest_count": 16,
+      "synced_count": 15,
+      "boss_names": [
+        "ノア・ゾーハル",
+        "スース・オール",
+        "スーサ・オール",
+        "ナハシュ・オールＡ",
+        "ナハシュ・オールＢ",
+        "ナハシュ・オールＣ",
+        "ゼエヴ・オールＡ",
+        "ゼエヴ・オールＢ",
+        "ゼエヴ・オールＣ"
+      ]
+    },
+    {
+      "war_id": 8405,
+      "long_name": "冠位戴冠战 暗匿者",
+      "file": "8405_冠位戴冠战_暗匿者.json",
+      "quest_count": 16,
+      "synced_count": 14,
+      "boss_names": [
+        "アズライール"
+      ]
+    },
+    {
+      "war_id": 8406,
+      "long_name": "冠位戴冠战 弓兵",
+      "file": "8406_冠位戴冠战_弓兵.json",
+      "quest_count": 23,
+      "synced_count": 22,
+      "boss_names": [
+        "ギルガメッシュ・ネイキッド"
+      ]
+    },
+    {
+      "war_id": 8407,
+      "long_name": "冠位戴冠战 魔术师",
+      "file": "8407_冠位戴冠战_魔术师.json",
+      "quest_count": 23,
+      "synced_count": 23,
+      "boss_names": [
+        "ソロモン",
+        "ロード・ログレス"
+      ]
+    }
+  ],
+  "total_quests": 185,
+  "total_synced": 177
+}

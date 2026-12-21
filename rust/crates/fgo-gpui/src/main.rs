@@ -1,8 +1,7 @@
 //! FGO Autoplay — Zero-Copy macOS GPUI Workbench (`FGA · APRIL EDITION`).
 //!
 //! Renders Scrcpy H.264 frames decoded by Apple VideoToolbox (`420f` IOSurface `CVPixelBuffer`)
-//! directly into Metal via an isolated `VideoViewport` child entity (`gpui::surface()`) so 60Hz
-//! video frames never re-layout the rest of the window.
+//! directly into Metal via a rate-limited `VideoViewport` child entity (`gpui::surface()`).
 
 mod config;
 mod input;
@@ -15,17 +14,18 @@ use std::collections::{BTreeSet, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use async_channel::{Receiver, Sender};
 use fgo_device::ScrcpyFrameStream;
 use fgo_scene::battle_recorder::load_raw_manifest;
 use fgo_scene::{
-    ApplePolicy, AutoRaiseConfig, AutoRaiseTarget, ChaldeaGateScope, EnhanceDb,
-    LiveRecordingConfig, OcrRoiConfig, PipelineConfig, QuestNavMode, RecordedBattleSession,
-    RecordingSessionSummary, RosterCache, RunRecordStore, SceneConfig, StoryProgressTracker,
-    SupportConfig, delete_recorded_session, export_session_to_fga, format_cst_pretty,
-    list_recorded_sessions, load_recorded_session, recordings_root,
+    ApplePolicy, AutoRaiseConfig, AutoRaiseTarget, CeBombBaseMode, CeBombConfig,
+    ChaldeaGateScope, EnhanceDb, LiveRecordingConfig, OcrRoiConfig, PipelineConfig, QuestNavMode,
+    RecordedBattleSession, RecordingSessionSummary, RosterCache, RunRecordStore, SceneConfig,
+    StoryProgressTracker, SupportConfig, delete_recorded_session, describe_battle_script,
+    export_session_to_fga, format_cst_pretty, list_recorded_sessions, load_recorded_session,
+    recordings_root,
 };
 use crate::servants::{
     ClassFilter, RarityFilter, class_icon_path, format_qp_cn, format_with_commas,
@@ -48,12 +48,31 @@ use crate::theme::{
 };
 use crate::viewport::{VideoViewport, ViewportTapEvent};
 use crate::worker::{
-    AppEvent, AutoRaiseLiveState, EventChannels, IdlePreviewHandle, bind_frame_wakeup,
-    compact_transport_badge, export_stream_regression_pack, open_in_finder, spawn_auto_raise_worker,
-    spawn_idle_preview, spawn_manual_recorder, spawn_replay_analyzer, spawn_scene_worker,
+    AppEvent, AutoRaiseLiveState, CeBombLiveState, EventChannels, IdlePreviewHandle,
+    bind_frame_wakeup, compact_transport_badge, export_stream_regression_pack, open_in_finder,
+    spawn_auto_raise_worker, spawn_ce_bomb_worker, spawn_dex_scan_worker, spawn_idle_preview,
+    spawn_manual_recorder, spawn_mystic_code_scan_worker, spawn_replay_analyzer,
+    spawn_scene_worker,
 };
 
 const MAX_LOG_LINES: usize = 500;
+
+fn preview_delay(last: Option<Instant>, now: Instant) -> Duration {
+    const INTERVAL: Duration = Duration::from_nanos(1_000_000_000 / 30);
+    last.map_or(Duration::ZERO, |t| INTERVAL.saturating_sub(now.duration_since(t)))
+}
+
+#[test]
+fn preview_is_immediate_after_idle_and_coalesces_fast_frames() {
+    let start = Instant::now();
+    assert!(preview_delay(None, start).is_zero());
+    let deadline = start + preview_delay(Some(start), start);
+    for ms in [1, 16, 25, 33] {
+        let now = start + Duration::from_millis(ms);
+        assert_eq!(now + preview_delay(Some(start), now), deadline);
+    }
+    assert!(preview_delay(Some(start), start + Duration::from_millis(34)).is_zero());
+}
 
 const SUPPORT_CLASS_TABS: &[(&str, &str)] = &[
     ("recommend", "推荐"),
@@ -74,13 +93,20 @@ enum Tab {
     Dashboard,
     Pipeline,
     AutoRaise,
+    CeBomb,
     Replay,
     Config,
     Logs,
 }
 
 impl Tab {
-    const CORE: &'static [Tab] = &[Tab::Dashboard, Tab::Pipeline, Tab::AutoRaise, Tab::Replay];
+    const CORE: &'static [Tab] = &[
+        Tab::Dashboard,
+        Tab::Pipeline,
+        Tab::AutoRaise,
+        Tab::CeBomb,
+        Tab::Replay,
+    ];
     const SYSTEM: &'static [Tab] = &[Tab::Config, Tab::Logs];
 
     fn label(self) -> &'static str {
@@ -88,6 +114,7 @@ impl Tab {
             Tab::Dashboard => "控制台",
             Tab::Pipeline => "一条龙",
             Tab::AutoRaise => "自动养成",
+            Tab::CeBomb => "礼装搓丸子",
             Tab::Replay => "战斗复盘",
             Tab::Config => "编队与配置",
             Tab::Logs => "运行日志",
@@ -99,6 +126,7 @@ impl Tab {
             Tab::Dashboard => "◈",
             Tab::Pipeline => "⚡",
             Tab::AutoRaise => "✦",
+            Tab::CeBomb => "❖",
             Tab::Replay => "▶",
             Tab::Config => "⚙",
             Tab::Logs => "≡",
@@ -126,6 +154,9 @@ enum RunKind {
     Scene,
     Pipeline,
     AutoRaise,
+    CeBomb,
+    DexScan,
+    MysticCodeScan,
     Recording,
 }
 
@@ -149,6 +180,7 @@ struct FgoGpuiApp {
     pipeline_cfg: PipelineConfig,
     run_records: RunRecordStore,
     auto_raise_cfg: AutoRaiseConfig,
+    ce_bomb_cfg: CeBombConfig,
     enhance_db: EnhanceDb,
     story_progress: StoryProgressTracker,
     roster_cache: RosterCache,
@@ -158,6 +190,7 @@ struct FgoGpuiApp {
     viewport: Entity<VideoViewport>,
     farm_keyword_input: Entity<TextInput>,
     farm_support_input: Entity<TextInput>,
+    battle_script_input: Entity<TextInput>,
     support_names_input: Entity<TextInput>,
     serial_input: Entity<TextInput>,
     rec_quest_hint_input: Entity<TextInput>,
@@ -190,6 +223,7 @@ struct FgoGpuiApp {
     // Async event channels & zero-copy preview stream
     events: EventChannels,
     frame_pending: Arc<AtomicBool>,
+    last_preview: Option<Instant>,
     preview_visible: Arc<AtomicBool>,
     active_stream: Option<ScrcpyFrameStream>,
 
@@ -204,6 +238,7 @@ struct FgoGpuiApp {
     cached_plan_tick: Option<fgo_scene::TickResult>,
     last_stop_reason: Option<String>,
     auto_raise_live: AutoRaiseLiveState,
+    ce_bomb_live: CeBombLiveState,
     status_toast: Option<String>,
     logs: VecDeque<String>,
 }
@@ -310,6 +345,7 @@ impl FgoGpuiApp {
         let run_records = RunRecordStore::load(&cfg_dir.join("run_records.json"));
         let mut auto_raise_cfg = AutoRaiseConfig::load(&cfg_dir.join("auto_raise.json"));
         auto_raise_cfg.sanitize();
+        let ce_bomb_cfg = CeBombConfig::load(&cfg_dir.join("ce_bomb.json"));
         let enhance_db = EnhanceDb::load(&root.join("data").join("enhance_materials_cn.json"));
         let story_progress = StoryProgressTracker::load(
             &root.join("data").join("quests").join("main"),
@@ -348,14 +384,18 @@ impl FgoGpuiApp {
 
         let farm_kw_init = settings.farm_quest_keyword.clone();
         let farm_sup_init = settings.farm_support_servant.clone();
+        let battle_script_init = settings.battle_script.clone();
         let sup_names_init = support_cfg.servant_names.join(", ");
         let serial_init = settings.serial.clone();
 
         let farm_keyword_input = cx.new(|cx| {
-            TextInput::new(farm_kw_init, "关卡关键词 (留空选首张关卡)", cx)
+            TextInput::new(farm_kw_init, "关卡关键词 (留空选上次执行)", cx)
         });
         let farm_support_input = cx.new(|cx| {
             TextInput::new(farm_sup_init, "指定助战 (如: 摩根 / 术呆 / 杀狐)", cx)
+        });
+        let battle_script_input = cx.new(|cx| {
+            TextInput::new(battle_script_init, "如: a1,b2,4,#,c3,5 (留空全自动)", cx)
         });
         let support_names_input = cx.new(|cx| {
             TextInput::new(sup_names_init, "逗号分隔助战名单 (也可在下方点选从者图标)", cx)
@@ -438,6 +478,14 @@ impl FgoGpuiApp {
                 cx.notify();
             },
         ));
+        subscriptions.push(cx.subscribe(
+            &battle_script_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.settings.battle_script = ev.0.clone();
+                this.save_settings();
+                cx.notify();
+            },
+        ));
 
         let mut app = Self {
             root,
@@ -451,6 +499,7 @@ impl FgoGpuiApp {
             pipeline_cfg,
             run_records,
             auto_raise_cfg,
+            ce_bomb_cfg,
             enhance_db,
             story_progress,
             roster_cache,
@@ -458,6 +507,7 @@ impl FgoGpuiApp {
             viewport,
             farm_keyword_input,
             farm_support_input,
+            battle_script_input,
             support_names_input,
             serial_input,
             rec_quest_hint_input,
@@ -484,6 +534,7 @@ impl FgoGpuiApp {
             replay_analyzing: false,
             events,
             frame_pending,
+            last_preview: None,
             preview_visible,
             active_stream: None,
             idle_preview: None,
@@ -496,6 +547,7 @@ impl FgoGpuiApp {
             cached_plan_tick: None,
             last_stop_reason: None,
             auto_raise_live: AutoRaiseLiveState::default(),
+            ce_bomb_live: CeBombLiveState::default(),
             status_toast: None,
             logs: VecDeque::with_capacity(MAX_LOG_LINES),
         };
@@ -560,6 +612,13 @@ impl FgoGpuiApp {
             .save(&self.root.join("config").join("auto_raise.json"));
     }
 
+    fn save_ce_bomb(&mut self) {
+        self.ce_bomb_cfg.sanitize();
+        let _ = self
+            .ce_bomb_cfg
+            .save(&self.root.join("config").join("ce_bomb.json"));
+    }
+
     fn sync_viewport_passthrough(&self, cx: &mut Context<Self>) {
         let enabled = self.settings.tap_passthrough;
         let interactive = !self.is_running();
@@ -575,7 +634,8 @@ impl FgoGpuiApp {
         cx: &mut Context<Self>,
     ) {
         self.transport_label = transport;
-        self.frame_pending.store(false, Ordering::Release);
+        // A pending wakeup always pulls the latest frame of the current stream.
+        self.last_preview = None;
         bind_frame_wakeup(
             &stream,
             self.events.clone(),
@@ -697,6 +757,92 @@ impl FgoGpuiApp {
         self.sync_viewport_passthrough(cx);
     }
 
+    fn start_dex_scan(&mut self, cx: &mut Context<Self>) {
+        if self.is_running() {
+            return;
+        }
+        let prev_join = self
+            .idle_preview
+            .take()
+            .and_then(|mut h| h.cancel_and_take_join());
+        self.active_stream = None;
+        self.last_stop_reason = None;
+        self.status_toast = Some("正在扫描账户图鉴...".into());
+        self.run_kind = RunKind::DexScan;
+        let account = self.story_progress.active_account().to_string();
+        let running = spawn_dex_scan_worker(
+            prev_join,
+            self.settings.serial.clone(),
+            self.settings.use_scrcpy,
+            self.root.clone(),
+            account,
+            self.events.clone(),
+        );
+        self.worker_running = Some(running);
+        self.sync_viewport_passthrough(cx);
+    }
+
+    fn start_mystic_code_scan(&mut self, cx: &mut Context<Self>) {
+        if self.is_running() {
+            return;
+        }
+        let prev_join = self
+            .idle_preview
+            .take()
+            .and_then(|mut h| h.cancel_and_take_join());
+        self.active_stream = None;
+        self.last_stop_reason = None;
+        self.status_toast = Some("正在扫描御主礼装...".into());
+        self.run_kind = RunKind::MysticCodeScan;
+        let account = self.story_progress.active_account().to_string();
+        let running = spawn_mystic_code_scan_worker(
+            prev_join,
+            self.settings.serial.clone(),
+            self.settings.use_scrcpy,
+            self.root.clone(),
+            account,
+            self.events.clone(),
+        );
+        self.worker_running = Some(running);
+        self.sync_viewport_passthrough(cx);
+    }
+
+    fn start_ce_bomb(&mut self, cx: &mut Context<Self>) {
+        if self.is_running() {
+            return;
+        }
+        self.save_ce_bomb();
+        let prev_join = self
+            .idle_preview
+            .take()
+            .and_then(|mut h| h.cancel_and_take_join());
+        self.active_stream = None;
+        self.last_stop_reason = None;
+        self.status_toast = Some("自动搓丸子已启动".into());
+        self.ce_bomb_live = CeBombLiveState {
+            phase: if self.ce_bomb_cfg.base_mode.is_two_stage() {
+                fgo_scene::CeBombPhase::MakeMiniBombs
+            } else {
+                fgo_scene::CeBombPhase::Direct
+            },
+            current_cap: self.ce_bomb_cfg.base_mode.big_bomb_cap(),
+            mini_bombs_per_merge: self.ce_bomb_cfg.mini_bombs_per_merge,
+            ..Default::default()
+        };
+        self.run_kind = RunKind::CeBomb;
+        let running = spawn_ce_bomb_worker(
+            prev_join,
+            self.settings.serial.clone(),
+            self.settings.use_scrcpy,
+            self.settings.dry_run,
+            self.root.clone(),
+            self.ce_bomb_cfg.clone(),
+            self.events.clone(),
+        );
+        self.worker_running = Some(running);
+        self.sync_viewport_passthrough(cx);
+    }
+
     fn start_manual_recording(&mut self, cx: &mut Context<Self>) {
         if self.is_running() {
             return;
@@ -811,16 +957,30 @@ impl FgoGpuiApp {
         );
     }
 
+    fn present_preview(&mut self, cx: &mut Context<Self>) {
+        self.frame_pending.store(false, Ordering::Release);
+        if self.preview_visible.load(Ordering::Relaxed) {
+            if let Some(stream) = &self.active_stream {
+                self.last_preview = Some(Instant::now());
+                self.viewport.update(cx, |vp, cx| vp.pull_from_stream(stream, cx));
+            }
+        }
+    }
+
     fn handle_event(&mut self, ev: AppEvent, cx: &mut Context<Self>) {
         match ev {
             AppEvent::FrameReady => {
-                // Critical zero-copy optimization: only notify the isolated `VideoViewport`
-                // entity so 60fps video frames NEVER re-layout the sidebar, header, or cards.
-                self.frame_pending.store(false, Ordering::Release);
-                if let Some(stream) = &self.active_stream {
-                    self.viewport.update(cx, |vp, cx| {
-                        vp.pull_from_stream(stream, cx);
-                    });
+                let delay = preview_delay(self.last_preview, Instant::now());
+                if delay.is_zero() {
+                    self.present_preview(cx);
+                } else {
+                    // Keep pending set until presentation. One trailing wakeup also
+                    // displays the final frame if the stream goes quiet mid-interval.
+                    let timer = cx.background_executor().timer(delay);
+                    cx.spawn(async move |this, cx| {
+                        timer.await;
+                        let _ = this.update(cx, |view, cx| view.present_preview(cx));
+                    }).detach();
                 }
                 return;
             }
@@ -860,6 +1020,16 @@ impl FgoGpuiApp {
                 if let Some(reason) = &tick.stop {
                     self.last_stop_reason = Some(reason.clone());
                 }
+                if let Some(sup) = tick.auto_filled_support.clone() {
+                    if self.settings.farm_support_servant.trim().is_empty() {
+                        self.settings.farm_support_servant = sup.clone();
+                        self.farm_support_input.update(cx, |inp, cx| {
+                            inp.set_value(sup.clone(), cx);
+                        });
+                        self.save_settings();
+                        self.status_toast = Some(format!("已自动锁定周回助战: {sup}"));
+                    }
+                }
                 let in_battle = tick.state.starts_with("Battle") || tick.battle_turn > 0;
                 if tick.battle_hud.is_some() {
                     self.cached_battle_hud_tick = Some(tick.clone());
@@ -875,6 +1045,9 @@ impl FgoGpuiApp {
             }
             AppEvent::AutoRaiseUpdate(state) => {
                 self.auto_raise_live = state;
+            }
+            AppEvent::CeBombUpdate(state) => {
+                self.ce_bomb_live = state;
             }
             AppEvent::RecorderProgress {
                 taps,
@@ -1213,6 +1386,9 @@ impl FgoGpuiApp {
             match self.run_kind {
                 RunKind::Pipeline => ("一条龙运行中", green_bg(), accent_green()),
                 RunKind::AutoRaise => ("自动养成中", amber_bg(), accent_amber()),
+                RunKind::CeBomb => ("搓丸子中", amber_bg(), accent_amber()),
+                RunKind::DexScan => ("图鉴扫描中", bg_accent_tint(), accent_blue()),
+                RunKind::MysticCodeScan => ("礼装扫描中", bg_accent_tint(), accent_blue()),
                 _ => ("自动运行中", green_bg(), accent_green()),
             }
         } else if self.last_stop_reason.is_some() {
@@ -1280,6 +1456,7 @@ impl FgoGpuiApp {
                             this.start_scene(false, Some(pcfg), cx);
                         }
                         Tab::AutoRaise => this.start_auto_raise(cx),
+                        Tab::CeBomb => this.start_ce_bomb(cx),
                         _ => this.start_scene(false, None, cx),
                     }
                     cx.notify();
@@ -1504,11 +1681,82 @@ impl FgoGpuiApp {
             .into_any_element()
     }
 
+    fn render_battle_script_box(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let raw = self.settings.battle_script.trim();
+        let (status_color, status_text) = if raw.is_empty() {
+            (text_muted(), "全自动 Lookahead 模式".to_string())
+        } else {
+            match describe_battle_script(raw) {
+                Ok(summary) => (accent_green(), format!("✓ {summary} · 剧本结束后自动补刀")),
+                Err(err) => (accent_red(), format!("✕ {err} (无法启动)")),
+            }
+        };
+
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.0))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(text_secondary())
+                            .child("固定战斗剧本 (FGA 轴，留空全自动):"),
+                    )
+                    .when(!raw.is_empty(), |d| {
+                        d.child(
+                            secondary_button("清空", false)
+                                .id("battle-script-clear")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    this.settings.battle_script.clear();
+                                    this.battle_script_input.update(cx, |inp, cx| {
+                                        inp.set_value(String::new(), cx);
+                                    });
+                                    this.save_settings();
+                                    cx.notify();
+                                })),
+                        )
+                    }),
+            )
+            .child(self.battle_script_input.clone())
+            .when(!raw.is_empty(), |d| d.child(
+                secondary_button(if self.settings.allow_axis_fallback { "断轴后自动接管" } else { "断轴时暂停" }, false)
+                    .id("axis-mode").on_click(cx.listener(|this, _, _, cx| {
+                        this.settings.allow_axis_fallback = !this.settings.allow_axis_fallback;
+                        this.save_settings();
+                        cx.notify();
+                    }))
+            ))
+            .child(div().flex().gap(px(6.)).items_center()
+                .child(div().text_xs().child(format!("补体力上限 {} 次", self.settings.refill_limit)))
+                .child(secondary_button("−", false).id("refill-less").on_click(cx.listener(|this, _, _, cx| {
+                    this.settings.refill_limit = this.settings.refill_limit.saturating_sub(1);
+                    this.save_settings();
+                    cx.notify();
+                })))
+                .child(secondary_button("+", false).id("refill-more").on_click(cx.listener(|this, _, _, cx| {
+                    this.settings.refill_limit = this.settings.refill_limit.saturating_add(1);
+                    this.save_settings();
+                    cx.notify();
+                }))))
+            .child(
+                div()
+                    .text_xs()
+                    .text_color(status_color)
+                    .child(status_text),
+            )
+    }
+
     fn render_mission_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let mode = self.settings.nav_mode;
 
         let mode_row = div()
             .flex()
+            .flex_wrap()
             .gap(px(6.0))
             .child(
                 secondary_button("主线推图", mode == QuestNavMode::MainStory)
@@ -1533,6 +1781,15 @@ impl FgoGpuiApp {
                     .id("mode-free-farm")
                     .on_click(cx.listener(|this, _ev, _window, cx| {
                         this.settings.nav_mode = QuestNavMode::FreeFarm;
+                        this.save_settings();
+                        cx.notify();
+                    })),
+            )
+            .child(
+                secondary_button("冠位戴冠战", mode == QuestNavMode::GrandDuel)
+                    .id("mode-grand-duel")
+                    .on_click(cx.listener(|this, _ev, _window, cx| {
+                        this.settings.nav_mode = QuestNavMode::GrandDuel;
                         this.save_settings();
                         cx.notify();
                     })),
@@ -1850,7 +2107,65 @@ impl FgoGpuiApp {
                                     cx.notify();
                                 })),
                         )
-                }),
+                })
+                .child(self.render_battle_script_box(cx)),
+            QuestNavMode::GrandDuel => div()
+                .flex()
+                .flex_col()
+                .gap(px(7.0))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(text_secondary())
+                                .child(format!("苹果: {}", self.settings.apple_policy.label())),
+                        )
+                        .child(
+                            secondary_button("切换苹果 ↻", false)
+                                .id("farm-apple-cycle")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    let all = ApplePolicy::ALL;
+                                    let idx = all
+                                        .iter()
+                                        .position(|&p| p == this.settings.apple_policy)
+                                        .unwrap_or(0);
+                                    this.settings.apple_policy = all[(idx + 1) % all.len()];
+                                    this.save_settings();
+                                    cx.notify();
+                                })),
+                        ),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_secondary())
+                        .child("逐关解锁并首通冠位钻研战 I~VII，全部打完后自动停机（不进入认定战）。"),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_secondary())
+                        .child("指定助战 (可选，留空按默认):"),
+                )
+                .child(self.farm_support_input.clone())
+                .child(self.render_battle_script_box(cx))
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_secondary())
+                        .child({
+                            let done = self
+                                .last_tick
+                                .as_ref()
+                                .map(|t| t.quests_completed)
+                                .unwrap_or(0);
+                            format!("本轮已通关: {done} 关 · 战后自动关闭连刷返回列表")
+                        }),
+                ),
         };
 
         let (mission_outer, mission_body) = comic_banded_card(
@@ -1876,6 +2191,18 @@ impl FgoGpuiApp {
                             }
                         } else {
                             "周回".to_string()
+                        }
+                    }
+                    QuestNavMode::GrandDuel => {
+                        let done = self
+                            .last_tick
+                            .as_ref()
+                            .map(|t| t.quests_completed)
+                            .unwrap_or(0);
+                        if done > 0 || self.is_running() {
+                            format!("戴冠战 {done}关")
+                        } else {
+                            "戴冠战".to_string()
                         }
                     }
                 },
@@ -2702,8 +3029,8 @@ impl FgoGpuiApp {
                 .child(
                     div()
                         .flex()
-                        .items_center()
-                        .justify_between()
+                        .flex_col()
+                        .gap(px(8.0))
                         .child(
                             div()
                                 .text_xs()
@@ -2711,12 +3038,27 @@ impl FgoGpuiApp {
                                 .child("安全约束：绝不自动喂圣杯 (≤90) / 绝不自动吃传承结晶 (技能≤9)"),
                         )
                         .child(
-                            primary_button("✦ 启动自动养成", ahoge_gold(), ink_outline())
-                                .id("ar-launch")
-                                .on_click(cx.listener(|this, _ev, _window, cx| {
-                                    this.start_auto_raise(cx);
-                                    cx.notify();
-                                })),
+                            div()
+                                .flex()
+                                .items_center()
+                                .justify_end()
+                                .child(
+                                    if self.run_kind == RunKind::AutoRaise && self.is_running() {
+                                        primary_button("■ 停止自动养成", accent_red(), rgb(0xFFFFFF))
+                                            .id("ar-launch")
+                                            .on_click(cx.listener(|this, _ev, _window, cx| {
+                                                this.stop_active_worker();
+                                                cx.notify();
+                                            }))
+                                    } else {
+                                        primary_button("✦ 启动自动养成", ahoge_gold(), ink_outline())
+                                            .id("ar-launch")
+                                            .on_click(cx.listener(|this, _ev, _window, cx| {
+                                                this.start_auto_raise(cx);
+                                                cx.notify();
+                                            }))
+                                    },
+                                ),
                         ),
                 ),
         );
@@ -3037,6 +3379,26 @@ impl FgoGpuiApp {
                 })),
             );
         }
+        let scanning_dex = self.run_kind == RunKind::DexScan && self.is_running();
+        rarity_row = rarity_row.child(
+            secondary_button(
+                if scanning_dex {
+                    "■ 停止扫描图鉴"
+                } else {
+                    "↻ 扫描账户图鉴"
+                },
+                scanning_dex,
+            )
+            .id("ar-scan-dex")
+            .on_click(cx.listener(move |this, _ev, _window, cx| {
+                if this.run_kind == RunKind::DexScan && this.is_running() {
+                    this.stop_active_worker();
+                } else {
+                    this.start_dex_scan(cx);
+                }
+                cx.notify();
+            })),
+        );
         for &rf in RarityFilter::ALL {
             let active = self.ar_rarity == rf;
             rarity_row = rarity_row.child(
@@ -3336,6 +3698,396 @@ impl FgoGpuiApp {
             .into_any_element()
     }
 
+    // ── Tab 3.5: CE Bomb (礼装搓丸子) ─────────────────────────────────────────
+
+    fn render_ce_bomb(&self, cx: &mut Context<Self>) -> AnyElement {
+        let cfg = &self.ce_bomb_cfg;
+        let live = &self.ce_bomb_live;
+        let running_bomb = self.run_kind == RunKind::CeBomb && self.is_running();
+        let two_stage = cfg.base_mode.is_two_stage();
+
+        let (guide_outer, guide_body) = comic_banded_card(
+            "二阶省 QP 搓丸子流程说明",
+            bg_accent_tint(),
+            accent_blue(),
+            Some(badge("低等级批量强化", bg_surface(), accent_blue())),
+        );
+        let guide_card = guide_outer.child(
+            guide_body
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_primary())
+                        .child("• 省 QP 模式先用 1★ 基底，再用 2★。普通素材按已勾选的 3★ → 2★ → 1★ 顺序使用。每张基底只喂一轮，未满级的保留。"),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_primary())
+                        .child("• 阶段 2（合成大丸子）：在素材页逐张选择 10/10 或 15/15 的小丸子，每轮最多 20 颗，保留满破礼装作为大丸子基底。"),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(text_secondary())
+                        .child("• 启动前请关闭游戏内「自动配置」并清空预选素材。已有的 1★ 或 2★ 满级小丸子也可能被使用，请先锁定要保留的礼装。"),
+                )
+                .child(
+                    div()
+                        .text_xs()
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(accent_green())
+                        .child("推荐素材须确认 4★ 和 5★ 均已关闭。素材状态无法核验时会停止。"),
+                ),
+        );
+
+        let target_label = if cfg.max_bombs == 0 {
+            "无限".to_string()
+        } else {
+            format!("{} 颗", cfg.max_bombs)
+        };
+        let status_card = comic_card()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div()
+                            .text_sm()
+                            .font_weight(FontWeight::EXTRA_BOLD)
+                            .text_color(ink_outline())
+                            .child("实时搓丸子进度"),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(6.0))
+                            .child(badge(
+                                live.phase.label(),
+                                if running_bomb {
+                                    bg_accent_tint()
+                                } else {
+                                    bg_elevated()
+                                },
+                                if running_bomb {
+                                    accent_blue()
+                                } else {
+                                    text_secondary()
+                                },
+                            ))
+                            .child(badge(
+                                live.stage.label(),
+                                if running_bomb {
+                                    amber_bg()
+                                } else {
+                                    bg_elevated()
+                                },
+                                if running_bomb {
+                                    accent_amber()
+                                } else {
+                                    text_secondary()
+                                },
+                            )),
+                    ),
+            )
+            .child(
+                div().text_xs().text_color(text_primary()).child(format!(
+                    "大丸子 {}/{} · 当前基底 Lv.{}/{} · 本批小丸子 {}/{} · 本次制成 {} 颗 · 已喂入 {} 颗 · 未满保留 {} 张 · 强化 {} 轮",
+                    live.bombs_completed,
+                    target_label,
+                    live.current_level,
+                    live.current_cap,
+                    live.mini_bombs_batch,
+                    live.mini_bombs_per_merge,
+                    live.mini_bombs_total,
+                    live.minis_used,
+                    live.incomplete_minis,
+                    live.rounds_done
+                )),
+            )
+            .when(!live.last_detail.is_empty(), |d| {
+                d.child(
+                    div()
+                        .text_xs()
+                        .text_color(text_secondary())
+                        .child(live.last_detail.clone()),
+                )
+            });
+
+        let mut base_row = div().flex().flex_wrap().gap(px(8.0));
+        for &mode in CeBombBaseMode::ALL {
+            let active = cfg.base_mode == mode;
+            base_row = base_row.child(
+                secondary_button(mode.label(), active)
+                    .id(ElementId::Name(SharedString::from(format!(
+                        "ceb-base-{}",
+                        mode.short_label()
+                    ))))
+                    .on_click(cx.listener(move |this, _ev, _window, cx| {
+                        this.ce_bomb_cfg.base_mode = mode;
+                        this.save_ce_bomb();
+                        cx.notify();
+                    })),
+            );
+        }
+
+        let fodder_row = div()
+            .flex()
+            .flex_wrap()
+            .gap(px(8.0))
+            .child(
+                secondary_button(
+                    if cfg.use_star1_fodder {
+                        "✓ 1★ 礼装"
+                    } else {
+                        "○ 1★ 礼装"
+                    },
+                    cfg.use_star1_fodder,
+                )
+                .id("ceb-fod-1")
+                .on_click(cx.listener(|this, _ev, _window, cx| {
+                    this.ce_bomb_cfg.use_star1_fodder = !this.ce_bomb_cfg.use_star1_fodder;
+                    this.save_ce_bomb();
+                    cx.notify();
+                })),
+            )
+            .child(
+                secondary_button(
+                    if cfg.use_star2_fodder {
+                        "✓ 2★ 礼装"
+                    } else {
+                        "○ 2★ 礼装"
+                    },
+                    cfg.use_star2_fodder,
+                )
+                .id("ceb-fod-2")
+                .on_click(cx.listener(|this, _ev, _window, cx| {
+                    this.ce_bomb_cfg.use_star2_fodder = !this.ce_bomb_cfg.use_star2_fodder;
+                    this.save_ce_bomb();
+                    cx.notify();
+                })),
+            )
+            .child(
+                secondary_button(
+                    if cfg.use_star3_fodder {
+                        "✓ 3★ 礼装"
+                    } else {
+                        "○ 3★ 礼装"
+                    },
+                    cfg.use_star3_fodder,
+                )
+                .id("ceb-fod-3")
+                .on_click(cx.listener(|this, _ev, _window, cx| {
+                    this.ce_bomb_cfg.use_star3_fodder = !this.ce_bomb_cfg.use_star3_fodder;
+                    this.save_ce_bomb();
+                    cx.notify();
+                })),
+            )
+            .child(
+                secondary_button(
+                    if cfg.use_exp_fodder {
+                        "✓ 经验礼装"
+                    } else {
+                        "○ 经验礼装"
+                    },
+                    cfg.use_exp_fodder,
+                )
+                .id("ceb-fod-exp")
+                .on_click(cx.listener(|this, _ev, _window, cx| {
+                    this.ce_bomb_cfg.use_exp_fodder = !this.ce_bomb_cfg.use_exp_fodder;
+                    this.save_ce_bomb();
+                    cx.notify();
+                })),
+            );
+
+        let (ctrl_outer, ctrl_body) = comic_banded_card(
+            "搓丸子参数配置",
+            amber_bg(),
+            ink_outline(),
+            Some(badge("config/ce_bomb.json", bg_surface(), text_secondary())),
+        );
+        let ctrl_card = ctrl_outer.child(
+            ctrl_body
+                .child(
+                    div()
+                        .text_xs()
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(text_secondary())
+                        .child("搓丸子模式（默认二阶省 QP：先批量搓小丸子再合 Lv.50 大丸子）："),
+                )
+                .child(base_row)
+                .child(
+                    div()
+                        .text_xs()
+                        .font_weight(FontWeight::BOLD)
+                        .text_color(text_secondary())
+                        .child("狗粮范围（与游戏内「推荐素材选择」配合，绝不吞 4★/5★）："),
+                )
+                .child(fodder_row)
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap(px(8.0))
+                        .child(
+                            div()
+                                .text_xs()
+                                .font_weight(FontWeight::BOLD)
+                                .text_color(text_secondary())
+                                .child(if cfg.max_bombs == 0 {
+                                    "目标大丸子数: 无限 (搓到狗粮/QP耗尽)".to_string()
+                                } else {
+                                    format!(
+                                        "目标大丸子数: {} 颗 (满级 Lv.{})",
+                                        cfg.max_bombs,
+                                        cfg.base_mode.big_bomb_cap()
+                                    )
+                                }),
+                        )
+                        .child(
+                            secondary_button("无限", cfg.max_bombs == 0)
+                                .id("ceb-max-inf")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    this.ce_bomb_cfg.max_bombs = 0;
+                                    this.save_ce_bomb();
+                                    cx.notify();
+                                })),
+                        )
+                        .child(
+                            secondary_button("-1", false)
+                                .id("ceb-max-dec")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    this.ce_bomb_cfg.max_bombs =
+                                        this.ce_bomb_cfg.max_bombs.saturating_sub(1);
+                                    this.save_ce_bomb();
+                                    cx.notify();
+                                })),
+                        )
+                        .child(
+                            secondary_button("+1", false)
+                                .id("ceb-max-inc")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    this.ce_bomb_cfg.max_bombs =
+                                        this.ce_bomb_cfg.max_bombs.saturating_add(1).min(50);
+                                    this.save_ce_bomb();
+                                    cx.notify();
+                                })),
+                        )
+                        .child(
+                            secondary_button("+5", false)
+                                .id("ceb-max-inc5")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    this.ce_bomb_cfg.max_bombs =
+                                        this.ce_bomb_cfg.max_bombs.saturating_add(5).min(50);
+                                    this.save_ce_bomb();
+                                    cx.notify();
+                                })),
+                        ),
+                )
+                .when(two_stage, |d| {
+                    d.child(
+                        div()
+                            .flex()
+                            .flex_wrap()
+                            .items_center()
+                            .gap(px(8.0))
+                            .child(
+                                div()
+                                    .text_xs()
+                                    .font_weight(FontWeight::BOLD)
+                                    .text_color(text_secondary())
+                                    .child(format!(
+                                        "每批小丸子数: {} 颗 (凑满后自动喂给大丸子)",
+                                        cfg.mini_bombs_per_merge
+                                    )),
+                            )
+                            .child(
+                                secondary_button("-5", false)
+                                    .id("ceb-mini-dec")
+                                    .on_click(cx.listener(|this, _ev, _window, cx| {
+                                        this.ce_bomb_cfg.mini_bombs_per_merge = this
+                                            .ce_bomb_cfg
+                                            .mini_bombs_per_merge
+                                            .saturating_sub(5)
+                                            .max(5);
+                                        this.save_ce_bomb();
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(
+                                secondary_button("+5", false)
+                                    .id("ceb-mini-inc")
+                                    .on_click(cx.listener(|this, _ev, _window, cx| {
+                                        this.ce_bomb_cfg.mini_bombs_per_merge =
+                                            (this.ce_bomb_cfg.mini_bombs_per_merge + 5).min(40);
+                                        this.save_ce_bomb();
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(
+                                secondary_button("默认 20", cfg.mini_bombs_per_merge == 20)
+                                    .id("ceb-mini-20")
+                                    .on_click(cx.listener(|this, _ev, _window, cx| {
+                                        this.ce_bomb_cfg.mini_bombs_per_merge = 20;
+                                        this.save_ce_bomb();
+                                        cx.notify();
+                                    })),
+                            ),
+                    )
+                })
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(8.0))
+                        .child(
+                            div()
+                                .text_xs()
+                                .text_color(text_muted())
+                                .child("提示：脚本会自动筛选未满破 Lv.1 小丸子与满破未满级大丸子；仓库狗粮或 QP 不足时会自动安全停机。"),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .justify_end()
+                                .child(if running_bomb {
+                                    primary_button("■ 停止搓丸子", accent_red(), rgb(0xFFFFFF))
+                                        .id("ceb-launch")
+                                        .on_click(cx.listener(|this, _ev, _window, cx| {
+                                            this.stop_active_worker();
+                                            cx.notify();
+                                        }))
+                                } else {
+                                    primary_button("❖ 启动自动搓丸子", ahoge_gold(), ink_outline())
+                                        .id("ceb-launch")
+                                        .on_click(cx.listener(|this, _ev, _window, cx| {
+                                            this.start_ce_bomb(cx);
+                                            cx.notify();
+                                        }))
+                                }),
+                        ),
+                ),
+        );
+
+        div()
+            .id("tab-ce-bomb")
+            .flex_1()
+            .size_full()
+            .overflow_y_scroll()
+            .p(px(18.0))
+            .flex()
+            .flex_col()
+            .gap(px(14.0))
+            .child(ctrl_card.flex_shrink_0())
+            .child(status_card.flex_shrink_0())
+            .child(guide_card.flex_shrink_0())
+            .into_any_element()
+    }
+
     // ── Tab 4: Replay (战斗复盘) ──────────────────────────────────────────────
 
     fn render_replay(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -3601,6 +4353,32 @@ impl FgoGpuiApp {
                                 let script = export_session_to_fga(sess);
                                 cx.write_to_clipboard(ClipboardItem::new_string(script));
                                 this.status_toast = Some("已复制 FGA 脚本到剪贴板".into());
+                                cx.notify();
+                            }
+                        })),
+                )
+                .child(
+                    secondary_button("设为战斗剧本", false)
+                        .id("rec-apply-script")
+                        .on_click(cx.listener(|this, _ev, _window, cx| {
+                            if let Some(sess) = &this.selected_session {
+                                let script = export_session_to_fga(sess);
+                                this.settings.battle_script = script.clone();
+                                this.battle_script_input.update(cx, |inp, cx| {
+                                    inp.set_value(script, cx);
+                                });
+                                let auto_sup = sess.inferred_support_servant_name();
+                                if let Some(sup) = auto_sup.clone() {
+                                    this.settings.farm_support_servant = sup.clone();
+                                    this.farm_support_input.update(cx, |inp, cx| {
+                                        inp.set_value(sup, cx);
+                                    });
+                                }
+                                this.save_settings();
+                                this.status_toast = Some(match auto_sup {
+                                    Some(sup) => format!("已设为当前战斗剧本，并自动填入助战: {sup}"),
+                                    None => "已设为当前战斗剧本（控制台可直接启动）".into(),
+                                });
                                 cx.notify();
                             }
                         })),
@@ -4797,10 +5575,44 @@ impl FgoGpuiApp {
                 comic_card()
                     .child(
                         div()
-                            .text_sm()
-                            .font_weight(FontWeight::EXTRA_BOLD)
-                            .text_color(ink_outline())
-                            .child("御主魔术礼装"),
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(8.0))
+                            .child(
+                                div()
+                                    .text_sm()
+                                    .font_weight(FontWeight::EXTRA_BOLD)
+                                    .text_color(ink_outline())
+                                    .child(format!("御主魔术礼装 ({} 套)", mcs.len())),
+                            )
+                            .child({
+                                let scanning_mc = self.run_kind == RunKind::MysticCodeScan
+                                    && self.is_running();
+                                secondary_button(
+                                    if scanning_mc {
+                                        "■ 停止扫描礼装"
+                                    } else {
+                                        "↻ 扫描御主礼装"
+                                    },
+                                    scanning_mc,
+                                )
+                                .id("cfg-scan-mc")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    if this.run_kind == RunKind::MysticCodeScan && this.is_running() {
+                                        this.stop_active_worker();
+                                    } else {
+                                        this.start_mystic_code_scan(cx);
+                                    }
+                                    cx.notify();
+                                }))
+                            }),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(text_muted())
+                            .child("在「队伍确认」或「御主装备」界面点击「扫描御主礼装」，将自动遍历并保存全部礼装及等级到 config/roster.json。"),
                     )
                     .child(mc_row),
             )
@@ -5057,6 +5869,9 @@ impl FgoGpuiApp {
                         || line.contains("[DIAG]")
                         || line.contains("[REPLAY]")
                         || line.contains("[AUTO_RAISE]")
+                        || line.contains("[CE_BOMB]")
+                        || line.contains("[DEX]")
+                        || line.contains("[MC_SCAN]")
                 }
             };
             if !keep {
@@ -5067,10 +5882,15 @@ impl FgoGpuiApp {
                 accent_red()
             } else if line.contains("[DIAG]")
                 || line.contains("[AUTO_RAISE]")
+                || line.contains("[CE_BOMB]")
                 || line.contains("[REC]")
             {
                 accent_amber()
-            } else if line.contains("[SCRCPY") || line.contains("[GPUI]") {
+            } else if line.contains("[SCRCPY")
+                || line.contains("[GPUI]")
+                || line.contains("[DEX]")
+                || line.contains("[MC_SCAN]")
+            {
                 accent_blue()
             } else {
                 text_primary()
@@ -5165,6 +5985,7 @@ impl Render for FgoGpuiApp {
             Tab::Dashboard => self.render_dashboard(cx),
             Tab::Pipeline => self.render_pipeline(cx),
             Tab::AutoRaise => self.render_auto_raise(cx),
+            Tab::CeBomb => self.render_ce_bomb(cx),
             Tab::Replay => self.render_replay(cx),
             Tab::Config => self.render_config(cx),
             Tab::Logs => self.render_logs(cx),

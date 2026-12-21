@@ -1512,3 +1512,146 @@ fn delayed_card_lock_only_affects_the_following_hand() {
     env.finish_turn_phase();
     assert_eq!(env.party[1].card_lock_turns, 0);
 }
+
+fn command_buff_env(ids: [i32; 3]) -> BattleSimEnv {
+    BattleSimEnv::new(
+        SimQuest {
+            name: "宝具增益作用范围".into(),
+            waves: vec![vec![SimEnemy::new("Boss", 2, 3_000_000, 5)]],
+        },
+        ids.map(|id| SimServant::new(id, 100)),
+        42,
+    )
+}
+
+#[test]
+fn np_command_party_stacks_by_rank_and_oc_then_expires() {
+    let mut env = command_buff_env([450, 142, 450]);
+    env.party[0].runtime.np_level = Some(1);
+    env.party[2].runtime.np_level = Some(2);
+    let before = env.party.clone();
+    let rates = env.hand_crit;
+    env.execute_cards("68", 0);
+    assert_eq!(env.total_nps_cast, 2);
+    assert_eq!(env.hand_crit, rates);
+    for (s, base) in env.party.iter_mut().zip(before) {
+        for color in 0..3 {
+            let bonus = if color == 2 { 0 } else { 70 };
+            assert_eq!(s.total_card_up(color), base.total_card_up(color) + bonus);
+        }
+        assert_eq!(s.total_crit_up(), base.total_crit_up() + 125);
+        assert_eq!(s.invul_turns, 1);
+        s.tick_end_of_turn();
+        assert_eq!(s.invul_turns, 0);
+        s.tick_end_of_turn();
+        assert_eq!(s.total_crit_up(), base.total_crit_up() + 125);
+        s.tick_end_of_turn();
+        assert_eq!(s.total_card_up(0), base.total_card_up(0));
+        assert_eq!(s.total_crit_up(), base.total_crit_up());
+    }
+}
+
+#[test]
+fn np_command_rank_four_preserves_fraction_and_excludes_dead_allies() {
+    let mut env = command_buff_env([450, 142, 20]);
+    env.party[0].runtime.np_level = Some(4);
+    env.party[2].hp = 0;
+    let before = env.party.clone();
+    env.execute_cards("6", 0);
+    assert_eq!(env.party[1].card_up_per_mille(0), before[1].card_up_per_mille(0) + 475);
+    assert_eq!(env.party[1].total_crit_up(), before[1].total_crit_up() + 50);
+    assert_eq!(env.party[2].buffs, before[2].buffs);
+}
+
+#[test]
+fn np_command_self_others_and_post_damage_do_not_leak() {
+    let mut env = command_buff_env([20, 294, 29]);
+    let before = env.party.clone();
+    let self_only = env.party[0].np_effect();
+    env.apply_np_command_buffs(0, &self_only, 1, true);
+    assert_eq!(env.party[0].total_card_up(1), before[0].total_card_up(1) + 20);
+    assert_eq!(env.party[1].total_card_up(1), before[1].total_card_up(1));
+    let others = env.party[1].np_effect();
+    env.apply_np_command_buffs(1, &others, 1, true);
+    assert_eq!(env.party[1].total_card_up(2), before[1].total_card_up(2));
+    assert!(env.party[2].total_card_up(2) > before[2].total_card_up(2));
+    let after = env.party[2].np_effect();
+    env.apply_np_command_buffs(2, &after, 1, true);
+    assert_eq!(env.party[1].total_crit_up(), before[1].total_crit_up());
+    env.apply_np_command_buffs(2, &after, 1, false);
+    assert_eq!(env.party[1].total_crit_up(), before[1].total_crit_up() + 20);
+}
+
+#[test]
+fn field_damage_is_class_scoped_and_excludes_flat_damage() {
+    let mut base = command_buff_env([142, 20, 450]);
+    base.hand_colors = [0, 1, 0, 1, 2];
+    base.hand_groups = [0, 0, 0, 1, 1];
+    base.hand_crit = [10; 5];
+    let bonus = crate::policy::FieldDamageBonus { class_id: 2, per_mille: 1000 };
+    let damage = |keys, field| {
+        let mut sim = base.clone();
+        sim.field_damage_bonus = field;
+        sim.execute_cards(keys, 0);
+        sim.last_execute_raw_dmg
+    };
+    // One card, one NP, then three face cards and an Extra. Each hit group floors once.
+    for (keys, groups) in [("1", 1), ("6", 1), ("123", 4)] {
+        let plain = damage(keys, None);
+        let boosted = damage(keys, Some(bonus));
+        let expected = 2 * plain - groups * base.party[0].flat_dmg();
+        assert!(plain > 0 && (expected..=expected + groups).contains(&boosted),
+            "{keys} plain={plain} boosted={boosted} expected={expected}");
+    }
+    assert_eq!(damage("4", None), damage("4", Some(bonus)));
+    assert_eq!(damage("7", None), damage("7", Some(bonus)));
+}
+
+#[test]
+fn empty_support_nps_spend_gauge_without_inventing_party_buffs() {
+    for profile in crate::skill_effects::EXACT_PROFILES {
+        for form in 0..=u8::from(profile.alt_np.is_some()) {
+            let np = profile.active_np(form);
+            if np.np_type != 2 || np.np_effect != NpEffect::EMPTY {
+                continue;
+            }
+            let mut env = command_buff_env([profile.id, 284, 20]);
+            env.party[0].runtime.skill_form = form;
+            let before = env.party.clone();
+            env.execute_cards("6", 0);
+            assert_eq!(env.total_nps_cast, 1, "{} form {form}", profile.name);
+            assert_eq!(env.party[0].np, 0, "{} form {form}", profile.name);
+            for (s, prev) in env.party.iter().zip(&before) {
+                assert_eq!(s.total_atk_up(), prev.total_atk_up(), "{}", profile.name);
+                assert_eq!(s.invul_turns, prev.invul_turns, "{}", profile.name);
+            }
+        }
+    }
+}
+
+#[test]
+fn support_np_still_chains_into_modeled_overcharge() {
+    let mut env = command_buff_env([67, 284, 20]);
+    env.execute_cards("67", 0);
+    assert_eq!(env.total_nps_cast, 2);
+    assert_eq!(env.party[2].solemn_def_hits, 2);
+}
+
+#[test]
+fn master_skill_requires_a_resolved_effect() {
+    let mut env = command_buff_env([67, 284, 20]);
+    let before = env.party[0].clone();
+    for code in [None, Some((u32::MAX, 10))] {
+        env.mystic_code = code;
+        env.apply_skill_action(SkillAction::master(0, 1));
+        assert_eq!(env.total_skills_cast, 0);
+        assert_eq!(env.master_skill_cd[0], 0);
+        assert_eq!(env.party[0].total_atk_up(), before.total_atk_up());
+        assert_eq!(env.party[0].total_np_dmg_up(), before.total_np_dmg_up());
+    }
+    env.mystic_code = Some((1, 10));
+    env.apply_skill_action(SkillAction::master(1, 1));
+    assert_eq!(env.party[0].total_atk_up(), before.total_atk_up() + 50);
+    assert_eq!(env.total_skills_cast, 1);
+    assert!(env.master_skill_cd[1] > 0);
+}

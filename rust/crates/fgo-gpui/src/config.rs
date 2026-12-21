@@ -26,9 +26,12 @@ pub struct UiSettings {
     pub nav_mode: QuestNavMode,
     pub chaldea_gate_scope: ChaldeaGateScope,
     pub apple_policy: ApplePolicy,
+    pub refill_limit: u32,
+    pub allow_axis_fallback: bool,
     pub farm_quest_keyword: String,
     pub farm_support_servant: String,
     pub farm_max_runs: u32,
+    pub battle_script: String,
 }
 
 impl Default for UiSettings {
@@ -48,9 +51,12 @@ impl Default for UiSettings {
             nav_mode: QuestNavMode::MainStory,
             chaldea_gate_scope: ChaldeaGateScope::Both,
             apple_policy: ApplePolicy::Stop,
+            refill_limit: 0,
+            allow_axis_fallback: false,
             farm_quest_keyword: String::new(),
             farm_support_servant: String::new(),
-            farm_max_runs: 0,
+            farm_max_runs: 1,
+            battle_script: String::new(),
         }
     }
 }
@@ -83,8 +89,11 @@ impl UiSettings {
         cfg.nav_mode = self.nav_mode;
         cfg.chaldea_gate_scope = self.chaldea_gate_scope;
         cfg.apple_policy = self.apple_policy;
+        cfg.refill_limit = Some(self.refill_limit);
+        cfg.allow_axis_fallback = self.allow_axis_fallback;
         cfg.farm_quest_keyword = self.farm_quest_keyword.clone();
         cfg.farm_support_servant = self.farm_support_servant.clone();
         cfg.farm_max_runs = self.farm_max_runs;
+        cfg.battle_script = self.battle_script.clone();
     }
 }

@@ -69,14 +69,24 @@ pub struct EnemyIntel {
     pub can_charge_np: bool,
     #[serde(default)]
     pub can_clear_buffs: bool,
+    /// True when the enemy starts the battle with full NP charge.
+    #[serde(default)]
+    pub start_np_max: bool,
+    /// True when the enemy's Noble Phantasm hits all frontline allies (AoE).
+    #[serde(default)]
+    pub np_is_aoe: bool,
+    /// True when the enemy's Noble Phantasm clears target buffs before dealing damage.
+    #[serde(default)]
+    pub np_pre_buff_clear: bool,
+    /// Number of newest buffs removed from each frontline ally before the enemy attacks on Turn 1.
+    #[serde(default)]
+    pub t1_pre_attack_buff_clear: u8,
+    /// Structured per-break-bar triggers (ordered from Bar 1 break to final break).
+    #[serde(default)]
+    pub break_triggers: Vec<Vec<fgo_battle::BreakTrigger>>,
 }
 
 impl EnemyIntel {
-    /// Total Break Bars beyond Bar 1 (`bar_hps.len() - 1`).
-    pub fn initial_break_bars(&self) -> u8 {
-        self.bar_hps.len().saturating_sub(1) as u8
-    }
-
     /// Return the subsequent Break Bar HPs remaining AFTER the current bar when
     /// `observed_break_bars` gems are still visible on screen.
     pub fn remaining_bar_hps(&self, observed_break_bars: u8) -> Vec<i32> {
@@ -87,6 +97,20 @@ impl EnemyIntel {
         let n = self.bar_hps.len();
         let start = n.saturating_sub(want);
         self.bar_hps[start..].to_vec()
+    }
+
+    /// Return the remaining `BreakTrigger` queues corresponding to `observed_break_bars`.
+    pub fn remaining_break_triggers(
+        &self,
+        observed_break_bars: u8,
+    ) -> Vec<Vec<fgo_battle::BreakTrigger>> {
+        let want = observed_break_bars as usize;
+        if want == 0 || self.break_triggers.is_empty() {
+            return Vec::new();
+        }
+        let n = self.break_triggers.len();
+        let start = n.saturating_sub(want);
+        self.break_triggers[start..].to_vec()
     }
 }
 
@@ -195,7 +219,7 @@ fn normalize_quest_key(s: &str) -> String {
 }
 
 /// Returns `true` only for genuine quest titles that are safe to cache and query.
-/// Rejects placeholder/UI-noise keys such as `"default"`, `"上次执行"`, `"新！"`, or 1-char symbols.
+/// Rejects placeholder/UI-noise keys such as `"default"`, `"上次执行"`, `"新！"`, `"AP 40"`, or 1-char symbols.
 pub fn is_cacheable_quest_key(key: &str) -> bool {
     let trimmed = key.trim();
     if trimmed.is_empty() || trimmed.eq_ignore_ascii_case("default") {
@@ -204,6 +228,13 @@ pub fn is_cacheable_quest_key(key: &str) -> bool {
     let norm = normalize_quest_key(trimmed);
     if norm.chars().count() < 2 {
         return false;
+    }
+    if let Some(rest) = norm.strip_prefix("ap") {
+        if rest.chars().next().is_some_and(|c| c.is_ascii_digit())
+            && rest.chars().all(|c| c.is_ascii_digit() || !c.is_alphanumeric())
+        {
+            return false;
+        }
     }
     !matches!(
         trimmed,
@@ -549,6 +580,225 @@ impl QuestIntelBank {
             .collect()
     }
 
+    /// Validated rich upcoming-wave enemy metadata (class, attribute, traits, charge turn, break bars)
+    /// for all waves after `current_stage`. Prefers static DB records (which carry full Atlas metadata)
+    /// over runtime HP-only records when both match the live battle.
+    pub fn upcoming_wave_enemies_validated(
+        &self,
+        quest_key: &str,
+        current_stage: i32,
+        stage_total: i32,
+        current_enemy_hp: [i32; 3],
+    ) -> Vec<Vec<fgo_battle::UpcomingEnemySpec>> {
+        let rec = self
+            .find_static_record(quest_key)
+            .filter(|r| Self::record_matches_live(r, current_stage, stage_total, current_enemy_hp))
+            .or_else(|| {
+                self.find_record(quest_key)
+                    .filter(|r| Self::record_matches_live(r, current_stage, stage_total, current_enemy_hp))
+            });
+        let Some(rec) = rec else {
+            return Vec::new();
+        };
+        rec.waves
+            .iter()
+            .filter(|&(&w, _)| w > current_stage)
+            .filter_map(|(_, intel)| {
+                if !intel.enemies.is_empty() {
+                    let specs: Vec<fgo_battle::UpcomingEnemySpec> = intel
+                        .enemies
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(i, en)| {
+                            let hp = en
+                                .bar_hps
+                                .first()
+                                .copied()
+                                .filter(|&h| h > 0)
+                                .or_else(|| intel.enemy_hp.get(i).copied().filter(|&h| h > 0))
+                                .unwrap_or(0);
+                            if hp <= 0 {
+                                return None;
+                            }
+                            Some(fgo_battle::UpcomingEnemySpec {
+                                name: en.name.clone(),
+                                hp,
+                                class_id: en.class_id,
+                                attribute: en.attribute,
+                                traits: en.traits,
+                                charge_turn: en.charge_turn,
+                                atk: en.atk,
+                                bar_hps: en.bar_hps.clone(),
+                            })
+                        })
+                        .collect();
+                    if !specs.is_empty() {
+                        return Some(specs);
+                    }
+                }
+                let fallback: Vec<fgo_battle::UpcomingEnemySpec> = intel
+                    .enemy_hp
+                    .iter()
+                    .copied()
+                    .filter(|&hp| hp > 0)
+                    .map(|hp| fgo_battle::UpcomingEnemySpec {
+                        hp,
+                        ..Default::default()
+                    })
+                    .collect();
+                if !fallback.is_empty() {
+                    Some(fallback)
+                } else if intel.max_hp > 0 {
+                    Some(vec![fgo_battle::UpcomingEnemySpec {
+                        hp: intel.max_hp,
+                        ..Default::default()
+                    }])
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }
+
+    /// Auto-identify a static quest by exact wave-start HP multiset when `current_quest` is
+    /// missing or uncacheable (e.g. mid-battle start). Returns `Some(quest_name)` only when
+    /// a single unique static quest matches.
+    pub fn identify_static_quest_by_wave(
+        &self,
+        stage: i32,
+        stage_total: i32,
+        enemy_hp: [i32; 3],
+    ) -> Option<String> {
+        if stage <= 0 {
+            return None;
+        }
+        let mut obs: Vec<i32> = enemy_hp.iter().copied().filter(|&hp| hp > 0).collect();
+        if obs.is_empty() {
+            return None;
+        }
+        if obs.len() == 1 && obs[0] < 10_000 {
+            return None;
+        }
+        obs.sort_unstable();
+
+        let mut matched: Option<&str> = None;
+        for rec in self.static_quests.values() {
+            if stage_total > 0 && rec.total_waves > 0 && rec.total_waves != stage_total {
+                continue;
+            }
+            let Some(w) = rec.waves.get(&stage) else {
+                continue;
+            };
+            let mut exp: Vec<i32> = w.enemy_hp.iter().copied().filter(|&hp| hp > 0).collect();
+            if exp.is_empty() && !w.enemies.is_empty() {
+                exp = w
+                    .enemies
+                    .iter()
+                    .filter_map(|e| e.bar_hps.first().copied().filter(|&h| h > 0))
+                    .collect();
+            }
+            if exp.len() != obs.len() {
+                continue;
+            }
+            exp.sort_unstable();
+            if exp == obs {
+                match matched {
+                    None => matched = Some(rec.name.as_str()),
+                    Some(prev) if prev == rec.name.as_str() => {}
+                    Some(_) => return None, // Ambiguous across multiple distinct quests
+                }
+            }
+        }
+        matched.map(str::to_string)
+    }
+
+    /// Repair dropped-digit or cross-order-of-magnitude enemy HP OCR errors on fresh wave entry
+    /// (e.g. `13,293` -> `132,932` on `打开宝物库之门 极级` W3) using static quest wave data.
+    /// Returns `Some(repaired)` only when at least one slot is unambiguously repaired.
+    pub fn repair_wave_start_hp(
+        &self,
+        quest_key: &str,
+        stage: i32,
+        stage_total: i32,
+        observed_hp: [i32; 3],
+    ) -> Option<[i32; 3]> {
+        if stage <= 0 {
+            return None;
+        }
+        let rec = self.find_static_record(quest_key)?;
+        if stage_total > 0 && rec.total_waves > 0 && rec.total_waves != stage_total {
+            return None;
+        }
+        let wave = rec.waves.get(&stage)?;
+        let mut exp_hps: Vec<i32> = wave.enemy_hp.iter().copied().filter(|&hp| hp > 0).collect();
+        if exp_hps.is_empty() && !wave.enemies.is_empty() {
+            exp_hps = wave
+                .enemies
+                .iter()
+                .filter_map(|e| e.bar_hps.first().copied().filter(|&h| h > 0))
+                .collect();
+        }
+        if exp_hps.is_empty() {
+            return None;
+        }
+
+        let obs_slots: Vec<(usize, i32)> = observed_hp
+            .iter()
+            .copied()
+            .enumerate()
+            .filter(|&(_, hp)| hp > 0)
+            .collect();
+        if obs_slots.len() != exp_hps.len() {
+            return None;
+        }
+
+        let mut repaired = observed_hp;
+        let mut changed = false;
+
+        // Single-enemy boss wave (handles any HUD slot position such as `[-1, -1, 13293]`).
+        if obs_slots.len() == 1 {
+            let (slot_idx, obs) = obs_slots[0];
+            let exp = exp_hps[0];
+            if obs != exp
+                && (is_ocr_hp_corruption(obs, exp) || (exp >= 50_000 && obs * 5 <= exp))
+            {
+                repaired[slot_idx] = exp;
+                changed = true;
+            }
+            return changed.then_some(repaired);
+        }
+
+        // Multi-enemy wave: pair exact HP matches first, then repair unambiguous dropped-digit errors.
+        let mut used_exp = vec![false; exp_hps.len()];
+        let mut unmatched_obs: Vec<(usize, i32)> = Vec::new();
+        for &(slot_idx, obs) in &obs_slots {
+            if let Some(ei) = exp_hps
+                .iter()
+                .enumerate()
+                .position(|(idx, &exp)| !used_exp[idx] && exp == obs)
+            {
+                used_exp[ei] = true;
+            } else {
+                unmatched_obs.push((slot_idx, obs));
+            }
+        }
+        for (slot_idx, obs) in unmatched_obs {
+            let candidates: Vec<usize> = exp_hps
+                .iter()
+                .enumerate()
+                .filter(|&(idx, &exp)| !used_exp[idx] && is_ocr_hp_corruption(obs, exp))
+                .map(|(idx, _)| idx)
+                .collect();
+            if candidates.len() == 1 {
+                let ei = candidates[0];
+                used_exp[ei] = true;
+                repaired[slot_idx] = exp_hps[ei];
+                changed = true;
+            }
+        }
+        changed.then_some(repaired)
+    }
+
     /// Return `Some(true)` if every known wave of the quest has exactly 1 enemy,
     /// `Some(false)` if any wave has >= 2 enemies, or `None` if unknown / estimated-only.
     pub fn is_single_enemy_only(&self, quest_key: &str) -> Option<bool> {
@@ -617,23 +867,6 @@ impl QuestIntelBank {
             return false;
         }
         rec.avoid_good = true;
-        true
-    }
-
-    /// Persist a runtime-learned dominant enemy class ID (`1..=23`) for `quest_key`.
-    pub fn record_enemy_class(&mut self, quest_key: &str, class_id: u8) -> bool {
-        if !(1..=23).contains(&class_id) || !is_cacheable_quest_key(quest_key) {
-            return false;
-        }
-        let key = quest_key.trim().to_string();
-        let rec = self.quests.entry(key.clone()).or_insert_with(|| QuestRecord {
-            name: key,
-            ..Default::default()
-        });
-        if rec.enemy_class == Some(class_id) {
-            return false;
-        }
-        rec.enemy_class = Some(class_id);
         true
     }
 
@@ -720,6 +953,26 @@ impl QuestIntelBank {
         }
         None
     }
+}
+
+/// Returns `true` when `obs` looks like a dropped-digit OCR corruption of `exp`
+/// (e.g. `13293` from `132932`, or a subsequence of `exp`'s decimal digits with >= 3 digits).
+fn is_ocr_hp_corruption(obs: i32, exp: i32) -> bool {
+    if obs <= 0 || exp <= obs {
+        return false;
+    }
+    let obs_s = obs.to_string();
+    let exp_s = exp.to_string();
+    if obs_s.len() < 3 || exp_s.len() <= obs_s.len() {
+        return false;
+    }
+    if exp_s.starts_with(&obs_s) || exp_s.contains(&obs_s) {
+        return true;
+    }
+    let mut exp_chars = exp_s.chars();
+    obs_s
+        .chars()
+        .all(|c| exp_chars.any(|ec| ec == c))
 }
 
 fn is_known_anti_good_quest(quest_name: &str) -> bool {
@@ -865,7 +1118,93 @@ mod tests {
     fn find_record_normalizes_whitespace_in_runtime_quests() {
         let mut bank = QuestIntelBank::default();
         bank.record_wave("最终物资补给作战 V", 1, 1, [1_803_370, 0, 0]);
-        let waves = bank.upcoming_waves("最终物资补给作战V", 1);
+        let waves = bank.upcoming_waves("最终物资补给作战V", 0);
         assert_eq!(waves, vec![[1_803_370, 0, 0]]);
+    }
+
+    #[test]
+    fn loads_grand_duel_static_physics_and_remaining_break_triggers() {
+        let grand_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../data/quests/grand");
+        let mut bank = QuestIntelBank::default();
+        let loaded = bank.load_static_dir(&grand_dir);
+        assert!(loaded > 0, "expected grand duel static quests in {:?}", grand_dir);
+
+        let solomon = bank
+            .match_enemy_world_intel(
+                "冠位解放战〔魔术师〕",
+                1,
+                251_337,
+                Some(fgo_battle::CLASS_CASTER),
+                1,
+            )
+            .expect("must match Grand Duel Caster Liberation Quest Solomon");
+        assert_eq!(solomon.bar_hps, vec![251_337, 300_355]);
+        assert!(solomon.start_np_max);
+        assert!(solomon.np_is_aoe);
+        assert!(solomon.np_pre_buff_clear);
+        assert_eq!(solomon.t1_pre_attack_buff_clear, 2);
+        assert_eq!(solomon.remaining_break_triggers(1).len(), 1);
+        assert!(solomon.remaining_break_triggers(0).is_empty());
+    }
+
+    #[test]
+    fn rejects_ap_noise_keys_and_repairs_daily_quest_wave_start_hp() {
+        for bad in ["AP 40", "AP 40 ••", "AP40", "ap 20", "AP 1/2"] {
+            assert!(!is_cacheable_quest_key(bad), "must reject OCR noise key {bad:?}");
+        }
+        assert!(is_cacheable_quest_key("打开宝物库之门 极级"));
+        assert!(is_cacheable_quest_key("Apocrypha"));
+
+        let daily_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../data/quests/daily");
+        let mut bank = QuestIntelBank::default();
+        let loaded = bank.load_static_dir(&daily_dir);
+        assert!(loaded >= 40, "expected >=40 static daily quests in {:?}, got {loaded}", daily_dir);
+
+        // Exact W1 HP multiset auto-identifies `打开宝物库之门 极级` even when `current_quest` is unknown.
+        let identified = bank.identify_static_quest_by_wave(1, 3, [23_027, 24_483, 23_755]);
+        assert_eq!(identified.as_deref(), Some("打开宝物库之门 极级"));
+
+        // Reproduces T616: W3 Boss HP 132,932 misread as 13,293 on slot 2 (`[-1, -1, 13293]`).
+        let repaired = bank.repair_wave_start_hp(
+            "打开宝物库之门 极级",
+            3,
+            3,
+            [fgo_battle::UNKNOWN, fgo_battle::UNKNOWN, 13_293],
+        );
+        assert_eq!(
+            repaired,
+            Some([fgo_battle::UNKNOWN, fgo_battle::UNKNOWN, 132_932]),
+            "dropped-digit boss HP 13293 must repair to 132932"
+        );
+
+        // Accurate reading must not trigger a spurious repair.
+        assert_eq!(
+            bank.repair_wave_start_hp(
+                "打开宝物库之门 极级",
+                3,
+                3,
+                [fgo_battle::UNKNOWN, fgo_battle::UNKNOWN, 132_932],
+            ),
+            None
+        );
+
+        // Rich upcoming wave enemies carry real Caster class, Sky attribute, and Divine/Sky traits.
+        let upcoming = bank.upcoming_wave_enemies_validated(
+            "打开宝物库之门 极级",
+            1,
+            3,
+            [23_027, 24_483, 23_755],
+        );
+        assert_eq!(upcoming.len(), 2, "W1 must see W2 and W3");
+        assert_eq!(upcoming[0].len(), 3, "W2 has 3 Caster doors");
+        assert_eq!(upcoming[0][0].class_id, fgo_battle::CLASS_CASTER);
+        assert_eq!(upcoming[0][0].attribute, fgo_battle::ATTR_SKY);
+        assert_eq!(upcoming[1].len(), 1, "W3 has 1 golden statue boss");
+        assert_eq!(upcoming[1][0].hp, 132_932);
+        assert_eq!(upcoming[1][0].class_id, fgo_battle::CLASS_CASTER);
+        assert_eq!(upcoming[1][0].attribute, fgo_battle::ATTR_SKY);
+        assert_ne!(upcoming[1][0].traits & fgo_battle::TRAIT_DIVINE, 0);
     }
 }

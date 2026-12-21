@@ -115,6 +115,7 @@ fn analyzes_recorded_turn_against_sim_and_lookahead_and_exports_markdown() {
     // Human deliberately skips skills and fires Buster facecards '123' (dealing only partial dmg),
     // while LookaheadPolicy / MCTS should prefer popping buffs & firing Artoria's AOE NP '6'.
     let state_t1 = RecordedTurnState {
+        field_damage_bonus: None,
         wave: 1,
         wave_total: 1,
         stars: 10,
@@ -199,6 +200,7 @@ fn analyzes_recorded_turn_against_sim_and_lookahead_and_exports_markdown() {
             np_sealed: [false, false, false],
         }),
         frame_skill: None,
+        frame_cooldown: None,
         frame_command: None,
     };
 
@@ -417,12 +419,16 @@ fn archer_vii_reconstructs_all_card_owners_without_replacing_initial_hud() {
     let detect = Detect::from_dir(&root.join("assets/cn"));
     let session = reconstruct_session(&dir, &detect, &OcrRoiConfig::default(), None, None).unwrap();
     assert_eq!(session.turns.len(), 7);
+    assert_eq!(session.cleared, Some(true));
     let classes: Vec<_> = session.manifest.formation_frontline.iter()
         .map(|s| fgo_battle::parse_class_id(&s.class_text)).collect();
     assert_eq!(classes, vec![Some(fgo_battle::CLASS_ARCHER); 3]);
     let first = &session.turns[0].state_before;
     assert_eq!(first.frame_skill.as_deref(), Some("frames/tap_0024.png"));
     assert_eq!(first.servants[2].np, 10);
+    assert_eq!(first.servants.each_ref().map(|s| s.np), [51, 50, 10]);
+    assert_eq!(first.frame_cooldown.as_deref(), Some("frames/tap_0025.png"));
+    assert!(first.servants.iter().all(|s| s.skill_cd == [0; 3] && s.skill_ready == [true; 3]));
     for (turn, expected) in session.turns.iter().zip(["22113","32231","33121","33121","13213","22231","22313"]) {
         let ids = turn.state_before.servants.each_ref().map(|s| s.servant_id);
         assert_eq!(ids, [450, 142, 450], "turn {}", turn.turn_index);
@@ -431,4 +437,17 @@ fn archer_vii_reconstructs_all_card_owners_without_replacing_initial_hud() {
         assert_eq!(slots, expected, "turn {}", turn.turn_index);
         assert_eq!(turn.state_before.support_slot, Some(2));
     }
+}
+
+#[test]
+fn intro_skill_bar_never_uses_a_post_cast_frame() {
+    let taps = [
+        tap(1, 100, 224, 476, TapScreenKind::BattleSkill),
+        tap(2, 200, 79, 589, TapScreenKind::BattleSkill),
+        tap(3, 300, 79, 589, TapScreenKind::BattleSkill),
+        tap(4, 400, 163, 573, TapScreenKind::BattleSkill),
+    ];
+    let turns = fold_classified_taps(&taps);
+    assert_eq!(turns[0].first_skill_frame.as_deref(), Some("frames/tap_0001.png"));
+    assert_eq!(turns[0].cooldown_frame.as_deref(), Some("frames/tap_0002.png"));
 }

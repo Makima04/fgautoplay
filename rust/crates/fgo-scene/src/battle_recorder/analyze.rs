@@ -74,6 +74,10 @@ impl<'a> RecordedTurnVision<'a> {
 }
 
 impl BattleVision for RecordedTurnVision<'_> {
+    fn field_damage_bonus(&self) -> Option<fgo_battle::policy::FieldDamageBonus> {
+        self.state.field_damage_bonus
+    }
+
     fn get_stage(&self) -> i32 {
         self.state.wave.max(1)
     }
@@ -177,6 +181,15 @@ impl BattleVision for RecordedTurnVision<'_> {
 
     fn get_field_servant_hp(&self, pos: usize) -> i32 {
         self.state.servants.get(pos).map_or(UNKNOWN, |s| s.hp)
+    }
+
+    fn skill_cooldown(&self, slot: usize, skill: usize) -> Option<u8> {
+        let cd = *self.state.servants.get(slot)?.skill_cd.get(skill)?;
+        (cd > 0 || self.is_skill_ready(slot, skill)).then_some(cd)
+    }
+
+    fn master_cooldown(&self, skill: usize) -> Option<u8> {
+        self.state.master_skill_cd.get(skill).copied()
     }
 
     fn is_skill_ready(&self, servant: usize, skill: usize) -> bool {
@@ -351,6 +364,20 @@ pub fn analyze_turn_with_buffs(
     carried_buffs: &[Vec<TimedBuff>; 3],
     _run_mcts: bool,
 ) -> (ShadowAiComparison, [Vec<TimedBuff>; 3]) {
+    compare_turn(turn, formation, roster, account, mystic_code, upcoming_waves, carried_buffs, true)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn compare_turn(
+    turn: &RecordedTurn,
+    formation: &[FormationSlotStats],
+    roster: Option<&RosterCache>,
+    account: &str,
+    mystic_code: Option<(u32, u8)>,
+    upcoming_waves: Vec<[i32; 3]>,
+    carried_buffs: &[Vec<TimedBuff>; 3],
+    search: bool,
+) -> (ShadowAiComparison, [Vec<TimedBuff>; 3]) {
     let mut cmp = ShadowAiComparison::default();
     if turn.state_before.hand.as_ref().is_some_and(|h| h.uncertain.contains(&true)) {
         cmp.notes.push("部分指令卡归属不明，模拟使用估计槽位，伤害与决策差异仅供参考".into());
@@ -398,6 +425,12 @@ pub fn analyze_turn_with_buffs(
                 cancelled: false,
                 ..
             } => {
+                if !search && *servant < 3 && *skill < 3 {
+                    let cd = human_sim.party[*servant].skill_cd[*skill];
+                    if cd > 0 {
+                        cmp.notes.push(format!("S{}-{} 因模拟 CD={cd} 跳过", servant + 1, skill + 1));
+                    }
+                }
                 human_sim.apply_skill_action(SkillAction::servant(
                     *servant,
                     *skill,
@@ -440,7 +473,15 @@ pub fn analyze_turn_with_buffs(
                     std::array::from_fn(|i| recorded_crit_to_sim(obs_hand.crits[i]));
             }
         }
+        let before_casts = human_sim.total_nps_cast;
         human_sim.execute_cards(keys, human_target);
+        if !search {
+            let selected = keys.chars().filter(|c| matches!(c, '6'..='8')).count() as u32;
+            let cast = human_sim.total_nps_cast - before_casts;
+            if selected != cast {
+                cmp.notes.push(format!("记录选择 {selected} 次宝具，模拟释放 {cast} 次"));
+            }
+        }
         let enemy_hp_after: i32 = human_sim
             .current_enemies()
             .iter()
@@ -459,6 +500,14 @@ pub fn analyze_turn_with_buffs(
     }
 
     let next_buffs: [Vec<TimedBuff>; 3] = std::array::from_fn(|i| human_sim.party[i].buffs.clone());
+
+    if !search {
+        if let Some(outcome) = &turn.outcome {
+            cmp.actual_damage = outcome.total_observed_damage;
+            cmp.actual_np_after = Some(outcome.servant_np_after);
+        }
+        return (cmp, next_buffs);
+    }
 
     if let Some(ref outcome) = turn.outcome {
         cmp.actual_damage = outcome.total_observed_damage;
@@ -632,8 +681,22 @@ pub fn analyze_and_export_session(
     session_dir: &Path,
     session: &mut RecordedBattleSession,
     roster: Option<&RosterCache>,
-    run_mcts: bool,
+    _run_mcts: bool,
 ) -> io::Result<String> {
+    compare_session(session, roster, true);
+    session.generated_at_unix = now_unix_secs();
+    save_recorded_session(session_dir, session)?;
+    let md = render_markdown_report(session);
+    fs::write(session_dir.join("report.md"), &md)?;
+    Ok(md)
+}
+
+/// Replay recorded actions with the expected damage roll, without policy search or disk writes.
+pub fn replay_recorded_actions(session: &mut RecordedBattleSession, roster: Option<&RosterCache>) {
+    compare_session(session, roster, false);
+}
+
+fn compare_session(session: &mut RecordedBattleSession, roster: Option<&RosterCache>, search: bool) {
     let mc = session
         .manifest
         .mystic_code_id
@@ -673,7 +736,7 @@ pub fn analyze_and_export_session(
             .filter(|(w, _)| *w > cur_w)
             .map(|(_, hps)| *hps)
             .collect();
-        let (cmp, next_buffs) = analyze_turn_with_buffs(
+        let (cmp, next_buffs) = compare_turn(
             turn,
             &formation,
             roster,
@@ -681,17 +744,11 @@ pub fn analyze_and_export_session(
             mc,
             upcoming,
             &carried_buffs,
-            run_mcts,
+            search,
         );
         turn.shadow_ai = Some(cmp);
         carried_buffs = next_buffs;
     }
-
-    session.generated_at_unix = now_unix_secs();
-    save_recorded_session(session_dir, session)?;
-    let md = render_markdown_report(session);
-    fs::write(session_dir.join("report.md"), &md)?;
-    Ok(md)
 }
 
 /// Render a clean Chinese Markdown strategy analysis report comparing human play vs AI.

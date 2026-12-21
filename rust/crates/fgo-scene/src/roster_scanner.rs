@@ -1671,7 +1671,10 @@ fn match_saint_graph_name_and_class(
     // Single-character observation: ONLY accept an exact 1-character alias match (never loose
     // substring containment, and never reject a 1-char OCR fragment as a hard `Some(false)`).
     if obs_len == 1 {
-        if candidates.iter().any(|cand| cand == &observed_name) {
+        let (canonical, class) = crate::support::resolve_support_alias_and_class(&observed_name);
+        if candidates.iter().any(|cand| cand == &observed_name)
+            || (class.is_some() && fgo_battle::lookup_servant_id_by_ocr(&canonical, class.unwrap_or_default()) == Some(target_id))
+        {
             return Some(true);
         }
         return None;

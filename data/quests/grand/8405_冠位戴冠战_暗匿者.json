@@ -1,0 +1,2261 @@
+{
+  "war_id": 8405,
+  "name": "冠位戴冠战 暗匿者",
+  "long_name": "冠位戴冠战 暗匿者",
+  "quest_count": 16,
+  "synced_count": 14,
+  "boss_names": [
+    "アズライール"
+  ],
+  "quests": [
+    {
+      "quest_id": 94150500,
+      "name": "冠位解放战〔暗匿者〕",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 5,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 318426,
+          "enemy_hp": [
+            318426,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                318426
+              ],
+              "atk": 7865,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150501,
+      "name": "冠位钻研战〔暗匿者〕 Ⅰ",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 200375,
+          "enemy_hp": [
+            200375,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                200375
+              ],
+              "atk": 9350,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150502,
+      "name": "冠位钻研战〔暗匿者〕 Ⅱ",
+      "type": "event",
+      "recommend_lv": "100+",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 281147,
+          "enemy_hp": [
+            281147,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                281147
+              ],
+              "atk": 10200,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150503,
+      "name": "冠位钻研战〔暗匿者〕 Ⅲ",
+      "type": "event",
+      "recommend_lv": "100++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 391431,
+          "enemy_hp": [
+            391431,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                391431
+              ],
+              "atk": 10625,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150504,
+      "name": "冠位钻研战〔暗匿者〕 Ⅳ",
+      "type": "event",
+      "recommend_lv": "100+++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 531228,
+          "enemy_hp": [
+            531228,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                531228
+              ],
+              "atk": 11050,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150505,
+      "name": "冠位钻研战〔暗匿者〕 Ⅴ",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 750243,
+          "enemy_hp": [
+            750243,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                750243
+              ],
+              "atk": 11475,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150506,
+      "name": "冠位钻研战〔暗匿者〕 Ⅵ",
+      "type": "event",
+      "recommend_lv": "100★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 1171188,
+          "enemy_hp": [
+            1171188,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                1171188
+              ],
+              "atk": 11900,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150507,
+      "name": "冠位钻研战〔暗匿者〕 Ⅶ",
+      "type": "event",
+      "recommend_lv": "100★★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": null
+    },
+    {
+      "quest_id": 94150510,
+      "name": "冠位认定战〔暗匿者〕",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 5,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 978579,
+          "enemy_hp": [
+            978579,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                978579,
+                1576599
+              ],
+              "atk": 10500,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150531,
+      "name": "冠位钻研战〔暗匿者〕 Ⅰ",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 200375,
+          "enemy_hp": [
+            200375,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                200375
+              ],
+              "atk": 9350,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150532,
+      "name": "冠位钻研战〔暗匿者〕 Ⅱ",
+      "type": "event",
+      "recommend_lv": "100+",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 281147,
+          "enemy_hp": [
+            281147,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                281147
+              ],
+              "atk": 10200,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150533,
+      "name": "冠位钻研战〔暗匿者〕 Ⅲ",
+      "type": "event",
+      "recommend_lv": "100++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 391431,
+          "enemy_hp": [
+            391431,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                391431
+              ],
+              "atk": 10625,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150534,
+      "name": "冠位钻研战〔暗匿者〕 Ⅳ",
+      "type": "event",
+      "recommend_lv": "100+++",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 531228,
+          "enemy_hp": [
+            531228,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                531228
+              ],
+              "atk": 11050,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150535,
+      "name": "冠位钻研战〔暗匿者〕 Ⅴ",
+      "type": "event",
+      "recommend_lv": "100★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 750243,
+          "enemy_hp": [
+            750243,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                750243
+              ],
+              "atk": 11475,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    },
+    {
+      "quest_id": 94150536,
+      "name": "冠位钻研战〔暗匿者〕 Ⅵ",
+      "type": "event",
+      "recommend_lv": "100★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": null
+    },
+    {
+      "quest_id": 94150537,
+      "name": "冠位钻研战〔暗匿者〕 Ⅶ",
+      "type": "event",
+      "recommend_lv": "100★★★",
+      "ap": 40,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 6,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 2050356,
+          "enemy_hp": [
+            2050356,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "アズライール",
+              "class_id": 6,
+              "attribute": 3,
+              "traits": 11272738,
+              "bar_hps": [
+                2050356
+              ],
+              "atk": 12325,
+              "charge_turn": 3,
+              "can_evade": true,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "unknown",
+                "genderMale",
+                "attributeHuman",
+                "alignmentLawful",
+                "alignmentEvil",
+                "weakToEnumaElish",
+                "servant",
+                "humanoid",
+                "fiveStarServant",
+                "brynhildsBeloved",
+                "hominidaeServant",
+                "immuneToPigify",
+                "classAssassin",
+                "classGrandAssassin"
+              ],
+              "skills": [
+                {
+                  "id": 970789,
+                  "name": "天使の肉体 A",
+                  "detail": "",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "攻撃力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 126,
+                          "type": "upAtk",
+                          "name": "攻撃力アップ",
+                          "detail": "攻撃力をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "弱体無効",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 171,
+                          "type": "avoidState",
+                          "name": "弱体無効",
+                          "detail": "弱体を受けなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "ガッツ",
+                      "val": {
+                        "Value": 5000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 180,
+                          "type": "guts",
+                          "name": "ガッツ",
+                          "detail": "HPが0になった時、HPを回復して耐える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "self",
+                      "popup": "回避",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": 2
+                      },
+                      "buffs": [
+                        {
+                          "id": 151,
+                          "type": "avoidance",
+                          "name": "回避",
+                          "detail": "攻撃によるダメージを0にする"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    }
+  ]
+}

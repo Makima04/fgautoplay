@@ -161,16 +161,6 @@ impl EnhanceDb {
             .map(|i| &self.servants[i])
     }
 
-    /// Estimate full material & QP requirements from Lv.1/1-1-1 to target for one servant.
-    pub fn preview_requirements(
-        &self,
-        servant_id: i32,
-        target_level: u8,
-        target_skills: [u8; 3],
-    ) -> (u64, Vec<MaterialPreviewRow>) {
-        self.preview_queue_requirements(&[(servant_id, target_level, target_skills)])
-    }
-
     /// Aggregate full material & QP requirements across an entire multi-servant queue
     /// (both ascensions and skills).
     pub fn preview_queue_requirements(
@@ -682,7 +672,15 @@ impl AutoRaiseStopReason {
                 } else if detail.starts_with("pure_prism_restock_no_progress") {
                     format!("白方块补货后素材缺口未减少，已触发防死循环熔断停机（{detail}）")
                 } else if detail.starts_with("goto_") && detail.contains("unknown_screen") {
-                    "自动导航长时间处于未识别画面，已安全停机（请确认游戏在主页或菜单界面）".to_string()
+                    if let Some(idx) = detail.find("(ocr=[") {
+                        format!(
+                            "自动导航长时间处于未识别画面，已安全停机（请确认游戏在主页或菜单界面） {}",
+                            &detail[idx..]
+                        )
+                    } else {
+                        "自动导航长时间处于未识别画面，已安全停机（请确认游戏在主页或菜单界面）"
+                            .to_string()
+                    }
                 } else if detail.starts_with("goto_") {
                     format!("自动导航切换界面超时已停机（{detail}）")
                 } else {

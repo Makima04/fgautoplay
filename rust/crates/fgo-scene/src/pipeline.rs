@@ -403,10 +403,6 @@ impl PipelineRunner {
         self.finished
     }
 
-    pub fn active_task_label(&self) -> Option<&str> {
-        self.active_task.as_ref().map(|(spec, _)| spec.kind.label())
-    }
-
     fn save_records(&self) {
         if let Some(path) = &self.records_path {
             let _ = self.records.save(path);
@@ -496,6 +492,7 @@ impl PipelineRunner {
             plan_summary: None,
             story_progress: String::new(),
             detail: detail.into(),
+            auto_filled_support: None,
         }
     }
 

@@ -1,6 +1,7 @@
 pub mod auto_raise;
 pub mod battle_recorder;
 mod card_owner;
+pub mod ce_bomb;
 mod field_identity;
 pub mod formation;
 pub mod fsm;
@@ -28,6 +29,9 @@ pub use auto_raise::{
     EnhanceItemCost, EnhanceStageCost, MaterialGap, MaterialPreviewRow, ServantEnhanceRecord,
     ServantRaiseOutcome, ServantRaiseReport,
 };
+pub use ce_bomb::{
+    CeBombBaseMode, CeBombConfig, CeBombOp, CeBombPhase, CeBombStage, CeBombStopReason,
+};
 pub use battle_recorder::{
     KeyframeKind, LiveRecorderEvent, LiveRecordingConfig, RawRecordingManifest, RawTapEvent,
     RecordedBattleSession, RecordedEnemyState, RecordedHand, RecordedServantState, RecordedTurn,
@@ -38,12 +42,14 @@ pub use battle_recorder::{
     recordings_root, render_markdown_report, script_to_recorded_session,
     session_to_external_script, spawn_live_recorder, tap_markers_for_turn,
 };
-pub use fgo_battle::{TurnPlanSummary, find_exact_profile, grants_solemn_defense_np};
+pub use fgo_battle::{
+    TurnPlanSummary, describe_battle_script, find_exact_profile, grants_solemn_defense_np,
+};
 pub use formation::{
     AccountServantProfile, CeTemplateBank, FormationSlotStats, OwnedMysticCode, RosterCache,
     RosterEntry, SoloAnchorFormationAction, read_frontline_stats, read_frontline_stats_with_ce,
 };
-pub use fsm::{BattlePhase, ChaldeaGateScope, FlowState, QuestNavMode};
+pub use fsm::{BattlePhase, ChaldeaGateScope, DialogScope, FlowState, PostBattlePhase, QuestNavMode};
 pub use liveness::{
     LivenessReport, LivenessTracker, MAX_ACTIVE_CUTSCENE_TICKS, has_bottom_subtitle,
     has_cinema_letterbox, has_menu_or_button_ui, is_structured_ui,
@@ -55,6 +61,7 @@ pub use loop_runner::{
 pub use mystic_code::{
     MasterEquipPanel, MysticCodeScanResult, equip_mystic_code_from_formation,
     is_master_equip_screen, read_master_equip_panel, scan_owned_mystic_codes,
+    scan_owned_mystic_codes_with_cancel,
 };
 pub use ocr_rois::{OcrRoiConfig, RoiTarget};
 pub use operation::{
@@ -89,5 +96,5 @@ pub use support::{
 pub use vision_ocr::{
     BattleNumericHudOcr, NativeSupportOcr, NumericOcrMode, OcrBox, benchmark_numeric_ocr,
     ocr_image, ocr_image_accurate_en, ocr_image_logical, ocr_roi, ocr_roi_logical,
-    read_battle_numeric_hud_batched,
+    ocr_rois_logical_batched, read_battle_numeric_hud_batched,
 };

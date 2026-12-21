@@ -866,6 +866,32 @@ def parse_class_passive(svt: dict) -> dict:
     }
 
 
+def np_command_buff(fn: dict, buff: dict, before_damage: bool) -> dict | None:
+    """Keep unconditional command buffs independent by recipient, timing and rank."""
+    target = fn.get("funcTargetType")
+    if target not in ("self", "ptAll", "ptOther") or fn.get("functvals") or buff.get("ckOpIndv"):
+        return None
+    checks = {t["id"] for t in buff.get("ckSelfIndv", []) + buff.get("tvals", []) if t["name"] != "canBeInBattle"}
+    if buff["type"] == "upCriticaldamage" and not checks:
+        kind = "Critical"
+    elif buff["type"] == "upCommandall" and checks and checks <= {TRAIT_ARTS, TRAIT_QUICK, TRAIT_BUSTER}:
+        colors = [t in checks for t in (TRAIT_ARTS, TRAIT_QUICK, TRAIT_BUSTER)]
+        kind = f"Cards({str(colors).lower()})"
+    else:
+        return None
+    base = fn.get("svals") or []
+    if not base or not 0 < (turns := base[0].get("Turn", 0)) <= 255:
+        return None
+    values = []
+    for key in ("svals", "svals2", "svals3", "svals4", "svals5"):
+        row = fn.get(key) or base
+        if any(v.get("Count") != -1 or v.get("Rate") < 1000 or v.get("Turn") != turns
+               or v.get("Value", 0) <= 0 for v in row):
+            return None
+        values.append([row[min(i, len(row) - 1)]["Value"] for i in range(5)])
+    return dict(target=map_target(target), kind=kind, pre=before_damage, turns=turns, values=values)
+
+
 def parse_single_np(np_obj: dict) -> dict:
     np_color = CARD_COLOR_MAP.get(str(np_obj.get("card") or "1").lower(), 0)
     np_type = 2
@@ -887,6 +913,7 @@ def parse_single_np(np_obj: dict) -> dict:
     np_dmg_up_pre = False
     np_dmg_up_oc_step = 0
     card_up = [0, 0, 0]
+    command_buffs = []
     card_up_pre = False
     card_up_oc_step = [0, 0, 0]
     powermods: list[tuple[int, int]] = []
@@ -1048,6 +1075,10 @@ def parse_single_np(np_obj: dict) -> dict:
                 pct5 = val5 // 10
                 oc_step = (pct5 - pct1) // 4 if pct5 > pct1 else 0
 
+                command = np_command_buff(fn, buff, not seen_damage)
+                if command:
+                    command_buffs.append(command)
+                    continue
                 if btype == "specialInvincible" and tmode == "TargetMode::Party":
                     solemn_defense = True
                 elif btype in ("invincible", "avoidance") and tmode == "TargetMode::Party":
@@ -1182,6 +1213,7 @@ def parse_single_np(np_obj: dict) -> dict:
         "np_hits": np_hits,
         "np_gain_np": np_gain_np,
         "np_effect": {
+            "command_buffs": command_buffs,
             "atk_up": min(atk_up, 200),
             "atk_up_party": atk_up_party,
             "atk_up_pre": atk_up_pre,
@@ -1346,6 +1378,16 @@ def is_form_split_skill(sks: list[dict]) -> bool:
     return has_asc_detail or has_tf
 
 
+def empty_support_reason(functions):
+    player = [f for f in functions or [] if f.get("funcTargetTeam") != "enemy"]
+    if not player:
+        return "MissingData"
+    if all(f.get("funcType") in ("none", "displayBuffstring") and not f.get("buffs")
+           for f in player):
+        return "NoEffect"
+    return "Unsupported"
+
+
 def main() -> int:
     servants = fetch_servants()
     build_atlas_tid_map(servants)
@@ -1446,6 +1488,7 @@ def main() -> int:
                 "attribute": attribute,
                 "traits": traits,
                 "atk_max": atk_max,
+                "np_sources": {n["id"]: n.get("functions") for n in s.get("noblePhantasms") or []},
                 "np0": np0,
                 "np1": np1,
                 "card_hits": card_hits,
@@ -1473,7 +1516,7 @@ def main() -> int:
 
     def fmt_np_ef(e: dict) -> str:
         if (
-            e["atk_up"] == 0 and e["np_dmg_up"] == 0 and e["card_up"] == [0, 0, 0]
+            not e["command_buffs"] and e["atk_up"] == 0 and e["np_dmg_up"] == 0 and e["card_up"] == [0, 0, 0]
             and e["powermods"] == [(0, 0), (0, 0)] and e["enemy_def_down"] == 0
             and e["enemy_card_res_down"] == [0, 0, 0] and e["np_gain_up"] == 0
             and e["self_np_charge"] == 0 and e["party_np_charge"] == 0 and e["other_ally_np_charge"] == 0
@@ -1491,7 +1534,7 @@ def main() -> int:
         c = e["card_up"]
         co = e["card_up_oc_step"]
         er = e["enemy_card_res_down"]
-        return (
+        base = (
             f"np_ef({e['atk_up']}, {str(e['atk_up_party']).lower()}, {str(e['atk_up_pre']).lower()}, {e['atk_up_oc_step']}, "
             f"{e['np_dmg_up']}, {str(e['np_dmg_up_pre']).lower()}, {e['np_dmg_up_oc_step']}, [{c[0]}, {c[1]}, {c[2]}], {str(e['card_up_pre']).lower()}, [{co[0]}, {co[1]}, {co[2]}], "
             f"{fmt_pm(e['powermods'])}, {str(e['powermod_pre']).lower()}, {e['powermod_oc_step']}, "
@@ -1509,6 +1552,15 @@ def main() -> int:
             f"{str(e['applies_enemy_debuff_pre']).lower()}, {str(e['applies_enemy_debuff']).lower()}, "
             f"{e['cond_trait_mask']}, {e['cond_party_np_charge']}, {e['cond_party_np_oc_step']}, {str(e['cond_party_np_other_only']).lower()})"
         )
+
+        if not e["command_buffs"]:
+            return base
+        buffs = ", ".join(
+            f"NpCommandBuff {{ target: {b['target']}, kind: NpCommandKind::{b['kind']}, "
+            f"pre: {str(b['pre']).lower()}, turns: {b['turns']}, values: {b['values']} }}"
+            for b in e["command_buffs"]
+        )
+        return f"NpEffect {{ command_buffs: &[{buffs}], ..{base} }}"
 
     def fmt_np_form(n: dict) -> str:
         hits_lit = ", ".join(str(h) for h in n["np_hits"])
@@ -2054,8 +2106,25 @@ const fn ps(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NpCommandKind {
+    Cards([bool; 3]),
+    Critical,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NpCommandBuff {
+    pub target: TargetMode,
+    pub kind: NpCommandKind,
+    pub pre: bool,
+    pub turns: u8,
+    /// Atlas per mille, indexed by OC first and NP level second.
+    pub values: [[i32; 5]; 5],
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct NpEffect {
+    pub command_buffs: &'static [NpCommandBuff],
     pub atk_up: i32,
     pub atk_up_party: bool,
     pub atk_up_pre: bool,
@@ -2109,6 +2178,7 @@ pub struct NpEffect {
 
 impl NpEffect {
     pub const EMPTY: Self = Self {
+        command_buffs: &[],
         atk_up: 0,
         atk_up_party: false,
         atk_up_pre: false,
@@ -2214,6 +2284,7 @@ const fn np_ef(
     cond_party_np_other_only: bool,
 ) -> NpEffect {
     NpEffect {
+        command_buffs: &[],
         atk_up,
         atk_up_party,
         atk_up_pre,
@@ -2545,8 +2616,19 @@ const fn sk(
             f'alt_skills: {alt_lit} }},'
         )
 
-    footer = r'''
-];
+    lines.extend([
+        "];", "",
+        "#[derive(Debug, Clone, Copy, PartialEq, Eq)]",
+        "pub enum EmptySupportReason { MissingData, NoEffect, Unsupported }", "",
+        "/// (servant collection number, form, Atlas NP ID, reason)",
+        "pub const EMPTY_SUPPORT_NPS: &[(i32, u8, u32, EmptySupportReason)] = &[",
+    ])
+    for r in records:
+        for form, n in enumerate((r["np0"], r["np1"])):
+            if n and n["np_type"] == 2 and fmt_np_ef(n["np_effect"]) == "NpEffect::EMPTY":
+                reason = empty_support_reason(r["np_sources"].get(n["id"]))
+                lines.append(f"    ({r['id']}, {form}, {n['id']}, EmptySupportReason::{reason}),")
+    footer = r'''];
 
 pub fn find_exact_profile(id: i32) -> Option<&'static ExactServantProfile> {
     EXACT_PROFILES

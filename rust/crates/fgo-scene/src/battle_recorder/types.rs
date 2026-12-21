@@ -337,6 +337,8 @@ impl Default for RecordedHand {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RecordedTurnState {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub field_damage_bonus: Option<fgo_battle::policy::FieldDamageBonus>,
     pub wave: i32,
     pub wave_total: i32,
     #[serde(default)]
@@ -354,6 +356,9 @@ pub struct RecordedTurnState {
     /// Relative path to turn-start `BattleSkill` frame.
     #[serde(default)]
     pub frame_skill: Option<String>,
+    /// Separate pre-action skill bar if the initial HUD was still appearing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frame_cooldown: Option<String>,
     /// Relative path to `BattleCommand` frame.
     #[serde(default)]
     pub frame_command: Option<String>,
@@ -438,15 +443,6 @@ impl RecordedTurn {
             .collect()
     }
 
-    pub fn human_cards_key_string(&self) -> Option<String> {
-        self.actions.iter().rev().find_map(|a| match a {
-            SemanticAction::SelectCards { cards } if !cards.is_empty() => {
-                Some(cards.iter().collect::<String>())
-            }
-            _ => None,
-        })
-    }
-
     pub fn human_cards_compact(&self) -> String {
         self.actions
             .iter()
@@ -492,9 +488,6 @@ impl SessionSource {
         }
     }
 
-    pub fn is_external(&self) -> bool {
-        !matches!(self, Self::Local)
-    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -542,6 +535,25 @@ impl RecordedBattleSession {
             "未知阵容".to_string()
         } else {
             names.join(" / ")
+        }
+    }
+
+    /// Infer the Support servant's canonical CN name from Turn 1's recorded support slot
+    /// (defaulting to frontline slot 2 when `support_slot` was not recorded in older sessions).
+    pub fn inferred_support_servant_name(&self) -> Option<String> {
+        let first = self.turns.first()?;
+        let slot = first.state_before.support_slot.unwrap_or(2).min(2);
+        let sv = &first.state_before.servants[slot];
+        if sv.servant_id > 0 {
+            if let Some(p) = fgo_battle::find_exact_profile(sv.servant_id) {
+                return Some(p.name.to_string());
+            }
+        }
+        let trimmed = sv.name.trim();
+        if !trimmed.is_empty() {
+            Some(trimmed.to_string())
+        } else {
+            None
         }
     }
 }

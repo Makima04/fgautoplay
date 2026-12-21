@@ -1,0 +1,354 @@
+{
+  "war_id": 8401,
+  "name": "冠位戴冠战 额外职阶",
+  "long_name": "冠位戴冠战 额外职阶",
+  "quest_count": 1,
+  "synced_count": 1,
+  "boss_names": [
+    "Ｕ－プラネット・オルガマリー"
+  ],
+  "quests": [
+    {
+      "quest_id": 94148900,
+      "name": "冠位解放战〔额外职阶〕",
+      "type": "event",
+      "recommend_lv": "100",
+      "ap": 5,
+      "phases": [
+        1
+      ],
+      "region": "JP",
+      "enemy_class": 14,
+      "total_waves": 1,
+      "waves": [
+        {
+          "stage": 1,
+          "field_pos_count": 3,
+          "enemy_count": 1,
+          "max_hp": 318912,
+          "enemy_hp": [
+            318912,
+            0,
+            0
+          ],
+          "enemies": [
+            {
+              "name": "Ｕ－プラネット・オルガマリー",
+              "class_id": 14,
+              "attribute": 4,
+              "traits": 6816323,
+              "bar_hps": [
+                318912,
+                434880
+              ],
+              "atk": 8107,
+              "charge_turn": 4,
+              "can_charge_np": true,
+              "trait_names": [
+                "canBeInBattle",
+                "servant",
+                "genderFemale",
+                "attributeStar",
+                "alignmentLawful",
+                "alignmentEvil",
+                "humanoid",
+                "divine",
+                "levitating",
+                "giant",
+                "immuneToPigify",
+                "superGiant",
+                "classBeast",
+                "classGrandUnBeastUOlgaMarieAlienGod",
+                "classGrandUnBeast"
+              ],
+              "skills": [
+                {
+                  "id": 970051,
+                  "name": "空前絶後",
+                  "detail": "自身のスキルチャージを2進める ＋ 自身を除く味方全体にコマンドカード選出不能状態を付与<1騎の場合は無効>(1回・1ターン) ＋ コマンドカードを配り直す ＋ スターを獲得 ＋ 敵全体に宝具封印状態を付与(1ターン)＆HP回復量をダウン(1ターン)",
+                  "slot": 1,
+                  "functions": [
+                    {
+                      "func_type": "shortenSkill",
+                      "target": "self",
+                      "popup": "スキルターン減少",
+                      "val": {
+                        "Value": 2,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "ptOther",
+                      "popup": "コマンドカード選出不能",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": 1
+                      },
+                      "buffs": [
+                        {
+                          "id": 2911,
+                          "type": "donotSelectCommandcard",
+                          "name": "",
+                          "detail": ""
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "cardReset",
+                      "target": "self",
+                      "popup": "なし",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "gainStar",
+                      "target": "self",
+                      "popup": "スター獲得",
+                      "val": {
+                        "Value": 10,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "self",
+                      "popup": "クリティカル発生アップ",
+                      "val": {
+                        "Value": 100,
+                        "Rate": 1000,
+                        "Turn": 2,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 144,
+                          "type": "upCriticalrate",
+                          "name": "クリティカル発生アップ",
+                          "detail": "クリティカルの発生率をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "宝具封印",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 183,
+                          "type": "donotNoble",
+                          "name": "宝具封印",
+                          "detail": "宝具を使用できなくなる"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "HP回復量ダウン",
+                      "val": {
+                        "Value": 1000,
+                        "Rate": 1000,
+                        "Turn": 1,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 235,
+                          "type": "downGainHp",
+                          "name": "HP回復量ダウン",
+                          "detail": "HPの回復効果量をダウン"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": 970052,
+                  "name": "驚天動地",
+                  "detail": "敵全体にやけど状態を付与(3ターン) ＋ 自身のNPを最大にする＆HPをランダムに減らす【デメリット】",
+                  "slot": 2,
+                  "functions": [
+                    {
+                      "func_type": "addState",
+                      "target": "enemyAll",
+                      "popup": "やけど",
+                      "val": {
+                        "Value": 10000,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 124,
+                          "type": "reduceHp",
+                          "name": "やけど",
+                          "detail": "ターン終了時にHPが減る"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "gainNp",
+                      "target": "self",
+                      "popup": "NP増加",
+                      "val": {
+                        "Value": 30000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "self",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 5,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "lossHpSafe",
+                      "target": "self",
+                      "popup": "HP減少",
+                      "val": {
+                        "Value": 1,
+                        "Value2": 3000,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                },
+                {
+                  "id": 970053,
+                  "name": "天衣無縫",
+                  "detail": "<NPが100%以上ある場合のみ使用可能>自身のNPを0%にする【デメリット】 ＋ 味方全体に無敵貫通状態を付与(3ターン)＆Busterカード性能をアップ(3ターン)＆クリティカル威力をアップ(3ターン)＆NP獲得量をアップ(3ターン)",
+                  "slot": 3,
+                  "functions": [
+                    {
+                      "func_type": "lossNp",
+                      "target": "self",
+                      "popup": "NP減少",
+                      "val": {
+                        "Value": 30000,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "delayNpturn",
+                      "target": "self",
+                      "popup": "チャージ減少",
+                      "val": {
+                        "Value": 5,
+                        "Rate": 1000
+                      }
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "ptAll",
+                      "popup": "無敵貫通",
+                      "val": {
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 189,
+                          "type": "pierceInvincible",
+                          "name": "無敵貫通",
+                          "detail": "回避と無敵を無視して、攻撃によるダメージを与える"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "ptAll",
+                      "popup": "バスターアップ",
+                      "val": {
+                        "Value": 200,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 102,
+                          "type": "upCommandall",
+                          "name": "Busterアップ",
+                          "detail": "Busterカードの性能をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "ptAll",
+                      "popup": "クリティカル威力アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 142,
+                          "type": "upCriticaldamage",
+                          "name": "クリティカル威力アップ",
+                          "detail": "クリティカル時のダメージをアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "addStateShort",
+                      "target": "ptAll",
+                      "popup": "NP獲得アップ",
+                      "val": {
+                        "Value": 300,
+                        "Rate": 1000,
+                        "Turn": 3,
+                        "Count": -1
+                      },
+                      "buffs": [
+                        {
+                          "id": 140,
+                          "type": "upDropnp",
+                          "name": "NP獲得アップ",
+                          "detail": "NP獲得量をアップ"
+                        }
+                      ]
+                    },
+                    {
+                      "func_type": "hastenNpturn",
+                      "target": "ptAll",
+                      "popup": "チャージ増加",
+                      "val": {
+                        "Value": 1,
+                        "Rate": 1000
+                      }
+                    }
+                  ]
+                }
+              ],
+              "noble_phantasm": {
+                "id": null,
+                "name": "",
+                "card": "",
+                "detail": "",
+                "functions": []
+              }
+            }
+          ],
+          "estimated": false
+        }
+      ]
+    }
+  ]
+}

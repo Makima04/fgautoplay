@@ -33,25 +33,23 @@ void fgo_vt_pixel_buffer_release(void *pb) {
     }
 }
 
-/// Convert any `CVPixelBuffer` (including zero-copy NV12 `420f`) into tightly-packed RGBA32 bytes.
-/// Called lazily only when CPU pixels are needed (AI `screenshot()` or legacy egui preview),
-/// never on the GPUI zero-copy `gpui::surface` display path.
-int32_t fgo_vt_pixel_buffer_to_rgba(
+/// CPU readback only. Produce RGB directly for detection, RGBA for exports.
+int32_t fgo_vt_pixel_buffer_read(
     void *pb_void,
+    uint32_t channels,
     uint8_t *dst_buf,
     size_t dst_cap,
     uint32_t *out_w,
     uint32_t *out_h
 ) {
-    if (!pb_void || !dst_buf || !out_w || !out_h) {
+    if (!pb_void || !dst_buf || !out_w || !out_h || (channels != 3 && channels != 4)) {
         return -1;
     }
     CVPixelBufferRef src_pb = (CVPixelBufferRef)pb_void;
     uint32_t w = (uint32_t)CVPixelBufferGetWidth(src_pb);
     uint32_t h = (uint32_t)CVPixelBufferGetHeight(src_pb);
-    size_t dst_stride = (size_t)w * 4;
-    size_t needed = dst_stride * (size_t)h;
-    if (w == 0 || h == 0 || dst_cap < needed) {
+    size_t dst_stride = (size_t)w * channels;
+    if (w == 0 || h == 0 || dst_stride > dst_cap / h) {
         *out_w = w;
         *out_h = h;
         return -2;
@@ -91,7 +89,11 @@ int32_t fgo_vt_pixel_buffer_to_rgba(
         release_bgra = 1;
     }
 
-    CVPixelBufferLockBaseAddress(bgra_pb, kCVPixelBufferLock_ReadOnly);
+    CVReturn lock = CVPixelBufferLockBaseAddress(bgra_pb, kCVPixelBufferLock_ReadOnly);
+    if (lock != kCVReturnSuccess) {
+        if (release_bgra) CVPixelBufferRelease(bgra_pb);
+        return (int32_t)lock;
+    }
     size_t stride = CVPixelBufferGetBytesPerRow(bgra_pb);
     void *base = CVPixelBufferGetBaseAddress(bgra_pb);
 
@@ -108,7 +110,9 @@ int32_t fgo_vt_pixel_buffer_to_rgba(
         .rowBytes = dst_stride,
     };
     const uint8_t permute_map[4] = { 2, 1, 0, 3 };
-    vImage_Error err = vImagePermuteChannels_ARGB8888(&src, &dst, permute_map, kvImageNoFlags);
+    vImage_Error err = channels == 3
+        ? vImageConvert_BGRA8888toRGB888(&src, &dst, kvImageNoFlags)
+        : vImagePermuteChannels_ARGB8888(&src, &dst, permute_map, kvImageNoFlags);
     if (err != kvImageNoError) {
         const uint8_t *src_bytes = (const uint8_t *)base;
         for (uint32_t y = 0; y < h; y++) {
@@ -116,10 +120,11 @@ int32_t fgo_vt_pixel_buffer_to_rgba(
             uint8_t *out_row = dst_buf + (size_t)y * dst_stride;
             for (uint32_t x = 0; x < w; x++) {
                 size_t p = (size_t)x * 4;
-                out_row[p + 0] = row[p + 2];
-                out_row[p + 1] = row[p + 1];
-                out_row[p + 2] = row[p + 0];
-                out_row[p + 3] = 0xFF;
+                size_t q = (size_t)x * channels;
+                out_row[q + 0] = row[p + 2];
+                out_row[q + 1] = row[p + 1];
+                out_row[q + 2] = row[p + 0];
+                if (channels == 4) out_row[q + 3] = 0xFF;
             }
         }
     }

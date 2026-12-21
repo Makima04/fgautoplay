@@ -19,12 +19,14 @@ use async_channel::Sender;
 use fgo_detect::{Detect, SCREEN_PRIORITY};
 use fgo_device::{AdbDevice, DeviceIo, ScrcpyDevice, ScrcpyFrameStream};
 use fgo_scene::{
-    AutoRaiseConfig, AutoRaiseOp, AutoRaiseStage, CeTemplateBank, EnhanceDb, LiveRecorderEvent,
-    LiveRecordingConfig, OcrRoiConfig, OperationRoundResult, PipelineConfig, PipelineRunner,
-    QuestNavMode, RecordedBattleSession, RegressionMeta, RosterCache, RunRecordStore, SceneConfig,
-    SceneRunner, SupportConfig, TickResult, export_regression_pack, ocr_image,
-    ocr_screen::classify_ocr_boxes_for_mode, reconstruct_and_analyze_session,
-    render_markdown_report, spawn_live_recorder,
+    AutoRaiseConfig, AutoRaiseOp, AutoRaiseStage, CeBombConfig, CeBombOp, CeBombPhase,
+    CeBombStage,
+    CeTemplateBank, EnhanceDb, LiveRecorderEvent, LiveRecordingConfig, OcrRoiConfig,
+    OperationRoundResult, PipelineConfig, PipelineRunner, QuestNavMode, RecordedBattleSession,
+    RegressionMeta, RosterCache, RunRecordStore, SceneConfig, SceneRunner, SupportConfig,
+    TickResult, export_regression_pack, ocr_image, ocr_screen::classify_ocr_boxes_for_mode,
+    reconstruct_and_analyze_session, render_markdown_report, scan_owned_mystic_codes_with_cancel,
+    scan_servant_dex, spawn_live_recorder,
 };
 
 const MAX_LATEST_LOG_BYTES: u64 = 5 * 1024 * 1024;
@@ -38,6 +40,41 @@ pub struct AutoRaiseLiveState {
     pub pure_prisms_spent: u32,
     pub reports: Vec<String>,
     pub last_detail: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct CeBombLiveState {
+    pub phase: CeBombPhase,
+    pub stage: CeBombStage,
+    pub current_level: u8,
+    pub current_cap: u8,
+    pub bombs_completed: u32,
+    pub mini_bombs_batch: u32,
+    pub mini_bombs_total: u32,
+    pub minis_used: u32,
+    pub incomplete_minis: u32,
+    pub mini_bombs_per_merge: u32,
+    pub rounds_done: u32,
+    pub last_detail: String,
+}
+
+impl Default for CeBombLiveState {
+    fn default() -> Self {
+        Self {
+            phase: CeBombPhase::MakeMiniBombs,
+            stage: CeBombStage::Navigate,
+            current_level: 1,
+            current_cap: 50,
+            bombs_completed: 0,
+            mini_bombs_batch: 0,
+            mini_bombs_total: 0,
+            minis_used: 0,
+            incomplete_minis: 0,
+            mini_bombs_per_merge: 20,
+            rounds_done: 0,
+            last_detail: String::new(),
+        }
+    }
 }
 
 impl Default for AutoRaiseLiveState {
@@ -73,6 +110,7 @@ pub enum AppEvent {
     Transport(String),
     Tick(TickResult),
     AutoRaiseUpdate(AutoRaiseLiveState),
+    CeBombUpdate(CeBombLiveState),
     /// Manual recording live counters update.
     RecorderProgress {
         taps: usize,
@@ -148,7 +186,9 @@ fn state_label_cn(state: &str) -> &str {
         "Battle:Skill" => "技能施放",
         "Battle:Cmd" => "选卡出牌",
         "Battle:Anim" => "战斗演出",
-        "PostBattle" => "战后结算",
+        "PostBattle" | "PostBattle:Result" => "战后结算",
+        "PostBattle:Friend" => "好友申请",
+        "PostBattle:Exit" => "战后收尾",
         other => other,
     }
 }
@@ -212,7 +252,15 @@ fn stop_reason_cn(reason: &str) -> String {
     match reason {
         "chaldea_gate_done" => "迦勒底之门清本完成".to_string(),
         "farm_runs_completed" => "指定周回完成".to_string(),
+        "grand_duel_all_cleared" => "冠位钻研战 I~VII 已全部通关".to_string(),
+        "ap_limit" => "补体力已达设定上限".into(),
+        "ap_unverified" => "无法确认体力回复，请检查库存和 AP".into(),
+        "invalid_script" => "固定轴格式不正确".into(),
+        "grand_duel_unverified" => "未能核实钻研战 VII 进度".into(),
+        "grand_duel_blocked" => "冠位戴冠战存在未解锁关卡但无可打目标".to_string(),
         "unknown_limit" => "未知画面超限".to_string(),
+        "dialog_stuck" => "弹窗点击无响应（已自动停机）".to_string(),
+        "friend_request_stuck" => "好友申请界面卡住".to_string(),
         _ if reason.starts_with("ap_select_retry_limit") => {
             format!("体力苹果弹窗重试超限 ({reason})")
         }
@@ -353,7 +401,7 @@ pub fn spawn_idle_preview(
             );
             return;
         }
-        let mut sc = ScrcpyDevice::new(&serial_bg, Some(&root));
+        let mut sc = ScrcpyDevice::for_idle_preview(&serial_bg, Some(&root));
         match sc.connect() {
             Ok(()) => {
                 let stream = sc.frame_stream();
@@ -416,7 +464,7 @@ pub fn spawn_scene_worker(
             Some(format!(
                 "[FARM] 目标关卡='{}' | 指定助战='{}' -> 匹配={:?} 职阶页签='{}'",
                 if scene_cfg.farm_quest_keyword.trim().is_empty() {
-                    "<首张关卡>"
+                    "<上次执行>"
                 } else {
                     scene_cfg.farm_quest_keyword.trim()
                 },
@@ -426,6 +474,18 @@ pub fn spawn_scene_worker(
             ))
         } else {
             None
+        }
+    } else if scene_cfg.nav_mode == QuestNavMode::GrandDuel {
+        scene_cfg.repeat_quest = false;
+        if !scene_cfg.farm_support_servant.trim().is_empty() {
+            support_cfg = support_cfg.with_farm_override(&scene_cfg.farm_support_servant);
+            Some(format!(
+                "[GRAND_DUEL] 逐关解锁至 VII | 指定助战='{}' -> 匹配={:?}",
+                scene_cfg.farm_support_servant.trim(),
+                support_cfg.servant_names,
+            ))
+        } else {
+            Some("[GRAND_DUEL] 逐关解锁并首通冠位钻研战 I~VII，完成后自动停机".to_string())
         }
     } else {
         None
@@ -482,6 +542,8 @@ pub fn spawn_scene_worker(
             .with_calibration_path(root.join("config").join("battle_calibration.json"))
             .with_ce_templates_dir(&assets.join("ce"))
             .with_static_quests_dir(&root.join("data").join("quests").join("main"))
+            .with_static_quests_dir(&root.join("data").join("quests").join("grand"))
+            .with_static_quests_dir(&root.join("data").join("quests").join("daily"))
             .with_story_progress(
                 &root.join("data").join("quests").join("main"),
                 root.join("config").join("story_progress.json"),
@@ -546,10 +608,15 @@ pub fn spawn_scene_worker(
             }
 
             let stopped = tick.stop.clone();
-            if stopped.as_deref() == Some("unknown_limit") {
+            if matches!(
+                stopped.as_deref(),
+                Some("unknown_limit" | "dialog_stuck" | "friend_request_stuck")
+            ) {
                 if let Some(image) = frame {
-                    let dump = log_dir.join("last_unknown.png");
-                    let _ = image.save(&dump);
+                    if stopped.as_deref() == Some("unknown_limit") {
+                        let dump = log_dir.join("last_unknown.png");
+                        let _ = image.save(&dump);
+                    }
                     let boxes = ocr_image(&image);
                     let hit = classify_ocr_boxes_for_mode(
                         &boxes,
@@ -597,11 +664,7 @@ pub fn spawn_scene_worker(
                 break;
             }
             if let Some(reason) = stopped {
-                stop_reason = match reason.as_str() {
-                    "chaldea_gate_done" => "迦勒底之门清本完成".into(),
-                    "farm_runs_completed" => "指定周回完成".into(),
-                    _ => reason,
-                };
+                stop_reason = stop_reason_cn(&reason);
                 break;
             }
             thread::sleep(Duration::from_millis(scene_cfg.interval_ms));
@@ -634,7 +697,7 @@ pub fn spawn_auto_raise_worker(
         if let Some(j) = prev_preview_join {
             let _ = j.join();
         }
-        let (_log_dir, _log_path, mut log_file) = open_rotating_log(&root);
+        let (log_dir, _log_path, mut log_file) = open_rotating_log(&root);
         emit_log(
             &mut log_file,
             &events.data,
@@ -732,11 +795,302 @@ pub fn spawn_auto_raise_worker(
                 }));
 
             if let Some(summary) = finished_summary {
+                if !completed {
+                    let dump = log_dir.join("last_auto_raise_fail.png");
+                    if frame.save(&dump).is_ok() {
+                        emit_log(
+                            &mut log_file,
+                            &events.data,
+                            format!("[DIAG] 已保存自动养成停机现场截图: {}", dump.display()),
+                        );
+                    }
+                }
                 stop_reason = if completed {
                     "自动养成完成".to_string()
                 } else {
                     summary
                 };
+                break;
+            }
+            thread::sleep(Duration::from_millis(wait_ms.max(250)));
+        }
+
+        running_bg.store(false, Ordering::SeqCst);
+        send_control(&events.control, AppEvent::WorkerStopped(stop_reason));
+    });
+
+    running
+}
+
+/// Spawn the Servant Dex scanner worker (`扫描账户图鉴`), updating `config/roster.json`
+/// and caching owned servant portraits under `config/dex_faces/`.
+pub fn spawn_dex_scan_worker(
+    prev_preview_join: Option<thread::JoinHandle<()>>,
+    serial: String,
+    use_scrcpy: bool,
+    root: PathBuf,
+    account: String,
+    events: EventChannels,
+) -> Arc<AtomicBool> {
+    let running = Arc::new(AtomicBool::new(true));
+    let running_bg = Arc::clone(&running);
+
+    thread::spawn(move || {
+        if let Some(j) = prev_preview_join {
+            let _ = j.join();
+        }
+        let (_log_dir, _log_path, mut log_file) = open_rotating_log(&root);
+        emit_log(
+            &mut log_file,
+            &events.data,
+            format!("[DEX] 开始扫描账号 '{}' 的灵基一览/图鉴...", account),
+        );
+
+        let Some(mut device) =
+            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
+        else {
+            running_bg.store(false, Ordering::SeqCst);
+            send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
+            return;
+        };
+
+        let roster_path = root.join("config").join("roster.json");
+        let mut roster = RosterCache::load(&roster_path);
+        let dex_faces_dir = root.join("config").join("dex_faces");
+
+        let stop_reason = match scan_servant_dex(
+            device.as_mut(),
+            &mut roster,
+            &account,
+            Some(&dex_faces_dir),
+            80,
+            420,
+            Some(running_bg.as_ref()),
+            |msg| emit_log(&mut log_file, &events.data, msg),
+        ) {
+            Ok(res) => {
+                if let Err(e) = roster.save(&roster_path) {
+                    emit_log(
+                        &mut log_file,
+                        &events.data,
+                        format!("[ERROR] 保存图鉴缓存失败: {e}"),
+                    );
+                    format!("保存图鉴缓存失败: {e}")
+                } else {
+                    emit_log(
+                        &mut log_file,
+                        &events.data,
+                        format!(
+                            "[DEX] 扫描完成: 共 {} 页, 已召唤 {} 名 (预期 {:?}/{:?}), 新增/保存头像 {} 张 -> {}",
+                            res.pages_scanned,
+                            res.owned_ids.len(),
+                            res.expected_owned,
+                            res.expected_total,
+                            res.faces_saved,
+                            roster_path.display()
+                        ),
+                    );
+                    if !running_bg.load(Ordering::SeqCst) {
+                        "图鉴扫描已取消".to_string()
+                    } else {
+                        format!("图鉴扫描完成 ({} 名)", res.owned_ids.len())
+                    }
+                }
+            }
+            Err(err) => {
+                emit_log(
+                    &mut log_file,
+                    &events.data,
+                    format!("[ERROR] [DEX] 扫描失败: {err}"),
+                );
+                format!("图鉴扫描失败: {err}")
+            }
+        };
+
+        running_bg.store(false, Ordering::SeqCst);
+        send_control(&events.control, AppEvent::WorkerStopped(stop_reason));
+    });
+
+    running
+}
+
+/// Spawn the Mystic Code scanner worker (`扫描御主礼装`), reading all owned Mystic Codes
+/// from `队伍确认` or `御主装备` and saving them to `config/roster.json`.
+pub fn spawn_mystic_code_scan_worker(
+    prev_preview_join: Option<thread::JoinHandle<()>>,
+    serial: String,
+    use_scrcpy: bool,
+    root: PathBuf,
+    account: String,
+    events: EventChannels,
+) -> Arc<AtomicBool> {
+    let running = Arc::new(AtomicBool::new(true));
+    let running_bg = Arc::clone(&running);
+
+    thread::spawn(move || {
+        if let Some(j) = prev_preview_join {
+            let _ = j.join();
+        }
+        let (_log_dir, _log_path, mut log_file) = open_rotating_log(&root);
+        emit_log(
+            &mut log_file,
+            &events.data,
+            format!("[MC_SCAN] 开始扫描账号 '{}' 的御主魔术礼装...", account),
+        );
+
+        let Some(mut device) =
+            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
+        else {
+            running_bg.store(false, Ordering::SeqCst);
+            send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
+            return;
+        };
+
+        let roster_path = root.join("config").join("roster.json");
+        let stop_reason = match scan_owned_mystic_codes_with_cancel(
+            device.as_mut(),
+            &account,
+            &roster_path,
+            Some(running_bg.as_ref()),
+            |msg| emit_log(&mut log_file, &events.data, msg.to_string()),
+        ) {
+            Ok(res) => {
+                if !running_bg.load(Ordering::SeqCst) {
+                    format!("御主礼装扫描已取消 (已录入 {} 套)", res.owned.len())
+                } else {
+                    format!("御主礼装扫描完成 ({} 套)", res.owned.len())
+                }
+            }
+            Err(err) => {
+                emit_log(
+                    &mut log_file,
+                    &events.data,
+                    format!("[ERROR] [MC_SCAN] 扫描失败: {err}"),
+                );
+                format!("御主礼装扫描失败: {err}")
+            }
+        };
+
+        running_bg.store(false, Ordering::SeqCst);
+        send_control(&events.control, AppEvent::WorkerStopped(stop_reason));
+    });
+
+    running
+}
+
+/// Spawn the automated CE Bomb (`自动搓丸子`) background worker.
+#[allow(clippy::too_many_arguments)]
+pub fn spawn_ce_bomb_worker(
+    prev_preview_join: Option<thread::JoinHandle<()>>,
+    serial: String,
+    use_scrcpy: bool,
+    dry_run: bool,
+    root: PathBuf,
+    cfg: CeBombConfig,
+    events: EventChannels,
+) -> Arc<AtomicBool> {
+    let running = Arc::new(AtomicBool::new(true));
+    let running_bg = Arc::clone(&running);
+
+    thread::spawn(move || {
+        if let Some(j) = prev_preview_join {
+            let _ = j.join();
+        }
+        let (_log_dir, _log_path, mut log_file) = open_rotating_log(&root);
+        emit_log(
+            &mut log_file,
+            &events.data,
+            format!(
+                "[CE_BOMB] 启动自动搓丸子: 策略={}, 狗粮={}, 目标大丸子={}颗, 每批小丸子={}颗",
+                cfg.base_mode.label(),
+                cfg.fodder_summary(),
+                if cfg.max_bombs == 0 {
+                    "无限".to_string()
+                } else {
+                    cfg.max_bombs.to_string()
+                },
+                cfg.mini_bombs_per_merge
+            ),
+        );
+
+        let Some(mut device) =
+            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
+        else {
+            running_bg.store(false, Ordering::SeqCst);
+            send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
+            return;
+        };
+
+        let mut op = CeBombOp::new(cfg);
+        let mut stop_reason = "手动停止".to_string();
+        let mut step_n = 0u32;
+
+        while running_bg.load(Ordering::SeqCst) {
+            step_n += 1;
+            let frame = match device.screenshot() {
+                Ok(img) => img,
+                Err(err) => {
+                    let msg = format!("截屏失败: {err}");
+                    emit_log(&mut log_file, &events.data, format!("[ERROR] {msg}"));
+                    stop_reason = msg;
+                    break;
+                }
+            };
+            let boxes = if op.in_cooldown() {
+                Vec::new()
+            } else {
+                ocr_image(&frame)
+            };
+            let res = op.step(&frame, &boxes, dry_run, device.as_mut());
+
+            let (wait_ms, detail, finished_summary) = match &res {
+                OperationRoundResult::Success { detail, .. } => {
+                    (0, detail.clone(), Some(detail.clone()))
+                }
+                OperationRoundResult::Retry { wait_ms, detail, .. } => {
+                    (*wait_ms, detail.clone(), None)
+                }
+                OperationRoundResult::Wait { wait_ms, detail } => (*wait_ms, detail.clone(), None),
+                OperationRoundResult::Fail { reason } => (0, reason.clone(), Some(reason.clone())),
+            };
+
+            emit_log(
+                &mut log_file,
+                &events.data,
+                format!(
+                    "[CE_BOMB] #{:03} [{} · {}] Lv.{}/{} 大丸子={} 小丸子={}/{} (累计{}) 轮次={} | {}",
+                    step_n,
+                    op.phase().label(),
+                    op.stage().label(),
+                    op.current_level(),
+                    op.current_cap(),
+                    op.bombs_completed(),
+                    op.mini_bombs_batch(),
+                    op.mini_bombs_per_merge(),
+                    op.mini_bombs_total(),
+                    op.rounds_done(),
+                    detail
+                ),
+            );
+            let _ = events
+                .data
+                .try_send(AppEvent::CeBombUpdate(CeBombLiveState {
+                    phase: op.phase(),
+                    stage: op.stage(),
+                    current_level: op.current_level(),
+                    current_cap: op.current_cap(),
+                    bombs_completed: op.bombs_completed(),
+                    mini_bombs_batch: op.mini_bombs_batch(),
+                    mini_bombs_total: op.mini_bombs_total(),
+                    minis_used: op.minis_used(),
+                    incomplete_minis: op.incomplete_minis(),
+                    mini_bombs_per_merge: op.mini_bombs_per_merge(),
+                    rounds_done: op.rounds_done(),
+                    last_detail: detail,
+                }));
+
+            if let Some(summary) = finished_summary {
+                stop_reason = summary;
                 break;
             }
             thread::sleep(Duration::from_millis(wait_ms.max(250)));
@@ -1098,6 +1452,7 @@ mod tests {
             plan_summary: None,
             story_progress: String::new(),
             detail: String::new(),
+            auto_filled_support: None,
         };
         assert!(should_suppress_wait_tick(&wait_tick));
 
@@ -1117,6 +1472,7 @@ mod tests {
             plan_summary: None,
             story_progress: String::new(),
             detail: "礼装切换=极地用迦勒底制服".to_string(),
+            auto_filled_support: None,
         };
         assert!(!should_suppress_wait_tick(&active_tick));
         let line = format_tick_log_cn(&active_tick);

@@ -1,8 +1,6 @@
 //! Isolated zero-copy Metal `VideoViewport` child entity.
 //!
-//! Isolating the 60fps `CVPixelBuffer` surface into its own GPUI `Entity` ensures
-//! `FrameReady` notifications only re-render this viewport rather than re-laying out
-//! the entire sidebar, header, and mission cards 60 times per second.
+//! The parent coalesces frame notifications before updating the Metal surface.
 
 use std::cell::Cell;
 use std::path::PathBuf;
