@@ -1,0 +1,33 @@
+--- a/src/main/java/com/genymobile/scrcpy/device/Streamer.java
++++ b/src/main/java/com/genymobile/scrcpy/device/Streamer.java
+@@ -31,4 +31,8 @@
+         this.sendStreamMeta = sendCodecMeta;
+         this.sendFrameMeta = sendFrameMeta;
++    }
++
++    public FileDescriptor probeFd() {
++        return fd;
+     }
+ 
+--- a/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java
++++ b/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java
+@@ -251,4 +251,5 @@
+ 
+     private void encode(MediaCodec codec, Streamer streamer) throws IOException {
++        DemandGate gate = new DemandGate(codec, streamer.probeFd());
+         MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
+ 
+@@ -268,4 +269,5 @@
+ 
+                     ByteBuffer codecBuffer = codec.getOutputBuffer(outputBufferId);
++                    gate.beforePacket(bufferInfo.presentationTimeUs, isConfig);
+                     streamer.writePacket(codecBuffer, bufferInfo);
+                 }
+@@ -319,6 +321,5 @@
+         }
+         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, DEFAULT_I_FRAME_INTERVAL);
+-        // display the very first frame, and recover from bad quality when no new frames
+-        format.setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, REPEAT_FRAME_DELAY_US); // µs
++        // Do not synthesize a new timestamp by repeating a previous image.
+         if (Build.VERSION.SDK_INT >= AndroidVersions.API_23_ANDROID_6_0) {
+             // real-time priority

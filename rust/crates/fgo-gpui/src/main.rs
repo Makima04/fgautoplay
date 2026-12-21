@@ -224,6 +224,7 @@ struct FgoGpuiApp {
     events: EventChannels,
     frame_pending: Arc<AtomicBool>,
     last_preview: Option<Instant>,
+    app_visible: bool,
     preview_visible: Arc<AtomicBool>,
     active_stream: Option<ScrcpyFrameStream>,
 
@@ -330,6 +331,39 @@ fn spawn_event_pump(rx: Receiver<AppEvent>, cx: &mut Context<FgoGpuiApp>) {
         }
     })
     .detach();
+}
+
+#[cfg(target_os = "macos")]
+fn observe_visibility(events: &EventChannels) {
+    // One process-lifetime observer, registered once for the main window.
+    static CONTROL: std::sync::OnceLock<Sender<AppEvent>> = std::sync::OnceLock::new();
+    extern "C" fn changed(visible: bool) {
+        if let Some(tx) = CONTROL.get() {
+            let _ = tx.try_send(AppEvent::Visibility(visible));
+        }
+    }
+    unsafe extern "C" {
+        fn fgo_observe_visibility(changed: extern "C" fn(bool));
+    }
+    if CONTROL.set(events.control.clone()).is_ok() {
+        unsafe { fgo_observe_visibility(changed) };
+    }
+}
+
+fn needs_idle_preview(kind: RunKind, tab: Tab, app_visible: bool) -> bool {
+    kind == RunKind::Idle && tab == Tab::Dashboard && app_visible
+}
+
+#[test]
+fn only_visible_idle_dashboard_owns_preview_connection() {
+    assert!(needs_idle_preview(RunKind::Idle, Tab::Dashboard, true));
+    assert!(!needs_idle_preview(RunKind::Idle, Tab::Dashboard, false));
+    assert!(!needs_idle_preview(RunKind::Idle, Tab::Config, true));
+    for kind in [RunKind::Scene, RunKind::AutoRaise, RunKind::Recording] {
+        for visible in [false, true] {
+            assert!(!needs_idle_preview(kind, Tab::Dashboard, visible));
+        }
+    }
 }
 
 impl FgoGpuiApp {
@@ -535,6 +569,7 @@ impl FgoGpuiApp {
             events,
             frame_pending,
             last_preview: None,
+            app_visible: true,
             preview_visible,
             active_stream: None,
             idle_preview: None,
@@ -555,6 +590,8 @@ impl FgoGpuiApp {
             "[GPUI] FGA · APRIL EDITION 启动完成 (零拷贝 Metal Surface) | 根目录: {}",
             app.root.display()
         ));
+        #[cfg(target_os = "macos")]
+        observe_visibility(&app.events);
         app.start_idle_preview(cx);
         app
     }
@@ -649,20 +686,28 @@ impl FgoGpuiApp {
     }
 
     fn start_idle_preview(&mut self, cx: &mut Context<Self>) {
-        if self.is_running() {
+        if self.run_kind != RunKind::Idle {
             return;
         }
-        if let Some(mut old) = self.idle_preview.take() {
-            let _ = old.cancel_and_take_join();
+        self.active_stream = None;
+        self.sync_viewport_passthrough(cx);
+        if !needs_idle_preview(self.run_kind, self.active_tab, self.app_visible) {
+            if let Some(old) = &self.idle_preview {
+                old.pause();
+            }
+            self.transport_label = "预览暂停".into();
+            self.viewport.update(cx, |vp, cx| vp.clear_surface(cx));
+            return;
         }
+        let previous = self.idle_preview.take().and_then(|mut h| h.cancel_and_take_join());
         self.preview_status = format!("正在连接 {} ...", self.settings.serial);
         let status = self.preview_status.clone();
         self.viewport.update(cx, |vp, cx| {
             vp.clear_surface(cx);
             vp.set_status(status, cx);
         });
-        self.sync_viewport_passthrough(cx);
         self.idle_preview = Some(spawn_idle_preview(
+            previous,
             self.settings.serial.clone(),
             self.settings.use_scrcpy,
             self.root.clone(),
@@ -708,6 +753,7 @@ impl FgoGpuiApp {
             prev_join,
             self.settings.serial.clone(),
             self.settings.use_scrcpy,
+            self.settings.use_hybrid_scrcpy,
             self.root.clone(),
             self.assets.clone(),
             scene_cfg,
@@ -719,7 +765,7 @@ impl FgoGpuiApp {
         );
         self.worker_running = Some(running);
         self.active_tab = Tab::Dashboard;
-        self.preview_visible.store(true, Ordering::Relaxed);
+        self.preview_visible.store(self.app_visible, Ordering::Relaxed);
         self.sync_viewport_passthrough(cx);
     }
 
@@ -746,6 +792,7 @@ impl FgoGpuiApp {
             prev_join,
             self.settings.serial.clone(),
             self.settings.use_scrcpy,
+            self.settings.use_hybrid_scrcpy,
             self.settings.dry_run,
             self.root.clone(),
             self.assets.clone(),
@@ -774,6 +821,7 @@ impl FgoGpuiApp {
             prev_join,
             self.settings.serial.clone(),
             self.settings.use_scrcpy,
+            self.settings.use_hybrid_scrcpy,
             self.root.clone(),
             account,
             self.events.clone(),
@@ -799,6 +847,7 @@ impl FgoGpuiApp {
             prev_join,
             self.settings.serial.clone(),
             self.settings.use_scrcpy,
+            self.settings.use_hybrid_scrcpy,
             self.root.clone(),
             account,
             self.events.clone(),
@@ -834,6 +883,7 @@ impl FgoGpuiApp {
             prev_join,
             self.settings.serial.clone(),
             self.settings.use_scrcpy,
+            self.settings.use_hybrid_scrcpy,
             self.settings.dry_run,
             self.root.clone(),
             self.ce_bomb_cfg.clone(),
@@ -984,30 +1034,32 @@ impl FgoGpuiApp {
                 }
                 return;
             }
-            AppEvent::PreviewConnected { stream, transport } => {
-                self.preview_status = "实时画面已连接".into();
-                self.viewport.update(cx, |vp, cx| {
-                    vp.set_status("实时画面已连接", cx);
-                });
-                self.attach_stream(stream, transport, cx);
+            #[cfg(target_os = "macos")]
+            AppEvent::Visibility(visible) => {
+                self.app_visible = visible;
+                self.update_preview_visibility(cx);
             }
-            AppEvent::PreviewError(msg) => {
-                self.preview_status = format!("预览未连接: {msg}");
-                self.transport_label = "未连接".into();
-                let st = self.preview_status.clone();
-                self.viewport.update(cx, |vp, cx| {
-                    vp.clear_surface(cx);
-                    vp.set_status(st, cx);
-                });
-            }
-            AppEvent::PreviewDisconnected => {
-                self.preview_status = "预览流已断开，点击重连".into();
-                self.transport_label = "已断开".into();
-                self.active_stream = None;
-                self.viewport.update(cx, |vp, cx| {
-                    vp.clear_surface(cx);
-                    vp.set_status("预览流已断开，点击重连", cx);
-                });
+            AppEvent::Preview { active, result } => {
+                if !active.load(Ordering::SeqCst) {
+                    return;
+                }
+                match result {
+                    Ok((stream, transport)) => {
+                        self.preview_status = "实时画面已连接".into();
+                        self.viewport.update(cx, |vp, cx| vp.set_status("实时画面已连接", cx));
+                        self.attach_stream(stream, transport, cx);
+                    }
+                    Err(msg) => {
+                        self.preview_status = format!("预览未连接: {msg}");
+                        self.transport_label = "未连接".into();
+                        self.active_stream = None;
+                        let status = self.preview_status.clone();
+                        self.viewport.update(cx, |vp, cx| {
+                            vp.clear_surface(cx);
+                            vp.set_status(status, cx);
+                        });
+                    }
+                }
             }
             AppEvent::WorkerStream { stream, transport } => {
                 self.preview_status = "任务实时画面".into();
@@ -1127,9 +1179,17 @@ impl FgoGpuiApp {
 
     fn switch_tab(&mut self, tab: Tab, cx: &mut Context<Self>) {
         self.active_tab = tab;
-        let show_preview = tab == Tab::Dashboard;
-        self.preview_visible.store(show_preview, Ordering::Relaxed);
-        if show_preview {
+        self.update_preview_visibility(cx);
+    }
+
+    fn update_preview_visibility(&mut self, cx: &mut Context<Self>) {
+        let show_preview = self.active_tab == Tab::Dashboard && self.app_visible;
+        if self.preview_visible.swap(show_preview, Ordering::Relaxed) == show_preview {
+            return;
+        }
+        if self.run_kind == RunKind::Idle {
+            self.start_idle_preview(cx);
+        } else if show_preview {
             if let Some(stream) = &self.active_stream {
                 self.viewport.update(cx, |vp, cx| {
                     vp.pull_from_stream(stream, cx);
@@ -5680,6 +5740,22 @@ impl FgoGpuiApp {
                             this.settings.use_scrcpy = !this.settings.use_scrcpy;
                             this.save_settings();
                             this.start_idle_preview(cx);
+                            cx.notify();
+                        })),
+                    )
+                    .child(
+                        secondary_button(
+                            if s.use_hybrid_scrcpy {
+                                "✓ 混合按需编码 (蓝栈省电)"
+                            } else {
+                                "○ 原版连续编码 (兼容模式)"
+                            },
+                            s.use_hybrid_scrcpy,
+                        )
+                        .id("eng-scrcpy-hybrid")
+                        .on_click(cx.listener(|this, _ev, _window, cx| {
+                            this.settings.use_hybrid_scrcpy = !this.settings.use_hybrid_scrcpy;
+                            this.save_settings();
                             cx.notify();
                         })),
                     )

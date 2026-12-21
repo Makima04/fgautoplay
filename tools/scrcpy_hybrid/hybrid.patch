@@ -1,0 +1,81 @@
+--- a/src/main/java/com/genymobile/scrcpy/device/Streamer.java
++++ b/src/main/java/com/genymobile/scrcpy/device/Streamer.java
+@@ -34,6 +34,10 @@
+ 
+     public Codec getCodec() {
+         return codec;
++    }
++
++    public FileDescriptor getFd() {
++        return fd;
+     }
+ 
+     public void writeAudioHeader() throws IOException {
+--- a/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java
++++ b/src/main/java/com/genymobile/scrcpy/video/SurfaceEncoder.java
+@@ -100,6 +100,8 @@
+             boolean alive;
+ 
+             streamer.writeVideoHeader();
++            HybridGate gate = new HybridGate(streamer.getFd());
++            gate.sendHandshake();
+ 
+             int retainedResetReasons = 0;
+ 
+@@ -143,10 +145,12 @@
+                             // The reset is due to a resize initiated by the client
+                             boolean isClientResize = (resetReasons & CaptureControl.RESET_REASON_CLIENT_RESIZED) != 0
+                                     && (resetReasons & CaptureControl.RESET_REASON_DISPLAY_PROPERTIES_CHANGED) == 0;
++                            gate.beforeSessionMeta();
+                             streamer.writeSessionMeta(size.getWidth(), size.getHeight(), isClientResize);
++                            gate.attachCodec(mediaCodec);
+ 
+                             // If a reset is requested during encode(), it will interrupt the encoding by an EOS
+-                            encode(mediaCodec, streamer);
++                            encode(mediaCodec, streamer, gate);
+                         }
+ 
+                         // The capture might have been closed internally (for example if the camera is disconnected)
+@@ -165,6 +169,7 @@
+                     retainedResetReasons = resetReasons;
+                     alive = true;
+                 } finally {
++                    gate.detachCodec();
+                     captureControl.setRunningMediaCodec(null);
+                     if (captureStarted) {
+                         capture.stop();
+@@ -182,6 +187,7 @@
+                     }
+                 }
+             } while (alive);
++            gate.close();
+         } finally {
+             mediaCodec.release();
+             capture.release();
+@@ -249,7 +255,7 @@
+         return 0;
+     }
+ 
+-    private void encode(MediaCodec codec, Streamer streamer) throws IOException {
++    private void encode(MediaCodec codec, Streamer streamer, HybridGate gate) throws IOException {
+         MediaCodec.BufferInfo bufferInfo = new MediaCodec.BufferInfo();
+ 
+         boolean eos;
+@@ -267,6 +273,7 @@
+                     }
+ 
+                     ByteBuffer codecBuffer = codec.getOutputBuffer(outputBufferId);
++                    gate.beforePacket(bufferInfo.presentationTimeUs, isConfig);
+                     streamer.writePacket(codecBuffer, bufferInfo);
+                 }
+             } finally {
+@@ -318,8 +325,7 @@
+             format.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED);
+         }
+         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, DEFAULT_I_FRAME_INTERVAL);
+-        // display the very first frame, and recover from bad quality when no new frames
+-        format.setLong(MediaFormat.KEY_REPEAT_PREVIOUS_FRAME_AFTER, REPEAT_FRAME_DELAY_US); // µs
++        // Do not synthesize a new timestamp by repeating a previous frame in hybrid demand mode.
+         if (Build.VERSION.SDK_INT >= AndroidVersions.API_23_ANDROID_6_0) {
+             // real-time priority
+             format.setInteger(MediaFormat.KEY_PRIORITY, 0);

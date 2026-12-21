@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 pub struct UiSettings {
     pub serial: String,
     pub use_scrcpy: bool,
+    pub use_hybrid_scrcpy: bool,
     pub dry_run: bool,
     pub auto_master_skill: bool,
     pub auto_switch_mystic_code: bool,
@@ -39,6 +40,7 @@ impl Default for UiSettings {
         Self {
             serial: "127.0.0.1:5555".to_string(),
             use_scrcpy: true,
+            use_hybrid_scrcpy: true,
             dry_run: false,
             auto_master_skill: false,
             auto_switch_mystic_code: true,
@@ -95,5 +97,23 @@ impl UiSettings {
         cfg.farm_support_servant = self.farm_support_servant.clone();
         cfg.farm_max_runs = self.farm_max_runs;
         cfg.battle_script = self.battle_script.clone();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn hybrid_scrcpy_defaults_true_for_legacy_json_and_round_trips_false() {
+        let legacy: UiSettings = serde_json::from_str(r#"{"use_scrcpy": true}"#).unwrap();
+        assert!(legacy.use_scrcpy);
+        assert!(legacy.use_hybrid_scrcpy);
+
+        let mut custom = legacy;
+        custom.use_hybrid_scrcpy = false;
+        let json = serde_json::to_string(&custom).unwrap();
+        let decoded: UiSettings = serde_json::from_str(&json).unwrap();
+        assert!(!decoded.use_hybrid_scrcpy);
     }
 }

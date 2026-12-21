@@ -17,7 +17,9 @@ use std::time::{Duration, Instant};
 
 use async_channel::Sender;
 use fgo_detect::{Detect, SCREEN_PRIORITY};
-use fgo_device::{AdbDevice, DeviceIo, ScrcpyDevice, ScrcpyFrameStream};
+use fgo_device::{
+    AdbDevice, DeviceIo, HybridPolicy, ScrcpyDevice, ScrcpyFrameStream, VideoProfile,
+};
 use fgo_scene::{
     AutoRaiseConfig, AutoRaiseOp, AutoRaiseStage, CeBombConfig, CeBombOp, CeBombPhase,
     CeBombStage,
@@ -94,14 +96,13 @@ impl Default for AutoRaiseLiveState {
 pub enum AppEvent {
     /// A new video frame was published into the attached `ScrcpyFrameStream`.
     FrameReady,
-    /// Idle preview connected via Scrcpy.
-    PreviewConnected {
-        stream: ScrcpyFrameStream,
-        transport: String,
+    #[cfg(target_os = "macos")]
+    Visibility(bool),
+    /// A cancelled preview's queued events cannot replace a newer connection.
+    Preview {
+        active: Arc<AtomicBool>,
+        result: Result<(ScrcpyFrameStream, String), String>,
     },
-    /// Idle preview failed or disconnected.
-    PreviewError(String),
-    PreviewDisconnected,
     /// Active automation or recording worker attached a Scrcpy live stream.
     WorkerStream {
         stream: ScrcpyFrameStream,
@@ -140,14 +141,18 @@ pub struct EventChannels {
 }
 
 pub struct IdlePreviewHandle {
-    pub cancel: Arc<AtomicBool>,
+    active: Arc<AtomicBool>,
     pub join: Option<thread::JoinHandle<()>>,
     pub tap_tx: mpsc::Sender<(i32, i32)>,
 }
 
 impl IdlePreviewHandle {
+    pub fn pause(&self) {
+        self.active.store(false, Ordering::SeqCst);
+    }
+
     pub fn cancel_and_take_join(&mut self) -> Option<thread::JoinHandle<()>> {
-        self.cancel.store(false, Ordering::SeqCst);
+        self.pause();
         self.join.take()
     }
 }
@@ -315,15 +320,39 @@ fn send_control(tx: &Sender<AppEvent>, ev: AppEvent) {
 fn connect_device_with_fallback(
     serial: &str,
     use_scrcpy: bool,
+    use_hybrid_scrcpy: bool,
     root: &Path,
+    profile: VideoProfile,
     emit_live_stream: bool,
     events: &EventChannels,
     log_file: &mut Option<fs::File>,
 ) -> Option<Box<dyn DeviceIo>> {
     if use_scrcpy {
-        let mut sc = ScrcpyDevice::new(serial, Some(root));
+        let mut sc = ScrcpyDevice::for_profile(serial, Some(root), profile);
+        sc.set_hybrid_policy(if use_hybrid_scrcpy {
+            HybridPolicy::AutoLocalBlueStacks
+        } else {
+            HybridPolicy::Disabled
+        });
+        let ctrl_tx = events.control.clone();
+        let data_tx = events.data.clone();
+        sc.set_on_transport(move |label| {
+            if label.contains("回退") {
+                let _ = data_tx.try_send(AppEvent::Log(format!(
+                    "[SCRCPY] 已自动回退原版连续采集: {label}"
+                )));
+            }
+            send_control(&ctrl_tx, AppEvent::Transport(label));
+        });
         match sc.connect() {
             Ok(()) => {
+                if let Some(reason) = sc.hybrid_fallback_reason() {
+                    emit_log(
+                        log_file,
+                        &events.data,
+                        format!("[SCRCPY] 混合按需采集未启用 ({reason})，已回退原版连续采集"),
+                    );
+                }
                 let label = sc.transport_label();
                 if emit_live_stream {
                     send_control(
@@ -381,6 +410,7 @@ fn connect_device_with_fallback(
 
 /// Spawn the background idle Scrcpy live preview thread (with tap passthrough).
 pub fn spawn_idle_preview(
+    previous: Option<thread::JoinHandle<()>>,
     serial: String,
     use_scrcpy: bool,
     root: PathBuf,
@@ -389,51 +419,47 @@ pub fn spawn_idle_preview(
     let cancel = Arc::new(AtomicBool::new(true));
     let cancel_bg = Arc::clone(&cancel);
     let (tap_tx, tap_rx) = mpsc::channel::<(i32, i32)>();
-    let serial_bg = serial.clone();
-
     let join = thread::spawn(move || {
-        if !use_scrcpy {
-            send_control(
-                &events.control,
-                AppEvent::PreviewError(
-                    "已关闭 Scrcpy，零拷贝实时预览仅在 Scrcpy 模式下启用".into(),
-                ),
-            );
+        // The old device removes the shared ADB port forward in Drop.
+        if let Some(previous) = previous {
+            let _ = previous.join();
+        }
+        if !cancel_bg.load(Ordering::SeqCst) {
             return;
         }
-        let mut sc = ScrcpyDevice::for_idle_preview(&serial_bg, Some(&root));
-        match sc.connect() {
-            Ok(()) => {
-                let stream = sc.frame_stream();
-                let transport = sc.transport_label();
-                send_control(
-                    &events.control,
-                    AppEvent::PreviewConnected {
-                        stream: stream.clone(),
-                        transport,
-                    },
-                );
-                while cancel_bg.load(Ordering::SeqCst) && stream.is_running() {
-                    while let Ok((lx, ly)) = tap_rx.try_recv() {
-                        let _ = sc.tap(lx, ly);
-                    }
-                    thread::sleep(Duration::from_millis(30));
+        let report = |result| {
+            send_control(&events.control, AppEvent::Preview {
+                active: Arc::clone(&cancel_bg),
+                result,
+            });
+        };
+        if !use_scrcpy {
+            report(Err("已关闭 Scrcpy，实时预览仅在 Scrcpy 模式下启用".into()));
+            return;
+        }
+        let mut sc = ScrcpyDevice::for_idle_preview(&serial, Some(&root));
+        if let Err(err) = sc.connect() {
+            report(Err(err.to_string()));
+            return;
+        }
+        let stream = sc.frame_stream();
+        report(Ok((stream.clone(), sc.transport_label())));
+        while cancel_bg.load(Ordering::SeqCst) && stream.is_running() {
+            match tap_rx.recv_timeout(Duration::from_millis(100)) {
+                Ok((lx, ly)) if cancel_bg.load(Ordering::SeqCst) => {
+                    let _ = sc.tap(lx, ly);
                 }
-                drop(sc);
-                if cancel_bg.load(Ordering::SeqCst) {
-                    send_control(&events.control, AppEvent::PreviewDisconnected);
-                }
+                Err(mpsc::RecvTimeoutError::Timeout) => continue,
+                _ => break,
             }
-            Err(err) => {
-                if cancel_bg.load(Ordering::SeqCst) {
-                    send_control(&events.control, AppEvent::PreviewError(format!("{err}")));
-                }
-            }
+        }
+        if cancel_bg.load(Ordering::SeqCst) {
+            report(Err("预览流已断开，点击重连".into()));
         }
     });
 
     IdlePreviewHandle {
-        cancel,
+        active: cancel,
         join: Some(join),
         tap_tx,
     }
@@ -445,6 +471,7 @@ pub fn spawn_scene_worker(
     prev_preview_join: Option<thread::JoinHandle<()>>,
     serial: String,
     use_scrcpy: bool,
+    use_hybrid_scrcpy: bool,
     root: PathBuf,
     assets: PathBuf,
     mut scene_cfg: SceneConfig,
@@ -525,7 +552,9 @@ pub fn spawn_scene_worker(
         let Some(mut device) = connect_device_with_fallback(
             &serial,
             use_scrcpy,
+            use_hybrid_scrcpy,
             &root,
+            VideoProfile::Battle,
             !single_shot,
             &events,
             &mut log_file,
@@ -683,6 +712,7 @@ pub fn spawn_auto_raise_worker(
     prev_preview_join: Option<thread::JoinHandle<()>>,
     serial: String,
     use_scrcpy: bool,
+    use_hybrid_scrcpy: bool,
     dry_run: bool,
     root: PathBuf,
     assets: PathBuf,
@@ -710,9 +740,16 @@ pub fn spawn_auto_raise_worker(
             ),
         );
 
-        let Some(mut device) =
-            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
-        else {
+        let Some(mut device) = connect_device_with_fallback(
+            &serial,
+            use_scrcpy,
+            use_hybrid_scrcpy,
+            &root,
+            VideoProfile::Utility,
+            true,
+            &events,
+            &mut log_file,
+        ) else {
             running_bg.store(false, Ordering::SeqCst);
             send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
             return;
@@ -828,6 +865,7 @@ pub fn spawn_dex_scan_worker(
     prev_preview_join: Option<thread::JoinHandle<()>>,
     serial: String,
     use_scrcpy: bool,
+    use_hybrid_scrcpy: bool,
     root: PathBuf,
     account: String,
     events: EventChannels,
@@ -846,9 +884,16 @@ pub fn spawn_dex_scan_worker(
             format!("[DEX] 开始扫描账号 '{}' 的灵基一览/图鉴...", account),
         );
 
-        let Some(mut device) =
-            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
-        else {
+        let Some(mut device) = connect_device_with_fallback(
+            &serial,
+            use_scrcpy,
+            use_hybrid_scrcpy,
+            &root,
+            VideoProfile::Utility,
+            true,
+            &events,
+            &mut log_file,
+        ) else {
             running_bg.store(false, Ordering::SeqCst);
             send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
             return;
@@ -920,6 +965,7 @@ pub fn spawn_mystic_code_scan_worker(
     prev_preview_join: Option<thread::JoinHandle<()>>,
     serial: String,
     use_scrcpy: bool,
+    use_hybrid_scrcpy: bool,
     root: PathBuf,
     account: String,
     events: EventChannels,
@@ -938,9 +984,16 @@ pub fn spawn_mystic_code_scan_worker(
             format!("[MC_SCAN] 开始扫描账号 '{}' 的御主魔术礼装...", account),
         );
 
-        let Some(mut device) =
-            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
-        else {
+        let Some(mut device) = connect_device_with_fallback(
+            &serial,
+            use_scrcpy,
+            use_hybrid_scrcpy,
+            &root,
+            VideoProfile::Utility,
+            true,
+            &events,
+            &mut log_file,
+        ) else {
             running_bg.store(false, Ordering::SeqCst);
             send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
             return;
@@ -984,6 +1037,7 @@ pub fn spawn_ce_bomb_worker(
     prev_preview_join: Option<thread::JoinHandle<()>>,
     serial: String,
     use_scrcpy: bool,
+    use_hybrid_scrcpy: bool,
     dry_run: bool,
     root: PathBuf,
     cfg: CeBombConfig,
@@ -1013,9 +1067,16 @@ pub fn spawn_ce_bomb_worker(
             ),
         );
 
-        let Some(mut device) =
-            connect_device_with_fallback(&serial, use_scrcpy, &root, true, &events, &mut log_file)
-        else {
+        let Some(mut device) = connect_device_with_fallback(
+            &serial,
+            use_scrcpy,
+            use_hybrid_scrcpy,
+            &root,
+            VideoProfile::Utility,
+            true,
+            &events,
+            &mut log_file,
+        ) else {
             running_bg.store(false, Ordering::SeqCst);
             send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
             return;
@@ -1374,6 +1435,33 @@ impl FpsMeter {
 mod tests {
     use super::*;
     use async_channel::{bounded, unbounded};
+
+    #[test]
+    fn adb_only_preview_does_not_connect_and_pause_invalidates_queued_events() {
+        let (control, rx) = unbounded();
+        let events = EventChannels { data: bounded(1).0, control };
+        let mut idle = spawn_idle_preview(None, String::new(), false, PathBuf::new(), events);
+        idle.join.take().unwrap().join().unwrap();
+        idle.pause();
+        let AppEvent::Preview { active, result: Err(msg) } = rx.try_recv().unwrap() else {
+            panic!("expected disabled preview");
+        };
+        assert!(msg.contains("已关闭 Scrcpy"));
+        assert!(!active.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn paused_preview_waiting_for_previous_teardown_never_starts() {
+        let (control, rx) = unbounded();
+        let events = EventChannels { data: bounded(1).0, control };
+        let (tx, wait) = mpsc::channel();
+        let old = thread::spawn(move || wait.recv().unwrap());
+        let mut idle = spawn_idle_preview(Some(old), String::new(), false, PathBuf::new(), events);
+        let join = idle.cancel_and_take_join().unwrap();
+        tx.send(()).unwrap();
+        join.join().unwrap();
+        assert!(rx.is_empty());
+    }
 
     #[test]
     fn notify_frame_rolls_back_pending_when_data_channel_full() {
