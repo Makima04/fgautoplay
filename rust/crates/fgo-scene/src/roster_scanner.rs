@@ -2583,7 +2583,6 @@ mod dex_validation_tests {
     #[test]
     fn discovery_is_not_ownership_and_partial_pages_never_commit() {
         let mut scan = DexScan::default();
-    let mut obscured = std::collections::BTreeSet::new();
         let frame = RgbImage::new(1280, 720);
         let mut first = DexCellObservation {
             servant_id: 1, state: DexCellState::Owned, x0: 70, y0: 200, full_row: false,
