@@ -14,11 +14,18 @@ const LOGICAL_W: f32 = 1280.0;
 const LOGICAL_H: f32 = 720.0;
 const CELL_PX: usize = 4;
 
-/// Empirical dark-mask thresholds (benchmarked against all `artifacts/raw/` frames):
-/// - Real tutorial spotlights: `dark_frac ∈ [0.84, 0.85]`, `p50_lum ∈ [5.9, 9.7]`.
-/// - Darkest non-tutorial fixture (`chaldea_gate/09_spot_completed_free_only.png`): `0.66`, `19.6`.
-const MIN_DARK_FRAC: f32 = 0.72;
-const MAX_P50_LUM: f32 = 14.0;
+/// Empirical dim-mask thresholds measured on `lum < 60` (benchmarked against all
+/// `artifacts/raw/` frames):
+/// - Real tutorials (map, battle skill, command cards, Da Vinci enhance menu):
+///   `d60 ∈ [0.863, 0.929]`, `p50_lum ∈ [5.9, 30.5]`.
+/// - Darkest non-tutorial fixture (`chaldea_gate/11_fuyuki_map_return_btn.png`):
+///   `d60 = 0.767`, `p50_lum = 23.5`.
+/// When a standalone OCR `点击` label anchors the chevron, allow brighter semi-transparent
+/// menu overlays (`d60 >= 0.60`, `p50_lum <= 60.0`) since `点击` + chevron is already unique.
+const MIN_DARK60_NO_LABEL: f32 = 0.82;
+const MAX_P50_NO_LABEL: f32 = 40.0;
+const MIN_DARK60_WITH_LABEL: f32 = 0.60;
+const MAX_P50_WITH_LABEL: f32 = 60.0;
 
 const MIN_CHEVRON_CELLS: usize = 120;
 const MAX_CHEVRON_CELLS: usize = 900;
@@ -64,7 +71,7 @@ fn sample_rgb(frame: &RgbImage, lx: u32, ly: u32) -> [u8; 3] {
     frame.get_pixel(px, py).0
 }
 
-/// Measure screen-wide darkness on the `320×180` logical grid: `(dark_frac_lt_30, p50_lum)`.
+/// Measure screen-wide darkness on the `320×180` logical grid: `(dark_frac_lt_60, p50_lum)`.
 pub fn measure_dark_mask(frame: &RgbImage) -> (f32, f32) {
     if frame.width() < 320 || frame.height() < 180 {
         return (0.0, 255.0);
@@ -77,7 +84,7 @@ pub fn measure_dark_mask(frame: &RgbImage) -> (f32, f32) {
         for gx in 0..GRID_W {
             let lx = (gx * CELL_PX + 2) as u32;
             let lum = luma(sample_rgb(frame, lx, ly));
-            if lum < 30.0 {
+            if lum < 60.0 {
                 dark += 1;
             }
             let bin = lum.round().clamp(0.0, 255.0) as usize;
@@ -384,7 +391,12 @@ pub fn detect_tutorial_spotlights(
     label_centers: &[(f32, f32)],
 ) -> Vec<TutorialSpotlight> {
     let (dark_frac, p50_lum) = measure_dark_mask(frame);
-    if dark_frac < MIN_DARK_FRAC || p50_lum > MAX_P50_LUM {
+    let (min_dark, max_p50) = if label_centers.is_empty() {
+        (MIN_DARK60_NO_LABEL, MAX_P50_NO_LABEL)
+    } else {
+        (MIN_DARK60_WITH_LABEL, MAX_P50_WITH_LABEL)
+    };
+    if dark_frac < min_dark || p50_lum > max_p50 {
         return Vec::new();
     }
 
@@ -557,6 +569,21 @@ mod tests {
                 "card tap missed card body: {hit:?}"
             );
         }
+
+        // Real semi-transparent Da Vinci enhance tutorial (`d30=0.492`, `d60=0.863`, `p50=30.5`):
+        // must resolve Right directly onto `从者强化` both with and without OCR `点击` label.
+        let enh_img = image::open(root.join("artifacts/raw/25_tutorial_spotlight_enhance.png"))
+            .expect("open 25_tutorial_spotlight_enhance.png")
+            .to_rgb8();
+        for lbl in [Some((518.0, 172.0)), None] {
+            let enh_hit =
+                detect_tutorial_spotlight(&enh_img, lbl).expect("expected enhance spotlight");
+            assert_eq!(enh_hit.dir, ArrowDir::Right);
+            assert!(
+                (720..=1150).contains(&enh_hit.tap.0) && (130..=215).contains(&enh_hit.tap.1),
+                "enhance tap missed 从者强化 button: {enh_hit:?}"
+            );
+        }
     }
 
     #[test]
@@ -590,6 +617,7 @@ mod tests {
             if name.starts_with("22_tutorial_spotlight_")
                 || name.starts_with("23_tutorial_spotlight_")
                 || name.starts_with("24_tutorial_spotlight_")
+                || name.starts_with("25_tutorial_spotlight_")
             {
                 continue;
             }

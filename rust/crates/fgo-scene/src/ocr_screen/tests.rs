@@ -599,6 +599,35 @@
             "card tap ({cx},{cy}) missed all 3 spotlighted card bodies"
         );
 
+        // Real brighter semi-transparent Da Vinci enhance spotlight (`d30=0.492, d60=0.863, p50=30.5`)
+        // in `InStory` state: standalone `点击` + right-pointing cyan chevron hits `从者强化`.
+        let enh_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/25_tutorial_spotlight_enhance.png");
+        let enh_img = image::open(&enh_path)
+            .unwrap_or_else(|e| panic!("failed to open {}: {e}", enh_path.display()))
+            .to_rgb8();
+        let enh_boxes = crate::vision_ocr::ocr_image_logical(&enh_img);
+        let enh_hit = classify_ocr_with_frame(
+            &enh_boxes,
+            FlowState::InStory.allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::InStory,
+            Some(&enh_img),
+        )
+        .unwrap_or_else(|| {
+            panic!(
+                "enhance tutorial spotlight unclassified: {}",
+                summarize_ocr_boxes(&enh_boxes, 25)
+            )
+        });
+        assert_eq!(enh_hit.screen, Screen::Dialog);
+        assert_eq!(enh_hit.reason, "ocr_tutorial_spotlight_right");
+        let (ex, ey) = enh_hit.tap.expect("expected enhance spotlight tap");
+        assert!(
+            (720..=1150).contains(&ex) && (130..=215).contains(&ey),
+            "enhance tap ({ex},{ey}) missed 从者强化 button"
+        );
+
         // Even with a non-whitelisted prompt (`可将战斗速度切换为高速模式`), triple-lock
         // (dark mask + cyan chevron + `点击` label) still classifies cleanly.
         let speed_boxes = vec![
