@@ -81,7 +81,12 @@ fn known_cn_fields_and_unknown_timing() {
     let extra = by_title("冠位钻研战〔额外职阶Ⅰ〕 火Ⅶ").unwrap();
     assert!(extra.bonus.applies_to(8) && extra.bonus.applies_to(0));
     assert!(!extra.bonus.applies_to(1));
-    assert!(by_title("冠位钻研战〔魔术师〕 Ⅶ").is_none());
+    let caster = by_title("冠位钻研战〔魔术师〕 Ⅶ").unwrap();
+    assert_eq!(caster.field_ai, 94151200);
+    assert_eq!(caster.bonus.class_id, 5);
+    assert_eq!(caster.bonus.per_mille, 1000);
     assert!(by_title("冠位钻研战 VII").is_none());
+    assert!(by_title("冠位钻研战〔未知职阶〕 Ⅶ").is_none());
     assert!(recording("unknown").is_none());
+    assert!(recording("20261214_193732_manual").is_some());
 }

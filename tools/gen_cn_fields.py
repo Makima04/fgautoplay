@@ -22,7 +22,7 @@ def fetch(cache, path):
 
 def extract(ai):
     act = ai["aiAct"]
-    if (ai["timingDescription"] != "waveStart" or ai["cond"] != "none"
+    if (ai["timingDescription"] not in ("waveStart", "turnStart") or ai["cond"] != "none"
             or ai["condNegative"] or ai["probability"] != 100 or ai["vals"]
             or act["type"] != "skillId" or act.get("skillLv") != 1):
         return
@@ -33,6 +33,12 @@ def extract(ai):
         buff, val = fn["buffs"][0], fn["svals"][0]
         if (buff["type"] != "upDamageSpecial" or buff["ckSelfIndv"] or buff["ckOpIndv"]
                 or buff["tvals"] or val["Rate"] < 1000 or val["Turn"] != -1 or val["Count"] != -1):
+            continue
+        # Only accept turnStart field buffs that are unremovable passive field-group buffs
+        # (matches CN Caster Grand Duel 94151200; prevents stacking transient per-turn buffs).
+        if (ai["timingDescription"] == "turnStart"
+                and (not buff.get("buffGroup") or val.get("UnSubState") != 1
+                     or val.get("SetPassiveFrame") != 1)):
             continue
         tags = [t["name"] for t in fn["functvals"]]
         if not tags or any(tag not in {"class" + c for c in CLASSES} for tag in tags):
