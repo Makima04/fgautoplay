@@ -502,9 +502,7 @@ impl FgoGpuiApp {
                                     secondary_button("-1", false)
                                         .id("farm-runs-dec")
                                         .on_click(cx.listener(|this, _ev, _window, cx| {
-                                            this.settings.farm_max_runs =
-                                                this.settings.farm_max_runs.saturating_sub(1);
-                                            this.save_settings();
+                                            this.set_farm_runs(this.settings.farm_max_runs.saturating_sub(1));
                                             cx.notify();
                                         })),
                                 )
@@ -512,9 +510,7 @@ impl FgoGpuiApp {
                                     secondary_button("+1", false)
                                         .id("farm-runs-inc")
                                         .on_click(cx.listener(|this, _ev, _window, cx| {
-                                            this.settings.farm_max_runs =
-                                                this.settings.farm_max_runs.saturating_add(1);
-                                            this.save_settings();
+                                            this.set_farm_runs(this.settings.farm_max_runs.saturating_add(1));
                                             cx.notify();
                                         })),
                                 )
@@ -522,9 +518,7 @@ impl FgoGpuiApp {
                                     secondary_button("+5", false)
                                         .id("farm-runs-inc5")
                                         .on_click(cx.listener(|this, _ev, _window, cx| {
-                                            this.settings.farm_max_runs =
-                                                this.settings.farm_max_runs.saturating_add(5);
-                                            this.save_settings();
+                                            this.set_farm_runs(this.settings.farm_max_runs.saturating_add(5));
                                             cx.notify();
                                         })),
                                 ),

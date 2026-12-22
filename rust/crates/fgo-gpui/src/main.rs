@@ -14,7 +14,7 @@ mod views;
 use std::collections::{BTreeSet, HashSet, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 use async_channel::{Receiver, Sender};
@@ -235,6 +235,7 @@ struct FgoGpuiApp {
     transport_label: String,
     run_kind: RunKind,
     worker_running: Option<Arc<AtomicBool>>,
+    live_farm_runs: Option<Arc<AtomicU32>>,
     last_tick: Option<fgo_scene::TickResult>,
     cached_battle_hud_tick: Option<fgo_scene::TickResult>,
     cached_plan_tick: Option<fgo_scene::TickResult>,
@@ -571,6 +572,7 @@ impl FgoGpuiApp {
             transport_label: "未连接".into(),
             run_kind: RunKind::Idle,
             worker_running: None,
+            live_farm_runs: None,
             last_tick: None,
             cached_battle_hud_tick: None,
             cached_plan_tick: None,
@@ -616,6 +618,14 @@ impl FgoGpuiApp {
             self.logs.pop_front();
         }
         self.logs.push_back(line);
+    }
+
+    fn set_farm_runs(&mut self, runs: u32) {
+        self.settings.farm_max_runs = runs;
+        if let Some(target) = &self.live_farm_runs {
+            target.store(runs, Ordering::Relaxed);
+        }
+        self.save_settings();
     }
 
     fn save_settings(&self) {
@@ -743,6 +753,9 @@ impl FgoGpuiApp {
         } else {
             RunKind::Scene
         };
+        self.last_tick = None;
+        self.live_farm_runs = (pipeline.is_none() && scene_cfg.nav_mode == QuestNavMode::FreeFarm)
+            .then(|| Arc::new(AtomicU32::new(scene_cfg.farm_max_runs)));
         let running = spawn_scene_worker(
             prev_join,
             self.settings.serial.clone(),
@@ -751,6 +764,7 @@ impl FgoGpuiApp {
             self.root.clone(),
             self.assets.clone(),
             scene_cfg,
+            self.live_farm_runs.clone(),
             self.support_cfg.clone(),
             self.ocr_rois.clone(),
             single_shot,
@@ -1113,6 +1127,7 @@ impl FgoGpuiApp {
                 keyframes,
             } => {
                 self.worker_running = None;
+                self.live_farm_runs = None;
                 self.run_kind = RunKind::Idle;
                 self.active_stream = None;
                 self.rec_taps = taps;
@@ -1154,6 +1169,7 @@ impl FgoGpuiApp {
             }
             AppEvent::WorkerStopped(reason) => {
                 self.worker_running = None;
+                self.live_farm_runs = None;
                 self.run_kind = RunKind::Idle;
                 self.active_stream = None;
                 self.cached_battle_hud_tick = None;

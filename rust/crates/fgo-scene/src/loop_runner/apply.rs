@@ -12,6 +12,7 @@ impl SceneRunner {
         ocr_reason: Option<&'static str>,
         device: &mut dyn DeviceIo,
     ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError> {
+        let farm_target = self.farm_target();
         if self.invalid_script {
             return Ok(("invalid_script".into(), None, Some("invalid_script".into()), String::new()));
         }
@@ -429,8 +430,8 @@ impl SceneRunner {
         match screen {
             Screen::ApEmpty => {
                 if self.config.refill_limit.is_some_and(|n| self.apples_used() >= n)
-                    || (self.config.nav_mode == QuestNavMode::FreeFarm && self.config.farm_max_runs > 0
-                        && self.quests_completed >= self.config.farm_max_runs)
+                    || (self.config.nav_mode == QuestNavMode::FreeFarm && farm_target > 0
+                        && self.quests_completed >= farm_target)
                 {
                     return Ok(("ap_limit".into(), None, Some("ap_limit".into()), String::new()));
                 }
@@ -510,8 +511,8 @@ impl SceneRunner {
                             && self.config.nav_mode == QuestNavMode::MainStory))
                 {
                     if self.config.nav_mode == QuestNavMode::FreeFarm
-                        && self.config.farm_max_runs > 0
-                        && self.quests_completed >= self.config.farm_max_runs
+                        && farm_target > 0
+                        && self.quests_completed >= farm_target
                     {
                         let close_tap = ocr_boxes
                             .iter()
@@ -540,7 +541,7 @@ impl SceneRunner {
                             Some("farm_runs_completed".into()),
                             format!(
                                 "runs={}/{}",
-                                self.quests_completed, self.config.farm_max_runs
+                                self.quests_completed, farm_target
                             ),
                         ));
                     }
@@ -569,7 +570,7 @@ impl SceneRunner {
                     let detail = if self.config.nav_mode == QuestNavMode::FreeFarm {
                         format!(
                             "free_farm_repeat runs={}/{}",
-                            self.quests_completed, self.config.farm_max_runs
+                            self.quests_completed, farm_target
                         )
                     } else {
                         "ocr_dialog_repeat_continue".into()
@@ -1924,8 +1925,8 @@ impl SceneRunner {
                 }
                 if self.config.nav_mode == QuestNavMode::FreeFarm {
                     self.active_quest_is_main = false;
-                    if self.config.farm_max_runs > 0
-                        && self.quests_completed >= self.config.farm_max_runs
+                    if farm_target > 0
+                        && self.quests_completed >= farm_target
                     {
                         return Ok((
                             "farm_runs_completed".into(),
@@ -1933,7 +1934,7 @@ impl SceneRunner {
                             Some("farm_runs_completed".into()),
                             format!(
                                 "runs={}/{}",
-                                self.quests_completed, self.config.farm_max_runs
+                                self.quests_completed, farm_target
                             ),
                         ));
                     }
@@ -2000,7 +2001,7 @@ impl SceneRunner {
                                 "free_farm kw='{}' runs={}/{} attempt={}/{}",
                                 kw,
                                 self.quests_completed,
-                                self.config.farm_max_runs,
+                                farm_target,
                                 self.quest_tap_attempts,
                                 MAX_QUEST_ATTEMPTS
                             ),

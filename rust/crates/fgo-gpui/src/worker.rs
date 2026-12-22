@@ -10,7 +10,7 @@ use std::collections::VecDeque;
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -478,6 +478,7 @@ pub fn spawn_scene_worker(
     root: PathBuf,
     assets: PathBuf,
     mut scene_cfg: SceneConfig,
+    live_farm_runs: Option<Arc<AtomicU32>>,
     mut support_cfg: SupportConfig,
     ocr_rois: OcrRoiConfig,
     single_shot: bool,
@@ -568,6 +569,7 @@ pub fn spawn_scene_worker(
         };
 
         let mut runner = SceneRunner::new(detect, scene_cfg.clone(), support_cfg)
+            .with_live_farm_runs(live_farm_runs)
             .with_ocr_rois(ocr_rois)
             .with_quest_intel_path(root.join("config").join("quests.json"))
             .with_roster_path(root.join("config").join("roster.json"))

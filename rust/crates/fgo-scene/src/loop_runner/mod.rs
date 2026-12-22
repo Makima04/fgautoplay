@@ -14,6 +14,7 @@ mod tests;
 use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
 use std::time::Instant;
+use std::sync::{Arc, atomic::{AtomicU32, Ordering}};
 
 use fgo_battle::{
     ALIGNMENT_GOOD, BattleCalibration, BattlePolicy, BattleVision, HeuristicPolicy,
@@ -248,6 +249,7 @@ pub struct SceneRunner {
     pub(super) support_cfg: SupportConfig,
     pub(super) support_ocr: Option<Box<dyn SupportOcr>>,
     pub(super) config: SceneConfig,
+    live_farm_runs: Option<Arc<AtomicU32>>,
     pub(super) state: FlowState,
     pub(super) quest_intel: QuestIntelBank,
     pub(super) quest_intel_path: Option<PathBuf>,
@@ -433,6 +435,7 @@ impl SceneRunner {
             support_cfg,
             support_ocr,
             config,
+            live_farm_runs: None,
             state: FlowState::Init,
             quest_intel: QuestIntelBank::default(),
             quest_intel_path: None,
@@ -569,6 +572,18 @@ impl SceneRunner {
             active_hd_frame: None,
             active_battle_hud_ocr: None,
         }
+    }
+
+    /// Each dashboard run gets a distinct target. Pipeline and CLI keep their config.
+    pub fn with_live_farm_runs(mut self, runs: Option<Arc<AtomicU32>>) -> Self {
+        self.live_farm_runs = runs;
+        self
+    }
+
+    fn farm_target(&self) -> u32 {
+        self.live_farm_runs.as_ref().map_or(self.config.farm_max_runs, |runs| {
+            runs.load(Ordering::Relaxed)
+        })
     }
 
     /// Return the batched numeric battle HUD OCR for the current tick's frame, running at most

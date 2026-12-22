@@ -251,3 +251,71 @@ fn farm_selection_distinct_notices_are_not_repeats() {
     );
     assert_eq!(farm.dev.taps.len(), 5);
 }
+
+fn live_decision(f: &mut Farm, completed: u32, repeat: bool, stop: bool, total: u32) {
+    f.runner.quests_completed = completed;
+    f.runner.quest_cool = 0;
+    f.runner.farm_selection = None;
+    f.runner.streak = 2;
+    let (screen, boxes, reason) = if repeat {
+        f.runner.state = FlowState::PostBattle(PostBattlePhase::RepeatOrExit);
+        (Screen::Dialog, vec![label("连续出击", 850., 560.)], Some("ocr_dialog_repeat"))
+    } else {
+        (Screen::QuestDetail, list(), None)
+    };
+    let (act, tap, stopped, detail) = f.runner.apply(
+        screen, &f.frame, &boxes, Some((720, 221)), reason, &mut f.dev,
+    ).unwrap();
+    assert_eq!(stopped.as_deref(), stop.then_some("farm_runs_completed"), "{act} {detail}");
+    if stop {
+        assert!(if repeat { tap.unwrap().0 < 640 } else { tap.is_none() });
+    } else {
+        assert_eq!(act, if repeat { "repeat_quest" } else { "decide" }, "{detail}");
+    }
+    assert!(detail.contains(&format!("{completed}/{total}")), "{detail}");
+}
+
+#[test]
+fn live_farm_extend() {
+    for repeat in [true, false] {
+        let mut f = Farm::start();
+        let target = Arc::new(AtomicU32::new(5));
+        f.runner = f.runner.with_live_farm_runs(Some(target.clone()));
+        target.store(10, Ordering::Relaxed);
+        live_decision(&mut f, 5, repeat, false, 10);
+        live_decision(&mut f, 10, repeat, true, 10);
+    }
+}
+
+#[test]
+fn live_farm_reduce() {
+    for repeat in [true, false] {
+        let mut f = Farm::start();
+        let target = Arc::new(AtomicU32::new(10));
+        f.runner = f.runner.with_live_farm_runs(Some(target.clone()));
+        live_decision(&mut f, 7, repeat, false, 10);
+        target.store(5, Ordering::Relaxed);
+        live_decision(&mut f, 8, repeat, true, 5);
+        assert_eq!(f.runner.quests_completed, 8);
+    }
+}
+
+#[test]
+fn live_farm_session() {
+    let mut f = Farm::start();
+    let old = Arc::new(AtomicU32::new(5));
+    f.runner = f.runner.with_live_farm_runs(Some(old.clone()));
+    for n in [6, 5, 10, 0] {
+        old.store(n, Ordering::Relaxed);
+        assert_eq!(f.runner.farm_target(), n);
+    }
+    live_decision(&mut f, 7, true, false, 0);
+    old.store(5, Ordering::Relaxed);
+    live_decision(&mut f, 7, true, true, 5);
+
+    let mut next = Farm::start();
+    assert_eq!(next.runner.farm_target(), 5);
+    next.runner = next.runner.with_live_farm_runs(Some(Arc::new(AtomicU32::new(11))));
+    old.store(1, Ordering::Relaxed);
+    live_decision(&mut next, 7, true, false, 11);
+}
