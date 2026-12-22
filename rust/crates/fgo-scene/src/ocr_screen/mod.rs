@@ -351,9 +351,11 @@ pub(crate) fn classify_ocr_with_frame(
             Screen::Network => match_network(boxes, &full_text),
             Screen::ApEmpty => match_ap_empty(boxes, &full_text),
             Screen::FriendRequest if !is_battle_modal => match_friend_request(boxes, &full_text),
-            Screen::Dialog if !is_battle_modal => {
-                match_dialog(boxes, &full_text, state.dialog_scope())
-            }
+            Screen::Dialog => match_tutorial_spotlight(boxes, &full_text, frame).or_else(|| {
+                (!is_battle_modal)
+                    .then(|| match_dialog(boxes, &full_text, state.dialog_scope()))
+                    .flatten()
+            }),
             Screen::Banner if !is_battle_modal => match_banner(boxes, &full_text),
             Screen::Story => match_story(boxes),
             Screen::Support => match_support(boxes),
@@ -624,19 +626,65 @@ fn match_friend_request(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHi
     None
 }
 
-/// Generic dark-masked StoryMap tutorial spotlight (no close `×`, e.g. new-player
-/// `请点击标有下一步的地标 / 来进行下一个剧情任务`). Targets the highlighted node via
-/// the `下一个` badge or the pointing `点击》` arrow without hardcoding chapter/spot names.
-fn match_tutorial_spotlight(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
-    let has_prompt = full_text.contains("标有下一步的地标")
+/// Generic dark-masked tutorial spotlight detector shared across StoryMap, Battle, and
+/// pre-battle flows via `Screen::Dialog` (so `Screen::Banner` stays banned inside `InBattle`).
+/// When `frame` is available, requires both the screen-wide dark mask + cyan double-chevron
+/// geometry from `fgo_detect::detect_tutorial_spotlight` and a tutorial OCR cue.
+fn match_tutorial_spotlight(
+    boxes: &[OcrBox],
+    full_text: &str,
+    frame: Option<&image::RgbImage>,
+) -> Option<OcrScreenHit> {
+    if contains_any(full_text, &["请点击游戏界面", "点击游戏界面", "请点击「强化」"]) {
+        return None;
+    }
+
+    let has_map_prompt = full_text.contains("标有下一步的地标")
         || full_text.contains("来进行下一个剧情任务")
         || (full_text.contains("请点击")
             && full_text.contains("下一步")
             && full_text.contains("地标"));
-    if !has_prompt {
+
+    if let Some(img) = frame {
+        let label_center = boxes
+            .iter()
+            .find(|b| {
+                let t = b.text.trim();
+                in_rect(b, 20.0, 120.0, 1260.0, 680.0)
+                    && t.contains("点击")
+                    && !t.contains("请点击")
+                    && t.chars().count() <= 6
+            })
+            .map(|b| ((0.5 * (b.x0 + b.x1)) as f32, b.cy() as f32));
+
+        let has_explicit_prompt = has_map_prompt
+            || full_text.contains("请点击")
+            || contains_any(full_text, &["发动技能", "使用技能", "发动宝具", "选择指令卡"]);
+        let has_prompt = has_explicit_prompt
+            || (label_center.is_some()
+                && contains_any(full_text, &["攻击", "技能", "宝具", "指令卡", "地标", "剧情任务"]));
+        if !has_prompt {
+            return None;
+        }
+
+        let hit = fgo_detect::detect_tutorial_spotlight(img, label_center).or_else(|| {
+            (label_center.is_some() && has_explicit_prompt)
+                .then(|| fgo_detect::detect_tutorial_spotlight(img, None))
+                .flatten()
+        })?;
+        let reason = match hit.dir {
+            fgo_detect::ArrowDir::Right => "ocr_tutorial_spotlight_right",
+            fgo_detect::ArrowDir::Down => "ocr_tutorial_spotlight_down",
+            fgo_detect::ArrowDir::Left => "ocr_tutorial_spotlight_left",
+            fgo_detect::ArrowDir::Up => "ocr_tutorial_spotlight_up",
+        };
+        return Some(OcrScreenHit::new(Screen::Dialog, Some(hit.tap), reason));
+    }
+
+    // Frame-less fallback (pure-OCR StoryMap unit tests).
+    if !has_map_prompt {
         return None;
     }
-    // Prefer the yellow `下一个` / `NEXT` badge directly above the clickable node icon.
     if let Some(next_box) = boxes.iter().find(|b| {
         let t = b.text.trim();
         in_rect(b, 160.0, 150.0, 1120.0, 520.0)
@@ -644,13 +692,11 @@ fn match_tutorial_spotlight(boxes: &[OcrBox], full_text: &str) -> Option<OcrScre
     }) {
         let (cx, cy) = box_center(next_box);
         return Some(OcrScreenHit::new(
-            Screen::Banner,
+            Screen::Dialog,
             Some((cx.clamp(160, 1120), (cy + 125).clamp(160, 560))),
             "ocr_tutorial_spotlight_next",
         ));
     }
-    // Fallback: the glowing `点击》` arrow immediately to the left of the spotlighted node
-    // (covers animation frames where Vision misreads `下一个` as `トー`/`-↑`).
     if let Some(arrow_box) = boxes.iter().find(|b| {
         let t = b.text.trim();
         in_rect(b, 80.0, 160.0, 950.0, 560.0) && t.contains("点击")
@@ -658,7 +704,7 @@ fn match_tutorial_spotlight(boxes: &[OcrBox], full_text: &str) -> Option<OcrScre
         let x = (arrow_box.x1.round() as i32 + 150).clamp(160, 1120);
         let y = arrow_box.cy().round() as i32;
         return Some(OcrScreenHit::new(
-            Screen::Banner,
+            Screen::Dialog,
             Some((x, y.clamp(160, 560))),
             "ocr_tutorial_spotlight_arrow",
         ));
@@ -681,10 +727,6 @@ fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     ) || has_command_back_button(boxes)
     {
         return None;
-    }
-
-    if let Some(hit) = match_tutorial_spotlight(boxes, full_text) {
-        return Some(hit);
     }
 
     if contains_any(full_text, &["限定任务举办中", "最终冲刺纪念活动"])

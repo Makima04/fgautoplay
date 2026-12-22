@@ -510,30 +510,95 @@
 
     #[test]
     fn classifies_tutorial_spotlight_map_from_real_screenshot_and_synthetic_anchors() {
-        // Real dimmed Fuyuki new-player spotlight (no `×`, `管理室` visible, `下一个` may blur).
+        // Real dimmed Fuyuki new-player map spotlight (no `×`, `管理室` visible, `下一个` may blur).
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../../artifacts/raw/22_tutorial_spotlight_map.png");
         let img = image::open(&path)
             .unwrap_or_else(|e| panic!("failed to open {}: {e}", path.display()))
             .to_rgb8();
         let boxes = crate::vision_ocr::ocr_image_logical(&img);
-        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY)
-            .unwrap_or_else(|| panic!("unclassified: {}", summarize_ocr_boxes(&boxes, 25)));
-        assert_eq!(hit.screen, Screen::Banner);
-        assert!(
-            matches!(
-                hit.reason,
-                "ocr_tutorial_spotlight_next" | "ocr_tutorial_spotlight_arrow"
-            ),
-            "unexpected reason: {hit:?}"
-        );
+        let hit = classify_ocr_with_frame(
+            &boxes,
+            FlowState::Init.allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::Init,
+            Some(&img),
+        )
+        .unwrap_or_else(|| panic!("unclassified: {}", summarize_ocr_boxes(&boxes, 25)));
+        assert_eq!(hit.screen, Screen::Dialog);
+        assert_eq!(hit.reason, "ocr_tutorial_spotlight_right");
         let (tx, ty) = hit.tap.expect("expected spotlight tap");
         assert!(
             (560..=720).contains(&tx) && (320..=450).contains(&ty),
             "tap ({tx},{ty}) missed spotlight node"
         );
 
-        // Synthetic fallback when `下一个` is misread as `トー` / `-↑`: uses `点击〉` arrow.
+        // Real dimmed battle skill spotlight (Mash S2): must classify as `Dialog` even in
+        // `Battle:Anim` and `Battle:Plan` (where `Screen::Banner` remains strictly disallowed).
+        let skill_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/23_tutorial_spotlight_battle_skill.png");
+        let skill_img = image::open(&skill_path)
+            .unwrap_or_else(|e| panic!("failed to open {}: {e}", skill_path.display()))
+            .to_rgb8();
+        let skill_boxes = crate::vision_ocr::ocr_image_logical(&skill_img);
+        for st in [
+            FlowState::InBattle(crate::BattlePhase::Animating),
+            FlowState::InBattle(crate::BattlePhase::SkillPlanning),
+        ] {
+            assert!(!st.allowed_screens().contains(&Screen::Banner));
+            let s_hit = classify_ocr_with_frame(
+                &skill_boxes,
+                st.allowed_screens(),
+                QuestNavMode::MainStory,
+                st,
+                Some(&skill_img),
+            )
+            .unwrap_or_else(|| {
+                panic!(
+                    "battle spotlight unclassified in {st:?}: {}",
+                    summarize_ocr_boxes(&skill_boxes, 25)
+                )
+            });
+            assert_eq!(s_hit.screen, Screen::Dialog);
+            assert_eq!(s_hit.reason, "ocr_tutorial_spotlight_down");
+            let (sx, sy) = s_hit.tap.expect("expected skill spotlight tap");
+            assert!(
+                (133..=193).contains(&sx) && (543..=603).contains(&sy),
+                "tap ({sx},{sy}) missed Mash S2"
+            );
+        }
+
+        // Excluded prompts (`请点击游戏界面`, `请点击「强化」按钮`) must never trigger spotlight.
+        let excluded_result = vec![
+            b("请点击游戏界面", 500.0, 625.0, 780.0, 670.0),
+            b("点击", 112.0, 404.0, 218.0, 450.0),
+        ];
+        assert!(
+            match_tutorial_spotlight(&excluded_result, "请点击游戏界面点击", Some(&skill_img))
+                .is_none()
+        );
+        let excluded_enhance = vec![b("请点击「强化」按钮", 388.0, 110.0, 616.0, 142.0)];
+        assert!(
+            match_tutorial_spotlight(&excluded_enhance, "请点击「强化」按钮", Some(&skill_img))
+                .is_none()
+        );
+
+        // Even with battle-modal text (`请选择对象`), a real dark-masked spotlight frame bypasses
+        // `is_battle_modal` so target-selection tutorials remain actionable.
+        let mut target_tut = skill_boxes.clone();
+        target_tut.push(b("请选择对象", 540.0, 160.0, 740.0, 196.0));
+        let t_hit = classify_ocr_with_frame(
+            &target_tut,
+            FlowState::InBattle(crate::BattlePhase::SkillDispatching).allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::InBattle(crate::BattlePhase::SkillDispatching),
+            Some(&skill_img),
+        )
+        .expect("target tutorial spotlight should bypass is_battle_modal");
+        assert_eq!(t_hit.screen, Screen::Dialog);
+        assert_eq!(t_hit.reason, "ocr_tutorial_spotlight_down");
+
+        // Synthetic frame-less StoryMap fallback when `下一个` is misread as `トー` / `-↑`.
         let arrow_only = vec![
             b("请点击标有下一步的地标", 434.0, 48.0, 846.0, 88.0),
             b("来进行下一个剧情任务", 442.0, 82.0, 828.0, 126.0),
@@ -541,15 +606,17 @@
             b("点击〉", 322.0, 334.0, 488.0, 438.0),
         ];
         let h_arrow = classify_ocr_boxes(&arrow_only, SCREEN_PRIORITY).unwrap();
+        assert_eq!(h_arrow.screen, Screen::Dialog);
         assert_eq!(h_arrow.reason, "ocr_tutorial_spotlight_arrow");
         assert_eq!(h_arrow.tap, Some((638, 386)));
 
-        // Synthetic `下一个` primary anchor.
+        // Synthetic `下一个` primary anchor (frame-less).
         let next_only = vec![
             b("请点击标有下一步的地标", 434.0, 48.0, 846.0, 88.0),
             b("下一个", 595.0, 244.0, 685.0, 278.0),
         ];
         let h_next = classify_ocr_boxes(&next_only, SCREEN_PRIORITY).unwrap();
+        assert_eq!(h_next.screen, Screen::Dialog);
         assert_eq!(h_next.reason, "ocr_tutorial_spotlight_next");
         assert_eq!(h_next.tap, Some((640, 386)));
 
