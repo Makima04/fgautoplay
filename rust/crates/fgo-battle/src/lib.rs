@@ -5,6 +5,7 @@ pub mod lookahead;
 pub mod mystic_codes;
 pub mod policy;
 pub mod scripted;
+pub mod self_play;
 pub mod servants_data;
 pub mod sim_env;
 pub mod skill_effects;
