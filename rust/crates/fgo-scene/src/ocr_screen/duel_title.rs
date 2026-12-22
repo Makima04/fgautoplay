@@ -6,14 +6,26 @@ use image::{
     RgbImage,
 };
 
-/// Stretch the condensed Roman font and separate white ink from the translucent banner.
+/// Stretch the condensed Roman font and normalize white ink relative to the crop's own
+/// background median (`p50`) and highlight peak (`p99.5`) so dialog fade-in opacity and
+/// full-brightness live frames map into the same ink range without fixed luminance cutoffs.
 /// All text, including the rank, is still recognized by Vision.
 fn title_strip(frame: &RgbImage, left: u32, top: u32, width: u32, height: u32) -> RgbImage {
     let crop = crop_imm(frame, left, top, width, height).to_image();
+    let mut whites: Vec<u8> = crop
+        .pixels()
+        .map(|p| p[0].min(p[1]).min(p[2]))
+        .collect();
+    whites.sort_unstable();
+    let p50 = whites[whites.len() / 2] as f32;
+    let p995 = whites[(whites.len() * 995 / 1000).min(whites.len().saturating_sub(1))] as f32;
+    let span = (p995 - p50).max(1.0);
+    let low = p50 + span * 0.25;
+    let inv = 255.0 / (span * 0.65).max(1.0);
     let mut strip = resize(&crop, width * 4, height * 2, FilterType::CatmullRom);
     for pixel in strip.pixels_mut() {
-        let white = pixel[0].min(pixel[1]).min(pixel[2]);
-        let ink = white.saturating_sub(110).saturating_mul(3);
+        let white = pixel[0].min(pixel[1]).min(pixel[2]) as f32;
+        let ink = ((white - low) * inv).clamp(0.0, 255.0) as u8;
         pixel.0 = [255 - ink; 3];
     }
     strip
@@ -87,10 +99,13 @@ pub(crate) fn read_duel_stage(frame: &RgbImage, boxes: &[OcrBox]) -> (Option<u8>
         [b] => b.text.trim(),
         _ => "",
     };
-    (
-        checked_stage(&title, rank),
-        title,
-    )
+    let stage = checked_stage(&title, rank);
+    let label = if stage.is_some() {
+        title
+    } else {
+        format!("{title} [rank={rank:?}]")
+    };
+    (stage, label)
 }
 
 #[cfg(test)]

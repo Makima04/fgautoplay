@@ -194,6 +194,24 @@ fn farm_selection_real_duel_list_and_challenge_use_difficulty_check() {
     let logical = fgo_device::Viewport::from_frame(1920, 1080).normalize(&hd);
     let (stage, detail) = crate::ocr_screen::read_duel_stage(&logical, &ocr_image_logical(&hd));
     assert_eq!(stage, Some(7), "{detail}");
+    // Unmodified live 1920x1080 full-brightness capture (max_white=252 vs dimmed 203).
+    let live_hd = read("archer_vii_confirm_live.png");
+    assert_eq!(live_hd.dimensions(), (1920, 1080));
+    let live_logical = fgo_device::Viewport::from_frame(1920, 1080).normalize(&live_hd);
+    let live_boxes = ocr_image_logical(&live_hd);
+    let (live_stage, live_detail) = crate::ocr_screen::read_duel_stage(&live_logical, &live_boxes);
+    assert_eq!(live_stage, Some(7), "{live_detail}");
+    assert!(
+        crate::cn_field::by_title(&live_detail).is_some_and(|f| f.bonus.class_id == 2),
+        "{live_detail}"
+    );
+    // Dimmed variant must remain invariant under adaptive contrast normalization.
+    let mut live_dim = live_logical.clone();
+    for p in live_dim.pixels_mut() {
+        p.0 = p.0.map(|c| (c as f32 * 0.65) as u8);
+    }
+    let (dim_stage, dim_detail) = crate::ocr_screen::read_duel_stage(&live_dim, &live_boxes);
+    assert_eq!(dim_stage, Some(7), "{dim_detail}");
     assert_eq!(farm.dev.taps.len(), 2);
     assert!(farm.dev.taps[1].0 > 660);
 }
