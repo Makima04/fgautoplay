@@ -541,6 +541,57 @@
     }
 
     #[test]
+    fn classifies_multipage_parchment_tutorial_cards_with_next_button() {
+        // Real `队伍编成是什么？` card inside `FormingParty` (where `Screen::Banner` is banned
+        // and `"队伍编成"` substring would otherwise suppress `match_dialog`).
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/27_tutorial_card_formation.png");
+        let raw = image::open(&path)
+            .unwrap_or_else(|e| panic!("failed to open {}: {e}", path.display()))
+            .to_rgb8();
+        let logical =
+            image::imageops::resize(&raw, 1280, 720, image::imageops::FilterType::Triangle);
+        let boxes = crate::vision_ocr::ocr_image_logical(&logical);
+        let hit = classify_ocr_with_frame(
+            &boxes,
+            FlowState::FormingParty.allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::FormingParty,
+            Some(&logical),
+        )
+        .unwrap_or_else(|| {
+            panic!(
+                "formation tutorial card unclassified: {}",
+                summarize_ocr_boxes(&boxes, 25)
+            )
+        });
+        assert_eq!(hit.screen, Screen::Dialog);
+        assert_eq!(hit.reason, "ocr_dialog_tutorial_next");
+        let (tx, ty) = hit.tap.expect("expected 前进 tap");
+        assert!(
+            (1020..=1255).contains(&tx) && (580..=705).contains(&ty),
+            "unexpected 前进 tap: ({tx},{ty})"
+        );
+
+        // Synthetic reproduction of `1797923804_unknown` (`好友与关注是` + bottom-right `前进`).
+        let friend_card = vec![
+            b("好友与关注是", 96.0, 56.0, 420.0, 94.0),
+            b("在选择助战从者时，将能够优先显示。", 98.0, 168.0, 558.0, 202.0),
+            b("前进", 1100.0, 656.0, 1176.0, 696.0),
+        ];
+        let f_hit = classify_ocr_boxes_in_state(
+            &friend_card,
+            FlowState::PostBattle(crate::PostBattlePhase::FriendPrompt).allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::PostBattle(crate::PostBattlePhase::FriendPrompt),
+        )
+        .expect("expected friend tutorial card hit");
+        assert_eq!(f_hit.screen, Screen::Dialog);
+        assert_eq!(f_hit.reason, "ocr_dialog_tutorial_next");
+        assert_eq!(f_hit.tap, Some((1138, 676)));
+    }
+
+    #[test]
     fn classifies_tutorial_spotlight_map_from_real_screenshot_and_synthetic_anchors() {
         // Real dimmed Fuyuki new-player map spotlight (no `×`, `管理室` visible, `下一个` may blur).
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

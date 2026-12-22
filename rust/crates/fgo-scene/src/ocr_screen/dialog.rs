@@ -45,6 +45,31 @@ pub(super) fn match_dialog(boxes: &[OcrBox], full_text: &str, scope: DialogScope
         }
         return None;
     }
+
+    // Multi-page parchment tutorial info cards (e.g. `队伍编成是什么？`, `好友与关注是`) with a
+    // bottom-right `前进` button. Evaluated before the `"队伍编成"` substring guard below so
+    // the card title never suppresses its own button, and strictly requires both the exact
+    // bottom-right `前进`/`下一页` button and an explanatory heading/prompt cue.
+    if let Some(next_btn) = find_exact_button(
+        boxes,
+        940.0,
+        560.0,
+        1280.0,
+        720.0,
+        &["前进", "下一页"],
+    ) {
+        let top_title = joined_text_in(boxes, 60.0, 20.0, 1000.0, 190.0);
+        if contains_any(&top_title, &["是什么", "什么是", "与关注是"])
+            || contains_any(full_text, &["点击此处", "点击选择", "可设定", "可保存"])
+        {
+            return Some(OcrScreenHit::new(
+                Screen::Dialog,
+                Some(box_center(next_btn)),
+                "ocr_dialog_tutorial_next",
+            ));
+        }
+    }
+
     // Check Support's top header ("助战选择") by position rather than raw substring so centered
     // modals mentioning it in body text (e.g. repeat-quest "将在助战选择之后，使用前次关卡的编队，")
     // are never falsely excluded.
