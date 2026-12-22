@@ -932,11 +932,11 @@ pub fn spawn_dex_scan_worker(
                         &mut log_file,
                         &events.data,
                         format!(
-                            "[DEX] 扫描完成: 共 {} 页, 已召唤 {} 名 (预期 {:?}/{:?}), 新增/保存头像 {} 张 -> {}",
+                            "[DEX] 扫描完成: 共 {} 页, 已召唤 {} 名 (已发现 {}/{}), 新增/保存头像 {} 张 -> {}",
                             res.pages_scanned,
                             res.owned_ids.len(),
-                            res.expected_owned,
-                            res.expected_total,
+                            res.discovered,
+                            res.total,
                             res.faces_saved,
                             roster_path.display()
                         ),

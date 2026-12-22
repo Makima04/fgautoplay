@@ -11,7 +11,7 @@
 //!   top first, then matches the target servant using Atlas face-portrait templates
 //!   (`assets/cn/servants/{id}/face_atlas_asc{0..3}.png`) + OCR fallback.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -754,8 +754,8 @@ pub struct DexCellObservation {
 #[derive(Debug, Clone)]
 pub struct DexScanResult {
     pub pages_scanned: u32,
-    pub expected_owned: Option<usize>,
-    pub expected_total: Option<i32>,
+    pub discovered: usize,
+    pub total: i32,
     pub owned_ids: Vec<i32>,
     pub faces_saved: usize,
 }
@@ -969,7 +969,14 @@ pub fn parse_dex_page(frame: &RgbImage, boxes: &[OcrBox], max_id: i32) -> Vec<De
                     x0 + DEX_CARD_W - 20,
                     (y0 + 130).min(fh),
                 );
-                if border_lum >= 98.0 && bmax >= 135.0 {
+                // Dark artwork and black frames can be as dim as a placeholder.
+                // The bright class emblem is independent of both portrait and frame color.
+                let emblem = (y0 + 5..y0 + 44).any(|y| {
+                    (x0 + 3..x0 + 42).any(|x| {
+                        frame.get_pixel(x, y).0.into_iter().all(|v| v >= 200)
+                    })
+                });
+                if (border_lum >= 98.0 && bmax >= 135.0) || emblem {
                     DexCellState::Owned
                 } else if border_lum >= 68.0 && patch_sat < 14.0 {
                     DexCellState::Unseen
@@ -1007,6 +1014,57 @@ pub fn save_dex_upper_face(
     let sub = crop_imm(frame, x0, y0, UPPER_FACE_W, UPPER_FACE_H).to_image();
     let dest = dex_faces_dir.join(format!("{}.png", cell.servant_id));
     sub.save(dest).is_ok()
+}
+
+fn dex_cells(frame: &RgbImage, boxes: &[OcrBox], total: i32) -> Vec<DexCellObservation> {
+    let cells = parse_dex_page(frame, boxes, total);
+    if cells.iter().any(|c| c.full_row) {
+        return cells;
+    }
+    // Whole-frame Vision can rotate a page dominated by symmetrical placeholders.
+    let grid = crate::vision_ocr::ocr_roi(frame, 0, 166, 1200, 716, 2);
+    parse_dex_page(frame, &grid, total)
+}
+
+#[derive(Default)]
+struct DexScan {
+    states: BTreeMap<i32, DexCellState>,
+    faces: BTreeMap<i32, RgbImage>,
+}
+
+impl DexScan {
+    fn observe(&mut self, frame: &RgbImage, cell: &DexCellObservation, cache: bool) -> Result<(), String> {
+        if !cell.full_row {
+            return Ok(());
+        }
+        let id = cell.servant_id;
+        if let Some(&state) = self.states.get(&id) {
+            if state != cell.state {
+                return Err(format!("图鉴 #{id} 重叠页状态冲突，保留原名单"));
+            }
+            return Ok(());
+        }
+        self.states.insert(id, cell.state);
+        if cache && cell.state == DexCellState::Owned {
+            self.faces.insert(id, crop_imm(frame, cell.x0 + UPPER_FACE_DX,
+                cell.y0 + UPPER_FACE_DY, UPPER_FACE_W, UPPER_FACE_H).to_image());
+        }
+        Ok(())
+    }
+
+    fn validate(&self, discovered: usize, total: i32, cancelled: bool) -> Result<Vec<i32>, String> {
+        if cancelled {
+            return Err("用户已取消图鉴扫描".into());
+        }
+        if let Some(id) = (1..=total).find(|id| !self.states.contains_key(id)) {
+            return Err(format!("图鉴缺少完整行 #{id}，覆盖 {}/{total}，保留原名单", self.states.len()));
+        }
+        let count = self.states.values().filter(|&&st| st != DexCellState::Unseen).count();
+        if count != discovered {
+            return Err(format!("图鉴已发现 {count} 与页眉 {discovered} 不符，保留原名单"));
+        }
+        Ok(self.states.iter().filter_map(|(&id, &st)| (st == DexCellState::Owned).then_some(id)).collect())
+    }
 }
 
 /// Standalone or GUI-invoked Account Servant Dex scanner (`个人空间 -> 图鉴(从者) -> 灵基一览`):
@@ -1087,18 +1145,14 @@ pub fn scan_servant_dex<F: FnMut(String)>(
     }
     boxes = ocr_image(&frame);
 
-    let totals = parse_dex_header_totals(&boxes);
-    let max_id = totals.map_or(500, |(_, t)| t);
-    let expected_owned = totals.map(|(o, _)| o);
-    on_progress(format!(
-        "开始扫描从者图鉴 (目标合计: {:?}/{max_id})…",
-        expected_owned
-    ));
-
-    // Track per-id state, preferring full-row observations over partial bottom rows.
-    let mut seen_state: BTreeMap<i32, (DexCellState, bool)> = BTreeMap::new();
-    let mut faces_saved = 0usize;
-    let mut saved_face_ids: BTreeSet<i32> = BTreeSet::new();
+    let (discovered, max_id) = parse_dex_header_totals(&boxes)
+        .ok_or("未识别图鉴页眉，保留原名单")?;
+    if !["编号顺序", "升序"].iter().all(|key| boxes.iter().any(|b| b.cy() < 160. && b.text.contains(key))) {
+        return Err("图鉴未确认编号升序，保留原名单".into());
+    }
+    on_progress(format!("开始扫描从者图鉴 (已发现 {discovered}/{max_id})…"));
+    let mut scan = DexScan::default();
+    let mut obscured = std::collections::BTreeSet::new();
     let mut pages_scanned = 0u32;
     let mut static_swipes = 0u32;
     let limit = max_pages.clamp(1, 80);
@@ -1108,36 +1162,32 @@ pub fn scan_servant_dex<F: FnMut(String)>(
             return Err("用户已取消图鉴扫描".to_string());
         }
         pages_scanned = page + 1;
-        let cells = parse_dex_page(&frame, &boxes, max_id);
-        let mut page_max_id = 0i32;
+        let cells = dex_cells(&frame, &boxes, max_id);
+        if !cells.iter().any(|c| c.full_row) {
+            return Err(format!("图鉴第 {pages_scanned} 页未识别完整行，保留原名单"));
+        }
         for cell in &cells {
-            page_max_id = page_max_id.max(cell.servant_id);
-            let replace = match seen_state.get(&cell.servant_id) {
-                None => true,
-                Some(&(_, prev_full)) => !prev_full && cell.full_row,
-            };
-            if replace {
-                seen_state.insert(cell.servant_id, (cell.state, cell.full_row));
-            }
-            if cell.state == DexCellState::Owned && !saved_face_ids.contains(&cell.servant_id) {
-                if let Some(dir) = dex_faces_dir {
-                    if save_dex_upper_face(&frame, cell, dir) {
-                        saved_face_ids.insert(cell.servant_id);
-                        faces_saved += 1;
-                    }
-                }
+            scan.observe(&frame, cell, dex_faces_dir.is_some())?;
+            // LINK/DATA overlays obscure the portrait even when its frame is lit.
+            if boxes.iter().any(|b| {
+                let cx = (b.x0 + b.x1) * 0.5;
+                let text = b.text.to_ascii_uppercase();
+                (cell.x0 as f64..(cell.x0 + DEX_CARD_W) as f64).contains(&cx)
+                    && (cell.y0 as f64..(cell.y0 + DEX_CARD_H) as f64).contains(&b.cy())
+                    && ["LINK", "LOST", "CLOSE"].iter().any(|word| text.contains(word))
+            }) {
+                obscured.insert(cell.servant_id);
             }
         }
-
-        let owned_so_far = seen_state
-            .values()
-            .filter(|&&(st, _)| st == DexCellState::Owned)
+        let page_max_id = *scan.states.keys().next_back().unwrap();
+        let owned_so_far = scan.states.values()
+            .filter(|&&st| st == DexCellState::Owned)
             .count();
         on_progress(format!(
             "图鉴第 {pages_scanned} 页: 已识别 {owned_so_far} 名已召唤从者 (扫描至 #{page_max_id}/{max_id})"
         ));
 
-        if page_max_id >= max_id && seen_state.get(&max_id).is_some_and(|&(_, full)| full) {
+        if page_max_id >= max_id {
             break;
         }
         if page + 1 >= limit {
@@ -1146,7 +1196,7 @@ pub fn scan_servant_dex<F: FnMut(String)>(
 
         let prev_frame = frame;
         device
-            .swipe(640, 560, 640, 260, 460)
+            .swipe(640, 540, 640, 340, 490)
             .map_err(|e| format!("滑动图鉴失败: {e}"))?;
         if wait_ms > 0 {
             thread::sleep(Duration::from_millis(wait_ms.max(420)));
@@ -1163,16 +1213,23 @@ pub fn scan_servant_dex<F: FnMut(String)>(
         boxes = ocr_image(&frame);
     }
 
-    let owned_ids: Vec<i32> = seen_state
-        .into_iter()
-        .filter_map(|(id, (st, _))| (st == DexCellState::Owned).then_some(id))
-        .collect();
+    let owned_ids = scan.validate(discovered, max_id, is_cancelled())?;
+    let mut faces_saved = 0;
+    if let Some(dir) = dex_faces_dir {
+        fs::create_dir_all(dir).map_err(|e| format!("图鉴头像目录创建失败: {e}"))?;
+        for (id, face) in scan.faces {
+            if obscured.contains(&id) { continue; }
+            if face.save(dir.join(format!("{id}.png"))).is_ok() {
+                faces_saved += 1;
+            }
+        }
+    }
     roster.set_dex_servants(account, owned_ids.clone());
 
     Ok(DexScanResult {
         pages_scanned,
-        expected_owned,
-        expected_total: totals.map(|(_, t)| t),
+        discovered,
+        total: max_id,
         owned_ids,
         faces_saved,
     })
@@ -2516,5 +2573,54 @@ mod tests {
             verify_selected_saint_graph(&wrong_boxes, 385, "雨之魔女梣", "caster"),
             Some(false)
         );
+    }
+}
+
+#[cfg(test)]
+mod dex_validation_tests {
+    use super::*;
+
+    #[test]
+    fn discovery_is_not_ownership_and_partial_pages_never_commit() {
+        let mut scan = DexScan::default();
+    let mut obscured = std::collections::BTreeSet::new();
+        let frame = RgbImage::new(1280, 720);
+        let mut first = DexCellObservation {
+            servant_id: 1, state: DexCellState::Owned, x0: 70, y0: 200, full_row: false,
+        };
+        scan.observe(&frame, &first, true).unwrap();
+        assert!(scan.faces.is_empty());
+        first.full_row = true;
+        scan.observe(&frame, &first, true).unwrap();
+        scan.observe(&frame, &first, true).unwrap();
+        scan.observe(&frame, &DexCellObservation {
+            servant_id: 3, state: DexCellState::Unseen, ..first
+        }, true).unwrap();
+        assert!(scan.validate(2, 3, false).is_err());
+        scan.observe(&frame, &DexCellObservation {
+            servant_id: 2, state: DexCellState::Unsummoned, ..first
+        }, true).unwrap();
+        assert!(scan.validate(2, 3, true).is_err());
+        assert!(scan.validate(1, 3, false).is_err());
+        assert_eq!(scan.validate(2, 3, false).unwrap(), [1]);
+        assert_eq!(scan.faces.len(), 1);
+        first.state = DexCellState::Unseen;
+        assert!(scan.observe(&frame, &first, true).is_err());
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn real_dex_dark_emblem_and_grid_without_full_page_ocr() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../artifacts/raw/auto_raise");
+        let dark = image::open(root.join("dex_dark.png")).unwrap().to_rgb8();
+        let cells = dex_cells(&dark, &ocr_image(&dark), 460);
+        let state = |id| cells.iter().find(|c| c.servant_id == id).unwrap().state;
+        assert_eq!(state(107), DexCellState::Owned);
+        assert_eq!(state(108), DexCellState::Unseen);
+        assert_eq!(state(103), DexCellState::Unsummoned);
+        let grid = image::open(root.join("dex_grid.png")).unwrap().to_rgb8();
+        let cells = dex_cells(&grid, &[], 460);
+        assert_eq!(cells.first().unwrap().servant_id, 397);
+        assert_eq!(cells.last().unwrap().servant_id, 408);
     }
 }
