@@ -589,11 +589,35 @@ impl SceneRunner {
                     self.phase_advanced_this_quest = true;
                     self.active_quest_is_main = false;
                 }
-                if let Some(pos) = ocr_tap.or_else(|| self.detect.find_confirm(frame)) {
-                    let sig = (ocr_reason.unwrap_or("confirm"), Some(pos));
-                    let visual_unchanged = self.dialog_prev_frame.as_ref().is_some_and(|prev| {
-                        roi_mean_abs_diff(prev, frame, [180, 100, 1100, 660]) < 3.0
-                    });
+                let is_tutorial_spotlight = ocr_reason
+                    .is_some_and(|r| r.starts_with("ocr_tutorial_spotlight_"));
+                let mut resolved_tap = ocr_tap;
+                let mut spots_len = 0usize;
+                if is_tutorial_spotlight {
+                    let labels = crate::ocr_screen::tutorial_label_centers(ocr_boxes);
+                    let spots = fgo_detect::detect_tutorial_spotlights(frame, &labels);
+                    spots_len = spots.len();
+                    if !spots.is_empty() {
+                        let pick = self.tutorial_tap_idx % spots.len();
+                        resolved_tap = Some(spots[pick].tap);
+                        self.tutorial_tap_idx = self.tutorial_tap_idx.wrapping_add(1);
+                    }
+                }
+                if let Some(pos) = resolved_tap.or_else(|| self.detect.find_confirm(frame)) {
+                    let reason_key = ocr_reason.unwrap_or("confirm");
+                    let sig = if is_tutorial_spotlight && spots_len >= 2 {
+                        (reason_key, Some((-1, spots_len as i32)))
+                    } else if is_tutorial_spotlight {
+                        // Coarsen coordinates to an 80px grid and ignore bobbing-arrow frame diff
+                        // so a stalled animated spotlight still trips `dialog_stuck`.
+                        (reason_key, Some((pos.0 / 80, pos.1 / 80)))
+                    } else {
+                        (reason_key, Some(pos))
+                    };
+                    let visual_unchanged = is_tutorial_spotlight
+                        || self.dialog_prev_frame.as_ref().is_some_and(|prev| {
+                            roi_mean_abs_diff(prev, frame, [180, 100, 1100, 660]) < 3.0
+                        });
                     if self.last_dialog_sig == Some(sig) && visual_unchanged {
                         self.dialog_same_sig_streak = self.dialog_same_sig_streak.saturating_add(1);
                     } else {
@@ -602,7 +626,12 @@ impl SceneRunner {
                     self.last_dialog_sig = Some(sig);
                     self.dialog_prev_frame = Some(frame.clone());
 
-                    if self.dialog_same_sig_streak >= DIALOG_STUCK_LIMIT {
+                    let stuck_limit = if is_tutorial_spotlight {
+                        12
+                    } else {
+                        DIALOG_STUCK_LIMIT
+                    };
+                    if self.dialog_same_sig_streak >= stuck_limit {
                         return Ok((
                             "dialog_stuck".into(),
                             None,

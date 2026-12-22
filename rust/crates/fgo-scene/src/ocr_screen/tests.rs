@@ -568,6 +568,55 @@
             );
         }
 
+        // Real 3-chevron command-card spotlight (no `请点击` phrase): must classify in
+        // `Battle:Plan` / `Battle:Anim` and target the card face (`y ∈ 450..560`), not `20%`.
+        let cards_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/24_tutorial_spotlight_command_cards.png");
+        let cards_img = image::open(&cards_path)
+            .unwrap_or_else(|e| panic!("failed to open {}: {e}", cards_path.display()))
+            .to_rgb8();
+        let cards_boxes = crate::vision_ocr::ocr_image_logical(&cards_img);
+        let c_hit = classify_ocr_with_frame(
+            &cards_boxes,
+            FlowState::InBattle(crate::BattlePhase::Animating).allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::InBattle(crate::BattlePhase::Animating),
+            Some(&cards_img),
+        )
+        .unwrap_or_else(|| {
+            panic!(
+                "command card spotlight unclassified: {}",
+                summarize_ocr_boxes(&cards_boxes, 25)
+            )
+        });
+        assert_eq!(c_hit.screen, Screen::Dialog);
+        assert_eq!(c_hit.reason, "ocr_tutorial_spotlight_down");
+        let (cx, cy) = c_hit.tap.expect("expected card spotlight tap");
+        let in_card_x =
+            (100..=185).contains(&cx) || (345..=435).contains(&cx) || (595..=685).contains(&cx);
+        assert!(
+            in_card_x && (450..=560).contains(&cy),
+            "card tap ({cx},{cy}) missed all 3 spotlighted card bodies"
+        );
+
+        // Even with a non-whitelisted prompt (`可将战斗速度切换为高速模式`), triple-lock
+        // (dark mask + cyan chevron + `点击` label) still classifies cleanly.
+        let speed_boxes = vec![
+            b("可将战斗速度", 740.0, 320.0, 960.0, 356.0),
+            b("切换为高速模式", 720.0, 356.0, 980.0, 392.0),
+            b("点击", 112.0, 404.0, 218.0, 450.0),
+        ];
+        let sp_hit = classify_ocr_with_frame(
+            &speed_boxes,
+            FlowState::InBattle(crate::BattlePhase::SkillPlanning).allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::InBattle(crate::BattlePhase::SkillPlanning),
+            Some(&skill_img),
+        )
+        .expect("non-whitelisted tutorial prompt with 点击 + chevron should match");
+        assert_eq!(sp_hit.screen, Screen::Dialog);
+        assert_eq!(sp_hit.reason, "ocr_tutorial_spotlight_down");
+
         // Excluded prompts (`请点击游戏界面`, `请点击「强化」按钮`) must never trigger spotlight.
         let excluded_result = vec![
             b("请点击游戏界面", 500.0, 625.0, 780.0, 670.0),

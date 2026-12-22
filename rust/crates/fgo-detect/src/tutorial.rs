@@ -300,38 +300,62 @@ fn locate_target_tap(frame: &RgbImage, bbox: Rect, dir: ArrowDir) -> (i32, i32) 
         }
     };
 
-    // Find the first contiguous bright slice ahead of the tip, then compute the
-    // brightness-weighted offset over at most a 48px target icon window (so adjacent
-    // HUD elements like HP bars below a skill icon do not pull the tap off-center).
     let mut start_d: Option<i32> = None;
+    let mut end_d: i32 = max_dist;
+    let mut dim_run = 0u32;
+    let scan_limit = 240i32;
     let mut d = 0i32;
-    while d < max_dist {
-        if slice_bright_frac(d) >= 0.45 {
-            start_d = Some(d);
-            break;
+    while d < scan_limit {
+        let frac = slice_bright_frac(d);
+        if start_d.is_none() {
+            if frac >= 0.45 {
+                start_d = Some(d);
+            }
+        } else if frac < 0.25 {
+            dim_run += 1;
+            // Require two consecutive dim slices (16px) so thin internal borders (e.g. the
+            // portrait-to-banner line on a command card) do not prematurely truncate the span.
+            if dim_run >= 2 {
+                end_d = d - step;
+                break;
+            }
+        } else {
+            dim_run = 0;
         }
         d += step;
     }
+    if start_d.is_some() && dim_run == 0 && d >= scan_limit {
+        end_d = scan_limit;
+    }
 
     let offset = if let Some(sd) = start_d {
-        let mut w_sum = 0.0f32;
-        let mut wd_sum = 0.0f32;
-        let mut cur = sd;
-        let limit = (sd + 48).min(max_dist);
-        while cur < limit {
-            let frac = slice_bright_frac(cur);
-            if frac < 0.25 {
-                break;
-            }
-            let center_d = cur as f32 + step as f32 * 0.5;
-            w_sum += frac;
-            wd_sum += frac * center_d;
-            cur += step;
-        }
-        if w_sum > 0.0 {
-            (wd_sum / w_sum).round() as i32
+        let depth = (end_d.min(scan_limit) - sd).max(step);
+        if depth >= 140 {
+            // Tall/wide lit target (e.g. a 200px command card whose top edge carries `20%` crit
+            // text): aim deeper into the control body instead of stopping at the upper label.
+            sd + (depth / 2).min(96)
         } else {
-            sd + 24
+            // Compact icon/node (e.g. 60px skill icon next to HP bar): compute brightness-weighted
+            // centroid over at most a 48px window from `sd`.
+            let mut w_sum = 0.0f32;
+            let mut wd_sum = 0.0f32;
+            let mut cur = sd;
+            let limit = (sd + 48).min(max_dist);
+            while cur < limit {
+                let frac = slice_bright_frac(cur);
+                if frac < 0.25 {
+                    break;
+                }
+                let center_d = cur as f32 + step as f32 * 0.5;
+                w_sum += frac;
+                wd_sum += frac * center_d;
+                cur += step;
+            }
+            if w_sum > 0.0 {
+                (wd_sum / w_sum).round() as i32
+            } else {
+                sd + 24
+            }
         }
     } else {
         40
@@ -349,49 +373,80 @@ fn locate_target_tap(frame: &RgbImage, bbox: Rect, dir: ArrowDir) -> (i32, i32) 
     )
 }
 
-/// Detect a dark-masked tutorial spotlight and glowing cyan double-chevron arrow.
+/// Detect all dark-masked tutorial spotlight targets (e.g. 1 target for map/skill/speed
+/// tutorials, or 3 side-by-side targets for command-card selection tutorials).
 ///
-/// When `label_center` is provided (from an OCR `点击` box), selects the closest valid
-/// chevron within `260px` and uses the `点击 -> chevron` vector to resolve orientation.
-/// Returns `None` on normal screens, non-spotlight dark frames, or when no valid chevron exists.
-pub fn detect_tutorial_spotlight(
+/// When `label_centers` is non-empty (from OCR `点击` boxes), pairs each label with its
+/// closest valid chevron within `260px` (filtering out distant cyan UI elements such as
+/// Arts card borders), deduplicates targets within `60px`, and sorts left-to-right.
+pub fn detect_tutorial_spotlights(
     frame: &RgbImage,
-    label_center: Option<(f32, f32)>,
-) -> Option<TutorialSpotlight> {
+    label_centers: &[(f32, f32)],
+) -> Vec<TutorialSpotlight> {
     let (dark_frac, p50_lum) = measure_dark_mask(frame);
     if dark_frac < MIN_DARK_FRAC || p50_lum > MAX_P50_LUM {
-        return None;
+        return Vec::new();
     }
 
     let comps = find_cyan_chevrons(frame);
     if comps.is_empty() {
-        return None;
+        return Vec::new();
     }
 
-    let best = if let Some((lx, ly)) = label_center {
-        comps
-            .iter()
-            .filter_map(|c| {
-                let cx = 0.5 * (c.bbox.x1 + c.bbox.x2) as f32;
-                let cy = 0.5 * (c.bbox.y1 + c.bbox.y2) as f32;
-                let dist = ((cx - lx).powi(2) + (cy - ly).powi(2)).sqrt();
-                (dist <= MAX_LABEL_DIST).then_some((dist, c))
-            })
-            .min_by(|a, b| a.0.total_cmp(&b.0))
-            .map(|(_, c)| c)?
-    } else {
-        comps.iter().max_by_key(|c| c.cells)?
-    };
+    let mut out: Vec<TutorialSpotlight> = Vec::new();
+    if !label_centers.is_empty() {
+        for &(lx, ly) in label_centers {
+            let Some(best) = comps
+                .iter()
+                .filter_map(|c| {
+                    let cx = 0.5 * (c.bbox.x1 + c.bbox.x2) as f32;
+                    let cy = 0.5 * (c.bbox.y1 + c.bbox.y2) as f32;
+                    let dist = ((cx - lx).powi(2) + (cy - ly).powi(2)).sqrt();
+                    (dist <= MAX_LABEL_DIST).then_some((dist, c))
+                })
+                .min_by(|a, b| a.0.total_cmp(&b.0))
+                .map(|(_, c)| c)
+            else {
+                continue;
+            };
+            let dir = infer_direction(best, Some((lx, ly)));
+            let tap = locate_target_tap(frame, best.bbox, dir);
+            if out
+                .iter()
+                .any(|o| (o.tap.0 - tap.0).abs() < 60 && (o.tap.1 - tap.1).abs() < 60)
+            {
+                continue;
+            }
+            out.push(TutorialSpotlight {
+                chevron_bbox: best.bbox,
+                dir,
+                tap,
+                dark_frac,
+                p50_lum,
+            });
+        }
+        out.sort_by_key(|s| (s.tap.0, s.tap.1));
+    } else if let Some(best) = comps.iter().max_by_key(|c| c.cells) {
+        let dir = infer_direction(best, None);
+        let tap = locate_target_tap(frame, best.bbox, dir);
+        out.push(TutorialSpotlight {
+            chevron_bbox: best.bbox,
+            dir,
+            tap,
+            dark_frac,
+            p50_lum,
+        });
+    }
+    out
+}
 
-    let dir = infer_direction(best, label_center);
-    let tap = locate_target_tap(frame, best.bbox, dir);
-    Some(TutorialSpotlight {
-        chevron_bbox: best.bbox,
-        dir,
-        tap,
-        dark_frac,
-        p50_lum,
-    })
+/// Convenience single-target wrapper around [`detect_tutorial_spotlights`].
+pub fn detect_tutorial_spotlight(
+    frame: &RgbImage,
+    label_center: Option<(f32, f32)>,
+) -> Option<TutorialSpotlight> {
+    let labels = label_center.into_iter().collect::<Vec<_>>();
+    detect_tutorial_spotlights(frame, &labels).into_iter().next()
 }
 
 #[cfg(test)]
@@ -485,6 +540,23 @@ mod tests {
         let skill_nolabel = detect_tutorial_spotlight(&skill_img, None)
             .expect("expected battle skill spotlight without label");
         assert_eq!(skill_nolabel.dir, ArrowDir::Down);
+
+        // Real 3-chevron command-card spotlight: must return 3 distinct Down targets inside the
+        // red/blue card bodies (`y ∈ 450..560`), NOT on the upper `20%` crit label (`y ≈ 397`).
+        let cards_img =
+            image::open(root.join("artifacts/raw/24_tutorial_spotlight_command_cards.png"))
+                .expect("open 24_tutorial_spotlight_command_cards.png")
+                .to_rgb8();
+        let card_labels = [(140.0, 234.0), (390.0, 234.0), (640.0, 234.0)];
+        let card_hits = detect_tutorial_spotlights(&cards_img, &card_labels);
+        assert_eq!(card_hits.len(), 3, "expected 3 card targets: {card_hits:?}");
+        for (hit, x_range) in card_hits.iter().zip([100..=185, 345..=435, 595..=685]) {
+            assert_eq!(hit.dir, ArrowDir::Down);
+            assert!(
+                x_range.contains(&hit.tap.0) && (450..=560).contains(&hit.tap.1),
+                "card tap missed card body: {hit:?}"
+            );
+        }
     }
 
     #[test]
@@ -517,6 +589,7 @@ mod tests {
             let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
             if name.starts_with("22_tutorial_spotlight_")
                 || name.starts_with("23_tutorial_spotlight_")
+                || name.starts_with("24_tutorial_spotlight_")
             {
                 continue;
             }

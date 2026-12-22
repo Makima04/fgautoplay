@@ -333,6 +333,7 @@ pub struct SceneRunner {
     pub(super) last_dialog_sig: Option<(&'static str, Option<(i32, i32)>)>,
     pub(super) dialog_same_sig_streak: u32,
     pub(super) dialog_prev_frame: Option<RgbImage>,
+    pub(super) tutorial_tap_idx: usize,
     pub(super) grand_duel_scroll: ScrollListOp,
     pub(super) grand_duel_saw_locked: bool,
     requested_duel_stage: Option<u8>,
@@ -520,6 +521,7 @@ impl SceneRunner {
             last_dialog_sig: None,
             dialog_same_sig_streak: 0,
             dialog_prev_frame: None,
+            tutorial_tap_idx: 0,
             grand_duel_scroll: ScrollListOp::new(ScrollListConfig {
                 swipe_y_top: 250,
                 swipe_y_bot: 490,
@@ -899,6 +901,9 @@ impl SceneRunner {
         }
 
         self.record_screen(screen);
+        if !matches!(screen, Screen::Dialog | Screen::Unknown) {
+            self.tutorial_tap_idx = 0;
+        }
         // Stop screens evaluated before actions.
         let mut stop = if screen == Screen::Movie {
             self.loading_streak = 0;

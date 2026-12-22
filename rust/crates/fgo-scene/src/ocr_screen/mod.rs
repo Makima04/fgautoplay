@@ -626,16 +626,34 @@ fn match_friend_request(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHi
     None
 }
 
+/// Collect centers of short `点击` arrow labels (excluding instruction sentences like `请点击图标`).
+pub(crate) fn tutorial_label_centers(boxes: &[OcrBox]) -> Vec<(f32, f32)> {
+    boxes
+        .iter()
+        .filter(|b| {
+            let t = b.text.trim();
+            in_rect(b, 20.0, 40.0, 1260.0, 680.0)
+                && t.contains("点击")
+                && !t.contains("请点击")
+                && t.chars().count() <= 6
+        })
+        .map(|b| ((0.5 * (b.x0 + b.x1)) as f32, b.cy() as f32))
+        .collect()
+}
+
 /// Generic dark-masked tutorial spotlight detector shared across StoryMap, Battle, and
 /// pre-battle flows via `Screen::Dialog` (so `Screen::Banner` stays banned inside `InBattle`).
-/// When `frame` is available, requires both the screen-wide dark mask + cyan double-chevron
-/// geometry from `fgo_detect::detect_tutorial_spotlight` and a tutorial OCR cue.
+/// When `frame` is available, triple-locking (dark mask + cyan double-chevron + `点击` OCR
+/// label) requires NO phrase whitelist, covering speed toggle, command cards, and future prompts.
 fn match_tutorial_spotlight(
     boxes: &[OcrBox],
     full_text: &str,
     frame: Option<&image::RgbImage>,
 ) -> Option<OcrScreenHit> {
-    if contains_any(full_text, &["请点击游戏界面", "点击游戏界面", "请点击「强化」"]) {
+    if contains_any(
+        full_text,
+        &["请点击游戏界面", "点击游戏界面", "请点击「强化」", "点击屏幕"],
+    ) {
         return None;
     }
 
@@ -646,32 +664,24 @@ fn match_tutorial_spotlight(
             && full_text.contains("地标"));
 
     if let Some(img) = frame {
-        let label_center = boxes
-            .iter()
-            .find(|b| {
-                let t = b.text.trim();
-                in_rect(b, 20.0, 120.0, 1260.0, 680.0)
-                    && t.contains("点击")
-                    && !t.contains("请点击")
-                    && t.chars().count() <= 6
-            })
-            .map(|b| ((0.5 * (b.x0 + b.x1)) as f32, b.cy() as f32));
+        let label_centers = tutorial_label_centers(boxes);
+        let hits = if !label_centers.is_empty() {
+            fgo_detect::detect_tutorial_spotlights(img, &label_centers)
+        } else {
+            Vec::new()
+        };
 
-        let has_explicit_prompt = has_map_prompt
-            || full_text.contains("请点击")
-            || contains_any(full_text, &["发动技能", "使用技能", "发动宝具", "选择指令卡"]);
-        let has_prompt = has_explicit_prompt
-            || (label_center.is_some()
-                && contains_any(full_text, &["攻击", "技能", "宝具", "指令卡", "地标", "剧情任务"]));
-        if !has_prompt {
-            return None;
-        }
-
-        let hit = fgo_detect::detect_tutorial_spotlight(img, label_center).or_else(|| {
-            (label_center.is_some() && has_explicit_prompt)
-                .then(|| fgo_detect::detect_tutorial_spotlight(img, None))
-                .flatten()
-        })?;
+        let hit = if let Some(first) = hits.first().copied() {
+            first
+        } else {
+            let has_explicit_prompt = has_map_prompt
+                || full_text.contains("请点击")
+                || contains_any(full_text, &["发动技能", "使用技能", "发动宝具", "选择指令卡"]);
+            if !has_explicit_prompt {
+                return None;
+            }
+            fgo_detect::detect_tutorial_spotlight(img, None)?
+        };
         let reason = match hit.dir {
             fgo_detect::ArrowDir::Right => "ocr_tutorial_spotlight_right",
             fgo_detect::ArrowDir::Down => "ocr_tutorial_spotlight_down",

@@ -1,6 +1,6 @@
 # Spec: 通用暗遮罩新手教程聚光灯识别与点击 (Tutorial Spotlight)
 
-> 2026-12-22 · 状态：已实现并打包（待实机重启复测）· 根因标签建议：`rc:ocr-gap` + `rc:battle-vision`
+> 2026-12-22 · 状态：已实现并打包（待实机重启复测）· Linear：`SAK-83` · 根因标签：`rc:ocr-gap` + `rc:battle-vision`
 
 ## 1. 目标与问题 (Goal)
 - 新建小号在特异点 F 序章（`Battle:Anim` / 回合 2）卡在「从者拥有各种「技能」 / 不同的技能有不同的效果 / 请点击图标发动技能」暗遮罩引导界面，连续等待 198 帧后触发 `unknown_limit` 停机（见 [meta.json](file:///Users/makima/program/fgo_autoplay/artifacts/regression/1797921688_unknown/meta.json)、[frame.png](file:///Users/makima/program/fgo_autoplay/artifacts/regression/1797921688_unknown/frame.png)）。
@@ -55,6 +55,12 @@
 - [x] `fgo-scene` 单测验证 `23_tutorial_spotlight_battle_skill.png` 在 `FlowState::InBattle(BattlePhase::Animating)` 与 `SkillPlanning` 下识别为 `Screen::Dialog`（非 `Screen::Banner`），且 `fsm.rs:393` 断言保持不变。
 - [x] 合成测试覆盖无锚点返回 `None`、`请点击游戏界面` 与 `请点击「强化」按钮` 不误触、以及左/上方向箭头几何。
 - [x] `cargo test --workspace` 全部通过，`cargo check -p fgo-gpui` 无新增警告，重新打包 `dist/FGA.app` 并核对 SHA-256。
+
+## 7. 实机二轮迭代（SAK-83，2026-12-22）
+- 实机复测结果：`abcb74e` 已自动通过战斗技能（`T001`）、选目标/确认（`T002`/`T003`）及战斗速度切换（`T098`），随后暴露 3 个共性缺口：
+  1. **文案白名单漏判**：战斗速度引导文案为「可将战斗速度切换为高速模式」，无 `请点击` 等词。改为「暗遮罩 + 青色双箭头 + 短 `点击` OCR 标签」三信号即触发，移除文案白名单（仅保留 `请点击游戏界面`、`请点击「强化」`、`点击屏幕` 排除词）。
+  2. **多箭头指令卡落点过浅**：[24_tutorial_spotlight_command_cards.png](file:///Users/makima/program/fgo_autoplay/artifacts/raw/24_tutorial_spotlight_command_cards.png) 同时出现 3 个 `vv` 箭头指向 3 张指令卡（且蓝色 Arts 卡边框距离 `点击` > 300px）。新增 `detect_tutorial_spotlights` 返回全部并列目标并在 `apply.rs` 轮询；亮区扫描需连续 2 段暗区（16px）才终止，`depth >= 140` 的高卡面取 `sd + (depth / 2).min(96)`，将落点从 `(140, 397..422)` 顶部 `20%` 徽标下移至卡面主体 `(140/390/646, 484)`。
+  3. **浮动箭头绕过防死循环**：`apply.rs` 将单箭头引导签名粗化至 80px 网格、多箭头按 `(reason, spots_len)` 聚合，并忽略浮动帧差，累计 12 次未退出即触发 `dialog_stuck`。
 
 ## 6. 止损规则
 - 同一问题连续修 3 次未通过验收 → 立即停止并回滚到 `c91e099`，重新定位根因。

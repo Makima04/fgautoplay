@@ -25,7 +25,10 @@ pub use portraits::PortraitBank;
 pub use probes::{CLOSE_PROBES, PROBES, Probe, probe_by_name};
 pub use screens::{SCREEN_PRIORITY, Screen, UNIMPLEMENTED};
 pub use template::{DEFAULT_THRESHOLD, Hit, Rect, Template, load_templates, match_template};
-pub use tutorial::{ArrowDir, TutorialSpotlight, detect_tutorial_spotlight, measure_dark_mask};
+pub use tutorial::{
+    ArrowDir, TutorialSpotlight, detect_tutorial_spotlight, detect_tutorial_spotlights,
+    measure_dark_mask,
+};
 
 /// Priority-short-circuit screen classifier backed by a template bank.
 pub struct Detect {
