@@ -356,7 +356,7 @@ pub(crate) fn classify_ocr_with_frame(
                     .then(|| match_dialog(boxes, &full_text, state.dialog_scope()))
                     .flatten()
             }),
-            Screen::Banner if !is_battle_modal => match_banner(boxes, &full_text),
+            Screen::Banner if !is_battle_modal => match_banner(boxes, &full_text, frame),
             Screen::Story => match_story(boxes),
             Screen::Support => match_support(boxes),
             Screen::Formation => match_formation(boxes),
@@ -723,7 +723,11 @@ fn match_tutorial_spotlight(
 }
 
 /// Full-screen campaign announcement, tutorial, or chapter unlock banners with top-right `×`.
-fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+fn match_banner(
+    boxes: &[OcrBox],
+    full_text: &str,
+    frame: Option<&image::RgbImage>,
+) -> Option<OcrScreenHit> {
     if contains_any(
         full_text,
         &[
@@ -779,12 +783,14 @@ fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
         && !is_story_or_subdrawer
         && !is_loading_or_battle_transition(boxes)
     {
-        let top_right_x = find_exact_button(boxes, 1200.0, 0.0, 1280.0, 85.0, &["×", "X", "x", "✕"]);
+        let top_right_x = find_exact_button(boxes, 1200.0, 0.0, 1280.0, 85.0, &["×", "X", "x", "✕"])
+            .map(box_center)
+            .or_else(|| frame.and_then(fgo_detect::find_banner_close));
         let has_tutorial_text = full_text.to_ascii_lowercase().contains("mission tutorial")
             || (contains_any(full_text, &["羁绊等级", "攻击威力提升", "和羁绊最深的从者们一起战斗吧"])
                 && contains_any(full_text, &["终局特异点", "所罗门", "的关卡中", "加成效果"]));
         if top_right_x.is_some() || has_tutorial_text {
-            let tap = top_right_x.map(box_center).unwrap_or((1245, 34));
+            let tap = top_right_x.unwrap_or((1245, 34));
             return Some(OcrScreenHit::new(
                 Screen::Banner,
                 Some(tap),

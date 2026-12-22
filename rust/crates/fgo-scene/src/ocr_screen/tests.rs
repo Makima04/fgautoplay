@@ -509,6 +509,38 @@
     }
 
     #[test]
+    fn classifies_special_ascension_banner_by_diamond_x_on_tick_one() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/26_banner_special_ascension.png");
+        let raw = image::open(&path)
+            .unwrap_or_else(|e| panic!("failed to open {}: {e}", path.display()))
+            .to_rgb8();
+        let logical =
+            image::imageops::resize(&raw, 1280, 720, image::imageops::FilterType::Triangle);
+        let boxes = crate::vision_ocr::ocr_image_logical(&logical);
+        let hit = classify_ocr_with_frame(
+            &boxes,
+            FlowState::Navigating.allowed_screens(),
+            QuestNavMode::MainStory,
+            FlowState::Navigating,
+            Some(&logical),
+        )
+        .unwrap_or_else(|| {
+            panic!(
+                "special ascension banner unclassified: {}",
+                summarize_ocr_boxes(&boxes, 25)
+            )
+        });
+        assert_eq!(hit.screen, Screen::Banner);
+        assert_eq!(hit.reason, "ocr_banner_tutorial");
+        let (tx, ty) = hit.tap.expect("expected diamond X tap");
+        assert!(
+            (1242..=1248).contains(&tx) && (28..=34).contains(&ty),
+            "unexpected diamond X tap: ({tx},{ty})"
+        );
+    }
+
+    #[test]
     fn classifies_tutorial_spotlight_map_from_real_screenshot_and_synthetic_anchors() {
         // Real dimmed Fuyuki new-player map spotlight (no `×`, `管理室` visible, `下一个` may blur).
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

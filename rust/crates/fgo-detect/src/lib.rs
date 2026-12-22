@@ -469,6 +469,13 @@ mod tests {
         assert!((hit.0 - cx).abs() <= 2 && (hit.1 - cy).abs() <= 2, "hit={hit:?}");
 
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let special = root.join("artifacts/raw/26_banner_special_ascension.png");
+        if special.is_file() {
+            let raw = image::open(&special).expect("open 26_banner_special_ascension.png").to_rgb8();
+            let logical = image::imageops::resize(&raw, 1280, 720, image::imageops::FilterType::Triangle);
+            let s_hit = find_banner_close(&logical).expect("expected diamond X on 26_banner_special_ascension.png");
+            assert!((s_hit.0 - 1245).abs() <= 3 && (s_hit.1 - 31).abs() <= 3, "s_hit={s_hit:?}");
+        }
         for rel in [
             "artifacts/raw/01_home.png",
             "artifacts/raw/03_map.png",

@@ -1024,6 +1024,19 @@ impl SceneRunner {
                 {
                     return Ok(("wait".into(), None, None, String::new()));
                 }
+                if !is_loading_or_battle_transition(ocr_boxes) {
+                    // Check the exact geometric diamond `×` badge BEFORE loose RGB close templates
+                    // so parchment tutorial banners never false-match blank text (e.g. `(989, 577)`).
+                    if let Some(pos) = self.detect.find_banner_close(frame) {
+                        device.tap(pos.0, pos.1)?;
+                        return Ok((
+                            "unknown_close".into(),
+                            Some(pos),
+                            None,
+                            "banner_close_x".into(),
+                        ));
+                    }
+                }
                 if let Some(pos) = self.detect.find_close(frame, Some(UNKNOWN_CLOSE_THRESHOLD)) {
                     device.tap(pos.0, pos.1)?;
                     Ok(("unknown_close".into(), Some(pos), None, String::new()))
@@ -1035,18 +1048,6 @@ impl SceneRunner {
                         None,
                         "servant_detail_close".into(),
                     ))
-                } else if !is_loading_or_battle_transition(ocr_boxes) {
-                    if let Some(pos) = self.detect.find_banner_close(frame) {
-                        device.tap(pos.0, pos.1)?;
-                        Ok((
-                            "unknown_close".into(),
-                            Some(pos),
-                            None,
-                            "banner_close_x".into(),
-                        ))
-                    } else {
-                        Ok(("unknown_close_miss".into(), None, None, String::new()))
-                    }
                 } else {
                     Ok(("unknown_close_miss".into(), None, None, String::new()))
                 }
