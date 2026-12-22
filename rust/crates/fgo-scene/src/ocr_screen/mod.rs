@@ -13,6 +13,8 @@ use crate::vision_ocr::OcrBox;
 
 mod chaldea;
 mod dialog;
+mod duel_title;
+pub(crate) use duel_title::read_duel_stage;
 #[cfg(test)]
 mod tests;
 

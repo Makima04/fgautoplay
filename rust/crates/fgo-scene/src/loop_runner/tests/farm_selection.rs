@@ -176,16 +176,23 @@ fn farm_selection_real_duel_list_and_challenge_use_difficulty_check() {
     farm.frame = read("archer_vii_confirm.png");
     let boxes = ocr_image_logical(&farm.frame);
     assert!(duel_challenge(&boxes), "{boxes:?}");
-    farm.runner.confirmed_duel_stage = Some(6);
-    farm.step(&boxes, "duel_mismatch", Some("duel_mismatch"));
-    assert_eq!(farm.dev.taps.len(), 1);
-    // SAK-78: this 720p frame can merge the rank and the background event banner.
-    // Isolate the positive path with a known title, preserving the real body and buttons.
-    let mut clean = boxes;
-    clean.retain(|b| !(85.0..=155.0).contains(&b.cy()));
-    clean.push(label("冠位钻研战［弓兵］VII", 640., 123.));
+    for expected in [5, 6] {
+        farm.runner.confirmed_duel_stage = Some(expected);
+        let detail = farm.step(&boxes, "duel_mismatch", Some("duel_mismatch"));
+        assert!(detail.contains("VII"), "{detail}");
+        assert_eq!(farm.dev.taps.len(), 1);
+    }
     farm.runner.confirmed_duel_stage = Some(7);
-    farm.step(&clean, "confirm", None);
+    farm.step(&boxes, "confirm", None);
+    let hd = image::imageops::resize(
+        &farm.frame,
+        1920,
+        1080,
+        image::imageops::FilterType::CatmullRom,
+    );
+    let logical = fgo_device::Viewport::from_frame(1920, 1080).normalize(&hd);
+    let (stage, detail) = crate::ocr_screen::read_duel_stage(&logical, &ocr_image_logical(&hd));
+    assert_eq!(stage, Some(7), "{detail}");
     assert_eq!(farm.dev.taps.len(), 2);
     assert!(farm.dev.taps[1].0 > 660);
 }

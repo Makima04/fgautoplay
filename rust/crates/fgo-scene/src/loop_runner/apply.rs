@@ -474,15 +474,7 @@ impl SceneRunner {
                     let expected = if self.config.nav_mode == QuestNavMode::FreeFarm {
                         duel_stage(&self.config.farm_quest_keyword).or(self.confirmed_duel_stage)
                     } else { self.requested_duel_stage };
-                    let header = |boxes: &[OcrBox]| boxes.iter()
-                        .filter(|b| (85.0..=155.0).contains(&b.cy()) && b.x0 >= 240.0 && b.x1 <= 1060.0)
-                        .map(|b| b.text.as_str()).collect::<String>();
-                    let mut title = header(ocr_boxes);
-                    if duel_stage(&title).is_none() {
-                        let src = self.active_hd_frame.as_ref().unwrap_or(frame);
-                        title = header(&ocr_roi_logical(src, 270, 77, 1020, 161, 2));
-                    }
-                    let stage = duel_stage(&title);
+                    let (stage, title) = crate::ocr_screen::read_duel_stage(frame, ocr_boxes);
                     if stage.is_none() || (expected.is_some() && expected != stage) {
                         return Ok(("duel_mismatch".into(), None, Some("duel_mismatch".into()),
                             format!("expected={expected:?} observed={title}")));
