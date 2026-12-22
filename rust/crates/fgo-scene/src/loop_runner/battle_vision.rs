@@ -46,6 +46,7 @@ pub(super) struct FrameBattleVision<'a> {
     quest_intel: Option<(&'a QuestIntelBank, String)>,
     battle_turn: u32,
     stage_cache: Cell<Option<(i32, i32)>>,
+    field: Option<fgo_battle::policy::FieldDamageBonus>,
     np_cache: [Cell<Option<i32>>; 3],
     enemy_hp_cache: [Cell<Option<i32>>; 3],
     servant_hp_cache: [Cell<Option<i32>>; 3],
@@ -103,6 +104,7 @@ impl<'a> FrameBattleVision<'a> {
             quest_intel: None,
             battle_turn: 0,
             stage_cache: Cell::new(None),
+            field: None,
             np_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             enemy_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
             servant_hp_cache: [Cell::new(None), Cell::new(None), Cell::new(None)],
@@ -298,6 +300,11 @@ impl<'a> FrameBattleVision<'a> {
         self
     }
 
+    pub(super) fn with_field(mut self, field: Option<fgo_battle::policy::FieldDamageBonus>) -> Self {
+        self.field = field;
+        self
+    }
+
     fn stage_pair(&self) -> (i32, i32) {
         if let Some(pair) = self.stage_cache.get() {
             return pair;
@@ -310,6 +317,10 @@ impl<'a> FrameBattleVision<'a> {
 }
 
 impl<'a> BattleVision for FrameBattleVision<'a> {
+    fn field_damage_bonus(&self) -> Option<fgo_battle::policy::FieldDamageBonus> {
+        self.field.filter(|_| self.stage_pair() == (1, 1))
+    }
+
     fn get_stage(&self) -> i32 {
         self.stage_pair().0
     }

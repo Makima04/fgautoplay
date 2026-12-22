@@ -290,6 +290,7 @@ impl SceneRunner {
                 upcoming,
                 upcoming_w,
             )
+            .with_field(self.confirmed_field)
             .with_upcoming_wave_enemies(upcoming_rich)
             .with_fallback_np(self.last_known_np)
             .with_mystic_code(active_mc, self.master_skill_cd)
@@ -481,6 +482,7 @@ impl SceneRunner {
                             format!("expected={expected:?} observed={title}")));
                     }
                     self.confirmed_duel_stage = stage;
+                    self.confirmed_field = crate::cn_field::by_title(&title).map(|f| f.bonus);
                     self.quest_cool = TAP_COOLDOWN;
                 }
                 if matches!(self.state, FlowState::PostBattle(_))
@@ -1748,6 +1750,7 @@ impl SceneRunner {
                 }
             }
             Screen::QuestDetail => {
+                self.confirmed_field = None;
                 self.phase_advanced_this_quest = false;
                 if self.config.nav_mode == QuestNavMode::ChaldeaGate {
                     self.active_quest_is_main = false;

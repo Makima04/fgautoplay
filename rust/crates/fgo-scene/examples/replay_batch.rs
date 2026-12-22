@@ -128,14 +128,7 @@ fn rows(session: &RecordedBattleSession) -> Vec<Row> {
         .collect()
 }
 
-#[derive(serde::Deserialize, Serialize)]
-struct FieldLabel {
-    quest: String,
-    field_ai: u32,
-    skill_id: u32,
-    name: String,
-    bonus: fgo_battle::policy::FieldDamageBonus,
-}
+use fgo_scene::cn_field::FieldLabel;
 
 #[derive(Serialize)]
 struct Report {
@@ -251,17 +244,7 @@ fn replay(dir: &Path, detect: &Detect, bank: &CeTemplateBank) -> io::Result<Repo
         return Err(io::Error::other("未还原任何回合"));
     }
     // Bind only manually identified, single-wave recordings. HP alone is ambiguous.
-    let mut fields: std::collections::HashMap<String, FieldLabel> =
-        serde_json::from_str(include_str!("../../../../data/atlas/replay_fields_cn.json"))?;
-    let field = fields.remove(&m.session_id);
-    if let Some(label) = &field {
-        for turn in &mut s.turns {
-            if turn.state_before.wave != 1 || turn.state_before.wave_total != 1 {
-                return Err(io::Error::other("场地标注与单波录像不符"));
-            }
-            turn.state_before.field_damage_bonus = Some(label.bonus);
-        }
-    }
+    let field = fgo_scene::cn_field::recording(&m.session_id);
     analyze::replay_recorded_actions(&mut s, None);
     let rows = rows(&s);
     let differences = if m.session_id == ARCHER {

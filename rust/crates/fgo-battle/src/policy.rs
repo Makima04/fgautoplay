@@ -186,7 +186,15 @@ pub struct UpcomingEnemySpec {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FieldDamageBonus {
     pub class_id: u8,
+    #[serde(default)]
+    pub additional_classes: u32,
     pub per_mille: i32,
+}
+
+impl FieldDamageBonus {
+    pub fn applies_to(self, class: u8) -> bool {
+        class == self.class_id || (class < 32 && self.additional_classes & (1 << class) != 0)
+    }
 }
 
 pub trait BattleVision {

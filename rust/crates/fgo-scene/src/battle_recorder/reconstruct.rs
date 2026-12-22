@@ -1418,6 +1418,14 @@ pub fn reconstruct_session(
         ));
     }
 
+    if let Some(field) = crate::cn_field::recording(&manifest.session_id) {
+        if turns.iter().any(|t| (t.state_before.wave, t.state_before.wave_total) != (1, 1)) {
+            return Err(std::io::Error::other("场地标注与单波录像不符"));
+        }
+        for turn in &mut turns {
+            turn.state_before.field_damage_bonus = Some(field.bonus);
+        }
+    }
     let total_turns = turns.len() as u32;
     Ok(RecordedBattleSession {
         source: super::types::SessionSource::Local,

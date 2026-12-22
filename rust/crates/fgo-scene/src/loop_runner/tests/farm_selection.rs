@@ -184,6 +184,7 @@ fn farm_selection_real_duel_list_and_challenge_use_difficulty_check() {
     }
     farm.runner.confirmed_duel_stage = Some(7);
     farm.step(&boxes, "confirm", None);
+    assert_eq!(farm.runner.confirmed_field.unwrap().class_id, 2);
     let hd = image::imageops::resize(
         &farm.frame,
         1920,

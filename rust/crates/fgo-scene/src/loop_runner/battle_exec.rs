@@ -369,6 +369,7 @@ impl SceneRunner {
                 upcoming,
                 upcoming_w,
             )
+            .with_field(self.confirmed_field)
             .with_backline(bl_ids, bl_rt, bl_np, bl_hp)
             .with_upcoming_wave_enemies(upcoming_rich)
             .with_fallback_np(self.last_known_np)
@@ -654,6 +655,7 @@ impl SceneRunner {
             upcoming,
             upcoming_w,
         )
+        .with_field(self.confirmed_field)
         .with_backline(bl_ids, bl_rt, bl_np, bl_hp)
         .with_upcoming_wave_enemies(upcoming_rich)
         // After casting skills this turn, never fall back to pre-skill `self.last_known_np`
@@ -898,6 +900,7 @@ impl SceneRunner {
             upcoming,
             upcoming_w,
         )
+        .with_field(self.confirmed_field)
         .with_upcoming_wave_enemies(upcoming_rich)
         .with_fallback_np(self.last_known_np)
         .with_mystic_code(active_mc, self.master_skill_cd)

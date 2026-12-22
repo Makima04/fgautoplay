@@ -1,6 +1,7 @@
 pub mod auto_raise;
 pub mod battle_recorder;
 mod card_owner;
+pub mod cn_field;
 pub mod ce_bomb;
 mod field_identity;
 pub mod formation;

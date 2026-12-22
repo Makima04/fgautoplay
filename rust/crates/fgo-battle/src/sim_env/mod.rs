@@ -1023,7 +1023,7 @@ impl BattleSimEnv {
 
     fn field_damage_mul(&self, class_id: u8) -> f64 {
         self.field_damage_bonus
-            .filter(|bonus| bonus.class_id == class_id)
+            .filter(|bonus| bonus.applies_to(class_id))
             .map_or(1.0, |bonus| (1.0 + bonus.per_mille as f64 / 1000.0).max(0.001))
     }
 

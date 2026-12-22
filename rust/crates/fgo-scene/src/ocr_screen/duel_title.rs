@@ -89,7 +89,7 @@ pub(crate) fn read_duel_stage(frame: &RgbImage, boxes: &[OcrBox]) -> (Option<u8>
     };
     (
         checked_stage(&title, rank),
-        format!("title={title:?} rank={rank:?}"),
+        title,
     )
 }
 

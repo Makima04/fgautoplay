@@ -1588,7 +1588,7 @@ fn field_damage_is_class_scoped_and_excludes_flat_damage() {
     base.hand_colors = [0, 1, 0, 1, 2];
     base.hand_groups = [0, 0, 0, 1, 1];
     base.hand_crit = [10; 5];
-    let bonus = crate::policy::FieldDamageBonus { class_id: 2, per_mille: 1000 };
+    let bonus = crate::policy::FieldDamageBonus { class_id: 2, additional_classes: 0, per_mille: 1000 };
     let damage = |keys, field| {
         let mut sim = base.clone();
         sim.field_damage_bonus = field;
