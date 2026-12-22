@@ -51,9 +51,9 @@ use crate::viewport::{VideoViewport, ViewportTapEvent};
 use crate::worker::{
     AppEvent, AutoRaiseLiveState, CeBombLiveState, EventChannels, IdlePreviewHandle,
     bind_frame_wakeup, compact_transport_badge, export_stream_regression_pack, open_in_finder,
-    spawn_auto_raise_worker, spawn_ce_bomb_worker, spawn_dex_scan_worker, spawn_idle_preview,
-    spawn_manual_recorder, spawn_mystic_code_scan_worker, spawn_replay_analyzer,
-    spawn_scene_worker,
+    spawn_account_switch_worker, spawn_auto_raise_worker, spawn_ce_bomb_worker,
+    spawn_dex_scan_worker, spawn_idle_preview, spawn_manual_recorder,
+    spawn_mystic_code_scan_worker, spawn_replay_analyzer, spawn_scene_worker,
 };
 
 const MAX_LOG_LINES: usize = 500;
@@ -158,6 +158,7 @@ enum RunKind {
     CeBomb,
     DexScan,
     MysticCodeScan,
+    AccountSwitch,
     Recording,
 }
 
@@ -197,6 +198,7 @@ struct FgoGpuiApp {
     rec_quest_hint_input: Entity<TextInput>,
     ar_search_input: Entity<TextInput>,
     sup_search_input: Entity<TextInput>,
+    account_switch_input: Entity<TextInput>,
     _subscriptions: Vec<Subscription>,
 
     // Auto-Raise & Support visual servant picker filters
@@ -207,6 +209,7 @@ struct FgoGpuiApp {
     sup_rarity: RarityFilter,
     sup_class: ClassFilter,
     sup_search_query: String,
+    account_switch_target: String,
 
     // Replay & manual recording state
     recordings: Vec<RecordingSessionSummary>,
@@ -439,6 +442,9 @@ impl FgoGpuiApp {
         let sup_search_input = cx.new(|cx| {
             TextInput::new("", "搜索从者名 / 职阶快速勾选助战", cx)
         });
+        let account_switch_input = cx.new(|cx| {
+            TextInput::new("", "目标 Bilibili 昵称（仅切换登录记录中的账号）", cx)
+        });
 
         let mut subscriptions = Vec::new();
         subscriptions.push(cx.subscribe(
@@ -508,6 +514,12 @@ impl FgoGpuiApp {
             },
         ));
         subscriptions.push(cx.subscribe(
+            &account_switch_input,
+            |this, _inp, ev: &TextInputChanged, _cx| {
+                this.account_switch_target = ev.0.clone();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
             &battle_script_input,
             |this, _inp, ev: &TextInputChanged, cx| {
                 this.settings.battle_script = ev.0.clone();
@@ -542,6 +554,7 @@ impl FgoGpuiApp {
             rec_quest_hint_input,
             ar_search_input,
             sup_search_input,
+            account_switch_input,
             _subscriptions: subscriptions,
             ar_only_dex: false,
             ar_rarity: RarityFilter::Star5,
@@ -550,6 +563,7 @@ impl FgoGpuiApp {
             sup_rarity: RarityFilter::Star5,
             sup_class: ClassFilter::All,
             sup_search_query: String::new(),
+            account_switch_target: String::new(),
             recordings,
             selected_recording_dir,
             selected_session,
@@ -806,6 +820,37 @@ impl FgoGpuiApp {
             self.assets.clone(),
             self.auto_raise_cfg.clone(),
             self.enhance_db.clone(),
+            self.events.clone(),
+        );
+        self.worker_running = Some(running);
+        self.sync_viewport_passthrough(cx);
+    }
+
+    fn start_account_switch(&mut self, cx: &mut Context<Self>) {
+        if self.is_running() {
+            return;
+        }
+        let target = self.account_switch_target.trim().to_string();
+        if target.is_empty() {
+            self.status_toast = Some("请先输入目标账号昵称".into());
+            cx.notify();
+            return;
+        }
+        let prev_join = self
+            .idle_preview
+            .take()
+            .and_then(|mut h| h.cancel_and_take_join());
+        self.active_stream = None;
+        self.last_stop_reason = None;
+        self.status_toast = Some(format!("正在切换至账号 '{target}'..."));
+        self.run_kind = RunKind::AccountSwitch;
+        let running = spawn_account_switch_worker(
+            prev_join,
+            self.settings.serial.clone(),
+            self.settings.use_scrcpy,
+            self.settings.use_hybrid_scrcpy,
+            self.root.clone(),
+            target,
             self.events.clone(),
         );
         self.worker_running = Some(running);
@@ -1163,6 +1208,13 @@ impl FgoGpuiApp {
                         self.push_log(format!("[ERROR] 离线复盘失败: {err}"));
                     }
                 }
+            }
+            AppEvent::AccountSwitched(name) => {
+                self.story_progress.set_active_account(name.clone());
+                self.roster_cache =
+                    RosterCache::load(&self.root.join("config").join("roster.json"));
+                self.status_toast = Some(format!("已切换至账号 {name}"));
+                self.push_log(format!("[ACCOUNT] 本地账号上下文已同步至 '{name}'"));
             }
             AppEvent::Log(line) => {
                 self.push_log(line);

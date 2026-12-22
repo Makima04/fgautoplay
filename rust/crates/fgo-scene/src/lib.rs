@@ -1,3 +1,4 @@
+pub mod account_switch;
 pub mod auto_raise;
 pub mod battle_recorder;
 mod card_owner;
@@ -27,6 +28,13 @@ pub mod support;
 pub mod support_ocr;
 pub mod vision_ocr;
 
+pub use account_switch::{
+    AccountSwitchResult, DROPDOWN_DELETE_GUARD_X, find_login_history_dropdown_toggle,
+    find_modal_login_button, find_return_title_button, find_return_title_confirm_yes,
+    find_saved_account_row, find_welcome_switch_button, is_credential_or_captcha_screen,
+    is_login_dropdown_expanded, is_login_history_modal, list_cached_account_names,
+    switch_account_in_game,
+};
 pub use auto_raise::{
     AutoRaiseConfig, AutoRaiseOp, AutoRaiseStage, AutoRaiseStopReason, AutoRaiseTarget, EnhanceDb,
     EnhanceItemCost, EnhanceStageCost, MaterialGap, MaterialPreviewRow, ServantEnhanceRecord,

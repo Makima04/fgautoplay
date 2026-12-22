@@ -741,6 +741,40 @@ impl FgoGpuiApp {
                             .child("账号切换与进度"),
                     )
                     .child(acct_row)
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(8.0))
+                            .child(div().flex_1().child(self.account_switch_input.clone()))
+                            .child({
+                                let switching = self.run_kind == RunKind::AccountSwitch
+                                    && self.is_running();
+                                secondary_button(
+                                    if switching {
+                                        "■ 停止切换"
+                                    } else {
+                                        "⇄ 游戏内切换账号"
+                                    },
+                                    switching,
+                                )
+                                .id("cfg-acct-switch-game")
+                                .on_click(cx.listener(|this, _ev, _window, cx| {
+                                    if this.run_kind == RunKind::AccountSwitch && this.is_running() {
+                                        this.stop_active_worker();
+                                    } else {
+                                        this.start_account_switch(cx);
+                                    }
+                                    cx.notify();
+                                }))
+                            }),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(text_muted())
+                            .child("仅切换 Bilibili 登录记录中已缓存的历史账号；严禁触碰账号注销/清除缓存/密码或验证码，成功进入终端后才同步本地账号。"),
+                    )
                     .child(div().text_xs().text_color(text_secondary()).child(format!(
                         "主线进度: {} | 已缓存从者: {} 名 | 图鉴已召唤: {} 名",
                         self.story_progress.summary_label(),

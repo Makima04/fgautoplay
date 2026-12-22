@@ -229,6 +229,7 @@ impl FgoGpuiApp {
                 RunKind::CeBomb => ("搓丸子中", amber_bg(), accent_amber()),
                 RunKind::DexScan => ("图鉴扫描中", bg_accent_tint(), accent_blue()),
                 RunKind::MysticCodeScan => ("礼装扫描中", bg_accent_tint(), accent_blue()),
+                RunKind::AccountSwitch => ("切换账号中", bg_accent_tint(), accent_blue()),
                 _ => ("自动运行中", green_bg(), accent_green()),
             }
         } else if self.last_stop_reason.is_some() {

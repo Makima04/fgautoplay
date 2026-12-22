@@ -28,7 +28,7 @@ use fgo_scene::{
     RegressionMeta, RosterCache, RunRecordStore, SceneConfig, SceneRunner, SupportConfig,
     TickResult, export_regression_pack, ocr_image, ocr_screen::classify_ocr_boxes_for_mode,
     reconstruct_and_analyze_session, render_markdown_report, scan_owned_mystic_codes_with_cancel,
-    scan_servant_dex, spawn_live_recorder,
+    scan_servant_dex, spawn_live_recorder, switch_account_in_game,
 };
 
 const MAX_LATEST_LOG_BYTES: u64 = 5 * 1024 * 1024;
@@ -127,6 +127,8 @@ pub enum AppEvent {
     },
     /// Offline replay analysis finished.
     ReplayAnalyzed(Result<(PathBuf, RecordedBattleSession, String), String>),
+    /// In-game account switch finished and reached Terminal; switch local account bucket now.
+    AccountSwitched(String),
     Log(String),
     WorkerStopped(String),
 }
@@ -857,6 +859,75 @@ pub fn spawn_auto_raise_worker(
             }
             thread::sleep(Duration::from_millis(wait_ms.max(250)));
         }
+
+        running_bg.store(false, Ordering::SeqCst);
+        send_control(&events.control, AppEvent::WorkerStopped(stop_reason));
+    });
+
+    running
+}
+
+/// Spawn the OCR-first in-game Bilibili cached-account switcher.
+pub fn spawn_account_switch_worker(
+    prev_preview_join: Option<thread::JoinHandle<()>>,
+    serial: String,
+    use_scrcpy: bool,
+    use_hybrid_scrcpy: bool,
+    root: PathBuf,
+    target_account: String,
+    events: EventChannels,
+) -> Arc<AtomicBool> {
+    let running = Arc::new(AtomicBool::new(true));
+    let running_bg = Arc::clone(&running);
+
+    thread::spawn(move || {
+        if let Some(j) = prev_preview_join {
+            let _ = j.join();
+        }
+        let (_log_dir, _log_path, mut log_file) = open_rotating_log(&root);
+        emit_log(
+            &mut log_file,
+            &events.data,
+            format!("[ACCOUNT] 开始在游戏内切换至历史账号 '{target_account}'..."),
+        );
+
+        let Some(mut device) = connect_device_with_fallback(
+            &serial,
+            use_scrcpy,
+            use_hybrid_scrcpy,
+            &root,
+            VideoProfile::Utility,
+            true,
+            &events,
+            &mut log_file,
+        ) else {
+            running_bg.store(false, Ordering::SeqCst);
+            send_control(&events.control, AppEvent::WorkerStopped("连接失败".into()));
+            return;
+        };
+
+        let stop_reason = match switch_account_in_game(
+            device.as_mut(),
+            &target_account,
+            Some(running_bg.as_ref()),
+            |msg| emit_log(&mut log_file, &events.data, msg),
+        ) {
+            Ok(res) => {
+                send_control(
+                    &events.control,
+                    AppEvent::AccountSwitched(res.target_account.clone()),
+                );
+                format!("已切换至账号 {}", res.target_account)
+            }
+            Err(err) => {
+                emit_log(
+                    &mut log_file,
+                    &events.data,
+                    format!("[ERROR] [ACCOUNT] 切换失败: {err}"),
+                );
+                format!("账号切换未完成: {err}")
+            }
+        };
 
         running_bg.store(false, Ordering::SeqCst);
         send_control(&events.control, AppEvent::WorkerStopped(stop_reason));

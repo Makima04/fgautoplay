@@ -1,0 +1,565 @@
+//! OCR-first, zero-credential in-game account switcher for FGO CN (`com.bilibili.fatego`).
+//!
+//! Safety boundaries:
+//! - Only selects accounts already cached in Bilibili SDK's `登录记录` dropdown.
+//! - Never stores, reads, or enters passwords, SMS codes, QR logins, or CAPTCHAs.
+//! - Explicitly blocks `账号注销`, `清除缓存`, `区服选择`, `切换其他账号`, and the
+//!   right-side delete-history `×` icon (`x >= 760` in 1280×720 logical coordinates).
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::Duration;
+
+use fgo_device::{DeviceError, DeviceIo};
+
+use crate::ocr_screen::classify_ocr_boxes;
+use crate::screen_graph::{NavScreen, ScreenGraph, classify_nav_screen};
+use crate::vision_ocr::{OcrBox, ocr_image_logical};
+
+/// Right-edge X guard inside the expanded `登录记录` dropdown: the small `×` delete-history
+/// button sits near `x ≈ 790` (1280×720), so candidate rows must stay strictly left of this X.
+pub const DROPDOWN_DELETE_GUARD_X: f64 = 760.0;
+
+const FORBIDDEN_BUTTON_TERMS: &[&str] = &["注销", "账号注销", "清除缓存", "区服选择", "切换其他账号"];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AccountSwitchResult {
+    pub target_account: String,
+    pub switched_in_game: bool,
+    pub entered_home: bool,
+    pub detail: String,
+}
+
+fn norm(text: &str) -> String {
+    text.chars()
+        .filter(|c| !c.is_whitespace() && !matches!(c, '·' | ':' | '：'))
+        .collect::<String>()
+        .to_lowercase()
+}
+
+fn is_forbidden(text: &str) -> bool {
+    FORBIDDEN_BUTTON_TERMS.iter().any(|bad| text.contains(bad))
+}
+
+fn bx_cx(b: &OcrBox) -> f64 {
+    (b.x0 + b.x1) * 0.5
+}
+
+fn center_in(b: &OcrBox, x0: f64, y0: f64, x1: f64, y1: f64) -> bool {
+    let cx = bx_cx(b);
+    let cy = b.cy();
+    cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1
+}
+
+/// True when the screen shows a password, SMS, QR, or anti-bot/CAPTCHA gate.
+/// Automation must immediately stop and hand off to the user without entering credentials.
+pub fn is_credential_or_captcha_screen(boxes: &[OcrBox]) -> bool {
+    const TERMS: &[&str] = &[
+        "短信登录",
+        "密码登录",
+        "输入密码",
+        "请输入密码",
+        "手机号",
+        "获取验证码",
+        "验证码",
+        "扫码登录",
+        "滑动验证",
+        "安全验证",
+        "请完成验证",
+        "人机验证",
+        "点击依次",
+        "登录/注册",
+        "账号注册",
+    ];
+    boxes
+        .iter()
+        .any(|b| TERMS.iter().any(|t| b.text.contains(t)))
+}
+
+/// True when the centered white Bilibili SDK `登录记录` modal is visible.
+pub fn is_login_history_modal(boxes: &[OcrBox]) -> bool {
+    if is_credential_or_captcha_screen(boxes) {
+        return false;
+    }
+    boxes.iter().any(|b| {
+        center_in(b, 420.0, 140.0, 860.0, 290.0) && b.text.contains("登录记录")
+    })
+}
+
+/// Locate the transient top welcome banner's `切换账号` button (1280×720).
+pub fn find_welcome_switch_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    let has_welcome = boxes
+        .iter()
+        .any(|b| center_in(b, 80.0, 10.0, 1040.0, 95.0) && b.text.contains("欢迎回来"));
+    if !has_welcome {
+        return None;
+    }
+    boxes.iter().find_map(|b| {
+        if center_in(b, 960.0, 10.0, 1220.0, 95.0)
+            && b.text.contains("切换账号")
+            && !is_forbidden(&b.text)
+        {
+            Some((bx_cx(b).round() as i32, b.cy().round() as i32))
+        } else {
+            None
+        }
+    })
+}
+
+/// Locate the `返回标题画面` item in My Room (`个人空间`), strictly rejecting `账号注销`.
+pub fn find_return_title_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    boxes.iter().find_map(|b| {
+        let t = b.text.trim();
+        if center_in(b, 620.0, 85.0, 1230.0, 620.0)
+            && t.contains("返回标题")
+            && !is_forbidden(t)
+        {
+            Some((bx_cx(b).round() as i32, b.cy().round() as i32))
+        } else {
+            None
+        }
+    })
+}
+
+/// Locate the `是` button on the `是否返回标题画面？` confirmation dialog (never taps `否`).
+pub fn find_return_title_confirm_yes(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    let has_prompt = boxes.iter().any(|b| {
+        center_in(b, 260.0, 180.0, 1020.0, 440.0) && b.text.contains("返回标题画面")
+    });
+    if !has_prompt {
+        return None;
+    }
+    boxes.iter().find_map(|b| {
+        let t = b.text.trim();
+        if center_in(b, 660.0, 470.0, 1020.0, 630.0) && t == "是" {
+            Some((bx_cx(b).round() as i32, b.cy().round() as i32))
+        } else {
+            None
+        }
+    })
+}
+
+/// Locate the safe click target on the collapsed `登录记录` account dropdown row.
+/// Keeps X strictly left of the delete-history icon zone (`DROPDOWN_DELETE_GUARD_X`).
+pub fn find_login_history_dropdown_toggle(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    if !is_login_history_modal(boxes) {
+        return None;
+    }
+    // Only consider the collapsed modal (pink `登录` button still visible).
+    find_modal_login_button(boxes)?;
+    let anchor = boxes.iter().find(|b| {
+        center_in(b, 440.0, 255.0, 755.0, 355.0)
+            && (b.text.contains("上次登录") || b.text.contains("最近登录"))
+    })?;
+    Some((640, (anchor.cy() - 8.0).clamp(275.0, 325.0).round() as i32))
+}
+
+/// True when the `登录记录` dropdown list is currently expanded (pink `登录` button is hidden
+/// behind the cached-account card list).
+pub fn is_login_dropdown_expanded(boxes: &[OcrBox]) -> bool {
+    is_login_history_modal(boxes) && find_modal_login_button(boxes).is_none()
+}
+
+/// Locate the exact pink `登录` button inside the collapsed `登录记录` modal.
+pub fn find_modal_login_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    boxes.iter().find_map(|b| {
+        let t = b.text.trim();
+        if center_in(b, 440.0, 345.0, 840.0, 455.0) && t == "登录" && !is_forbidden(t) {
+            Some((bx_cx(b).round() as i32, b.cy().round() as i32))
+        } else {
+            None
+        }
+    })
+}
+
+/// Extract visible cached account nicknames from the `登录记录` modal/dropdown,
+/// strictly ignoring right-edge delete icons (`x >= DROPDOWN_DELETE_GUARD_X`).
+pub fn list_cached_account_names(boxes: &[OcrBox]) -> Vec<(String, (i32, i32))> {
+    if !is_login_history_modal(boxes) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for b in boxes {
+        let t = b.text.trim();
+        if t.is_empty() || is_forbidden(t) {
+            continue;
+        }
+        if !center_in(b, 450.0, 255.0, DROPDOWN_DELETE_GUARD_X - 5.0, 560.0) {
+            continue;
+        }
+        if t.contains("登录记录")
+            || t.contains("上次登录")
+            || t.contains("最近登录")
+            || t.contains("切换其他")
+            || t == "登录"
+            || t == "bilibili"
+            || t.contains("游戏")
+        {
+            continue;
+        }
+        let tap_x = bx_cx(b).clamp(520.0, 710.0).round() as i32;
+        let tap_y = b.cy().round() as i32;
+        if !out.iter().any(|(existing, _): &(String, (i32, i32))| norm(existing) == norm(t)) {
+            out.push((t.to_string(), (tap_x, tap_y)));
+        }
+    }
+    out
+}
+
+/// Match a target nickname inside the expanded `登录记录` dropdown.
+/// Exact normalized match only; keeps tap coordinates safely away from right-edge `×` icons.
+pub fn find_saved_account_row(boxes: &[OcrBox], target_nickname: &str) -> Option<(i32, i32)> {
+    let want = norm(target_nickname);
+    if want.is_empty() {
+        return None;
+    }
+    list_cached_account_names(boxes)
+        .into_iter()
+        .find(|(name, _)| norm(name) == want)
+        .map(|(_, pos)| pos)
+}
+
+/// True on loading-tip or title screens where tapping center safely advances without hitting
+/// `清除缓存` (bottom-left) or `区服选择` (bottom-right).
+pub fn is_title_or_tap_prompt(boxes: &[OcrBox]) -> bool {
+    boxes.iter().any(|b| {
+        let t = b.text.trim();
+        t.contains("请点击游戏界面")
+            || t.contains("点击屏幕")
+            || (t.contains("区服选择") && center_in(b, 980.0, 500.0, 1280.0, 720.0))
+    })
+}
+
+/// True when the terminal/home screen is reached.
+pub fn is_home_screen(boxes: &[OcrBox]) -> bool {
+    let has_terminal = boxes
+        .iter()
+        .any(|b| center_in(b, 950.0, 0.0, 1280.0, 120.0) && (b.text.contains("终端") || b.text.to_ascii_lowercase().contains("terminal")));
+    let has_menu = boxes
+        .iter()
+        .any(|b| center_in(b, 1020.0, 560.0, 1280.0, 720.0) && b.text.contains("菜单"));
+    has_terminal && has_menu
+}
+
+fn find_modal_close_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    boxes.iter().find_map(|b| {
+        let t = b.text.trim();
+        if center_in(b, 420.0, 450.0, 860.0, 690.0) && (t == "关闭" || t == "确认") {
+            Some((bx_cx(b).round() as i32, b.cy().round() as i32))
+        } else {
+            None
+        }
+    })
+}
+
+fn cancelled(flag: Option<&AtomicBool>) -> bool {
+    flag.is_some_and(|f| !f.load(Ordering::SeqCst))
+}
+
+fn capture_boxes(device: &mut dyn DeviceIo) -> Result<Vec<OcrBox>, DeviceError> {
+    let frame = device.screenshot()?;
+    Ok(ocr_image_logical(&frame))
+}
+
+/// Execute the full in-game Bilibili cached-account switch workflow:
+/// `Any non-battle screen -> My Room -> 返回标题画面 -> 登录记录 dropdown -> select target -> 登录 -> Terminal`.
+pub fn switch_account_in_game<F: FnMut(String)>(
+    device: &mut dyn DeviceIo,
+    target_nickname: &str,
+    cancel: Option<&AtomicBool>,
+    mut log: F,
+) -> Result<AccountSwitchResult, String> {
+    let target = target_nickname.trim();
+    if target.is_empty() {
+        return Err("目标账号昵称不能为空".into());
+    }
+
+    let graph = ScreenGraph::default_cn();
+    let mut selected_target = false;
+    let mut clicked_login = false;
+    let mut dropdown_opened = false;
+    let mut myroom_scrolls = 0usize;
+    let mut dropdown_scrolls = 0usize;
+    let mut seen_names: Vec<String> = Vec::new();
+
+    for step in 0..45usize {
+        if cancelled(cancel) {
+            return Err("账号切换已取消".into());
+        }
+        let boxes = capture_boxes(device).map_err(|e| format!("截图失败: {e}"))?;
+
+        // Hard safety gate: never touch credentials, SMS, QR, or anti-bot verification.
+        if is_credential_or_captcha_screen(&boxes) {
+            return Err("检测到登录密码/短信/验证码界面，已安全停机，请手动完成登录后再试".into());
+        }
+
+        // Refuse to abort an active battle mid-turn.
+        if !clicked_login {
+            if let Some(hit) = classify_ocr_boxes(&boxes, fgo_detect::SCREEN_PRIORITY) {
+                if matches!(
+                    hit.screen,
+                    fgo_detect::Screen::BattleSkill
+                        | fgo_detect::Screen::BattleCommand
+                        | fgo_detect::Screen::Result
+                        | fgo_detect::Screen::Defeat
+                ) {
+                    return Err("当前处于战斗或结算界面，请先返回主界面再切换账号".into());
+                }
+            }
+        }
+
+        // After tapping `登录`, wait until we enter Terminal (dismissing routine login/notice modals).
+        if clicked_login {
+            if is_home_screen(&boxes) {
+                log(format!("[ACCOUNT] 已成功切换至账号 '{target}' 并进入终端"));
+                return Ok(AccountSwitchResult {
+                    target_account: target.to_string(),
+                    switched_in_game: true,
+                    entered_home: true,
+                    detail: format!("已切换至 {target}"),
+                });
+            }
+            if is_login_history_modal(&boxes) {
+                if let Some((x, y)) = find_modal_login_button(&boxes) {
+                    log(format!("[ACCOUNT] 步骤 {step}: 重试点击登录 ({x},{y})"));
+                    let _ = device.tap(x, y);
+                }
+                thread::sleep(Duration::from_millis(1600));
+                continue;
+            }
+            if is_title_or_tap_prompt(&boxes) {
+                log(format!("[ACCOUNT] 步骤 {step}: 点击标题/加载界面进入游戏"));
+                let _ = device.tap(640, 420);
+                thread::sleep(Duration::from_millis(1800));
+                continue;
+            }
+            if let Some((x, y)) = find_modal_close_button(&boxes) {
+                log(format!("[ACCOUNT] 步骤 {step}: 关闭登录奖励/公告弹窗 ({x},{y})"));
+                let _ = device.tap(x, y);
+                thread::sleep(Duration::from_millis(1200));
+                continue;
+            }
+            thread::sleep(Duration::from_millis(1500));
+            continue;
+        }
+
+        // Fast path: transient top welcome banner right after login.
+        if let Some((x, y)) = find_welcome_switch_button(&boxes) {
+            log(format!("[ACCOUNT] 步骤 {step}: 点击顶栏切换账号 ({x},{y})"));
+            device.tap(x, y).map_err(|e| format!("点击失败: {e}"))?;
+            thread::sleep(Duration::from_millis(1200));
+            continue;
+        }
+
+        // Handle expanded `登录记录` dropdown.
+        if is_login_dropdown_expanded(&boxes) {
+            dropdown_opened = true;
+            for (name, _) in list_cached_account_names(&boxes) {
+                if !seen_names.iter().any(|n| norm(n) == norm(&name)) {
+                    seen_names.push(name);
+                }
+            }
+            if let Some((x, y)) = find_saved_account_row(&boxes, target) {
+                log(format!("[ACCOUNT] 步骤 {step}: 选中历史账号 '{target}' ({x},{y})"));
+                device.tap(x, y).map_err(|e| format!("点击账号行失败: {e}"))?;
+                selected_target = true;
+                thread::sleep(Duration::from_millis(1000));
+                continue;
+            }
+            if dropdown_scrolls < 2 {
+                dropdown_scrolls += 1;
+                log(format!("[ACCOUNT] 步骤 {step}: 下拉列表未见 '{target}'，尝试下滚 ({dropdown_scrolls}/2)"));
+                device
+                    .swipe(620, 490, 620, 300, 450)
+                    .map_err(|e| format!("滑动下拉列表失败: {e}"))?;
+                thread::sleep(Duration::from_millis(900));
+                continue;
+            }
+            let summary = if seen_names.is_empty() {
+                "无".to_string()
+            } else {
+                seen_names.join(" / ")
+            };
+            return Err(format!(
+                "历史登录记录中未找到账号 '{target}'（当前可见：{summary}）。请先手动用「切换其他账号」登录一次后再自动切换。"
+            ));
+        }
+
+        // Handle collapsed `登录记录` modal.
+        if is_login_history_modal(&boxes) {
+            if selected_target {
+                let Some((x, y)) = find_modal_login_button(&boxes) else {
+                    thread::sleep(Duration::from_millis(800));
+                    continue;
+                };
+                log(format!("[ACCOUNT] 步骤 {step}: 点击登录进入账号 '{target}' ({x},{y})"));
+                device.tap(x, y).map_err(|e| format!("点击登录失败: {e}"))?;
+                clicked_login = true;
+                thread::sleep(Duration::from_millis(2200));
+                continue;
+            }
+            if !dropdown_opened {
+                if let Some((x, y)) = find_login_history_dropdown_toggle(&boxes) {
+                    log(format!("[ACCOUNT] 步骤 {step}: 展开登录记录下拉列表 ({x},{y})"));
+                    device.tap(x, y).map_err(|e| format!("展开下拉失败: {e}"))?;
+                    thread::sleep(Duration::from_millis(1000));
+                    continue;
+                }
+            }
+            thread::sleep(Duration::from_millis(1000));
+            continue;
+        }
+
+        // Handle `是否返回标题画面？` confirmation modal.
+        if let Some((x, y)) = find_return_title_confirm_yes(&boxes) {
+            log(format!("[ACCOUNT] 步骤 {step}: 确认返回标题画面 ({x},{y})"));
+            device.tap(x, y).map_err(|e| format!("确认返回标题失败: {e}"))?;
+            thread::sleep(Duration::from_millis(2600));
+            continue;
+        }
+
+        // Handle title / loading tap prompt while navigating to login modal.
+        if is_title_or_tap_prompt(&boxes) {
+            log(format!("[ACCOUNT] 步骤 {step}: 点击加载提示进入标题弹窗"));
+            let _ = device.tap(640, 420);
+            thread::sleep(Duration::from_millis(1800));
+            continue;
+        }
+
+        // In My Room (`个人空间`): find `返回标题画面` or scroll down.
+        let nav = classify_nav_screen(&boxes);
+        if nav == Some(NavScreen::MyRoom) {
+            if let Some((x, y)) = find_return_title_button(&boxes) {
+                log(format!("[ACCOUNT] 步骤 {step}: 点击返回标题画面 ({x},{y})"));
+                device.tap(x, y).map_err(|e| format!("点击返回标题画面失败: {e}"))?;
+                thread::sleep(Duration::from_millis(1100));
+                continue;
+            }
+            if myroom_scrolls < 8 {
+                myroom_scrolls += 1;
+                log(format!("[ACCOUNT] 步骤 {step}: 个人空间下滚寻找「返回标题画面」({myroom_scrolls}/8)"));
+                device
+                    .swipe(933, 545, 933, 95, 450)
+                    .map_err(|e| format!("个人空间下滑失败: {e}"))?;
+                thread::sleep(Duration::from_millis(900));
+                continue;
+            }
+            return Err("个人空间滚动到底仍未识别到「返回标题画面」".into());
+        }
+
+        // Navigate toward My Room using the existing ScreenGraph.
+        if let Some(cur) = nav {
+            if let Some(plan) = graph.shortest_path(cur, NavScreen::MyRoom) {
+                if let Some(first) = plan.first() {
+                    let (x, y) = first.action.resolve_tap(&boxes);
+                    log(format!(
+                        "[ACCOUNT] 步骤 {step}: 导航 {cur:?} -> {:?} ({x},{y})",
+                        first.to
+                    ));
+                    device.tap(x, y).map_err(|e| format!("导航点击失败: {e}"))?;
+                    thread::sleep(Duration::from_millis(1200));
+                    continue;
+                }
+            }
+        }
+
+        thread::sleep(Duration::from_millis(1200));
+    }
+
+    Err("切换账号超时：未能在限定步数内完成进入终端".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bx(text: &str, x0: f64, y0: f64, x1: f64, y1: f64) -> OcrBox {
+        OcrBox {
+            text: text.into(),
+            x0,
+            y0,
+            x1,
+            y1,
+            score: 0.99,
+        }
+    }
+
+    #[test]
+    fn return_title_finder_rejects_account_deletion_and_cache_clear() {
+        let boxes = vec![
+            bx("返回标题画面", 760.0, 220.0, 1100.0, 280.0),
+            bx("账号注销", 760.0, 340.0, 1100.0, 400.0),
+            bx("清除缓存", 30.0, 560.0, 210.0, 620.0),
+        ];
+        assert_eq!(find_return_title_button(&boxes), Some((930, 250)));
+
+        let only_danger = vec![
+            bx("账号注销", 760.0, 340.0, 1100.0, 400.0),
+            bx("返回标题并注销", 760.0, 220.0, 1100.0, 280.0),
+        ];
+        assert_eq!(find_return_title_button(&only_danger), None);
+    }
+
+    #[test]
+    fn login_history_modal_dropdown_and_delete_icon_guard() {
+        let collapsed = vec![
+            bx("登录记录", 560.0, 195.0, 720.0, 235.0),
+            bx("主账号Alpha", 545.0, 275.0, 690.0, 300.0),
+            bx("上次登录: 3小时前", 545.0, 302.0, 710.0, 326.0),
+            bx("登录", 590.0, 382.0, 690.0, 422.0),
+            bx("切换其他账号", 560.0, 452.0, 720.0, 488.0),
+        ];
+        assert!(is_login_history_modal(&collapsed));
+        assert!(!is_login_dropdown_expanded(&collapsed));
+        assert_eq!(find_modal_login_button(&collapsed), Some((640, 402)));
+        let toggle = find_login_history_dropdown_toggle(&collapsed).unwrap();
+        assert!(toggle.0 < DROPDOWN_DELETE_GUARD_X as i32);
+
+        let expanded = vec![
+            bx("登录记录", 560.0, 195.0, 720.0, 235.0),
+            bx("主账号Alpha", 545.0, 285.0, 690.0, 310.0),
+            bx("上次登录: 3小时前", 545.0, 312.0, 710.0, 336.0),
+            bx("小号Beta", 545.0, 375.0, 670.0, 400.0),
+            bx("小号Beta", 772.0, 375.0, 808.0, 400.0), // right-edge delete zone must be ignored
+            bx("上次登录: 1天前", 545.0, 402.0, 700.0, 426.0),
+        ];
+        assert!(is_login_dropdown_expanded(&expanded));
+        let row = find_saved_account_row(&expanded, "小号Beta").unwrap();
+        assert!(row.0 < DROPDOWN_DELETE_GUARD_X as i32);
+        assert_eq!(row.1, 388);
+        assert_eq!(find_saved_account_row(&expanded, "不存在的号"), None);
+    }
+
+    #[test]
+    fn credential_and_captcha_screens_hard_stop() {
+        for text in ["短信登录", "请输入密码", "滑动验证", "请完成验证", "扫码登录"] {
+            let boxes = vec![
+                bx("登录记录", 560.0, 195.0, 720.0, 235.0),
+                bx(text, 540.0, 300.0, 740.0, 340.0),
+            ];
+            assert!(is_credential_or_captcha_screen(&boxes), "{text}");
+            assert!(!is_login_history_modal(&boxes), "{text}");
+        }
+    }
+
+    #[test]
+    fn confirm_return_title_never_clicks_no_and_welcome_toast_works() {
+        let dialog = vec![
+            bx("是否返回标题画面?", 470.0, 290.0, 810.0, 340.0),
+            bx("否", 390.0, 540.0, 490.0, 590.0),
+            bx("是", 790.0, 540.0, 890.0, 590.0),
+        ];
+        assert_eq!(find_return_title_confirm_yes(&dialog), Some((840, 565)));
+        let no_only = vec![
+            bx("是否返回标题画面?", 470.0, 290.0, 810.0, 340.0),
+            bx("否", 390.0, 540.0, 490.0, 590.0),
+        ];
+        assert_eq!(find_return_title_confirm_yes(&no_only), None);
+
+        let toast = vec![
+            bx("某账号 欢迎回来", 120.0, 28.0, 420.0, 62.0),
+            bx("切换账号", 1070.0, 28.0, 1170.0, 62.0),
+        ];
+        assert_eq!(find_welcome_switch_button(&toast), Some((1120, 45)));
+    }
+}
