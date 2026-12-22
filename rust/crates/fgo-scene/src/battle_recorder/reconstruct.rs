@@ -648,8 +648,10 @@ pub fn is_battle_skill_hud_ocr(frame: &RgbImage) -> bool {
 
 /// Hard OCR anchor for `BattleCommand`'s bottom-right `◀ 返回` button.
 pub fn has_real_command_back_ocr(frame: &RgbImage) -> bool {
-    let boxes = ocr_roi(frame, 1060, 625, 1275, 712, 2);
-    has_command_back_button(&boxes)
+    // Upscaling can merge the chevron and glyphs during card selection.
+    [2, 1].into_iter().any(|scale| {
+        has_command_back_button(&ocr_roi(frame, 1060, 625, 1275, 712, scale))
+    })
 }
 
 /// OCR fallback for post-battle Victory / Bond / Loot screens (e.g. `与从者的牵绊` / `羁绊`).
@@ -1482,5 +1484,22 @@ mod regression_20261209_tests {
                 "tap_0037.png Merlin HP should read ~13559, got {hp}"
             );
         }
+    }
+}
+
+#[test]
+#[cfg(target_os = "macos")]
+fn command_anchor_survives_consecutive_card_selections() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let frames = root.join("artifacts/recordings/20261212_110042_manual/frames");
+    if !frames.exists() {
+        return;
+    }
+    for i in 75..=79 {
+        let frame = image::open(frames.join(format!("tap_{i:04}.png"))).unwrap().to_rgb8();
+        assert_eq!(
+            cardstrip::has_command_cards(&frame) && has_real_command_back_ocr(&frame),
+            (76..=78).contains(&i), "tap {i}"
+        );
     }
 }
