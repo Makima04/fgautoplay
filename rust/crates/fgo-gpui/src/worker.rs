@@ -265,6 +265,9 @@ fn stop_reason_cn(reason: &str) -> String {
         "grand_duel_blocked" => "冠位戴冠战存在未解锁关卡但无可打目标".to_string(),
         "unknown_limit" => "未知画面超限".to_string(),
         "dialog_stuck" => "弹窗点击无响应（已自动停机）".to_string(),
+        "farm_notice_blocked" => "选关后重复出现提示，请检查游戏弹窗".into(),
+        "farm_target_changed" => "无法核对原周回关卡，已暂停选关".into(),
+        "farm_selection_stuck" => "选关后未能返回稳定列表，请检查游戏画面".into(),
         "friend_request_stuck" => "好友申请界面卡住".to_string(),
         _ if reason.starts_with("ap_select_retry_limit") => {
             format!("体力苹果弹窗重试超限 ({reason})")
@@ -639,7 +642,8 @@ pub fn spawn_scene_worker(
             let stopped = tick.stop.clone();
             if matches!(
                 stopped.as_deref(),
-                Some("unknown_limit" | "dialog_stuck" | "friend_request_stuck")
+                Some("unknown_limit" | "dialog_stuck" | "friend_request_stuck"
+                    | "farm_notice_blocked" | "farm_target_changed" | "farm_selection_stuck")
             ) {
                 if let Some(image) = frame {
                     if stopped.as_deref() == Some("unknown_limit") {

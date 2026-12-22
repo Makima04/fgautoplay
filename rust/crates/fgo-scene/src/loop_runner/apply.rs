@@ -413,6 +413,19 @@ impl SceneRunner {
             ));
         }
 
+        if let Some(selection) = self.farm_selection.as_mut() {
+            if !challenge && screen == Screen::Dialog && ocr_reason == Some("ocr_dialog_close_btn") {
+                let action = selection.notice(ocr_boxes, ocr_tap, device)?;
+                if action.1.is_some() {
+                    self.quest_cool = TAP_COOLDOWN;
+                }
+                return Ok(action);
+            }
+            if let Some(action) = selection.wait_for_list(screen, self.streak) {
+                return Ok(action);
+            }
+        }
+
         match screen {
             Screen::ApEmpty => {
                 if self.config.refill_limit.is_some_and(|n| self.apples_used() >= n)
@@ -1952,6 +1965,16 @@ impl SceneRunner {
                     } else {
                         find_farm_quest_card_in_ocr(ocr_boxes, kw)
                     };
+                    if let Some(selection) = &self.farm_selection {
+                        if !selection.same_row(target) {
+                            return Ok((
+                                "farm_target_changed".into(),
+                                None,
+                                Some("farm_target_changed".into()),
+                                format!("kw={kw:?} previous_y={} observed={target:?}", selection.row_y),
+                            ));
+                        }
+                    }
                     if let Some((x, y)) = target {
                         if self.quest_tap_attempts >= MAX_QUEST_ATTEMPTS {
                             return Ok((
@@ -1970,10 +1993,13 @@ impl SceneRunner {
                             2 => ((x + 60).clamp(620, 1080), (y + 18).clamp(120, 620)),
                             _ => (x.clamp(620, 1080), (y - 18).clamp(120, 620)),
                         };
+                        device.tap(tx, ty)?;
+                        self.farm_selection
+                            .get_or_insert_with(|| farm_selection::FarmSelection::new(y))
+                            .sent(ocr_boxes);
                         self.quest_tap_attempts += 1;
                         self.farm_list_scrolls = 0;
                         self.quest_cool = TAP_COOLDOWN;
-                        device.tap(tx, ty)?;
                         return Ok((
                             "decide".into(),
                             Some((tx, ty)),

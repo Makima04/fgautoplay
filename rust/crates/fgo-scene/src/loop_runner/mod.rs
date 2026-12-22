@@ -3,6 +3,7 @@
 mod apply;
 pub(crate) mod battle_exec;
 pub(crate) mod battle_vision;
+mod farm_selection;
 mod intel;
 mod map_nav;
 mod support_choice;
@@ -344,6 +345,7 @@ pub struct SceneRunner {
     pub(super) empty_progress_spots: HashSet<String>,
     pub(super) quest_cool: u32,
     pub(super) quest_tap_attempts: u32,
+    farm_selection: Option<farm_selection::FarmSelection>,
     pub(super) farm_list_scrolls: u32,
     pub(super) form_cool: u32,
     pub(super) support_scrolls: u32,
@@ -532,6 +534,7 @@ impl SceneRunner {
             empty_progress_spots: HashSet::new(),
             quest_cool: 0,
             quest_tap_attempts: 0,
+            farm_selection: None,
             farm_list_scrolls: 0,
             form_cool: 0,
             support_scrolls: 0,
@@ -659,6 +662,10 @@ impl SceneRunner {
     pub fn reset_quest_counter(&mut self) {
         self.quests_completed = 0;
         self.quest_counted_this_clear = false;
+        if self.farm_selection.take().is_some() {
+            self.quest_tap_attempts = 0;
+            self.quest_cool = 0;
+        }
     }
 
 

@@ -33,6 +33,9 @@ use self::dialog::{has_friend_limit_modal, match_dialog};
 #[cfg(test)]
 use self::chaldea::{RankupList, rankup_strip_lit};
 
+/// Logical pixels around the anchor used for free-farm card lookup and retry validation.
+pub(crate) const FARM_CARD_BAND_RADIUS: u32 = 85;
+
 /// Result of classifying a frame from its OCR text boxes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OcrScreenHit {

@@ -38,7 +38,17 @@ impl SceneRunner {
             self.map_cool = 0;
             self.map_tap_attempts = 0;
         }
-        if !matches!(screen, Screen::QuestDetail | Screen::EmptySpot) {
+        // A notice over the list is feedback on the same tap, not a fresh selection.
+        let selection_pending = matches!(
+            screen,
+            Screen::QuestDetail | Screen::Dialog | Screen::Unknown | Screen::Loading
+                | Screen::Movie | Screen::EmptySpot | Screen::Network | Screen::ApEmpty
+                | Screen::Banner
+        );
+        if !selection_pending && self.farm_selection.take().is_some() {
+            self.quest_tap_attempts = 0;
+        }
+        if self.farm_selection.is_none() && !matches!(screen, Screen::QuestDetail | Screen::EmptySpot) {
             self.quest_cool = 0;
             self.farm_list_scrolls = 0;
             self.grand_duel_scroll.reset();
@@ -69,7 +79,7 @@ impl SceneRunner {
                 | Screen::BattleSkill
                 | Screen::BattleCommand
                 | Screen::Result
-        ) || (screen == Screen::EmptySpot && self.quest_cool == 0)
+        ) || (screen == Screen::EmptySpot && self.quest_cool == 0 && self.farm_selection.is_none())
         {
             self.quest_tap_attempts = 0;
         }

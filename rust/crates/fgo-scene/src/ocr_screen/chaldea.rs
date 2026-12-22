@@ -50,8 +50,7 @@ fn is_main_record_list_header(boxes: &[OcrBox]) -> bool {
 /// - When `keyword` is non-empty, matches cards whose vertical band (`±85px`) contains all
 ///   whitespace-separated tokens (case-insensitive, space-tolerant, e.g. `"90++"`,
 ///   `"最终物资补给作战 V"`, or `"补给作战 90++"`).
-/// - When `keyword` is empty, prefers the card marked `上次执行`, falling back to the top
-///   playable card.
+/// - When `keyword` is empty, requires a unique visible last-run marker on an unlocked row.
 pub fn find_farm_quest_card_in_ocr(boxes: &[OcrBox], keyword: &str) -> Option<(i32, i32)> {
     let kw = keyword.trim();
     let right_boxes: Vec<&OcrBox> = boxes
@@ -108,8 +107,8 @@ pub fn find_farm_quest_card_in_ocr(boxes: &[OcrBox], keyword: &str) -> Option<(i
         let full_norm = normalize(kw);
 
         for &cy in &card_anchors {
-            let band_top = (cy - 85.0).max(90.0);
-            let band_bot = (cy + 85.0).min(615.0);
+            let band_top = (cy - f64::from(FARM_CARD_BAND_RADIUS)).max(90.0);
+            let band_bot = (cy + f64::from(FARM_CARD_BAND_RADIUS)).min(615.0);
             let band_boxes: Vec<&OcrBox> = right_boxes
                 .iter()
                 .copied()
@@ -149,7 +148,10 @@ pub fn find_farm_quest_card_in_ocr(boxes: &[OcrBox], keyword: &str) -> Option<(i
     });
     let last = markers.next()?;
     if markers.next().is_some() || last.cy() > 550.0
-        || right_boxes.iter().any(|b| (b.cy() - last.cy()).abs() < 85.0 && is_locked_quest_card_text(&b.text))
+        || right_boxes.iter().any(|b| {
+            (b.cy() - last.cy()).abs() < f64::from(FARM_CARD_BAND_RADIUS)
+                && is_locked_quest_card_text(&b.text)
+        })
     {
         return None;
     }
