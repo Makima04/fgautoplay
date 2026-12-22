@@ -509,6 +509,59 @@
     }
 
     #[test]
+    fn classifies_tutorial_spotlight_map_from_real_screenshot_and_synthetic_anchors() {
+        // Real dimmed Fuyuki new-player spotlight (no `×`, `管理室` visible, `下一个` may blur).
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../artifacts/raw/22_tutorial_spotlight_map.png");
+        let img = image::open(&path)
+            .unwrap_or_else(|e| panic!("failed to open {}: {e}", path.display()))
+            .to_rgb8();
+        let boxes = crate::vision_ocr::ocr_image_logical(&img);
+        let hit = classify_ocr_boxes(&boxes, SCREEN_PRIORITY)
+            .unwrap_or_else(|| panic!("unclassified: {}", summarize_ocr_boxes(&boxes, 25)));
+        assert_eq!(hit.screen, Screen::Banner);
+        assert!(
+            matches!(
+                hit.reason,
+                "ocr_tutorial_spotlight_next" | "ocr_tutorial_spotlight_arrow"
+            ),
+            "unexpected reason: {hit:?}"
+        );
+        let (tx, ty) = hit.tap.expect("expected spotlight tap");
+        assert!(
+            (560..=720).contains(&tx) && (320..=450).contains(&ty),
+            "tap ({tx},{ty}) missed spotlight node"
+        );
+
+        // Synthetic fallback when `下一个` is misread as `トー` / `-↑`: uses `点击〉` arrow.
+        let arrow_only = vec![
+            b("请点击标有下一步的地标", 434.0, 48.0, 846.0, 88.0),
+            b("来进行下一个剧情任务", 442.0, 82.0, 828.0, 126.0),
+            b("トー", 592.0, 244.0, 652.0, 278.0),
+            b("点击〉", 322.0, 334.0, 488.0, 438.0),
+        ];
+        let h_arrow = classify_ocr_boxes(&arrow_only, SCREEN_PRIORITY).unwrap();
+        assert_eq!(h_arrow.reason, "ocr_tutorial_spotlight_arrow");
+        assert_eq!(h_arrow.tap, Some((638, 386)));
+
+        // Synthetic `下一个` primary anchor.
+        let next_only = vec![
+            b("请点击标有下一步的地标", 434.0, 48.0, 846.0, 88.0),
+            b("下一个", 595.0, 244.0, 685.0, 278.0),
+        ];
+        let h_next = classify_ocr_boxes(&next_only, SCREEN_PRIORITY).unwrap();
+        assert_eq!(h_next.reason, "ocr_tutorial_spotlight_next");
+        assert_eq!(h_next.tap, Some((640, 386)));
+
+        // Without any spotlight anchor, never blindly tap.
+        let no_anchor = vec![
+            b("请点击标有下一步的地标", 434.0, 48.0, 846.0, 88.0),
+            b("管理室", 26.0, 26.0, 150.0, 58.0),
+        ];
+        assert!(classify_ocr_boxes(&no_anchor, SCREEN_PRIORITY).is_none());
+    }
+
+    #[test]
     fn classifies_solomon_boss_battle_quest_detail_with_apo_and_split_recommend() {
         // Reproduces live Solomon Raid screenshot OCR where "任务进行度" is missed,
         // "AP 0" reads as "APO", and "推荐"/"等级85" sit on separate lines.

@@ -624,6 +624,48 @@ fn match_friend_request(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHi
     None
 }
 
+/// Generic dark-masked StoryMap tutorial spotlight (no close `×`, e.g. new-player
+/// `请点击标有下一步的地标 / 来进行下一个剧情任务`). Targets the highlighted node via
+/// the `下一个` badge or the pointing `点击》` arrow without hardcoding chapter/spot names.
+fn match_tutorial_spotlight(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    let has_prompt = full_text.contains("标有下一步的地标")
+        || full_text.contains("来进行下一个剧情任务")
+        || (full_text.contains("请点击")
+            && full_text.contains("下一步")
+            && full_text.contains("地标"));
+    if !has_prompt {
+        return None;
+    }
+    // Prefer the yellow `下一个` / `NEXT` badge directly above the clickable node icon.
+    if let Some(next_box) = boxes.iter().find(|b| {
+        let t = b.text.trim();
+        in_rect(b, 160.0, 150.0, 1120.0, 520.0)
+            && (t == "下一个" || t.eq_ignore_ascii_case("NEXT"))
+    }) {
+        let (cx, cy) = box_center(next_box);
+        return Some(OcrScreenHit::new(
+            Screen::Banner,
+            Some((cx.clamp(160, 1120), (cy + 125).clamp(160, 560))),
+            "ocr_tutorial_spotlight_next",
+        ));
+    }
+    // Fallback: the glowing `点击》` arrow immediately to the left of the spotlighted node
+    // (covers animation frames where Vision misreads `下一个` as `トー`/`-↑`).
+    if let Some(arrow_box) = boxes.iter().find(|b| {
+        let t = b.text.trim();
+        in_rect(b, 80.0, 160.0, 950.0, 560.0) && t.contains("点击")
+    }) {
+        let x = (arrow_box.x1.round() as i32 + 150).clamp(160, 1120);
+        let y = arrow_box.cy().round() as i32;
+        return Some(OcrScreenHit::new(
+            Screen::Banner,
+            Some((x, y.clamp(160, 560))),
+            "ocr_tutorial_spotlight_arrow",
+        ));
+    }
+    None
+}
+
 /// Full-screen campaign announcement, tutorial, or chapter unlock banners with top-right `×`.
 fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     if contains_any(
@@ -639,6 +681,10 @@ fn match_banner(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     ) || has_command_back_button(boxes)
     {
         return None;
+    }
+
+    if let Some(hit) = match_tutorial_spotlight(boxes, full_text) {
+        return Some(hit);
     }
 
     if contains_any(full_text, &["限定任务举办中", "最终冲刺纪念活动"])
