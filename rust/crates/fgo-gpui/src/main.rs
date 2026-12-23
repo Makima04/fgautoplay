@@ -4,6 +4,7 @@
 //! directly into Metal via a rate-limited `VideoViewport` child entity (`gpui::surface()`).
 
 mod config;
+mod dispatch_client;
 mod input;
 mod servants;
 mod theme;
@@ -39,6 +40,12 @@ use gpui::{
 };
 
 use crate::config::UiSettings;
+use crate::dispatch_client::{
+    AccountBinding, AccountChange, DEMO_DISPATCH_URL, DispatchClient,
+    DispatchLaunchMode, DispatchProcess, IssuedBatch, LIVE_DISPATCH_URL, Overview,
+    format_order_time, needs_dispatch_poll, normalize_loopback_url, order_state_label,
+    read_local_live_admin_token, should_reset_on_mode_change, validate_alias,
+};
 use crate::input::{TextInput, TextInputChanged};
 use crate::theme::{
     accent_amber, accent_blue, accent_green, accent_purple, accent_red, ahoge_gold, amber_bg,
@@ -96,6 +103,7 @@ enum Tab {
     AutoRaise,
     CeBomb,
     Replay,
+    Dispatch,
     Config,
     Logs,
 }
@@ -107,6 +115,7 @@ impl Tab {
         Tab::AutoRaise,
         Tab::CeBomb,
         Tab::Replay,
+        Tab::Dispatch,
     ];
     const SYSTEM: &'static [Tab] = &[Tab::Config, Tab::Logs];
 
@@ -117,6 +126,7 @@ impl Tab {
             Tab::AutoRaise => "自动养成",
             Tab::CeBomb => "礼装搓丸子",
             Tab::Replay => "战斗复盘",
+            Tab::Dispatch => "委托调度",
             Tab::Config => "编队与配置",
             Tab::Logs => "运行日志",
         }
@@ -129,9 +139,126 @@ impl Tab {
             Tab::AutoRaise => "✦",
             Tab::CeBomb => "❖",
             Tab::Replay => "▶",
+            Tab::Dispatch => "⇄",
             Tab::Config => "⚙",
             Tab::Logs => "≡",
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum DispatchSubTab {
+    Orders,
+    Accounts,
+}
+
+struct DispatchState {
+    url: String,
+    token: String,
+    connected: bool,
+    mode_key: Option<(String, bool, bool)>,
+    busy: bool,
+    poll_running: bool,
+    poll_gen: u64,
+    request_seq: u64,
+    error: Option<String>,
+    last_updated_at: Option<i64>,
+    overview: Option<Overview>,
+    state_filter: String,
+    page: u32,
+    subtab: DispatchSubTab,
+    issue_account: String,
+    issue_count: u32,
+    issuing: bool,
+    issue_error: Option<String>,
+    issued_batch: Option<IssuedBatch>,
+    confirm_discard_batch: bool,
+    saved_txt_notice: Option<String>,
+    editor_open: bool,
+    editing_alias: Option<String>,
+    editing_previous: Vec<String>,
+    draft_alias: String,
+    draft_nickname: String,
+    draft_instances: BTreeSet<String>,
+    saving_account: bool,
+    account_error: Option<String>,
+    process: Option<DispatchProcess>,
+    process_gen: u64,
+    process_stopping: bool,
+    confirm_start_live: bool,
+    launcher_logs: VecDeque<String>,
+}
+
+impl Default for DispatchState {
+    fn default() -> Self {
+        Self {
+            url: LIVE_DISPATCH_URL.to_string(),
+            token: String::new(),
+            connected: false,
+            mode_key: None,
+            busy: false,
+            poll_running: false,
+            poll_gen: 0,
+            request_seq: 0,
+            error: None,
+            last_updated_at: None,
+            overview: None,
+            state_filter: String::new(),
+            page: 0,
+            subtab: DispatchSubTab::Orders,
+            issue_account: String::new(),
+            issue_count: 1,
+            issuing: false,
+            issue_error: None,
+            issued_batch: None,
+            confirm_discard_batch: false,
+            saved_txt_notice: None,
+            editor_open: false,
+            editing_alias: None,
+            editing_previous: Vec::new(),
+            draft_alias: String::new(),
+            draft_nickname: String::new(),
+            draft_instances: BTreeSet::new(),
+            saving_account: false,
+            account_error: None,
+            process: None,
+            process_gen: 0,
+            process_stopping: false,
+            confirm_start_live: false,
+            launcher_logs: VecDeque::new(),
+        }
+    }
+}
+
+impl DispatchState {
+    fn clear_session_data(&mut self) {
+        self.overview = None;
+        self.mode_key = None;
+        self.last_updated_at = None;
+        self.state_filter.clear();
+        self.page = 0;
+        self.subtab = DispatchSubTab::Orders;
+        self.issue_account.clear();
+        self.issuing = false;
+        self.issue_error = None;
+        self.issued_batch = None;
+        self.confirm_discard_batch = false;
+        self.saved_txt_notice = None;
+        self.editor_open = false;
+        self.editing_alias = None;
+        self.editing_previous.clear();
+        self.draft_alias.clear();
+        self.draft_nickname.clear();
+        self.draft_instances.clear();
+        self.saving_account = false;
+        self.account_error = None;
+    }
+
+    fn push_launcher_line(&mut self, line: String) {
+        if self.launcher_logs.len() >= 40 {
+            self.launcher_logs.pop_front();
+        }
+        self.launcher_logs.push_back(line);
     }
 }
 
@@ -199,6 +326,12 @@ struct FgoGpuiApp {
     ar_search_input: Entity<TextInput>,
     sup_search_input: Entity<TextInput>,
     account_switch_input: Entity<TextInput>,
+    dispatch_url_input: Entity<TextInput>,
+    dispatch_token_input: Entity<TextInput>,
+    dispatch_count_input: Entity<TextInput>,
+    dispatch_alias_input: Entity<TextInput>,
+    dispatch_nickname_input: Entity<TextInput>,
+    dispatch: DispatchState,
     _subscriptions: Vec<Subscription>,
 
     // Auto-Raise & Support visual servant picker filters
@@ -445,6 +578,20 @@ impl FgoGpuiApp {
         let account_switch_input = cx.new(|cx| {
             TextInput::new("", "目标 Bilibili 昵称（仅切换登录记录中的账号）", cx)
         });
+        let dispatch_url_input = cx.new(|cx| {
+            TextInput::new(LIVE_DISPATCH_URL, "http://127.0.0.1:8732", cx)
+        });
+        let dispatch_token_input = cx.new(|cx| {
+            TextInput::new("", "粘贴管理密钥（仅存内存，不会写入配置或日志）", cx)
+                .with_masked(true)
+        });
+        let dispatch_count_input = cx.new(|cx| TextInput::new("1", "1–100", cx));
+        let dispatch_alias_input = cx.new(|cx| {
+            TextInput::new("", "例如 player_b（英文字母、数字、下划线）", cx)
+        });
+        let dispatch_nickname_input = cx.new(|cx| {
+            TextInput::new("", "登录记录中显示的完整 B 站昵称", cx)
+        });
 
         let mut subscriptions = Vec::new();
         subscriptions.push(cx.subscribe(
@@ -527,6 +674,47 @@ impl FgoGpuiApp {
                 cx.notify();
             },
         ));
+        subscriptions.push(cx.subscribe(
+            &dispatch_url_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.dispatch.url = ev.0.clone();
+                this.dispatch.confirm_start_live = false;
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &dispatch_token_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.dispatch.token = ev.0.trim().to_string();
+                this.dispatch.error = None;
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &dispatch_count_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                if let Ok(n) = ev.0.trim().parse::<u32>() {
+                    this.dispatch.issue_count = n.clamp(1, 100);
+                }
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &dispatch_alias_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.dispatch.draft_alias = ev.0.trim().to_string();
+                this.dispatch.account_error = None;
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &dispatch_nickname_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.dispatch.draft_nickname = ev.0.clone();
+                this.dispatch.account_error = None;
+                cx.notify();
+            },
+        ));
 
         let mut app = Self {
             root,
@@ -555,6 +743,12 @@ impl FgoGpuiApp {
             ar_search_input,
             sup_search_input,
             account_switch_input,
+            dispatch_url_input,
+            dispatch_token_input,
+            dispatch_count_input,
+            dispatch_alias_input,
+            dispatch_nickname_input,
+            dispatch: DispatchState::default(),
             _subscriptions: subscriptions,
             ar_only_dex: false,
             ar_rarity: RarityFilter::Star5,
@@ -1091,6 +1285,9 @@ impl FgoGpuiApp {
             AppEvent::Visibility(visible) => {
                 self.app_visible = visible;
                 self.update_preview_visibility(cx);
+                if visible {
+                    self.ensure_dispatch_poll(cx);
+                }
             }
             AppEvent::Preview { active, result } => {
                 if !active.load(Ordering::SeqCst) {
@@ -1216,6 +1413,168 @@ impl FgoGpuiApp {
                 self.status_toast = Some(format!("已切换至账号 {name}"));
                 self.push_log(format!("[ACCOUNT] 本地账号上下文已同步至 '{name}'"));
             }
+            AppEvent::DispatchOverview {
+                gen,
+                seq,
+                url,
+                result,
+            } => {
+                if gen != self.dispatch.poll_gen || seq < self.dispatch.request_seq {
+                    return;
+                }
+                self.dispatch.busy = false;
+                match result {
+                    Ok(ov) => {
+                        if should_reset_on_mode_change(
+                            self.dispatch.mode_key.as_ref(),
+                            &url,
+                            &ov.info,
+                        ) {
+                            self.dispatch.clear_session_data();
+                        }
+                        self.dispatch.mode_key = Some((url.clone(), ov.info.live, ov.info.pool));
+                        self.dispatch.connected = true;
+                        self.dispatch.error = None;
+                        self.dispatch.last_updated_at = Some(now_unix_secs() as i64);
+                        if let Some(aliases) = &ov.accounts {
+                            if !aliases.iter().any(|a| a == &self.dispatch.issue_account) {
+                                self.dispatch.issue_account =
+                                    aliases.first().cloned().unwrap_or_default();
+                            }
+                        } else {
+                            self.dispatch.issue_account.clear();
+                        }
+                        if ov.management.is_none() {
+                            self.dispatch.subtab = DispatchSubTab::Orders;
+                            self.dispatch.editor_open = false;
+                        }
+                        self.dispatch.overview = Some(ov);
+                        self.ensure_dispatch_poll(cx);
+                    }
+                    Err(err) => {
+                        if err.is_unauthorized() {
+                            self.disconnect_dispatch(Some(err.message()), cx);
+                        } else {
+                            let msg = err.message();
+                            self.dispatch.error = Some(msg);
+                            if self.dispatch.overview.is_none() {
+                                self.dispatch.connected = false;
+                            }
+                        }
+                    }
+                }
+            }
+            AppEvent::DispatchIssued { gen, result } => {
+                if gen != self.dispatch.poll_gen {
+                    return;
+                }
+                self.dispatch.issuing = false;
+                match result {
+                    Ok(batch) => {
+                        let count = batch.codes.len();
+                        self.dispatch.issue_error = None;
+                        self.dispatch.confirm_discard_batch = false;
+                        self.dispatch.saved_txt_notice = None;
+                        self.dispatch.issued_batch = Some(batch);
+                        self.dispatch.page = 0;
+                        self.dispatch.state_filter.clear();
+                        self.status_toast = Some(format!("已生成 {count} 张兑换码"));
+                        self.refresh_dispatch_overview(cx);
+                    }
+                    Err(err) => {
+                        if err.is_unauthorized() {
+                            self.disconnect_dispatch(Some(err.message()), cx);
+                        } else {
+                            self.dispatch.issue_error = Some(err.message());
+                        }
+                    }
+                }
+            }
+            AppEvent::DispatchAccountSaved { gen, result } => {
+                if gen != self.dispatch.poll_gen {
+                    return;
+                }
+                self.dispatch.saving_account = false;
+                match result {
+                    Ok(alias) => {
+                        self.dispatch.editor_open = false;
+                        self.dispatch.editing_alias = None;
+                        self.dispatch.editing_previous.clear();
+                        self.dispatch.draft_alias.clear();
+                        self.dispatch.draft_nickname.clear();
+                        self.dispatch.draft_instances.clear();
+                        self.dispatch_alias_input.update(cx, |inp, cx| inp.set_value("", cx));
+                        self.dispatch_nickname_input
+                            .update(cx, |inp, cx| inp.set_value("", cx));
+                        self.dispatch.account_error = None;
+                        self.dispatch.issue_account = alias.clone();
+                        self.status_toast = Some(format!("账号 {alias} 已保存"));
+                        self.refresh_dispatch_overview(cx);
+                    }
+                    Err(err) => {
+                        if err.is_unauthorized() {
+                            self.disconnect_dispatch(Some(err.message()), cx);
+                        } else {
+                            self.dispatch.account_error = Some(err.message());
+                        }
+                    }
+                }
+            }
+            AppEvent::DispatchProcessLine { gen, line } => {
+                if gen == self.dispatch.process_gen {
+                    self.dispatch.push_launcher_line(line);
+                }
+            }
+            AppEvent::DispatchAutoToken { gen, mode, token } => {
+                if gen != self.dispatch.process_gen || mode != DispatchLaunchMode::DemoPool {
+                    return;
+                }
+                self.dispatch.url = mode.url().to_string();
+                self.dispatch_url_input
+                    .update(cx, |inp, cx| inp.set_value(mode.url(), cx));
+                self.dispatch.token = token;
+                self.dispatch_token_input
+                    .update(cx, |inp, cx| inp.set_value("", cx));
+                self.dispatch.error = None;
+                self.dispatch.push_launcher_line("[已连接演示服务并载入内存密钥]".into());
+                self.connect_dispatch(cx);
+            }
+            AppEvent::DispatchLiveReady { gen } => {
+                if gen != self.dispatch.process_gen {
+                    return;
+                }
+                self.dispatch.url = LIVE_DISPATCH_URL.to_string();
+                self.dispatch_url_input
+                    .update(cx, |inp, cx| inp.set_value(LIVE_DISPATCH_URL, cx));
+                match read_local_live_admin_token() {
+                    Ok(token) => {
+                        self.dispatch.token = token;
+                        self.dispatch_token_input
+                            .update(cx, |inp, cx| inp.set_value("", cx));
+                        self.dispatch.push_launcher_line("[已读取本机实机管理密钥并连接]".into());
+                        self.connect_dispatch(cx);
+                    }
+                    Err(msg) => {
+                        self.dispatch.error = Some(msg);
+                    }
+                }
+            }
+            AppEvent::DispatchProcessExited { gen, mode, code } => {
+                if gen != self.dispatch.process_gen {
+                    return;
+                }
+                let was_stopping = self.dispatch.process_stopping;
+                self.dispatch.process = None;
+                self.dispatch.process_stopping = false;
+                self.dispatch.push_launcher_line(match (was_stopping, code) {
+                    (true, _) => format!("[已停止 {}]", mode.label()),
+                    (false, Some(c)) => format!("[{} 已退出，状态码 {c}]", mode.label()),
+                    (false, None) => format!("[{} 已退出]", mode.label()),
+                });
+                if self.dispatch.mode_key.as_ref().is_some_and(|(u, _, _)| u == mode.url()) {
+                    self.disconnect_dispatch(None, cx);
+                }
+            }
             AppEvent::Log(line) => {
                 self.push_log(line);
             }
@@ -1242,6 +1601,9 @@ impl FgoGpuiApp {
     fn switch_tab(&mut self, tab: Tab, cx: &mut Context<Self>) {
         self.active_tab = tab;
         self.update_preview_visibility(cx);
+        if tab == Tab::Dispatch {
+            self.ensure_dispatch_poll(cx);
+        }
     }
 
     fn update_preview_visibility(&mut self, cx: &mut Context<Self>) {
@@ -1295,6 +1657,7 @@ impl Render for FgoGpuiApp {
             Tab::AutoRaise => self.render_auto_raise(cx),
             Tab::CeBomb => self.render_ce_bomb(cx),
             Tab::Replay => self.render_replay(cx),
+            Tab::Dispatch => self.render_dispatch(cx),
             Tab::Config => self.render_config(cx),
             Tab::Logs => self.render_logs(cx),
         };

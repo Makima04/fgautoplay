@@ -15,6 +15,7 @@ pub struct TextInputChanged(pub String);
 pub struct TextInput {
     value: String,
     placeholder: String,
+    masked: bool,
     focus_handle: FocusHandle,
 }
 
@@ -35,8 +36,14 @@ impl TextInput {
         Self {
             value: initial.into(),
             placeholder: placeholder.into(),
+            masked: false,
             focus_handle: cx.focus_handle(),
         }
+    }
+
+    pub fn with_masked(mut self, masked: bool) -> Self {
+        self.masked = masked;
+        self
     }
 
     pub fn set_value(&mut self, value: impl Into<String>, cx: &mut Context<Self>) {
@@ -60,7 +67,9 @@ impl TextInput {
                     return;
                 }
                 "c" => {
-                    cx.write_to_clipboard(ClipboardItem::new_string(self.value.clone()));
+                    if !self.masked {
+                        cx.write_to_clipboard(ClipboardItem::new_string(self.value.clone()));
+                    }
                     return;
                 }
                 "a" | "u" => {
@@ -100,14 +109,8 @@ impl TextInput {
 impl Render for TextInput {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let focused = self.focus_handle.is_focused(window);
-        let display = if self.value.is_empty() {
-            self.placeholder.clone()
-        } else if focused {
-            format!("{}│", self.value)
-        } else {
-            self.value.clone()
-        };
-        let is_empty = self.value.is_empty();
+        let (display, is_empty) =
+            format_input_display(&self.value, &self.placeholder, self.masked, focused);
 
         div()
             .track_focus(&self.focus_handle)
@@ -139,5 +142,46 @@ impl Render for TextInput {
             )
             .on_key_down(cx.listener(Self::handle_key_down))
             .child(div().truncate().child(display))
+    }
+}
+
+fn format_input_display(value: &str, placeholder: &str, masked: bool, focused: bool) -> (String, bool) {
+    if value.is_empty() {
+        return (placeholder.to_string(), true);
+    }
+    let body = if masked {
+        "•".repeat(value.chars().count())
+    } else {
+        value.to_string()
+    };
+    if focused {
+        (format!("{body}│"), false)
+    } else {
+        (body, false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_input_display;
+
+    #[test]
+    fn masked_input_hides_secret_text() {
+        assert_eq!(
+            format_input_display("", "粘贴密钥", true, false),
+            ("粘贴密钥".to_string(), true)
+        );
+        let (unfocused, empty) = format_input_display("super-secret-token", "粘贴密钥", true, false);
+        assert!(!empty);
+        assert!(!unfocused.contains("secret"));
+        assert_eq!(unfocused.chars().count(), "super-secret-token".chars().count());
+        assert!(unfocused.chars().all(|c| c == '•'));
+
+        let (focused, _) = format_input_display("abc", "粘贴密钥", true, true);
+        assert_eq!(focused, "•••│");
+        assert_eq!(
+            format_input_display("abc", "粘贴密钥", false, true),
+            ("abc│".to_string(), false)
+        );
     }
 }

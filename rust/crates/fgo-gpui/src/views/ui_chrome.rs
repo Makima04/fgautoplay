@@ -344,8 +344,10 @@ impl FgoGpuiApp {
                     .when_some(self.status_toast.clone(), |d, toast| {
                         d.child(badge(toast, amber_bg(), accent_amber()))
                     })
-                    .when(!running || recording, |d| d.child(rec_btn))
-                    .child(cta),
+                    .when(self.active_tab != Tab::Dispatch && (!running || recording), |d| {
+                        d.child(rec_btn)
+                    })
+                    .when(self.active_tab != Tab::Dispatch || running, |d| d.child(cta)),
             )
     }
 

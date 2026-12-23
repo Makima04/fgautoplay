@@ -129,6 +129,37 @@ pub enum AppEvent {
     ReplayAnalyzed(Result<(PathBuf, RecordedBattleSession, String), String>),
     /// In-game account switch finished and reached Terminal; switch local account bucket now.
     AccountSwitched(String),
+    DispatchOverview {
+        gen: u64,
+        seq: u64,
+        url: String,
+        result: Result<crate::dispatch_client::Overview, crate::dispatch_client::DispatchError>,
+    },
+    DispatchIssued {
+        gen: u64,
+        result: Result<crate::dispatch_client::IssuedBatch, crate::dispatch_client::DispatchError>,
+    },
+    DispatchAccountSaved {
+        gen: u64,
+        result: Result<String, crate::dispatch_client::DispatchError>,
+    },
+    DispatchProcessLine {
+        gen: u64,
+        line: String,
+    },
+    DispatchAutoToken {
+        gen: u64,
+        mode: crate::dispatch_client::DispatchLaunchMode,
+        token: String,
+    },
+    DispatchLiveReady {
+        gen: u64,
+    },
+    DispatchProcessExited {
+        gen: u64,
+        mode: crate::dispatch_client::DispatchLaunchMode,
+        code: Option<i32>,
+    },
     Log(String),
     WorkerStopped(String),
 }
