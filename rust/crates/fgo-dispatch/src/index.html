@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周回委托 · FGO Autoplay</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#binding{background:#eff5ff;color:var(--blue);padding:11px 14px;border-radius:10px;margin:0 0 20px;overflow-wrap:anywhere}
+:root{font:15px/1.6 system-ui,"PingFang SC",sans-serif;color:#182944;background:#f0f4f9;--blue:#185ad6;--muted:#586c87}
+body{margin:0;background:linear-gradient(110deg,#f8fafe,transparent 70%);min-height:100vh}
+header,main{width:min(950px,91%);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:34px 0}
+.brand{font-size:17px;font-weight:750;display:flex;gap:11px;align-items:center;letter-spacing:.4px}
+nav{display:flex;align-items:center;gap:18px}
+nav a{font-size:13px;color:var(--blue);text-decoration:none;border-left:1px solid #d3ddeb;padding-left:16px}
+nav a:hover{text-decoration:underline}
+@media(max-width:480px){header{flex-wrap:wrap;gap:10px}nav{gap:10px}nav a{padding-left:10px}}
+#mode{color:var(--muted);font-size:13px}
+#mode:before{content:"";display:inline-block;width:7px;height:7px;background:#158878;border-radius:50%;margin:0 8px 1px 0}
+main{display:grid;grid-template-columns:42% 58%;border-radius:22px;overflow:hidden;box-shadow:0 22px 65px #253e6717,0 2px 6px #253e6709;background:white;margin-top:clamp(10px,7vh,90px)}
+aside{isolation:isolate;position:relative;color:white;background:radial-gradient(ellipse at 60% 57%,#175c94,#0b244c 75%);padding:42px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+aside:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#99d8ff0b 1px,transparent 1px),linear-gradient(90deg,#99d8ff0b 1px,transparent 1px);background-size:28px 28px;z-index:-2}
+small{font:600 11px ui-monospace,monospace;letter-spacing:2.3px;color:#83dff9}
+h1{margin:8px 0 0;font-size:32px;letter-spacing:2px}
+#art{width:108%;margin:-10px -4%;align-self:center}
+.details{border-top:1px solid #ffffff36;padding-top:17px}
+.details div{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.details div+div{margin-top:9px}
+.details span{color:#adc6e2;font-size:13px;flex:none}
+.details b{font-size:14px;text-align:right;overflow-wrap:anywhere}
+section{padding:46px clamp(28px,5vw,62px);align-self:center;min-width:0}
+h2{margin:0;font-size:25px}
+p{color:var(--muted);margin:8px 0 26px;font-size:14px}
+input,button{font:inherit;border:1px solid #d3ddeb;border-radius:10px;background:white;color:inherit}
+input[type=text]{padding:13px;width:100%;font-size:14px;display:block;margin:8px 0 20px}
+input::placeholder{color:#748398}
+label,legend{font-weight:600;font-size:14px}
+fieldset{border:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+legend{padding:0;margin-bottom:8px}
+fieldset label{position:relative;cursor:pointer}
+fieldset input{position:absolute;opacity:0}
+fieldset span{display:block;text-align:center;border:1px solid #d3ddeb;border-radius:10px;padding:11px}
+:checked+span{background:#eff5ff;color:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 1px}
+:focus-visible,:focus-visible+span{outline:3px solid #59bafa;outline-offset:3px}
+button{width:100%;cursor:pointer;padding:13px;font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--blue);border-color:transparent;color:white}
+.primary:hover{background:#1048b7}
+.secondary{color:var(--blue);background:transparent;border:none;margin-top:5px;font-size:14px}
+.secondary:hover{text-decoration:underline}
+#message{color:#b43f22;margin:8px 0 0}
+#message:empty{display:none}
+#counter{display:flex;align-items:baseline;justify-content:space-between;font-size:14px}
+#counter b{color:var(--blue);font-size:26px}
+progress{width:100%;height:10px;border:none;border-radius:10px;overflow:hidden;background:#e1ebfa}
+progress::-webkit-progress-bar{background:#e1ebfa}
+progress::-webkit-progress-value{background:var(--blue)}
+#id{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;display:block;margin:5px 0 28px}
+@media(max-width:730px){
+header{padding:19px 0}main{display:block;margin-top:4px;margin-bottom:28px}aside{padding:22px 26px}h1{font-size:26px}
+#art{position:absolute;z-index:-1;width:195px;right:-19px;top:-41px;opacity:.68}
+.details{margin-top:16px;padding-top:12px}.details div+div{margin-top:3px}section{padding:26px}
+p{margin-bottom:18px}h2{font-size:22px}input[type=text]{font-size:16px}
+}
+</style>
+<header>
+  <div class="brand"><svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true"><path fill="#185ad6" d="M15 0 30 16 15 32 0 16Z"/><path fill="#fff" d="M15 5 17 14 25 16 17 18 15 27 13 18 5 16 13 14Z"/></svg>FGO Autoplay</div>
+  <nav><span id="mode">连接中</span><a id="admin" href="/admin" hidden>管理后台</a></nav>
+</header>
+<main>
+  <aside>
+    <div><small>QUEST DISPATCH</small><h1>周回委托</h1></div>
+    <svg id="art" viewBox="-170 -140 340 280" fill="none" stroke="#86daff" aria-hidden="true">
+      <g opacity=".43"><circle r="120" stroke-dasharray="1 5.28" stroke-width="5"/><circle r="110"/><circle r="88" stroke-dasharray="28 6.55"/><circle r="75" stroke-dasharray="2 3"/>
+      <path d="M-155 0H155M0-137V137M-89-89 89 89M-89 89 89-89" opacity=".6"/>
+      <path d="M0-110 110 0 0 110-110 0Z M-78-78H78V78H-78Z"/></g>
+      <circle r="100" stroke="#d0ebff" stroke-width="2" stroke-dasharray="100 57" transform="rotate(16)"/>
+      <path d="M0-76 51 0 0 76-51 0Z" fill="#3ccdfb" fill-opacity=".17"/>
+      <path d="M0-67 13-13 47 0 13 13 0 67-13 13-47 0-13-13Z" fill="#90eaff" stroke="none"/>
+      <path d="M0-67 0 0-13-13ZM0 67 0 0 13 13ZM47 0 0 0 13-13ZM-47 0 0 0-13 13Z" fill="white" stroke="none"/>
+      <g fill="#c5faff"><circle cx="-110" r="3"/><circle cx="110" r="3"/><circle cy="-110" r="3"/><circle cy="110" r="3"/></g>
+    </svg>
+    <div class="details"><div id="summary" hidden><span>委托账号</span><b id="alias"></b></div><div><span>目标关卡</span><b id="quest">读取中</b></div><div><span>体力策略</span><b id="policy">不补充体力</b></div></div>
+  </aside>
+  <section>
+    <form id="new">
+      <h2>提交委托</h2>
+      <p id="hint">正在获取主机配置…</p>
+      <label for="code">兑换码</label>
+      <input id="code" type="text" autocomplete="off" placeholder="粘贴兑换码" spellcheck="false" required maxlength="48">
+      <p id="binding" aria-live="polite" hidden></p>
+      <fieldset id="choices"><legend>周回场次</legend>
+        <label><input type="radio" name="runs" value="1"><span>1 场</span></label>
+        <label><input type="radio" name="runs" value="2"><span>2 场</span></label>
+        <label><input type="radio" name="runs" value="3" checked><span>3 场</span></label>
+      </fieldset>
+      <button id="submit" class="primary" disabled>确认提交 →</button>
+      <button class="secondary" id="lookup" type="button" disabled>用兑换码查询已有订单</button>
+    </form>
+    <div id="status" hidden>
+      <h2 id="state" aria-live="polite"></h2>
+      <p id="detail"></p>
+      <div id="counter">已完成场次 <b id="count"></b></div>
+      <progress aria-label="完成进度" id="bar"></progress>
+      <p>订单编号 <span id="id"></span></p>
+      <button id="back">返回兑换页</button>
+    </div>
+    <p id="message" role="alert"></p>
+  </section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const states={
+  queued:['排队中','主机空闲后会自动接单。关闭网页不会中断任务。'],
+  running:['主机已接单','启动游戏和登录期间，场次保持为 0。每次通关后进度会自动更新。'],
+  completed:['委托已完成','已完成本次委托的全部场次。'],
+  review:['等待核查','此订单已暂停，请联系管理员核对实际进度。'],
+  closed:['订单已关闭','管理员已结束核查，此订单不会再次执行。']
+};
+let timer,version=0,pool=false,live=false,ready=false,verifiedCode='';
+function clearBinding(){
+  verifiedCode='';
+  el('binding').hidden=true;
+  el('choices').hidden=pool;
+  el('lookup').hidden=pool;
+  el('submit').textContent=pool?'核对账号或查询订单 →':'确认提交 →';
+}
+el('code').oninput=()=>{
+  if(!ready)return;
+  ++version;
+  clearBinding();
+  el('message').textContent='';
+  busy(false);
+};
+function busy(value){document.querySelectorAll('form button').forEach(b=>b.disabled=value)}
+async function load(code,runs,watch=false){
+  const current=++version;
+  busy(true);
+  let retry=watch;
+  try {
+    const res=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,runs}),signal:AbortSignal.timeout(8000)});
+    if(current!==version)return;
+    if(res.status===409){
+      retry=false;
+      clearBinding();
+      el('message').textContent='账号绑定已变更，请联系管理员核对兑换码。';
+      return;
+    }
+    if([400,404,422].includes(res.status)){
+      retry=false;
+      reset();
+      el('message').textContent=(pool||runs)?'兑换码无效或不属于当前配置。':'查不到订单，请确认兑换码已提交。';
+      return;
+    }
+    if(!res.ok)throw Error();
+    const data=await res.json();
+    if(current!==version)return;
+    if(data.state==='unused'){
+      retry=false;
+      verifiedCode=code;
+      el('binding').textContent='委托账号　'+data.account;
+      el('binding').hidden=false;
+      el('choices').hidden=false;
+      el('submit').textContent='确认提交 →';
+      el('message').textContent='';
+      return;
+    }
+    el('summary').hidden=!data.account;
+    el('alias').textContent=data.account||'';
+    sessionStorage.setItem('ticket',code);
+    el('new').hidden=true;
+    el('status').hidden=false;
+    el('message').textContent='';
+    el('state').textContent=data.state==='running' && data.done>0 && live ? '正在周回' : states[data.state][0];
+    el('detail').textContent=states[data.state][1];
+    el('count').textContent=data.done+' / '+data.runs;
+    el('bar').max=data.runs;
+    el('bar').value=data.done;
+    el('id').textContent=data.id;
+    retry=['running','queued'].includes(data.state);
+  } catch {
+    if(current===version) el('message').textContent=watch?'连接中断，正在重新查询…':'服务暂不可用，请用原兑换码查询或重试。';
+  } finally {
+    if(current===version){
+      busy(false);
+      if(retry)timer=setTimeout(()=>load(code,undefined,true),1000);
+    }
+  }
+}
+function reset(){
+  ++version;
+  clearTimeout(timer);
+  sessionStorage.removeItem('ticket');
+  el('status').hidden=true;
+  el('new').hidden=false;
+  el('message').textContent='';
+  el('new').reset();
+  if(pool) el('new').elements.runs.value='1';
+  el('summary').hidden=true;
+  clearBinding();
+  busy(false);
+}
+el('new').onsubmit=e=>{
+  e.preventDefault();
+  if(!ready||el('submit').disabled)return;
+  const code=el('code').value.trim();
+  load(code,pool&&verifiedCode!==code?undefined:Number(el('new').elements.runs.value));
+};
+el('lookup').onclick=()=>{if(el('code').reportValidity())load(el('code').value.trim())};
+el('back').onclick=reset;
+fetch('/api/info',{cache:'no-store'}).then(r=>r.json()).then(info=>{
+  el('admin').hidden=!info.admin;
+  live=info.live;
+  if(!live){
+    states.queued=['模拟排队中','本单只演示调度流程，不启动游戏。'];
+    states.running=['模拟执行中','演示进度每两秒增加一场，不消耗 AP。'];
+    states.completed=['模拟委托已完成','仅完成流程演示，未启动游戏或消耗 AP。'];
+  }
+  pool=info.pool;
+  ready=true;
+  clearBinding();
+  if(pool) el('new').elements.runs.value='1';
+  el('mode').textContent=(info.live?'实机模式':'演示模式')+(pool?' · 双实例':'');
+  el('hint').textContent=info.live?'将使用主机已授权的账号并消耗自然体力。每个兑换码只能提交一次。':'仅模拟订单流程，不会启动游戏或消耗体力。';
+  if(pool)el('hint').textContent=(info.live?'确认后将消耗自然体力。':'仅模拟执行。')+'请先核对兑换码绑定的账号，主机会自动分配可用模拟器。';
+  el('quest').textContent=info.quest;
+  const ticket=sessionStorage.getItem('ticket');
+  if(ticket) load(ticket,undefined,true); else busy(false);
+}).catch(()=>{el('message').textContent='无法读取主机配置，请刷新重试。'});
+</script>
+</html>

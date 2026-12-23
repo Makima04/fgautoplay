@@ -12,6 +12,7 @@ fgo_autoplay/
 │       ├── fgo-detect/    # 纯图形/像素检测（ATTACK、5 指令卡色条、Break 血条、敌方充能、Buff 图标）
 │       ├── fgo-battle/    # 447 名国服从者技能库、离线物理模拟器 (sim_env)、前瞻搜索 (lookahead)
 │       ├── fgo-scene/     # 显式 FSM、Vision OCR 界面分类、主线/迦勒底之门清本、自动养成、手打录制复盘
+│       ├── fgo-dispatch/  # 本机网页兑换、PostgreSQL 订单队列、账号绑定与双实例调度
 │       └── fgo-gpui/      # 原生桌面端（GPUI 零拷贝 Metal · 愚人节四格漫画风）
 ├── assets/cn/             # 国服视觉模板（指令卡、职阶、礼装、从者头像等）
 ├── data/                  # 离线数据与官方图标（quests、atlas、enhance_materials_cn.json、ui_icons/）
@@ -24,6 +25,10 @@ fgo_autoplay/
 ```
 
 ## 快速开始
+
+已配置实机账号和专用数据库时，在项目根目录运行 `./tools/run_dispatch_live.sh`，打开[实机管理后台](http://127.0.0.1:8732/admin)。启动后会自动领取排队订单并消耗自然 AP。订单结束后按 Ctrl+C 停止，兑换码与订单会保留。
+
+网页周回委托可在项目根目录运行 `./tools/run_dispatch_demo.sh --pool`，使用两个模拟执行器验证不同账号并行、同账号排队。打开 [管理后台](http://127.0.0.1:8731/admin)，用终端打印的管理密钥登录，可按账号一次生成 1–100 张兑换码并查看订单。去掉 `--pool` 可演示单实例。演示依赖本机 PostgreSQL 工具，使用临时数据库，不操作游戏。详见[兑换、实机配置与异常恢复](rust/crates/fgo-dispatch/README.md)。
 
 ### 环境要求
 - macOS 13+（依赖 Apple Vision 框架进行本地中文 OCR）

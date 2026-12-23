@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理后台 · FGO Autoplay</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:15px/1.55 system-ui,"PingFang SC",sans-serif;color:#182944;background:#f3f6fb;--blue:#185ad6;--muted:#60748e;--line:#dce4ef}
+body{margin:0}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:min(1080px,92%);margin:auto}
+.row,.brand,.actions{display:flex;align-items:center;gap:12px}
+.row{justify-content:space-between;flex-wrap:wrap}
+header .wrap{min-height:76px;padding:14px 0}
+.brand{font-size:17px;font-weight:750;gap:8px}
+a{color:var(--blue);text-decoration:none;font-weight:550;font-size:14px}
+a:hover{text-decoration:underline}
+input,select,button{font:inherit;color:inherit;background:white;border:1px solid #cbd7e6;padding:10px 14px;border-radius:9px;min-width:0}
+button{cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap}
+button:hover{background:#f0f5ff;border-color:#a8c2ef}
+button:disabled{opacity:.48;cursor:default}
+button.primary{background:var(--blue);color:white;border-color:transparent;font-size:15px;padding:11px 20px}
+button.primary:hover{background:#104bbd}
+:focus-visible{outline:3px solid #4285ee60;outline-offset:2px}
+main{padding:36px 0 64px}
+h1,h2,p{margin:0}
+h1{font-size:28px;letter-spacing:.5px}h2{font-size:18px}
+p,small{color:var(--muted);font-size:13px}
+p{margin-top:6px}
+.card{background:white;border-radius:16px;border:1px solid var(--line);padding:24px;box-shadow:0 6px 22px #18396006}
+#gate{max-width:460px;margin:clamp(25px,10vh,120px) auto 0;padding:36px}
+.diamond{width:46px;height:46px;background:#e8f1ff;color:var(--blue);border-radius:13px;display:grid;place-items:center;margin-bottom:20px}
+#gate p{font-size:14px;margin:9px 0 23px}
+label{font-size:14px;font-weight:600;display:block}
+label input,label select{display:block;margin-top:7px;width:100%;font-weight:400;font-size:16px;height:46px}
+#gate button{width:100%;margin-top:16px}
+.error{color:#b5342a;margin-top:12px;font-size:14px}
+.error:empty{display:none}
+#mode,.tag{font-size:13px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#edf3fa;color:#435873;white-space:nowrap}
+#mode:before,.tag:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+#mode.live,.review{background:#fff1e6;color:#a74609}
+.running{background:#e8f0ff;color:#1357c3}
+.completed{background:#e1f7ef;color:#08745b}
+.queued{background:#f1eaff;color:#6741ac}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(115deg,#0a244a,#16437c);border-radius:16px;margin:22px 0;color:white;padding:24px 0}
+#stats div{padding:0 clamp(15px,3vw,36px);border-left:1px solid #ffffff30}
+#stats div:first-child{border:none}
+#stats span{font-size:13px;color:#ccddf7}
+#stats b{display:block;font-size:30px;line-height:1.3;margin-top:4px;font-variant-numeric:tabular-nums}
+#stats div:last-child b{color:#ffcf94}
+#fields{display:grid;grid-template-columns:minmax(180px,1fr) minmax(145px,.55fr) auto;gap:18px;align-items:end;margin-top:20px}
+#fields button{height:46px}
+#batch{background:#f3f7ff;margin-top:18px;border:1px solid #c7dcff;border-radius:12px;padding:18px}
+#batch p{margin:8px 0 12px}
+#batch button,.compact{padding:7px 12px;font-size:13px}
+#codes{max-height:235px;overflow:auto}
+.code{display:flex;gap:8px;align-items:center;justify-content:space-between;background:white;padding:8px 12px;border-bottom:1px solid #e3ebf7}
+code{font:14px ui-monospace,monospace;overflow-wrap:anywhere;user-select:all}
+#records{margin-top:22px}
+.table{overflow:auto;margin:15px -24px 0}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:14px}
+td,th{padding:13px 16px;border-bottom:1px solid #e7edf5}
+td:first-child,th:first-child{padding-left:24px}
+th{font-size:13px;background:#f7f9fc;color:#556d88;font-weight:550}
+td:last-child{font-family:ui-monospace,monospace;font-size:12px;color:#566984;user-select:all}
+#pager{margin-top:16px}
+#filter{padding:7px 10px;font-size:13px}
+#empty{text-align:center;padding:34px}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);min-width:170px;text-align:center;background:#122e52;color:#fff;padding:12px 22px;border-radius:10px;box-shadow:0 6px 20px #071a3220}
+@media(max-width:720px){
+main{padding-top:22px}header .wrap{min-height:62px}.brand{font-size:15px}.actions{gap:8px}
+.card,#gate{padding:18px}.table{margin-inline:-18px}
+#stats{padding:16px 0;margin:16px 0}#stats div{padding:0 9px}#stats span{font-size:12px}#stats b{font-size:23px}
+#fields{grid-template-columns:1fr 105px;gap:10px}#fields button{grid-column:1/-1}
+#batch{padding:12px}#records{margin-top:16px}h1{font-size:24px}
+}
+nav{display:flex;border-bottom:1px solid var(--line);margin-top:15px;gap:26px}
+nav button{border:none;border-radius:0;border-bottom:3px solid transparent;background:none;padding:12px 2px;color:var(--muted);font-size:15px}
+nav button[aria-pressed=true]{border-bottom-color:var(--blue);color:var(--blue)}
+#clients,#fleet{margin-top:22px}
+#slots,.pair,#devices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#slots{margin-top:18px}
+.slot{background:#f6f9fe;border:1px solid var(--line);padding:18px;border-radius:12px}
+.slot p{overflow-wrap:anywhere}
+.slot strong{font-family:ui-monospace,monospace}
+#bindings{margin-top:18px}
+.binding{display:grid;grid-template-columns:minmax(110px,1fr) 1.4fr auto;gap:16px;align-items:center;padding:16px 0;border-top:1px solid var(--line)}
+.binding:last-child{padding-bottom:0}
+.binding strong,.binding span{overflow-wrap:anywhere}
+.binding span{font-size:14px;color:var(--muted)}
+.binding .actions{flex-wrap:wrap}
+.link{color:var(--blue);background:#f0f5ff;border-color:#d5e3fe}
+dialog{width:min(550px,94%);padding:26px;border:1px solid var(--line);color:inherit;border-radius:16px;box-shadow:0 20px 80px #122e5226}
+dialog::backdrop{background:#0a1d3f66}
+.pair,fieldset{margin:20px 0 0}
+fieldset{border:0;padding:0}
+legend{padding:0;margin-bottom:9px;font-size:14px;font-weight:600}
+#devices label{display:flex;align-items:center;gap:10px;border-radius:9px;border:1px solid #cbd7e6;padding:14px;cursor:pointer;overflow-wrap:anywhere}
+#devices label:has(:checked){border-color:var(--blue);color:var(--blue);background:#f1f6ff}
+#devices input{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+dialog .actions{justify-content:flex-end;margin-top:24px}
+#identity:only-child{grid-column:1/-1}
+@media(max-width:720px){
+#slots,.pair,#devices,.binding{grid-template-columns:1fr;gap:8px}
+#clients,#fleet{margin-top:16px}
+dialog{padding:18px}
+}
+</style>
+<header><div class="wrap row">
+  <div class="brand"><svg width="28" height="30" viewBox="0 0 30 32" aria-hidden="true"><path fill="#185ad6" d="M15 0 30 16 15 32 0 16Z"/><path fill="white" d="M15 5 17 14 25 16 17 18 15 27 13 18 5 16 13 14Z"/></svg>FGO Autoplay</div>
+  <div class="actions"><a href="/" target="_blank" rel="noopener">用户兑换页 ↗</a><button class="compact" id="logout" hidden>退出管理</button></div>
+</div></header>
+<main class="wrap">
+  <form id="gate" class="card" autocomplete="off">
+    <div class="diamond"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v3"/></svg></div>
+    <h1>管理后台</h1>
+    <p>输入本机管理密钥，管理账号、兑换码和订单。演示模式的密钥显示在启动服务的终端里。</p>
+    <label>管理密钥<input id="secret" type="password" autocomplete="off" required placeholder="粘贴管理密钥"></label>
+    <div class="error" id="loginError" role="alert"></div>
+    <button class="primary" id="enter">进入后台</button>
+  </form>
+  <div id="desk" hidden>
+    <div class="row"><h1>周回管理</h1><span id="mode"></span></div>
+    <nav id="tabs" hidden aria-label="管理功能">
+      <button id="ordersTab" aria-pressed="true">兑换与订单</button>
+      <button id="accountsTab" aria-pressed="false">账号管理</button>
+    </nav>
+    <div class="error" id="listError" role="alert"></div>
+    <div id="accountsPane" hidden>
+      <section id="clients" class="card">
+        <div class="row"><h2>本机接单客户端</h2><small>每 5 秒刷新</small></div>
+        <p id="clientInfo"></p>
+        <div id="slots"></div>
+      </section>
+      <section id="fleet" class="card">
+        <div class="row"><h2>账号与模拟器</h2><button class="primary" id="add">添加账号</button></div>
+        <p id="bindingTips"></p>
+        <div id="bindings"></div>
+      </section>
+    </div>
+    <div id="ordersPane">
+    <div id="stats">
+      <div><span>未使用</span><b id="unused">0</b></div><div><span>排队中</span><b id="queued">0</b></div>
+      <div><span>执行中</span><b id="running">0</b></div><div><span>待核查</span><b id="review">0</b></div>
+    </div>
+    <section class="card">
+      <h2>生成兑换码</h2>
+      <p id="goal"></p>
+      <form id="issue">
+        <div id="fields">
+          <label>绑定账号<select id="account" required></select></label>
+          <label>数量（张）<input id="count" type="number" inputmode="numeric" min="1" max="100" value="1" step="1" required></label>
+          <button class="primary" id="generate">生成兑换码</button>
+        </div>
+        <p>每批 1–100 张，均绑定所选账号。用户兑换时选择 1–3 场，发码不会启动游戏。</p>
+      </form>
+      <div class="error" id="issueError" role="alert"></div>
+      <div id="batch" hidden>
+        <div class="row"><strong id="result"></strong>
+          <div class="actions"><button id="copyAll">全部复制</button><button id="download">下载 TXT</button><button id="discard">收起</button></div>
+        </div>
+        <p>请先保存兑换码。收起、刷新或退出后无法再次查看明码。</p>
+        <div id="codes"></div>
+      </div>
+    </section>
+    <section class="card" id="records">
+      <div class="row">
+        <h2>兑换与订单记录</h2>
+        <div class="actions"><select aria-label="筛选状态" id="filter"><option value="">全部状态</option></select><button id="refresh" class="compact">刷新</button></div>
+      </div>
+      <div class="table">
+        <table><thead><tr><th>发码 / 下单时间</th><th>账号</th><th>状态</th><th>进度</th><th>执行实例</th><th>订单编号</th></tr></thead><tbody id="rows"></tbody></table>
+        <p id="empty" hidden>暂无符合条件的记录</p>
+      </div>
+      <div class="row" id="pager"><small id="page"></small><div class="actions"><button id="prev" class="compact">上一页</button><button id="next" class="compact">下一页</button></div></div>
+    </section>
+    </div>
+  </div>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="editForm" autocomplete="off">
+    <h2 id="editTitle">添加账号</h2>
+    <p id="editHint"></p>
+    <div class="pair">
+      <label id="identity">账号别名<input id="alias" placeholder="例如 player_b" required pattern="[A-Za-z0-9_]{1,64}" maxlength="64" title="请使用 1–64 个英文字母、数字或下划线"></label>
+      <label id="nickLabel">B 站完整昵称<input id="nick" placeholder="登录记录中显示的昵称" required maxlength="128"></label>
+    </div>
+    <p id="aliasHint">别名会展示给持码用户，仅用英文字母、数字或下划线。保存后仅可更改模拟器绑定。</p>
+    <fieldset><legend>绑定模拟器（至少选一台）</legend><div id="devices"></div></fieldset>
+    <div class="error" id="editError" role="alert"></div>
+    <div class="actions"><button id="cancel" type="button">取消</button><button class="primary" id="save">保存账号</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const el=id=>document.getElementById(id);
+const labels={unused:'未使用',queued:'排队中',running:'执行中',completed:'已完成',review:'待核查',closed:'已关闭'};
+for(const [value,label] of Object.entries(labels))el('filter').add(new Option(label,value));
+let key='',page=0,seq=0,session=0,codes=[],timer,toastTimer,issuing=false;
+const authError=new Error('管理密钥无效，请重新输入。');
+async function api(path,body){
+  const response=await fetch('/api/admin/'+path,{
+    method:body?'POST':'GET',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000),
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:body?JSON.stringify(body):undefined
+  });
+  if(response.status===401)throw authError;
+  if(path==='accounts'&&!response.ok){
+    const hints={400:'请检查别名、完整昵称和实例选择。',403:'请使用独立的可写账号配置文件。',409:'别名或昵称已存在，请检查账号列表。',412:'绑定或本机配置已变化，请关闭窗口并刷新核对。',423:'该账号还有排队、执行或待核查的订单，请先处理订单。',503:'配置读写失败，请检查本机文件和数据库。'};
+    throw Error(hints[response.status]||'未能保存账号，请刷新后核对。');
+  }
+  if(response.status===400)throw Error('请检查账号和数量。');
+  if(!response.ok)throw Error('服务不可用，请检查本机服务。');
+  return response.json();
+}
+function message(text){
+  clearTimeout(toastTimer);
+  el('toast').textContent=text;el('toast').hidden=false;
+  toastTimer=setTimeout(()=>el('toast').hidden=true,2400);
+}
+function clearBatch(){
+  codes=[];el('codes').replaceChildren();el('batch').hidden=true;
+  el('result').textContent='';
+}
+function canDiscard(){
+  return !codes.length||confirm('收起后无法再次查看这批兑换码。确认已保存？');
+}
+function logout(){
+  if(el('editor').open)el('editor').close();
+  el('editForm').reset();el('bindings').replaceChildren();el('slots').replaceChildren();
+  management=null;editing=null;tableKey='';switchPane(false);
+  key='';session++;seq++;page=0;clearTimeout(timer);clearBatch();
+  el('desk').hidden=el('logout').hidden=true;
+  el('gate').hidden=false;el('enter').disabled=false;
+  el('secret').value='';el('rows').replaceChildren();el('account').replaceChildren();
+  el('filter').value='';el('count').value=1;
+  el('loginError').textContent=el('issueError').textContent=el('listError').textContent='';
+  issuing=false;el('generate').disabled=false;
+}
+let management=null,editing=null,tableKey='',liveMode=false;
+function switchPane(manage){
+  el('accountsPane').hidden=!manage;
+  el('ordersPane').hidden=manage;
+  el('ordersTab').setAttribute('aria-pressed',String(!manage));
+  el('accountsTab').setAttribute('aria-pressed',String(manage));
+}
+el('ordersTab').onclick=()=>switchPane(false);
+el('accountsTab').onclick=()=>switchPane(true);
+function node(tag,text,cls){
+  const item=document.createElement(tag);
+  if(text!==undefined)item.textContent=text;
+  if(cls)item.className=cls;
+  return item;
+}
+function showManagement(data,live){
+  management=data;liveMode=live;
+  el('tabs').hidden=!data;
+  if(!data){switchPane(false);return}
+  el('clientInfo').textContent=live
+    ?'启动脚本会在这台 Mac 上运行接单程序（Worker）。在线表示最近 30 秒内有联系，模拟器和游戏在接单后按需启动。'
+    :'演示客户端仅模拟任务。在线表示最近 30 秒内有联系，不代表模拟器已启动或账号已登录。';
+  el('bindingTips').textContent=live
+    ?'仅绑定已在游戏内完成登录授权的实例。账号有排队、执行或待核查的订单时，暂时不能换绑。'
+    :'本次演示的修改仅保存在临时配置中，停止演示后清除。请使用虚构昵称。';
+  const slots=document.createDocumentFragment();
+  for(const slot of data.instances){
+    const box=node('div',undefined,'slot'),header=node('div',undefined,'row');
+    const available=data.bindings.filter(b=>b.instances.includes(slot.name));
+    const age=slot.seconds===null?'尚未收到联系':slot.seconds+' 秒前联系';
+    const status=slot.state?labels[slot.state]+' · '+slot.account:!available.length?'未绑定账号':slot.online?'空闲':'暂停接单';
+    header.append(node('strong',slot.name),node('span',slot.online?'客户端在线':'客户端离线','tag '+(slot.online?'completed':'review')));
+    box.append(header,node('p',status+'　·　'+age),node('p','已绑定 '+available.length+' 个账号'));
+    slots.append(box);
+  }
+  el('slots').replaceChildren(slots);
+  const nextKey=JSON.stringify(data.bindings);
+  if(nextKey===tableKey)return;
+  tableKey=nextKey;
+  const list=document.createDocumentFragment();
+  for(const b of data.bindings){
+    const row=node('div',undefined,'binding'),actions=node('div',undefined,'actions');
+    const edit=node('button',b.busy?'订单处理中':'修改绑定','compact');
+    edit.disabled=b.busy;edit.onclick=()=>editAccount(b);
+    const use=node('button','去发码','compact link');
+    use.onclick=()=>{el('account').value=b.alias;switchPane(false);el('count').focus()};
+    actions.append(edit,use);
+    row.append(node('strong',b.alias),node('span',b.instances.join('、')),actions);
+    list.append(row);
+  }
+  el('bindings').replaceChildren(list);
+}
+function editAccount(binding){
+  editing=binding;
+  el('editForm').reset();el('editError').textContent='';
+  el('editTitle').textContent=binding?'修改绑定':'添加账号';
+  el('editHint').textContent=liveMode
+    ?'请先在勾选的每台模拟器中通过官方页面登录此账号。此处仅登记授权范围，无需密码或验证码。'
+    :'演示操作不会登录游戏或更改实机配置。';
+  el('alias').value=binding?.alias||'';
+  el('alias').readOnly=Boolean(binding);
+  el('nickLabel').hidden=el('nick').disabled=el('aliasHint').hidden=Boolean(binding);
+  el('save').textContent=binding?'保存绑定':'保存账号';
+  el('devices').replaceChildren();
+  for(const slot of management.instances){
+    const label=node('label'),check=node('input');
+    check.type='checkbox';check.value=slot.name;
+    check.checked=binding?.instances.includes(slot.name)||false;
+    label.append(check,document.createTextNode(slot.name));el('devices').append(label);
+  }
+  el('editor').showModal();
+}
+el('add').onclick=()=>editAccount(null);
+el('cancel').onclick=()=>el('editor').close();
+el('editor').oncancel=e=>{if(el('save').disabled)e.preventDefault()};
+el('editor').onclose=()=>{el('nick').value='';editing=null};
+el('editForm').onsubmit=async e=>{
+  e.preventDefault();
+  if(el('save').disabled)return;
+  const instances=Array.from(el('devices').querySelectorAll('input:checked'),c=>c.value);
+  if(!instances.length){el('editError').textContent='请选择至少一台模拟器。';return}
+  const change=editing?{action:'bind',alias:editing.alias,previous:editing.instances,instances}
+    :{action:'add',alias:el('alias').value,nickname:el('nick').value.trim(),instances};
+  const epoch=session;
+  el('save').disabled=el('cancel').disabled=true;el('editError').textContent='';
+  try{
+    const saved=await api('accounts',change);
+    if(epoch!==session)return;
+    el('editor').close();
+    message(saved.alias+' 已保存');
+    await refresh();
+    if(epoch===session)el('account').value=saved.alias;
+  }catch(err){
+    if(epoch!==session)return;
+    if(err===authError){logout();el('loginError').textContent=err.message}
+    else el('editError').textContent=err.name==='Error'?err.message:'保存结果未知，请刷新后核对。';
+  }finally{el('save').disabled=el('cancel').disabled=false}
+};
+
+function showOverview(data){
+  const {info,accounts,counts,orders}=data;
+  showManagement(data.management,info.live);
+  const account=el('account');
+  const values=accounts?['',...accounts]:['single'];
+  if(account.options.length!==values.length||values.some((v,i)=>account.options[i].value!==v)){
+    const selected=account.value;
+    account.replaceChildren();
+    if(accounts){
+      account.add(new Option('请选择账号',''));
+      for(const name of accounts)account.add(new Option(name,name));
+      if(accounts.includes(selected))account.value=selected;
+    }else account.add(new Option('当前配置账号','single'));
+  }
+  account.disabled=!accounts;
+  el('count').max=data.max_batch;
+  el('mode').textContent=(info.live?'实机模式':'演示模式')+' · '+(info.pool?'双实例':'单实例');
+  el('mode').classList.toggle('live',info.live);
+  el('goal').textContent='目标关卡　'+info.quest+'　·　不补充体力';
+  for(const id of ['unused','queued','running','review'])el(id).textContent=counts[id];
+  const fragment=document.createDocumentFragment();
+  for(const item of orders){
+    const tr=document.createElement('tr');
+    const time=item.time?new Date(item.time*1000).toLocaleString('zh-CN',{hour12:false}):'—';
+    for(const value of [time,item.account||'当前账号',item.state,item.runs?item.done+' / '+item.runs:'—',item.instance||'—',item.id]){
+      const td=tr.insertCell();
+      if(td.cellIndex===2){
+        const tag=document.createElement('span');tag.className='tag '+item.state;
+        tag.textContent=labels[item.state];td.append(tag);
+      }else td.textContent=value;
+    }
+    fragment.append(tr);
+  }
+  el('rows').replaceChildren(fragment);el('empty').hidden=orders.length>0;
+  el('page').textContent='第 '+(page+1)+' 页 · 每 5 秒刷新';
+  el('prev').disabled=page===0;el('next').disabled=!data.more;
+}
+async function refresh(){
+  const id=++seq;clearTimeout(timer);
+  try{
+    const data=await api('overview?'+new URLSearchParams({page,...(el('filter').value?{state:el('filter').value}:{})}));
+    if(id!==seq)return;
+    showOverview(data);el('listError').textContent='';
+    el('gate').hidden=true;el('desk').hidden=el('logout').hidden=false;
+  }catch(err){
+    if(id!==seq)return;
+    if(err===authError||!el('gate').hidden){
+      logout();el('loginError').textContent=err===authError?err.message:'无法连接后台，请检查管理密钥和本机服务。';
+    }else {
+      el('listError').textContent='无法刷新，当前记录可能已过时，稍后自动重试。';
+      el('slots').replaceChildren();
+    }
+  }finally{
+    if(id===seq&&key)timer=setTimeout(refresh,5000);
+  }
+}
+el('gate').onsubmit=async e=>{
+  e.preventDefault();key=el('secret').value.trim();el('secret').value='';
+  el('enter').disabled=true;await refresh();el('enter').disabled=false;
+};
+el('logout').onclick=()=>{if(!issuing&&canDiscard())logout()};
+el('filter').onchange=()=>{page=0;refresh()};
+el('refresh').onclick=refresh;
+el('prev').onclick=()=>{if(page>0){page--;refresh()}};
+el('next').onclick=()=>{page++;refresh()};
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);message('已复制到剪贴板')}
+  catch{message('请选中兑换码手动复制，或下载 TXT')}
+}
+function showBatch(data){
+  codes=data.codes;
+  el('result').textContent=(data.account||'当前账号')+' · 已生成 '+codes.length+' 张';
+  const fragment=document.createDocumentFragment();
+  for(const value of codes){
+    const row=document.createElement('div');row.className='code';
+    const text=document.createElement('code');text.textContent=value;
+    const button=document.createElement('button');button.textContent='复制';button.onclick=()=>copy(value);
+    row.append(text,button);fragment.append(row);
+  }
+  el('codes').replaceChildren(fragment);el('batch').hidden=false;
+}
+el('issue').onsubmit=async e=>{
+  e.preventDefault();
+  if(issuing||!canDiscard())return;
+  const epoch=session;issuing=true;el('generate').disabled=true;el('issueError').textContent='';
+  try{
+    const data=await api('issue',{account:el('account').disabled?null:el('account').value,count:el('count').valueAsNumber});
+    if(epoch!==session)return;
+    showBatch(data);page=0;el('filter').value='';refresh();
+  }catch(err){
+    if(epoch!==session)return;
+    if(err===authError){logout();el('loginError').textContent=err.message}
+    else el('issueError').textContent='未收到兑换码，请先刷新记录核对数量，再决定是否重试。';
+  }finally{issuing=false;el('generate').disabled=false}
+};
+el('discard').onclick=()=>{if(canDiscard())clearBatch()};
+el('copyAll').onclick=()=>copy(codes.join('\n'));
+el('download').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([codes.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}));
+  const link=document.createElement('a');link.href=url;link.download='fgo-codes-'+Date.now()+'.txt';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+window.addEventListener('pagehide',logout);
+</script>
+</html>

@@ -6,6 +6,7 @@ members = [
     "crates/fgo-battle",
     "crates/fgo-scene",
     "crates/fgo-gpui",
+    "crates/fgo-dispatch",
 ]
 
 [workspace.package]

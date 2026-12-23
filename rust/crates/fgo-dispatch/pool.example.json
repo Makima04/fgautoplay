@@ -1,0 +1,14 @@
+{
+  "instances": [
+    {"name": "Tiramisu64", "serial": "127.0.0.1:5555"},
+    {"name": "Tiramisu64_1", "serial": "127.0.0.1:5565"}
+  ],
+  "accounts": [
+    {"alias": "player_a", "nickname": "示例甲", "instances": ["Tiramisu64"]},
+    {"alias": "player_b", "nickname": "示例乙", "instances": ["Tiramisu64_1"]},
+    {"alias": "player_c", "nickname": "示例丙", "instances": ["Tiramisu64", "Tiramisu64_1"]}
+  ],
+  "quest": "打开宝物库之门 初级",
+  "route": ["迦勒底之门", "每日任务"],
+  "max_ap": 10
+}
