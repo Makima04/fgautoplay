@@ -30,6 +30,8 @@ pub(super) fn routes(app: &Shared) -> Router<Shared> {
         .route("/api/admin/overview", get(overview))
         .route("/api/admin/issue", post(create))
         .route("/api/admin/accounts", post(accounts::save))
+        .route("/api/admin/release", post(release))
+        .route("/api/admin/retry", post(retry))
         .route_layer(middleware::from_fn_with_state(app.clone(), authorize_admin))
         .route("/admin", get(page))
 }
@@ -87,7 +89,9 @@ pub(super) async fn issue(
 ) -> std::result::Result<Vec<Uuid>, tokio_postgres::Error> {
     let codes: Vec<_> = (0..count).map(|_| Uuid::new_v4()).collect();
     let hashes: Vec<_> = codes.iter().copied().map(code_hash).collect();
-    let ids: Vec<_> = codes.iter().map(|_| Uuid::new_v4().to_string()).collect();
+    // Local operator mode intentionally uses the redemption code as the order ID
+    // for direct lookup/copying; `code_hash` stays populated for legacy compatibility.
+    let ids: Vec<_> = codes.iter().map(Uuid::to_string).collect();
     db.execute(
         "INSERT INTO fgo_orders(id,code_hash,profile,account_alias,account_key)
          SELECT ticket.id,ticket.digest,$3,$4,$5
@@ -126,6 +130,42 @@ async fn create(State(app): State<Shared>, Json(batch): Json<Batch>) -> Api<Json
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct ReleaseReq {
+    id: Uuid,
+}
+
+async fn release(State(app): State<Shared>, Json(req): Json<ReleaseReq>) -> Api<Json<Value>> {
+    let profile = app.profile.read().await;
+    if !release_order(&app.db, &profile.key, req.id)
+        .await
+        .map_err(db_error)?
+    {
+        return Err(StatusCode::CONFLICT);
+    }
+    Ok(Json(json!({"id":req.id})))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RetryReq {
+    id: Uuid,
+    #[serde(default)]
+    force_ap_risk: bool,
+}
+
+async fn retry(State(app): State<Shared>, Json(req): Json<RetryReq>) -> Api<Json<Value>> {
+    let profile = app.profile.read().await;
+    if !retry_order(&app.db, &profile.key, req.id, req.force_ap_risk)
+        .await
+        .map_err(db_error)?
+    {
+        return Err(StatusCode::CONFLICT);
+    }
+    Ok(Json(json!({"id":req.id})))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Filter {
     state: Option<String>,
     page: Option<u32>,
@@ -157,7 +197,8 @@ async fn overview(State(app): State<Shared>, Query(filter): Query<Filter>) -> Ap
         .db
         .query(
             "SELECT id,account_alias,state,instance,done,runs,
-            EXTRACT(EPOCH FROM COALESCE(queued_at,issued_at))::bigint
+            EXTRACT(EPOCH FROM COALESCE(queued_at,issued_at))::bigint,
+            review_reason,phase,ap_committed
           FROM fgo_orders WHERE profile=$1 AND ($2::text IS NULL OR state=$2)
           ORDER BY COALESCE(queued_at,issued_at) DESC NULLS LAST,id
           LIMIT $3 OFFSET $4",
@@ -173,7 +214,8 @@ async fn overview(State(app): State<Shared>, Query(filter): Query<Filter>) -> Ap
                 "id":r.get::<_,&str>(0),"account":r.get::<_,Option<&str>>(1),
                 "state":r.get::<_,&str>(2),"instance":r.get::<_,Option<&str>>(3),
                 "done":r.get::<_,i32>(4),"runs":r.get::<_,Option<i32>>(5),
-                "time":r.get::<_,Option<i64>>(6)
+                "time":r.get::<_,Option<i64>>(6),"reason":r.get::<_,Option<&str>>(7),
+                "phase":r.get::<_,&str>(8),"ap_committed":r.get::<_,bool>(9)
             })
         })
         .collect();

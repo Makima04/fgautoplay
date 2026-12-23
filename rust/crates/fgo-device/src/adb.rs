@@ -44,6 +44,11 @@ pub trait DeviceIo: Send {
         y2: i32,
         duration_ms: u32,
     ) -> Result<(), DeviceError>;
+    /// Write-ahead fence invoked immediately before any tap that may spend AP
+    /// (`start_quest` or `repeat_quest`). Returning `Err` aborts the tap.
+    fn before_sortie(&mut self, _kind: &str) -> Result<(), DeviceError> {
+        Ok(())
+    }
     fn reconnect(&mut self) -> Result<(), DeviceError>;
 }
 

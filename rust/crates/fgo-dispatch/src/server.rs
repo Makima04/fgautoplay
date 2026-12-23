@@ -69,14 +69,7 @@ pub async fn run(addr: SocketAddrV4, profile: Profile, cmd: &str, arg: Option<&s
     }
     if cmd == "release" {
         let id: Uuid = arg.ok_or("Missing order ID")?.parse()?;
-        let n = db
-            .execute(
-                "UPDATE fgo_orders SET state='closed'
-            WHERE id=$1 AND profile=$2 AND state='review'",
-                &[&id.to_string(), &profile.key],
-            )
-            .await?;
-        if n != 1 {
+        if !release_order(&db, &profile.key, id).await? {
             return Err("No order under review in this profile".into());
         }
         println!("Closed {id} without replay");
@@ -136,10 +129,46 @@ fn router(app: Shared) -> Router {
         .with_state(app)
 }
 
+async fn retry_order(
+    db: &Client,
+    profile_key: &str,
+    id: Uuid,
+    force_ap_risk: bool,
+) -> std::result::Result<bool, tokio_postgres::Error> {
+    let n = db
+        .execute(
+            "UPDATE fgo_orders
+        SET state='queued',lease=NULL,expires_at=NULL,instance=NULL,
+            review_reason=NULL,phase='queued',ap_committed=false,
+            queued_at=clock_timestamp()
+        WHERE id=$1 AND profile=$2 AND state='review' AND done < runs
+            AND (NOT ap_committed OR $3)",
+            &[&id.to_string(), &profile_key, &force_ap_risk],
+        )
+        .await?;
+    Ok(n == 1)
+}
+
+async fn release_order(
+    db: &Client,
+    profile_key: &str,
+    id: Uuid,
+) -> std::result::Result<bool, tokio_postgres::Error> {
+    let n = db
+        .execute(
+            "UPDATE fgo_orders SET state='closed'
+        WHERE id=$1 AND profile=$2 AND state='review'",
+            &[&id.to_string(), &profile_key],
+        )
+        .await?;
+    Ok(n == 1)
+}
+
 async fn expire(db: &Client) -> std::result::Result<(), tokio_postgres::Error> {
     for row in db
         .query(
-            "UPDATE fgo_orders SET state='review',lease=NULL,expires_at=NULL
+            "UPDATE fgo_orders SET state='review',lease=NULL,expires_at=NULL,
+            review_reason=COALESCE(review_reason,'lease_expired')
         WHERE state='running' AND expires_at <= clock_timestamp() RETURNING id",
             &[],
         )
@@ -292,8 +321,10 @@ async fn claim(State(app): State<Shared>, headers: HeaderMap) -> Api<Json<Option
             ORDER BY q.queued_at,q.id LIMIT 1 FOR UPDATE OF q SKIP LOCKED
         )
         UPDATE fgo_orders o SET state='running',lease=$2,instance=$3,
+            phase='boot',
             expires_at=clock_timestamp()+interval '90 seconds'
-        FROM next WHERE o.id=next.id RETURNING o.id,o.runs,o.account_alias,o.account_key",
+        FROM next WHERE o.id=next.id
+        RETURNING o.id,o.runs,o.account_alias,o.account_key,o.done",
             &[&profile.key, &lease.to_string(), &instance, &allowed],
         )
         .await;
@@ -310,6 +341,7 @@ async fn claim(State(app): State<Shared>, headers: HeaderMap) -> Api<Json<Option
                 .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?,
             lease,
             runs: row.get::<_, i32>(1) as u32,
+            done: row.get::<_, i32>(4) as u32,
         }))),
         Ok(None) => Ok(Json(None)),
         // Two server processes can race for different rows. The slot index arbitrates.
@@ -333,12 +365,32 @@ async fn report(
     if r.done > 3 {
         return Err(StatusCode::BAD_REQUEST);
     }
+    let review_reason = if state == "review" {
+        Some(sanitize_review_reason(
+            r.reason.as_deref().unwrap_or("worker_review"),
+        ))
+    } else {
+        None
+    };
+    let phase = sanitize_phase(r.phase.as_deref());
     let n = app
         .db
         .execute(
             "UPDATE fgo_orders SET state=$4,done=$5,
             lease=CASE WHEN $4='running' THEN lease END,
-            expires_at=CASE WHEN $4='running' THEN clock_timestamp()+interval '90 seconds' END
+            expires_at=CASE WHEN $4='running' THEN clock_timestamp()+interval '90 seconds' END,
+            review_reason=CASE WHEN $4='review' THEN $7 ELSE NULL END,
+            ap_committed=CASE
+                WHEN $4='completed' THEN false
+                WHEN $5 > done THEN false
+                ELSE ap_committed OR COALESCE($9,false)
+            END,
+            phase=CASE
+                WHEN $4='completed' THEN 'completed'
+                WHEN $5 > done THEN 'navigate'
+                WHEN ap_committed AND NOT ($5 > done) THEN phase
+                ELSE COALESCE($8,phase)
+            END
         WHERE id=$1 AND profile=$2 AND lease=$3 AND state='running'
             AND expires_at > clock_timestamp() AND $5 BETWEEN done AND LEAST(done+1,runs)
             AND instance IS NOT DISTINCT FROM $6::text
@@ -350,6 +402,9 @@ async fn report(
                 &state,
                 &(r.done as i32),
                 &instance,
+                &review_reason,
+                &phase,
+                &r.ap_committed,
             ],
         )
         .await

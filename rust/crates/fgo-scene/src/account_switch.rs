@@ -305,6 +305,9 @@ fn login_surface(boxes: &[OcrBox]) -> LoginSurface {
         }
         return Blocked;
     }
+    if let Some(close) = login_reward_close_button(boxes) {
+        return Close(close.0, close.1);
+    }
     if has("关闭", 120., 400., 1180., 690.) || has("确认", 120., 400., 1180., 690.)
         || has("支援编队", 410., 585., 620., 675.)
     {
@@ -317,6 +320,51 @@ fn login_surface(boxes: &[OcrBox]) -> LoginSurface {
         .iter()
         .any(|b| center_in(b, 1020.0, 560.0, 1280.0, 720.0) && b.text.contains("菜单"));
     if has_terminal && has_menu { Terminal } else { Other }
+}
+
+// Match any safe CN post-login reward popup (连续登录奖励 / 累计登录奖励 / 特别登录奖励, etc.)
+// over the Terminal background by structural anchors instead of enumerating single titles.
+fn login_reward_close_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    const FORBIDDEN: &[&str] = &[
+        "登录记录", "密码", "验证码", "短信", "扫码", "安全验证",
+        "协议", "隐私", "注销", "删除", "清除缓存", "绑定",
+        "购买", "充值", "消费", "消耗", "补充", "苹果",
+        "更新", "下载", "维护", "客服",
+    ];
+    if boxes
+        .iter()
+        .any(|b| FORBIDDEN.iter().any(|kw| b.text.contains(kw)))
+    {
+        return None;
+    }
+    let heading = boxes.iter().find(|b| {
+        center_in(b, 380., 50., 900., 210.) && b.text.contains("登录奖励")
+    })?;
+    let has_body_anchor = boxes.iter().any(|b| {
+        !std::ptr::eq(b, heading)
+            && center_in(b, 200., 140., 1080., 540.)
+            && ["礼物盒", "奖励", "连续第", "累计第"]
+                .iter()
+                .any(|kw| b.text.contains(kw))
+    });
+    if !has_body_anchor {
+        return None;
+    }
+    let has_competing_action = boxes.iter().any(|b| {
+        center_in(b, 120., 400., 1180., 690.)
+            && matches!(b.text.trim(), "取消" | "否" | "确认" | "同意" | "是" | "登录")
+    });
+    if has_competing_action {
+        return None;
+    }
+    let mut closes = boxes.iter().filter(|b| {
+        b.text.trim() == "关闭" && center_in(b, 420., 450., 860., 690.)
+    });
+    let btn = closes.next()?;
+    if closes.next().is_some() {
+        return None;
+    }
+    Some((bx_cx(btn).round() as i32, btn.cy().round() as i32))
 }
 
 pub fn is_home_screen(boxes: &[OcrBox]) -> bool {
@@ -364,7 +412,10 @@ pub fn switch_verified_account(
 
 fn selected_account_matches(boxes: &[OcrBox], target: &str) -> bool {
     let names = list_cached_account_names(boxes);
-    matches!(names.as_slice(), [(name, (_, 255..=355))] if name == target)
+    matches!(
+        names.as_slice(),
+        [(name, (_, 255..=355))] if name.eq_ignore_ascii_case(target)
+    )
 }
 
 fn switch_cached<F: FnMut(String)>(
@@ -443,6 +494,23 @@ fn switch_cached<F: FnMut(String)>(
                     return Err("当前处于战斗或结算界面，请先返回主界面再切换账号".into());
                 }
             }
+            // When FGO is already logged in behind a notice/reward dialog (no welcome toast),
+            // dismiss the verified safe overlay so ScreenGraph can reach My Room -> login history.
+            let surface = login_surface(&boxes);
+            if let LoginSurface::Close(x, y) = surface {
+                let stable = previous_surface == surface;
+                previous_surface = surface;
+                if stable {
+                    log(format!("[ACCOUNT] 步骤 {step}: 关闭遮挡终端的弹窗 ({x},{y})，继续核验账号"));
+                    device.tap(x, y).map_err(|e| format!("关闭弹窗失败: {e}"))?;
+                    previous_surface = LoginSurface::Other;
+                    thread::sleep(Duration::from_millis(1100));
+                    continue;
+                }
+                thread::sleep(Duration::from_millis(350));
+                continue;
+            }
+            previous_surface = LoginSurface::Other;
         }
 
         if verify && selected_target && is_login_history_modal(&boxes)
@@ -692,6 +760,55 @@ mod tests {
     }
 
     #[test]
+    fn login_reward_dialogs_close_safely_and_reject_unsafe_or_partial_frames() {
+        // Real OCR boxes captured from BlueStacks 127.0.0.1:5555 (efeb660c).
+        let live_consecutive = vec![
+            bx("通知", 83.7, 27.9, 132.1, 56.0),
+            bx("连续登录奖励", 537.6, 111.3, 761.0, 152.8),
+            bx("每日登录时将获得各式奖励作为礼物！", 453.3, 154.7, 869.3, 186.7),
+            bx("连续登录7日即可获得呼符以及★4芙芙！", 446.5, 184.0, 842.8, 208.7),
+            bx("连续第3日", 653.0, 310.6, 733.0, 329.4),
+            bx("获得了第3日的登录奖励！", 530.2, 454.0, 753.5, 478.1),
+            bx("※请在礼物盒中领取。", 546.8, 483.5, 731.4, 506.2),
+            bx("关闭", 602.8, 543.3, 677.2, 582.3),
+            bx("终端", 1172.1, 5.3, 1270.7, 54.0),
+            bx("菜单", 1149.8, 636.0, 1222.3, 670.0),
+        ];
+        assert!(!is_home_screen(&live_consecutive));
+        assert_eq!(login_surface(&live_consecutive), LoginSurface::Close(640, 563));
+
+        // Variant: cumulative login bonus mentioning Saint Quartz as a gift must still close.
+        let cumulative = vec![
+            bx("累计登录奖励", 520., 110., 760., 152.),
+            bx("累计第100日获得圣晶石30个，请在礼物盒中领取。", 400., 450., 880., 495.),
+            bx("关闭", 600., 545., 680., 585.),
+            bx("终端", 1172., 5., 1270., 54.),
+            bx("菜单", 1150., 636., 1222., 670.),
+        ];
+        assert_eq!(login_surface(&cumulative), LoginSurface::Close(640, 565));
+
+        // Partial frame (missing body anchor or missing close button) must block.
+        let title_only = vec![
+            bx("连续登录奖励", 537.6, 111.3, 761.0, 152.8),
+            bx("关闭", 602.8, 543.3, 677.2, 582.3),
+        ];
+        assert_eq!(login_surface(&title_only), LoginSurface::Blocked);
+
+        // Dangerous keywords, competing buttons, or duplicate close buttons must block.
+        for bad_text in ["用户协议", "购买圣晶石", "验证码", "账号注销"] {
+            let mut bad = live_consecutive.clone();
+            bad.push(bx(bad_text, 560., 300., 720., 335.));
+            assert_eq!(login_surface(&bad), LoginSurface::Blocked, "{bad_text}");
+        }
+        let mut two_btns = live_consecutive.clone();
+        two_btns.push(bx("确认", 760., 543., 840., 582.));
+        assert_eq!(login_surface(&two_btns), LoginSurface::Blocked);
+        let mut dup_close = live_consecutive;
+        dup_close.push(bx("关闭", 460., 543., 540., 582.));
+        assert_eq!(login_surface(&dup_close), LoginSurface::Blocked);
+    }
+
+    #[test]
     fn friend_points_dialog_precedes_background_terminal() {
         let mut frame = vec![
             bx("终端", 1170., 10., 1274., 52.),
@@ -715,12 +832,29 @@ mod tests {
         notice.push(bx("公告", 280., 520., 354., 566.));
         assert_eq!(login_surface(&notice), LoginSurface::Close(1244, 36));
         let mut guide = vec![
-            bx("游玩指引", 30., 160., 156., 204.),
-            bx("最新情报", 30., 236., 156., 280.),
+            bx("游玩指引", 33.4, 167.2, 150.8, 199.3),
+            bx("最新情报", 35.3, 241.6, 152.6, 273.7),
         ];
         assert_eq!(login_surface(&guide), LoginSurface::Blocked);
-        guide.push(bx("查找攻略", 30., 313., 156., 357.));
+        guide.push(bx("查找攻略", 35.3, 319.9, 150.7, 349.9));
         assert_eq!(login_surface(&guide), LoginSurface::Close(1244, 36));
+    }
+
+    #[test]
+    fn pre_auth_overlay_guard_requires_two_stable_frames_without_skipping_verification() {
+        let guide = vec![
+            bx("游玩指引", 33.4, 167.2, 150.8, 199.3),
+            bx("最新情报", 35.3, 241.6, 152.6, 273.7),
+            bx("查找攻略", 35.3, 319.9, 150.7, 349.9),
+        ];
+        let mut prev = LoginSurface::Other;
+        let first = login_surface(&guide);
+        assert_eq!(first, LoginSurface::Close(1244, 36));
+        assert_ne!(prev, first);
+        prev = first;
+        let second = login_surface(&guide);
+        assert_eq!(prev, second);
+        assert_eq!(second, LoginSurface::Close(1244, 36));
     }
 
     #[test]
@@ -750,8 +884,11 @@ mod tests {
         ];
         assert!(is_login_history_modal(&collapsed));
         assert!(selected_account_matches(&collapsed, "主账号Alpha"));
+        // Vision OCR may confuse sans-serif ASCII O/o; keep non-ASCII & punctuation strict.
+        assert!(selected_account_matches(&collapsed, "主账号alpha"));
         assert!(!selected_account_matches(&collapsed, "小号Beta"));
         assert!(!selected_account_matches(&collapsed, "主账号"));
+        assert!(!selected_account_matches(&collapsed, "主账号 Alpha"));
         assert!(!is_login_dropdown_expanded(&collapsed));
         assert_eq!(find_modal_login_button(&collapsed), Some((640, 402)));
         let toggle = find_login_history_dropdown_toggle(&collapsed).unwrap();

@@ -145,6 +145,8 @@ struct Job {
     id: Uuid,
     lease: Uuid,
     runs: u32,
+    #[serde(default)]
+    done: u32,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
@@ -162,6 +164,36 @@ struct Report {
     lease: Uuid,
     done: u32,
     state: Update,
+    #[serde(default)]
+    reason: Option<String>,
+    #[serde(default)]
+    phase: Option<String>,
+    #[serde(default)]
+    ap_committed: Option<bool>,
+}
+
+fn sanitize_phase(raw: Option<&str>) -> Option<&'static str> {
+    match raw? {
+        "queued" => Some("queued"),
+        "boot" => Some("boot"),
+        "login" => Some("login"),
+        "navigate" => Some("navigate"),
+        "sortie" => Some("sortie"),
+        "completed" => Some("completed"),
+        _ => None,
+    }
+}
+
+fn sanitize_review_reason(raw: &str) -> String {
+    let cleaned: String = raw
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect();
+    let trimmed = cleaned.trim();
+    if trimmed.is_empty() {
+        return "unknown_error".into();
+    }
+    trimmed.chars().take(120).collect()
 }
 
 fn main() -> Result<()> {

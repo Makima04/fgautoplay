@@ -67,6 +67,12 @@ pub struct OrderRow {
     pub done: i32,
     pub runs: Option<i32>,
     pub time: Option<i64>,
+    #[serde(default)]
+    pub reason: Option<String>,
+    #[serde(default)]
+    pub phase: Option<String>,
+    #[serde(default)]
+    pub ap_committed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -212,6 +218,19 @@ pub fn order_state_label(state: &str) -> &'static str {
     }
 }
 
+pub fn order_phase_label(phase: &str) -> &'static str {
+    match phase {
+        "queued" => "排队",
+        "boot" => "启动",
+        "login" => "登录",
+        "navigate" => "导航",
+        "sortie" => "已出击",
+        "completed" => "完成",
+        "legacy_unknown" => "旧单未知",
+        _ => "未知",
+    }
+}
+
 pub fn map_http_error(endpoint: &str, status: u16) -> DispatchError {
     if status == 401 {
         return DispatchError::Unauthorized;
@@ -232,6 +251,12 @@ pub fn map_http_error(endpoint: &str, status: u16) -> DispatchError {
         ("overview", 400) => "查询筛选参数无效，请重置筛选后重试。",
         ("overview", 404) => "当前服务未开启管理接口（缺少 FGO_ADMIN_TOKEN）。",
         ("overview", _) => "服务暂不可用，请检查本机服务。",
+        ("release", 404) => "当前服务版本较旧，不支持网页关闭核查，请重启新版 fgo-dispatch。",
+        ("release", 409) => "该订单已不在待核查状态，请刷新列表。",
+        ("release", _) => "未能关闭待核查订单，请刷新后核对。",
+        ("retry", 404) => "当前服务版本较旧，不支持安全重试，请重启新版 fgo-dispatch。",
+        ("retry", 409) => "该订单可能已扣 AP 或已不在待核查状态，请刷新核对。",
+        ("retry", _) => "未能重试该订单，请刷新后核对。",
         _ => "本机服务返回异常状态。",
     };
     DispatchError::Http {
@@ -405,6 +430,57 @@ impl DispatchClient {
             .json::<Saved>()
             .map_err(|_| DispatchError::Transport("账号已响应但返回格式不兼容，请刷新核对。".into()))?;
         Ok(saved.alias)
+    }
+
+    pub fn release_order(&self, token: &str, id: &str) -> Result<String, DispatchError> {
+        #[derive(Deserialize)]
+        struct Released {
+            id: String,
+        }
+        let body = serde_json::json!({ "id": id });
+        let res = self
+            .http
+            .post(format!("{}/api/admin/release", self.base))
+            .bearer_auth(token)
+            .json(&body)
+            .send()
+            .map_err(|_| DispatchError::Transport("关闭核查请求未完成，请刷新列表核对。".into()))?;
+        let status = res.status().as_u16();
+        if !res.status().is_success() {
+            return Err(map_http_error("release", status));
+        }
+        let released = res
+            .json::<Released>()
+            .map_err(|_| DispatchError::Transport("响应格式不兼容，请刷新核对。".into()))?;
+        Ok(released.id)
+    }
+
+    pub fn retry_order(
+        &self,
+        token: &str,
+        id: &str,
+        force_ap_risk: bool,
+    ) -> Result<String, DispatchError> {
+        #[derive(Deserialize)]
+        struct Retried {
+            id: String,
+        }
+        let body = serde_json::json!({ "id": id, "force_ap_risk": force_ap_risk });
+        let res = self
+            .http
+            .post(format!("{}/api/admin/retry", self.base))
+            .bearer_auth(token)
+            .json(&body)
+            .send()
+            .map_err(|_| DispatchError::Transport("重试请求未完成，请刷新列表核对。".into()))?;
+        let status = res.status().as_u16();
+        if !res.status().is_success() {
+            return Err(map_http_error("retry", status));
+        }
+        let retried = res
+            .json::<Retried>()
+            .map_err(|_| DispatchError::Transport("响应格式不兼容，请刷新核对。".into()))?;
+        Ok(retried.id)
     }
 }
 
@@ -663,7 +739,7 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let server = thread::spawn(move || {
-            for idx in 0..4 {
+            for idx in 0..6 {
                 let (mut stream, _) = listener.accept().unwrap();
                 let mut buf = [0u8; 4096];
                 let n = stream.read(&mut buf).unwrap();
@@ -675,7 +751,7 @@ mod tests {
                         assert!(req.starts_with("GET /api/admin/overview?page=0&state=queued "));
                         (
                             "200 OK",
-                            r#"{"info":{"live":false,"admin":true,"pool":true,"quest":"模拟周回"},"accounts":["player_a"],"management":{"bindings":[{"alias":"player_a","instances":["Tiramisu64"],"busy":false}],"instances":[{"name":"Tiramisu64","online":true,"seconds":2,"state":null,"account":null}]},"counts":{"unused":0,"queued":1,"running":0,"review":0,"completed":0,"closed":0},"orders":[],"more":false,"max_batch":100}"#,
+                            r#"{"info":{"live":false,"admin":true,"pool":true,"quest":"模拟周回"},"accounts":["player_a"],"management":{"bindings":[{"alias":"player_a","instances":["Tiramisu64"],"busy":false}],"instances":[{"name":"Tiramisu64","online":true,"seconds":2,"state":null,"account":null}]},"counts":{"unused":0,"queued":1,"running":0,"review":1,"completed":0,"closed":0},"orders":[{"id":"569d3052-ec3a-4996-90d7-b1e5591870c3","account":"player_a","state":"review","instance":"Tiramisu64","done":0,"runs":1,"time":1797994800,"reason":"login_verify_failed","phase":"login","ap_committed":false}],"more":false,"max_batch":100}"#,
                             "",
                         )
                     }
@@ -691,6 +767,24 @@ mod tests {
                     2 => {
                         assert!(req.starts_with("POST /api/admin/accounts "));
                         ("423 Locked", "", "")
+                    }
+                    3 => {
+                        assert!(req.starts_with("POST /api/admin/release "));
+                        assert!(req.contains("569d3052-ec3a-4996-90d7-b1e5591870c3"));
+                        (
+                            "200 OK",
+                            r#"{"id":"569d3052-ec3a-4996-90d7-b1e5591870c3"}"#,
+                            "",
+                        )
+                    }
+                    4 => {
+                        assert!(req.starts_with("POST /api/admin/retry "));
+                        assert!(req.contains("\"force_ap_risk\":false"));
+                        (
+                            "200 OK",
+                            r#"{"id":"569d3052-ec3a-4996-90d7-b1e5591870c3"}"#,
+                            "",
+                        )
                     }
                     _ => (
                         "302 Found",
@@ -710,6 +804,9 @@ mod tests {
         let token = "test-secret-token-1234567890";
         let ov = client.fetch_overview(token, Some("queued"), 0).unwrap();
         assert_eq!(ov.counts.queued, 1);
+        assert_eq!(ov.orders[0].reason.as_deref(), Some("login_verify_failed"));
+        assert_eq!(ov.orders[0].phase.as_deref(), Some("login"));
+        assert!(!ov.orders[0].ap_committed);
         assert_eq!(ov.management.unwrap().bindings[0].alias, "player_a");
 
         let batch = client.issue_codes(token, Some("player_a"), 2).unwrap();
@@ -726,6 +823,16 @@ mod tests {
             )
             .unwrap_err();
         assert!(matches!(locked, DispatchError::Http { status: 423, .. }));
+
+        let released = client
+            .release_order(token, "569d3052-ec3a-4996-90d7-b1e5591870c3")
+            .unwrap();
+        assert_eq!(released, "569d3052-ec3a-4996-90d7-b1e5591870c3");
+
+        let retried = client
+            .retry_order(token, "569d3052-ec3a-4996-90d7-b1e5591870c3", false)
+            .unwrap();
+        assert_eq!(retried, "569d3052-ec3a-4996-90d7-b1e5591870c3");
 
         // Redirects must not be followed off-loopback.
         let redir = client.fetch_overview(token, None, 0).unwrap_err();

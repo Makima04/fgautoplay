@@ -357,3 +357,80 @@ fn unattended_farm_stops_before_login_navigation_or_extra_battles() {
     }
     assert_eq!(f.dev.taps, [(720, 221)]);
 }
+
+#[test]
+fn before_sortie_fence_aborts_repeat_and_start_quest_taps() {
+    struct FenceDevice {
+        taps: Vec<(i32, i32)>,
+        fenced: Vec<&'static str>,
+        block: bool,
+    }
+    impl DeviceIo for FenceDevice {
+        fn screenshot(&mut self) -> Result<RgbImage, fgo_device::DeviceError> {
+            Ok(RgbImage::new(1280, 720))
+        }
+        fn tap(&mut self, x: i32, y: i32) -> Result<(), fgo_device::DeviceError> {
+            self.taps.push((x, y));
+            Ok(())
+        }
+        fn swipe(&mut self, _: i32, _: i32, _: i32, _: i32, _: u32) -> Result<(), fgo_device::DeviceError> {
+            Ok(())
+        }
+        fn before_sortie(&mut self, kind: &str) -> Result<(), fgo_device::DeviceError> {
+            self.fenced.push(if kind == "repeat_quest" {
+                "repeat_quest"
+            } else {
+                "start_quest"
+            });
+            if self.block {
+                Err(fgo_device::DeviceError::Connection("fence_failed".into()))
+            } else {
+                Ok(())
+            }
+        }
+        fn reconnect(&mut self) -> Result<(), fgo_device::DeviceError> {
+            Ok(())
+        }
+    }
+
+    // 1. Repeat quest prompt (`连续出击`) must never tap when fence fails.
+    let mut f = Farm::start();
+    f.runner.quests_completed = 1;
+    let repeat_boxes = vec![
+        label("连续出击", 852., 560.),
+        label("关闭", 428., 560.),
+    ];
+    let mut dev = FenceDevice {
+        taps: Vec::new(),
+        fenced: Vec::new(),
+        block: true,
+    };
+    let res = f
+        .runner
+        .apply(
+            Screen::Dialog,
+            &f.frame,
+            &repeat_boxes,
+            Some((852, 560)),
+            Some("ocr_dialog_repeat"),
+            &mut dev,
+        );
+    assert!(res.is_err());
+    assert_eq!(dev.fenced, ["repeat_quest"]);
+    assert!(dev.taps.is_empty());
+
+    // 2. Formation `start_quest` must never tap when fence fails.
+    let formation_boxes = vec![label("开始任务", 1165., 660.)];
+    dev.fenced.clear();
+    let res = f.runner.apply(
+        Screen::Formation,
+        &f.frame,
+        &formation_boxes,
+        Some((1165, 660)),
+        None,
+        &mut dev,
+    );
+    assert!(res.is_err());
+    assert_eq!(dev.fenced, ["start_quest"]);
+    assert!(dev.taps.is_empty());
+}

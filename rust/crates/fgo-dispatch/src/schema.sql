@@ -19,7 +19,21 @@ ALTER TABLE fgo_orders
     ADD COLUMN IF NOT EXISTS account_alias text,
     ADD COLUMN IF NOT EXISTS account_key text,
     ADD COLUMN IF NOT EXISTS instance text,
-    ADD COLUMN IF NOT EXISTS issued_at timestamptz;
+    ADD COLUMN IF NOT EXISTS issued_at timestamptz,
+    ADD COLUMN IF NOT EXISTS review_reason text;
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'fgo_orders' AND column_name = 'ap_committed'
+    ) THEN
+        ALTER TABLE fgo_orders ADD COLUMN phase text NOT NULL DEFAULT 'queued';
+        ALTER TABLE fgo_orders ADD COLUMN ap_committed boolean NOT NULL DEFAULT false;
+        -- Pre-checkpoint active/review rows have unknown AP status: mark conservatively.
+        UPDATE fgo_orders SET phase = 'legacy_unknown', ap_committed = true
+            WHERE state IN ('running', 'review');
+    END IF;
+END $$;
 -- Old codes have no reliable issue date. Keep those timestamps unknown.
 ALTER TABLE fgo_orders ALTER COLUMN issued_at SET DEFAULT clock_timestamp();
 CREATE INDEX IF NOT EXISTS fgo_recent_orders

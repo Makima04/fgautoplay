@@ -553,7 +553,11 @@ fn admin_bulk_issuance() {
     for forbidden in ["示例", "code_hash", "account_key", "lease", &admin, &worker] {
         assert!(!raw.contains(forbidden));
     }
-    assert!(codes.iter().all(|v| !raw.contains(v.as_str().unwrap())));
+    assert!(data["orders"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|o| codes.contains(&o["id"])));
     let order = |data: Value| {
         http.post(format!("{base}/api/order"))
             .json(&data)
@@ -569,6 +573,7 @@ fn admin_bulk_issuance() {
         json!({"account":"player_b","state":"unused"})
     );
     let queued = order(json!({"code":codes[0],"runs":1}));
+    assert_eq!(queued["id"], codes[0]);
     assert_eq!(overview("?state=queued")["orders"][0]["id"], queued["id"]);
     let _worker = Process(
         cli("worker")
@@ -733,4 +738,297 @@ fn admin_account_changes_reach_an_already_running_worker() {
         412
     );
     assert_eq!(std::fs::read_to_string(&path).unwrap(), external);
+}
+
+#[test]
+#[ignore = "requires local initdb and pg_ctl"]
+fn admin_release_persists_reason_checks_auth_and_blocks_replay() {
+    let db = Database::start();
+    let dsn = format!("host={} dbname=postgres", db.0.path().display());
+    let port = TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let base = format!("http://127.0.0.1:{port}/api");
+    let worker = Uuid::new_v4().to_string();
+    let key = Uuid::new_v4().to_string();
+    let http = Client::builder()
+        .no_proxy()
+        .timeout(Duration::from_secs(4))
+        .build()
+        .unwrap();
+    let _server = Process(
+        Command::new(env!("CARGO_BIN_EXE_fgo-dispatch"))
+            .env("FGO_MODE", "demo")
+            .env("FGO_DATABASE_URL", &dsn)
+            .env("FGO_WORKER_TOKEN", &worker)
+            .env("FGO_ADMIN_TOKEN", &key)
+            .env("FGO_PORT", port.to_string())
+            .arg("serve")
+            .spawn()
+            .unwrap(),
+    );
+    wait_until(|| http.get(format!("{base}/info")).send().is_ok());
+
+    let code = http
+        .post(format!("{base}/admin/issue"))
+        .bearer_auth(&key)
+        .json(&json!({"account":null,"count":1}))
+        .send()
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .unwrap()["codes"][0]
+        .clone();
+    http.post(format!("{base}/order"))
+        .json(&json!({"code":code,"runs":1}))
+        .send()
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    let job = http
+        .post(format!("{base}/claim"))
+        .bearer_auth(&worker)
+        .header("x-fgo-profile", "demo")
+        .send()
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .unwrap();
+    let id = job["id"].as_str().unwrap();
+    let lease = job["lease"].as_str().unwrap();
+    assert_eq!(
+        http.post(format!("{base}/report"))
+            .bearer_auth(&worker)
+            .header("x-fgo-profile", "demo")
+            .json(&json!({"id":id,"lease":lease,"done":0,"state":"review","reason":"login_verify_failed:\nblocked"}))
+            .send()
+            .unwrap()
+            .status(),
+        204
+    );
+    let ov = http
+        .get(format!("{base}/admin/overview?page=0"))
+        .bearer_auth(&key)
+        .send()
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .unwrap();
+    assert_eq!(ov["orders"][0]["state"], "review");
+    assert_eq!(ov["orders"][0]["reason"], "login_verify_failed: blocked");
+    assert_eq!(
+        http.post(format!("{base}/admin/release"))
+            .bearer_auth(&worker)
+            .json(&json!({"id":id}))
+            .send()
+            .unwrap()
+            .status(),
+        401
+    );
+    assert_eq!(
+        http.post(format!("{base}/admin/release"))
+            .bearer_auth(&key)
+            .json(&json!({"id":id}))
+            .send()
+            .unwrap()
+            .status(),
+        200
+    );
+    assert_eq!(
+        http.post(format!("{base}/admin/release"))
+            .bearer_auth(&key)
+            .json(&json!({"id":id}))
+            .send()
+            .unwrap()
+            .status(),
+        409
+    );
+    assert!(http
+        .post(format!("{base}/claim"))
+        .bearer_auth(&worker)
+        .header("x-fgo-profile", "demo")
+        .send()
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .unwrap()
+        .is_null());
+}
+
+#[test]
+#[ignore = "requires local initdb and pg_ctl"]
+fn checkpoints_fence_ap_risk_and_retry_only_remaining_runs() {
+    let db = Database::start();
+    let dsn = format!("host={} dbname=postgres", db.0.path().display());
+    let port = TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let base = format!("http://127.0.0.1:{port}/api");
+    let worker = Uuid::new_v4().to_string();
+    let key = Uuid::new_v4().to_string();
+    let http = Client::builder()
+        .no_proxy()
+        .timeout(Duration::from_secs(4))
+        .build()
+        .unwrap();
+    let _server = Process(
+        Command::new(env!("CARGO_BIN_EXE_fgo-dispatch"))
+            .env("FGO_MODE", "demo")
+            .env("FGO_DATABASE_URL", &dsn)
+            .env("FGO_WORKER_TOKEN", &worker)
+            .env("FGO_ADMIN_TOKEN", &key)
+            .env("FGO_PORT", port.to_string())
+            .arg("serve")
+            .spawn()
+            .unwrap(),
+    );
+    wait_until(|| http.get(format!("{base}/info")).send().is_ok());
+
+    let code = http
+        .post(format!("{base}/admin/issue"))
+        .bearer_auth(&key)
+        .json(&json!({"account":null,"count":1}))
+        .send()
+        .unwrap()
+        .error_for_status()
+        .unwrap()
+        .json::<Value>()
+        .unwrap()["codes"][0]
+        .clone();
+    http.post(format!("{base}/order"))
+        .json(&json!({"code":code,"runs":2}))
+        .send()
+        .unwrap()
+        .error_for_status()
+        .unwrap();
+    let claim = || {
+        http.post(format!("{base}/claim"))
+            .bearer_auth(&worker)
+            .header("x-fgo-profile", "demo")
+            .send()
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<Value>()
+            .unwrap()
+    };
+    let report = |body: Value| {
+        http.post(format!("{base}/report"))
+            .bearer_auth(&worker)
+            .header("x-fgo-profile", "demo")
+            .json(&body)
+            .send()
+            .unwrap()
+            .status()
+    };
+    let overview = || {
+        http.get(format!("{base}/admin/overview?page=0"))
+            .bearer_auth(&key)
+            .send()
+            .unwrap()
+            .error_for_status()
+            .unwrap()
+            .json::<Value>()
+            .unwrap()
+    };
+    let retry = |id: &str, force: bool| {
+        http.post(format!("{base}/admin/retry"))
+            .bearer_auth(&key)
+            .json(&json!({"id":id,"force_ap_risk":force}))
+            .send()
+            .unwrap()
+            .status()
+    };
+
+    // 1. Fail during login (ap_committed=false) -> safe retry allowed.
+    let job = claim();
+    let id = job["id"].as_str().unwrap().to_string();
+    let lease = job["lease"].as_str().unwrap().to_string();
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":0,"state":"running","phase":"login"})),
+        204
+    );
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":0,"state":"review","reason":"login_timeout"})),
+        204
+    );
+    let row = overview()["orders"][0].clone();
+    assert_eq!(row["phase"], "login");
+    assert_eq!(row["ap_committed"], false);
+    assert_eq!(retry(&id, false), 200);
+
+    // 2. Commit sortie -> cannot downgrade ap_committed, cannot safe-retry without force.
+    let job = claim();
+    let lease = job["lease"].as_str().unwrap().to_string();
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":0,"state":"running","phase":"sortie","ap_committed":true})),
+        204
+    );
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":0,"state":"running","phase":"navigate","ap_committed":false})),
+        204
+    );
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":0,"state":"review","reason":"battle_lost"})),
+        204
+    );
+    let row = overview()["orders"][0].clone();
+    assert_eq!(row["phase"], "sortie");
+    assert_eq!(row["ap_committed"], true);
+    assert_eq!(retry(&id, false), 409);
+    assert_eq!(retry(&id, true), 200);
+
+    // 3. After run 1 settles (done=1), ap_committed resets so run 2 navigation error retries safely with done=1.
+    let job = claim();
+    let lease = job["lease"].as_str().unwrap().to_string();
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":0,"state":"running","phase":"sortie","ap_committed":true})),
+        204
+    );
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":1,"state":"running"})),
+        204
+    );
+    assert_eq!(
+        report(json!({"id":id,"lease":lease,"done":1,"state":"review","reason":"support_timeout"})),
+        204
+    );
+    let row = overview()["orders"][0].clone();
+    assert_eq!(row["phase"], "navigate");
+    assert_eq!(row["ap_committed"], false);
+    assert_eq!(row["done"], 1);
+    assert_eq!(retry(&id, false), 200);
+
+    // 4. Demo worker resumes from job.done == 1 and completes at 2/2.
+    let job_preview = claim();
+    assert_eq!(job_preview["done"], 1);
+    assert_eq!(job_preview["runs"], 2);
+    assert_eq!(
+        report(json!({"id":id,"lease":job_preview["lease"],"done":1,"state":"review","reason":"resume_check"})),
+        204
+    );
+    assert_eq!(retry(&id, false), 200);
+    let _worker = Process(
+        Command::new(env!("CARGO_BIN_EXE_fgo-dispatch"))
+            .env("FGO_MODE", "demo")
+            .env("FGO_WORKER_TOKEN", &worker)
+            .env("FGO_PORT", port.to_string())
+            .arg("worker")
+            .spawn()
+            .unwrap(),
+    );
+    wait_until(|| overview()["counts"]["completed"] == 1);
+    let done_row = overview()["orders"][0].clone();
+    assert_eq!(done_row["done"], 2);
+    assert_eq!(done_row["runs"], 2);
+    assert_eq!(done_row["phase"], "completed");
+    assert_eq!(done_row["ap_committed"], false);
 }

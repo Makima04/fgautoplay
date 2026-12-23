@@ -18,10 +18,14 @@ struct Device<'a, 'b> {
     adb: AdbDevice,
     progress: &'a mut Progress<'b>,
     stopped: bool,
+    stop_reason: Option<String>,
 }
 
 impl Device<'_, '_> {
     fn check(&mut self) -> std::result::Result<(), DeviceError> {
+        if let Some(reason) = &self.stop_reason {
+            return Err(DeviceError::Connection(reason.clone()));
+        }
         if self.stopped || self.progress.heartbeat().is_err() {
             self.stopped = true;
             return Err(DeviceError::Connection("Dispatch lease lost".into()));
@@ -49,6 +53,15 @@ impl DeviceIo for Device<'_, '_> {
     ) -> std::result::Result<(), DeviceError> {
         self.check()?;
         self.adb.swipe(x, y, x1, y1, ms)
+    }
+    fn before_sortie(&mut self, _kind: &str) -> std::result::Result<(), DeviceError> {
+        if self.stopped || self.progress.commit_sortie().is_err() {
+            self.stopped = true;
+            let msg = "Failed to persist sortie checkpoint".to_string();
+            self.stop_reason = Some(msg.clone());
+            return Err(DeviceError::Connection(msg));
+        }
+        Ok(())
     }
     fn reconnect(&mut self) -> std::result::Result<(), DeviceError> {
         self.check()?;
@@ -417,7 +430,9 @@ fn launch_fgo(adb: &Path, serial: &str) -> Result<()> {
 pub fn farm(config: &Live, progress: &mut Progress<'_>) -> Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let assets = root.join("assets/cn");
-    let scene = scene(&config.quest, progress.job.runs)?;
+    let base_done = progress.done;
+    let remaining = progress.job.runs.saturating_sub(base_done);
+    let scene = scene(&config.quest, remaining)?;
     let interval = Duration::from_millis(scene.interval_ms);
     let detect = Detect::from_dir(&assets);
     if detect.template_count() == 0 {
@@ -435,8 +450,10 @@ pub fn farm(config: &Live, progress: &mut Progress<'_>) -> Result<()> {
         adb: AdbDevice::new(&config.serial, Some(&root)),
         progress,
         stopped: false,
+        stop_reason: None,
     };
     let adb = resolve_adb_binary(Some(&root));
+    device.progress.set_phase("boot")?;
     if let Some(id) = &config.instance {
         super::bluestacks::ensure(id, &config.serial, &adb, device.progress)?;
     }
@@ -444,11 +461,12 @@ pub fn farm(config: &Live, progress: &mut Progress<'_>) -> Result<()> {
     device.check()?;
     launch_fgo(&adb, &config.serial)?;
     println!("FGO launched");
+    device.progress.set_phase("login")?;
     if config.manual_login {
         wait_for_owner(&mut device)?;
     } else {
         let login = switch_verified_account(&mut device, &config.account)
-            .map_err(|_| "Could not verify cached account and reach Terminal")?;
+            .map_err(|e| format!("login_verify_failed: {}", e.replace(&config.account, "<account>")))?;
         if login.switched_in_game {
             println!("Verified account from login history");
         } else {
@@ -456,6 +474,7 @@ pub fn farm(config: &Live, progress: &mut Progress<'_>) -> Result<()> {
         }
     }
     println!("Terminal verified");
+    device.progress.set_phase("navigate")?;
     navigate(&mut device, config)?;
     println!("Quest list verified");
     loop {
@@ -464,7 +483,7 @@ pub fn farm(config: &Live, progress: &mut Progress<'_>) -> Result<()> {
             println!("{} {:?} {}", tick.n, tick.screen, tick.act);
         }
         device.check()?;
-        device.progress.advance(tick.quests_completed)?;
+        device.progress.advance(base_done + tick.quests_completed)?;
         if let Some(reason) = tick.stop {
             if reason == "farm_runs_completed" && device.progress.done == device.progress.job.runs {
                 return Ok(());

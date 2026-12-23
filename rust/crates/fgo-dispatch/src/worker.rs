@@ -31,12 +31,20 @@ pub struct Progress<'a> {
     api: &'a Api<'a>,
     pub job: Job,
     pub done: u32,
+    phase: &'static str,
+    ap_committed: bool,
     last: Instant,
     started: Instant,
 }
 
 impl Progress<'_> {
-    fn send(&mut self, state: Update) -> Result<()> {
+    fn send(
+        &mut self,
+        state: Update,
+        reason: Option<String>,
+        phase: Option<&str>,
+        ap_committed: Option<bool>,
+    ) -> Result<()> {
         let before = Instant::now();
         self.api
             .post("report")
@@ -45,10 +53,30 @@ impl Progress<'_> {
                 lease: self.job.lease,
                 done: self.done,
                 state,
+                reason: reason.map(|r| sanitize_review_reason(&r)),
+                phase: phase.map(str::to_owned),
+                ap_committed,
             })
             .send()?
             .error_for_status()?;
         self.last = before;
+        Ok(())
+    }
+
+    pub fn set_phase(&mut self, phase: &'static str) -> Result<()> {
+        if self.ap_committed {
+            return Ok(());
+        }
+        self.send(Update::Running, None, Some(phase), None)?;
+        self.phase = phase;
+        Ok(())
+    }
+
+    /// Write-ahead fence: returns `Ok(())` only after the server persists `ap_committed=true`.
+    pub fn commit_sortie(&mut self) -> Result<()> {
+        self.send(Update::Running, None, Some("sortie"), Some(true))?;
+        self.phase = "sortie";
+        self.ap_committed = true;
         Ok(())
     }
 
@@ -57,7 +85,7 @@ impl Progress<'_> {
             return Err("Order exceeded one hour".into());
         }
         if self.last.elapsed() >= Duration::from_secs(10) {
-            self.send(Update::Running)?;
+            self.send(Update::Running, None, None, None)?;
         }
         Ok(())
     }
@@ -70,16 +98,18 @@ impl Progress<'_> {
             return Err("Unexpected clear counter".into());
         }
         self.done = done;
-        self.send(Update::Running)?;
+        self.ap_committed = false;
+        self.phase = "navigate";
+        self.send(Update::Running, None, Some("navigate"), Some(false))?;
         println!("{} {}/{}", self.job.id, done, self.job.runs);
         Ok(())
     }
 
     fn execute(&mut self) -> Result<()> {
-        if !(1..=3).contains(&self.job.runs) {
+        if !(1..=3).contains(&self.job.runs) || self.done >= self.job.runs {
             return Err("Invalid run count".into());
         }
-        self.send(Update::Running)?;
+        self.set_phase("boot")?;
         let profile = self.api.profile;
         let resolved = match (&profile.pool, self.api.instance, &self.job.assignment) {
             (Some(_), Some(slot), Some(binding)) => {
@@ -102,7 +132,7 @@ impl Progress<'_> {
                 .ok_or("Missing live config")?;
             super::live::farm(config, self)?;
         } else {
-            for done in 1..=self.job.runs {
+            for done in (self.done + 1)..=self.job.runs {
                 thread::sleep(Duration::from_secs(2));
                 self.advance(done)?;
             }
@@ -110,7 +140,7 @@ impl Progress<'_> {
         if self.done != self.job.runs {
             return Err("Missing clears".into());
         }
-        self.send(Update::Completed)
+        self.send(Update::Completed, None, Some("completed"), Some(false))
     }
 }
 
@@ -179,15 +209,19 @@ fn poll(addr: SocketAddrV4, profile: &Profile, instance: Option<&str>) -> Result
             continue;
         };
         println!("Claimed {} on {}", job.id, instance.unwrap_or("single"));
+        let initial_done = job.done;
         let mut progress = Progress {
             api: &api,
             job,
-            done: 0,
+            done: initial_done,
+            phase: "boot",
+            ap_committed: false,
             last: Instant::now(),
             started: Instant::now(),
         };
         if let Err(err) = progress.execute() {
-            let _ = progress.send(Update::Review);
+            let reason = sanitize_review_reason(&err.to_string());
+            let _ = progress.send(Update::Review, Some(reason), None, None);
             eprintln!("Check order {} before release: {err}", progress.job.id);
             if instance.is_none() {
                 return Err(err);

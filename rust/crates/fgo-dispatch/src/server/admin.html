@@ -153,14 +153,14 @@ dialog{padding:18px}
           <label>数量（张）<input id="count" type="number" inputmode="numeric" min="1" max="100" value="1" step="1" required></label>
           <button class="primary" id="generate">生成兑换码</button>
         </div>
-        <p>每批 1–100 张，均绑定所选账号。用户兑换时选择 1–3 场，发码不会启动游戏。</p>
+        <p>每批 1–100 张，均绑定所选账号。用户兑换时选择 1–3 场，发码不会启动游戏。新生成订单的编号即兑换码（旧码保持独立编号），请勿将含未使用记录的截图外传。</p>
       </form>
       <div class="error" id="issueError" role="alert"></div>
       <div id="batch" hidden>
         <div class="row"><strong id="result"></strong>
           <div class="actions"><button id="copyAll">全部复制</button><button id="download">下载 TXT</button><button id="discard">收起</button></div>
         </div>
-        <p>请先保存兑换码。收起、刷新或退出后无法再次查看明码。</p>
+        <p>请及时保存兑换码。本机模式下新生成订单的编号即兑换码（旧码保持独立编号），请勿将含未使用记录的页面截图外传。</p>
         <div id="codes"></div>
       </div>
     </section>
@@ -170,7 +170,7 @@ dialog{padding:18px}
         <div class="actions"><select aria-label="筛选状态" id="filter"><option value="">全部状态</option></select><button id="refresh" class="compact">刷新</button></div>
       </div>
       <div class="table">
-        <table><thead><tr><th>发码 / 下单时间</th><th>账号</th><th>状态</th><th>进度</th><th>执行实例</th><th>订单编号</th></tr></thead><tbody id="rows"></tbody></table>
+        <table><thead><tr><th>发码 / 下单时间</th><th>账号</th><th>状态</th><th>进度</th><th>执行实例</th><th>原因 / 订单编号</th></tr></thead><tbody id="rows"></tbody></table>
         <p id="empty" hidden>暂无符合条件的记录</p>
       </div>
       <div class="row" id="pager"><small id="page"></small><div class="actions"><button id="prev" class="compact">上一页</button><button id="next" class="compact">下一页</button></div></div>
@@ -209,6 +209,12 @@ async function api(path,body){
   if(path==='accounts'&&!response.ok){
     const hints={400:'请检查别名、完整昵称和实例选择。',403:'请使用独立的可写账号配置文件。',409:'别名或昵称已存在，请检查账号列表。',412:'绑定或本机配置已变化，请关闭窗口并刷新核对。',423:'该账号还有排队、执行或待核查的订单，请先处理订单。',503:'配置读写失败，请检查本机文件和数据库。'};
     throw Error(hints[response.status]||'未能保存账号，请刷新后核对。');
+  }
+  if(path==='release'&&!response.ok){
+    throw Error(response.status===409?'该订单已不在待核查状态，请刷新列表。':'未能关闭待核查订单，请刷新后重试。');
+  }
+  if(path==='retry'&&!response.ok){
+    throw Error(response.status===409?'该订单可能已扣 AP 或已不在待核查状态，请刷新后核对。':'未能重试订单，请刷新后核对。');
   }
   if(response.status===400)throw Error('请检查账号和数量。');
   if(!response.ok)throw Error('服务不可用，请检查本机服务。');
@@ -366,6 +372,37 @@ function showOverview(data){
       if(td.cellIndex===2){
         const tag=document.createElement('span');tag.className='tag '+item.state;
         tag.textContent=labels[item.state];td.append(tag);
+      }else if(td.cellIndex===5){
+        const phaseLabels={queued:'排队',boot:'启动',login:'登录',navigate:'导航',sortie:'已出击',completed:'完成',legacy_unknown:'旧单未知'};
+        td.textContent=item.id;
+        if(item.phase&&(item.state==='running'||item.state==='review')){
+          const tag=node('span',phaseLabels[item.phase]||item.phase,'tag '+(item.ap_committed?'review':''));
+          tag.style.marginLeft='6px';td.append(tag);
+        }
+        if(item.ap_committed){
+          const warn=node('div','可能已扣 AP，请人工核实后再决定重试或关闭');warn.style.color='#b5342a';td.append(warn);
+        }
+        if(item.reason){const note=node('div',item.reason);note.style.color='#a74609';td.append(note)}
+        if(item.state==='review'){
+          const retryBtn=node('button',item.ap_committed?'强行重排':'安全重试','compact');
+          retryBtn.style.marginLeft='8px';
+          retryBtn.onclick=async()=>{
+            const msg=item.ap_committed
+              ?'警告：该订单可能已经扣除 AP！请确认游戏内无残留战斗且未扣 AP 后再按剩余场次强行重排。继续？'
+              :'该订单在出击前中断，确认未扣 AP。是否按剩余场次放回队列重试？';
+            if(!confirm(msg))return;
+            try{await api('retry',{id:item.id,force_ap_risk:Boolean(item.ap_committed)});message('已放回队列重试');await refresh()}
+            catch(err){if(err===authError){logout();el('loginError').textContent=err.message}else el('listError').textContent=err.message}
+          };
+          const btn=node('button','关闭核查','compact');
+          btn.style.marginLeft='6px';
+          btn.onclick=async()=>{
+            if(!confirm('确认已核实该订单不会再重放？关闭后将立即释放对应账号与实例。'))return;
+            try{await api('release',{id:item.id});message('已关闭待核查订单');await refresh()}
+            catch(err){if(err===authError){logout();el('loginError').textContent=err.message}else el('listError').textContent=err.message}
+          };
+          td.append(retryBtn,btn);
+        }
       }else td.textContent=value;
     }
     fragment.append(tr);

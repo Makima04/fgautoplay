@@ -143,6 +143,14 @@ pub enum AppEvent {
         gen: u64,
         result: Result<String, crate::dispatch_client::DispatchError>,
     },
+    DispatchOrderReleased {
+        gen: u64,
+        result: Result<String, crate::dispatch_client::DispatchError>,
+    },
+    DispatchOrderRetried {
+        gen: u64,
+        result: Result<String, crate::dispatch_client::DispatchError>,
+    },
     DispatchProcessLine {
         gen: u64,
         line: String,

@@ -370,6 +370,62 @@ impl FgoGpuiApp {
         }
     }
 
+    fn retry_dispatch_order(&mut self, id: String, force_ap_risk: bool, cx: &mut Context<Self>) {
+        if self.dispatch.releasing_order || self.dispatch.token.is_empty() {
+            return;
+        }
+        if self.dispatch.confirm_retry_id.as_deref() != Some(id.as_str()) {
+            self.dispatch.confirm_retry_id = Some(id);
+            self.dispatch.confirm_release_id = None;
+            return;
+        }
+        let client = match DispatchClient::new(&self.dispatch.url) {
+            Ok(c) => c,
+            Err(err) => {
+                self.dispatch.error = Some(err.message());
+                return;
+            }
+        };
+        let token = self.dispatch.token.clone();
+        let gen = self.dispatch.poll_gen;
+        self.dispatch.releasing_order = true;
+        self.dispatch.error = None;
+        let tx = self.events.control.clone();
+        thread::spawn(move || {
+            let result = client.retry_order(&token, &id, force_ap_risk);
+            let _ = tx.try_send(AppEvent::DispatchOrderRetried { gen, result });
+        });
+        cx.notify();
+    }
+
+    fn release_dispatch_order(&mut self, id: String, cx: &mut Context<Self>) {
+        if self.dispatch.releasing_order || self.dispatch.token.is_empty() {
+            return;
+        }
+        if self.dispatch.confirm_release_id.as_deref() != Some(id.as_str()) {
+            self.dispatch.confirm_release_id = Some(id);
+            self.dispatch.confirm_retry_id = None;
+            return;
+        }
+        let client = match DispatchClient::new(&self.dispatch.url) {
+            Ok(c) => c,
+            Err(err) => {
+                self.dispatch.error = Some(err.message());
+                return;
+            }
+        };
+        let token = self.dispatch.token.clone();
+        let gen = self.dispatch.poll_gen;
+        self.dispatch.releasing_order = true;
+        self.dispatch.error = None;
+        let tx = self.events.control.clone();
+        thread::spawn(move || {
+            let result = client.release_order(&token, &id);
+            let _ = tx.try_send(AppEvent::DispatchOrderReleased { gen, result });
+        });
+        cx.notify();
+    }
+
     fn open_dispatch_web_admin(&mut self) {
         let Ok(url) = normalize_loopback_url(&self.dispatch.url) else {
             self.dispatch.error = Some("服务地址无效，仅支持打开本机 127.0.0.1 地址。".into());
@@ -893,7 +949,7 @@ impl FgoGpuiApp {
                                 .font_weight(FontWeight::BOLD)
                                 .text_color(ink_outline())
                                 .child(format!(
-                                    "{} · 本批已生成 {} 张（明码仅暂存内存，收起后不可找回）",
+                                    "{} · 本批已生成 {} 张（本机模式下订单编号即兑换码，请勿外泄含未使用记录的截图）",
                                     batch.account.as_deref().unwrap_or("当前账号"),
                                     batch.codes.len()
                                 )),
@@ -1038,7 +1094,7 @@ impl FgoGpuiApp {
                     .text_xs()
                     .text_color(accent_amber())
                     .child(format!(
-                        "当前有 {} 笔待核查订单。为避免误操作关闭，请在终端核实后执行：fgo-dispatch release '<订单编号>'",
+                        "当前有 {} 笔待核查订单。请先确认游戏无残留战斗后再点「关闭核查 → 确认关闭」；关闭不重放，并会立即释放对应账号与实例。",
                         ov.counts.review
                     )),
             );
@@ -1061,7 +1117,7 @@ impl FgoGpuiApp {
             .child(div().w(px(76.0)).child("状态"))
             .child(div().w(px(68.0)).child("进度"))
             .child(div().w(px(110.0)).child("执行实例"))
-            .child(div().flex_1().child("订单编号"));
+            .child(div().flex_1().child("订单编号 / 兑换码（新码一致）"));
         rec_body = rec_body.child(header_row);
 
         if ov.orders.is_empty() {
@@ -1086,6 +1142,17 @@ impl FgoGpuiApp {
                     .map(|r| format!("{} / {r}", item.done))
                     .unwrap_or_else(|| "—".into());
                 let oid = item.id.clone();
+                let oid_release = item.id.clone();
+                let oid_retry = item.id.clone();
+                let is_review = item.state == "review";
+                let ap_committed = item.ap_committed;
+                let phase_tag = item.phase.clone();
+                let confirming_release =
+                    is_review && self.dispatch.confirm_release_id.as_deref() == Some(item.id.as_str());
+                let confirming_retry =
+                    is_review && self.dispatch.confirm_retry_id.as_deref() == Some(item.id.as_str());
+                let row_reason = item.reason.clone();
+                let can_retry = is_review && item.runs.is_some_and(|r| item.done < r);
                 rec_body = rec_body.child(
                     div()
                         .px(px(8.0))
@@ -1093,66 +1160,168 @@ impl FgoGpuiApp {
                         .border_b_1()
                         .border_color(border_divider())
                         .flex()
-                        .items_center()
-                        .gap(px(8.0))
-                        .text_xs()
+                        .flex_col()
+                        .gap(px(4.0))
                         .child(
                             div()
-                                .w(px(140.0))
-                                .text_color(text_secondary())
-                                .truncate()
-                                .child(format_order_time(item.time)),
-                        )
-                        .child(
-                            div()
-                                .w(px(110.0))
-                                .font_weight(FontWeight::BOLD)
-                                .text_color(text_primary())
-                                .truncate()
-                                .child(item.account.clone().unwrap_or_else(|| "当前账号".into())),
-                        )
-                        .child(
-                            div()
-                                .w(px(76.0))
-                                .child(badge(order_state_label(&item.state), st_bg, st_fg)),
-                        )
-                        .child(div().w(px(68.0)).text_color(text_primary()).child(progress))
-                        .child(
-                            div()
-                                .w(px(110.0))
-                                .text_color(text_secondary())
-                                .truncate()
-                                .child(item.instance.clone().unwrap_or_else(|| "—".into())),
-                        )
-                        .child(
-                            div()
-                                .flex_1()
                                 .flex()
                                 .items_center()
-                                .justify_between()
-                                .gap(px(6.0))
-                                .overflow_hidden()
+                                .gap(px(8.0))
+                                .text_xs()
+                                .child(
+                                    div()
+                                        .w(px(140.0))
+                                        .text_color(text_secondary())
+                                        .truncate()
+                                        .child(format_order_time(item.time)),
+                                )
+                                .child(
+                                    div()
+                                        .w(px(110.0))
+                                        .font_weight(FontWeight::BOLD)
+                                        .text_color(text_primary())
+                                        .truncate()
+                                        .child(item.account.clone().unwrap_or_else(|| "当前账号".into())),
+                                )
+                                .child(
+                                    div()
+                                        .w(px(76.0))
+                                        .child(badge(order_state_label(&item.state), st_bg, st_fg)),
+                                )
+                                .child(div().w(px(68.0)).text_color(text_primary()).child(progress))
+                                .child(
+                                    div()
+                                        .w(px(110.0))
+                                        .text_color(text_secondary())
+                                        .truncate()
+                                        .child(item.instance.clone().unwrap_or_else(|| "—".into())),
+                                )
                                 .child(
                                     div()
                                         .flex_1()
-                                        .text_color(text_muted())
-                                        .truncate()
-                                        .child(item.id.clone()),
-                                )
-                                .child(
-                                    secondary_button("复制", false)
-                                        .id(ElementId::Name(SharedString::from(format!(
-                                            "disp-copy-oid-{idx}"
-                                        ))))
-                                        .on_click(cx.listener(move |this, _ev, _window, cx| {
-                                            cx.write_to_clipboard(ClipboardItem::new_string(
-                                                oid.clone(),
-                                            ));
-                                            this.status_toast = Some("已复制订单编号".into());
-                                            cx.notify();
-                                        })),
+                                        .flex()
+                                        .items_center()
+                                        .justify_between()
+                                        .gap(px(6.0))
+                                        .overflow_hidden()
+                                        .child(
+                                            div()
+                                                .flex_1()
+                                                .text_color(text_muted())
+                                                .truncate()
+                                                .child(item.id.clone()),
+                                        )
+                                        .when_some(
+                                            phase_tag
+                                                .clone()
+                                                .filter(|_| item.state == "running" || item.state == "review"),
+                                            |d, p| {
+                                                let (pbg, pfg) = if ap_committed {
+                                                    (red_bg(), accent_red())
+                                                } else {
+                                                    (bg_elevated(), text_secondary())
+                                                };
+                                                d.child(badge(order_phase_label(&p), pbg, pfg))
+                                            },
+                                        )
+                                        .when(can_retry, |d| {
+                                            let label = if self.dispatch.releasing_order && confirming_retry {
+                                                "重排中..."
+                                            } else if confirming_retry && ap_committed {
+                                                "确认强行重排"
+                                            } else if confirming_retry {
+                                                "确认重排"
+                                            } else if ap_committed {
+                                                "强行重排"
+                                            } else {
+                                                "安全重试"
+                                            };
+                                            d.child(
+                                                secondary_button(label, confirming_retry)
+                                                    .id(ElementId::Name(SharedString::from(format!(
+                                                        "disp-rty-oid-{idx}"
+                                                    ))))
+                                                    .on_click(cx.listener(move |this, _ev, _window, cx| {
+                                                        this.retry_dispatch_order(
+                                                            oid_retry.clone(),
+                                                            ap_committed,
+                                                            cx,
+                                                        );
+                                                        cx.notify();
+                                                    })),
+                                            )
+                                        })
+                                        .when(is_review, |d| {
+                                            d.child(
+                                                secondary_button(
+                                                    if self.dispatch.releasing_order && confirming_release {
+                                                        "关闭中..."
+                                                    } else if confirming_release {
+                                                        "确认关闭"
+                                                    } else {
+                                                        "关闭核查"
+                                                    },
+                                                    confirming_release,
+                                                )
+                                                .id(ElementId::Name(SharedString::from(format!(
+                                                    "disp-rel-oid-{idx}"
+                                                ))))
+                                                .on_click(cx.listener(move |this, _ev, _window, cx| {
+                                                    this.release_dispatch_order(oid_release.clone(), cx);
+                                                    cx.notify();
+                                                })),
+                                            )
+                                        })
+                                        .when(
+                                            (confirming_release || confirming_retry)
+                                                && !self.dispatch.releasing_order,
+                                            |d| {
+                                                d.child(
+                                                    secondary_button("取消", false)
+                                                        .id(ElementId::Name(SharedString::from(format!(
+                                                            "disp-rel-cancel-{idx}"
+                                                        ))))
+                                                        .on_click(cx.listener(|this, _ev, _window, cx| {
+                                                            this.dispatch.confirm_release_id = None;
+                                                            this.dispatch.confirm_retry_id = None;
+                                                            cx.notify();
+                                                        })),
+                                                )
+                                            },
+                                        )
+                                        .child(
+                                            secondary_button("复制", false)
+                                                .id(ElementId::Name(SharedString::from(format!(
+                                                    "disp-copy-oid-{idx}"
+                                                ))))
+                                                .on_click(cx.listener(move |this, _ev, _window, cx| {
+                                                    cx.write_to_clipboard(ClipboardItem::new_string(
+                                                        oid.clone(),
+                                                    ));
+                                                    this.status_toast = Some("已复制订单编号 / 兑换码".into());
+                                                    cx.notify();
+                                                })),
+                                        ),
                                 ),
-                        ),
+                        )
+                        .when(ap_committed, |d| {
+                            d.child(
+                                div()
+                                    .pl(px(148.0))
+                                    .text_xs()
+                                    .text_color(accent_red())
+                                    .child("⚠ 检查点已过出击边界（可能已扣 AP），请先核实游戏内状态再决定强行重排或关闭。"),
+                            )
+                        })
+                        .when_some(row_reason, |d, reason| {
+                            d.child(
+                                div()
+                                    .pl(px(148.0))
+                                    .text_xs()
+                                    .text_color(accent_red())
+                                    .child(format!("停机原因: {reason}")),
+                            )
+                        }),
                 );
             }
         }

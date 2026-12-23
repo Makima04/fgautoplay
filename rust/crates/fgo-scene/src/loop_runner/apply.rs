@@ -584,6 +584,7 @@ impl SceneRunner {
                         })
                         .unwrap_or((852, 560));
                     if !self.config.dry_run {
+                        device.before_sortie("repeat_quest")?;
                         device.tap(repeat_tap.0, repeat_tap.1)?;
                     }
                     let detail = if self.config.nav_mode == QuestNavMode::FreeFarm {
@@ -2490,6 +2491,7 @@ impl SceneRunner {
                         self.frontline_stats[2].compact_label(),
                     );
                     self.form_cool = TAP_COOLDOWN;
+                    device.before_sortie("start_quest")?;
                     device.tap(pos.0, pos.1)?;
                     Ok(("start_quest".into(), Some(pos), None, summary))
                 } else {

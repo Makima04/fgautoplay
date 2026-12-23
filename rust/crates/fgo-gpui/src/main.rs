@@ -43,8 +43,8 @@ use crate::config::UiSettings;
 use crate::dispatch_client::{
     AccountBinding, AccountChange, DEMO_DISPATCH_URL, DispatchClient,
     DispatchLaunchMode, DispatchProcess, IssuedBatch, LIVE_DISPATCH_URL, Overview,
-    format_order_time, needs_dispatch_poll, normalize_loopback_url, order_state_label,
-    read_local_live_admin_token, should_reset_on_mode_change, validate_alias,
+    format_order_time, needs_dispatch_poll, normalize_loopback_url, order_phase_label,
+    order_state_label, read_local_live_admin_token, should_reset_on_mode_change, validate_alias,
 };
 use crate::input::{TextInput, TextInputChanged};
 use crate::theme::{
@@ -182,6 +182,9 @@ struct DispatchState {
     draft_instances: BTreeSet<String>,
     saving_account: bool,
     account_error: Option<String>,
+    confirm_release_id: Option<String>,
+    confirm_retry_id: Option<String>,
+    releasing_order: bool,
     process: Option<DispatchProcess>,
     process_gen: u64,
     process_stopping: bool,
@@ -221,6 +224,9 @@ impl Default for DispatchState {
             draft_instances: BTreeSet::new(),
             saving_account: false,
             account_error: None,
+            confirm_release_id: None,
+            confirm_retry_id: None,
+            releasing_order: false,
             process: None,
             process_gen: 0,
             process_stopping: false,
@@ -252,6 +258,9 @@ impl DispatchState {
         self.draft_instances.clear();
         self.saving_account = false;
         self.account_error = None;
+        self.confirm_release_id = None;
+        self.confirm_retry_id = None;
+        self.releasing_order = false;
     }
 
     fn push_launcher_line(&mut self, line: String) {
@@ -1516,6 +1525,48 @@ impl FgoGpuiApp {
                             self.disconnect_dispatch(Some(err.message()), cx);
                         } else {
                             self.dispatch.account_error = Some(err.message());
+                        }
+                    }
+                }
+            }
+            AppEvent::DispatchOrderReleased { gen, result } => {
+                if gen != self.dispatch.poll_gen {
+                    return;
+                }
+                self.dispatch.releasing_order = false;
+                self.dispatch.confirm_release_id = None;
+                match result {
+                    Ok(id) => {
+                        self.dispatch.error = None;
+                        self.status_toast = Some(format!("已关闭待核查订单 {}", &id[..id.len().min(8)]));
+                        self.refresh_dispatch_overview(cx);
+                    }
+                    Err(err) => {
+                        if err.is_unauthorized() {
+                            self.disconnect_dispatch(Some(err.message()), cx);
+                        } else {
+                            self.dispatch.error = Some(err.message());
+                        }
+                    }
+                }
+            }
+            AppEvent::DispatchOrderRetried { gen, result } => {
+                if gen != self.dispatch.poll_gen {
+                    return;
+                }
+                self.dispatch.releasing_order = false;
+                self.dispatch.confirm_retry_id = None;
+                match result {
+                    Ok(id) => {
+                        self.dispatch.error = None;
+                        self.status_toast = Some(format!("已重排订单 {}", &id[..id.len().min(8)]));
+                        self.refresh_dispatch_overview(cx);
+                    }
+                    Err(err) => {
+                        if err.is_unauthorized() {
+                            self.disconnect_dispatch(Some(err.message()), cx);
+                        } else {
+                            self.dispatch.error = Some(err.message());
                         }
                     }
                 }
