@@ -263,6 +263,8 @@ pub struct SceneRunner {
     pub(super) roster_path: Option<PathBuf>,
     pub(super) ce_bank: CeTemplateBank,
     pub(super) current_quest: String,
+    unattended_farm: bool,
+    farm_ap_limit: Option<u32>,
     pub(super) field_servants: [i32; 3],
     pub(super) frontline_stats: [FormationSlotStats; 3],
     pub(super) backline_stats: [FormationSlotStats; 3],
@@ -451,6 +453,8 @@ impl SceneRunner {
             roster_path: None,
             ce_bank: CeTemplateBank::default(),
             current_quest: "default".to_string(),
+            unattended_farm: false,
+            farm_ap_limit: None,
             field_servants: [0; 3],
             frontline_stats: Default::default(),
             backline_stats: Default::default(),
@@ -663,6 +667,13 @@ impl SceneRunner {
 
     pub fn quests_completed(&self) -> u32 {
         self.quests_completed
+    }
+
+    /// A dedicated worker has already navigated to the approved quest list.
+    pub fn with_unattended_farm(mut self, ap_limit: Option<u32>) -> Self {
+        self.farm_ap_limit = ap_limit;
+        self.unattended_farm = true;
+        self
     }
 
     pub fn apples_used(&self) -> u32 {

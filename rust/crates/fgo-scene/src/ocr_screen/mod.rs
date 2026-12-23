@@ -19,7 +19,7 @@ pub(crate) use duel_title::read_duel_stage;
 mod tests;
 
 pub use self::chaldea::{
-    GrandDuelScan, find_farm_quest_card_in_ocr, find_goto_interlude_button,
+    GrandDuelScan, find_farm_quest_card_in_ocr, find_goto_interlude_button, verified_farm_card,
     scan_grand_duel_cards,
 };
 pub(crate) use self::chaldea::{

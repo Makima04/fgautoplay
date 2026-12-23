@@ -45,6 +45,40 @@ fn is_main_record_list_header(boxes: &[OcrBox]) -> bool {
     hdr.contains("主线记录") || lower.contains("main record")
 }
 
+/// For capped orders, require the exact title and one readable AP value on the
+/// same card. Reject clipped cards, ambiguous rows and generic keyword matches.
+pub fn verified_farm_card(boxes: &[OcrBox], title: &str, max_ap: u32) -> Option<(i32, i32)> {
+    let normalize = |s: &str| s.split_whitespace().collect::<String>();
+    let expected = normalize(title);
+    if expected.is_empty() {
+        return None;
+    }
+    let mut matches = boxes
+        .iter()
+        .filter(|b| in_rect(b, 500., 95., 1245., 600.) && normalize(&b.text) == expected);
+    let row = matches.next()?;
+    if matches.next().is_some() {
+        return None;
+    }
+    let band: Vec<_> = boxes
+        .iter()
+        .filter(|b| in_rect(b, 500., row.cy(), 1245., (row.cy() + 115.).min(600.)))
+        .collect();
+    if band.iter().any(|b| is_locked_quest_card_text(&b.text)) {
+        return None;
+    }
+    let mut costs = band.iter().filter_map(|b| {
+        let raw = normalize(&b.text);
+        let cost = raw.strip_prefix("AP")?.parse::<u32>().ok()?;
+        Some((cost, b.cy()))
+    });
+    let (cost, cy) = costs.next()?;
+    if costs.next().is_some() || cost > max_ap {
+        return None;
+    }
+    Some((880, ((cy + row.cy()) * 0.5).round() as i32))
+}
+
 /// Locate a specific quest card in FGO's right-side quest list (`x: 500..1240, y: 95..600`) for
 /// `QuestNavMode::FreeFarm` (Event Quests, Free Quests, Daily Quests).
 /// - When `keyword` is non-empty, matches cards whose vertical band (`±85px`) contains all

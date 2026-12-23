@@ -2017,3 +2017,25 @@
         assert_eq!(story_hit.screen, Screen::Dialog);
         assert_eq!(story_hit.reason, "ocr_dialog_skip");
     }
+
+    #[test]
+    fn capped_order_requires_matching_title_cost_and_unique_visible_row() {
+        let target = "打开宝物库之门 初级";
+        let mut rows = vec![
+            b("每日任务", 990., 10., 1260., 60.),
+            b("AP 40", 780., 165., 850., 190.),
+            b("打开宝物库之门初级", 780., 285., 956., 309.),
+            b("AP 10", 780., 359., 848., 381.),
+            b("打开宝物库之门 中级", 780., 479., 956., 503.),
+            b("AP 20", 780., 553., 848., 575.),
+        ];
+        assert_eq!(verified_farm_card(&rows, target, 10), Some((880, 334)));
+        assert_eq!(verified_farm_card(&rows, target, 9), None);
+        assert_eq!(verified_farm_card(&rows, "初级", 10), None);
+        assert_eq!(verified_farm_card(&rows, "打开宝物库之门 中级", 10), None);
+        rows.push(rows[2].clone());
+        assert_eq!(verified_farm_card(&rows, target, 10), None);
+        rows.pop();
+        rows[3].text = "AP ?".into();
+        assert_eq!(verified_farm_card(&rows, target, 10), None);
+    }

@@ -338,3 +338,22 @@ fn live_farm_session() {
     old.store(1, Ordering::Relaxed);
     live_decision(&mut next, 7, true, false, 11);
 }
+
+#[test]
+fn unattended_farm_stops_before_login_navigation_or_extra_battles() {
+    let mut f = Farm::start();
+    f.runner = f.runner.with_unattended_farm(None);
+    for (screen, boxes, expected) in [
+        (Screen::Unknown, vec![label("请输入验证码", 640., 300.)], "farm_route_lost"),
+        (Screen::Home, vec![], "farm_route_lost"),
+        (Screen::Formation, vec![], "farm_unexpected_restart"),
+    ] {
+        f.runner.quests_completed = 5;
+        let (_, tap, stop, _) = f.runner
+            .apply(screen, &f.frame, &boxes, None, None, &mut f.dev)
+            .unwrap();
+        assert_eq!(stop.as_deref(), Some(expected));
+        assert!(tap.is_none());
+    }
+    assert_eq!(f.dev.taps, [(720, 221)]);
+}

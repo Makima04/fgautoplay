@@ -230,15 +230,97 @@ pub fn is_title_or_tap_prompt(boxes: &[OcrBox]) -> bool {
     })
 }
 
-/// True when the terminal/home screen is reached.
-pub fn is_home_screen(boxes: &[OcrBox]) -> bool {
+/// The bottom prompt alone also appears after battle. Only a loading tip or
+/// biography with its own header and body can advance before authentication.
+pub fn is_startup_prompt(boxes: &[OcrBox]) -> bool {
+    if !boxes.iter().any(|b| {
+        b.text.trim() == "请点击游戏界面" && center_in(b, 420., 610., 860., 720.)
+    }) || is_credential_or_captcha_screen(boxes) || is_login_history_modal(boxes)
+        || boxes.iter().any(|b| {
+            ["战斗结果", "战利品", "与从者的牵绊", "获得经验值", "下一步", "撤退", "续关"]
+                .iter().any(|s| b.text.contains(s))
+        })
+    {
+        return false;
+    }
+    let heading = boxes.iter().any(|b| {
+        center_in(b, 440., 0., 840., 100.) && matches!(b.text.trim(), "从者" | "小贴士" | "游戏提示")
+    });
+    let body = boxes.iter().any(|b| {
+        center_in(b, 160., 155., 1120., 580.) && !b.text.trim().is_empty()
+    });
+    heading && body
+}
+
+// A welcome toast can overlay the game title for only a few frames. Require
+// both SDK anchors and the whole nickname, including punctuation and case.
+fn welcome_matches(boxes: &[OcrBox], target: &str) -> bool {
+    if target.is_empty() || is_credential_or_captcha_screen(boxes)
+        || is_login_history_modal(boxes) || find_welcome_switch_button(boxes).is_none()
+    {
+        return false;
+    }
+    let mut names = boxes.iter()
+        .filter(|b| center_in(b, 80., 10., 1040., 95.))
+        .filter_map(|b| b.text.trim().strip_suffix("欢迎回来"));
+    names.next().is_some_and(|name| name.trim() == target) && names.next().is_none()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LoginSurface {
+    Blocked,
+    Close(i32, i32),
+    Terminal,
+    Other,
+}
+
+// The terminal HUD remains visible underneath the friend-point dialog.
+// A partially recognized dialog must block navigation even without a close button.
+fn login_surface(boxes: &[OcrBox]) -> LoginSurface {
+    use LoginSurface::*;
+    if is_credential_or_captcha_screen(boxes) || is_login_history_modal(boxes) {
+        return Blocked;
+    }
+    let has = |label: &str, x, y, right, bottom| boxes.iter().any(|b| {
+        b.text.trim() == label && center_in(b, x, y, right, bottom)
+    });
+    if has("游戏公告", 500., 0., 780., 80.) {
+        return if has("公告", 180., 470., 460., 600.) { Close(1244, 36) } else { Blocked };
+    }
+    if has("游玩指引", 0., 110., 185., 230.) {
+        return if has("最新情报", 0., 225., 185., 300.) && has("查找攻略", 0., 300., 185., 390.) {
+            Close(1244, 36)
+        } else {
+            Blocked
+        };
+    }
+    if has("友情点数", 500., 0., 780., 90.) {
+        let mut buttons = boxes.iter().filter(|b| {
+            b.text.trim() == "关闭" && center_in(b, 150., 585., 390., 675.)
+        });
+        if let Some(b) = buttons.next() {
+            if buttons.next().is_none() && has("支援编队", 410., 585., 620., 675.) {
+                return Close(bx_cx(b).round() as i32, b.cy().round() as i32);
+            }
+        }
+        return Blocked;
+    }
+    if has("关闭", 120., 400., 1180., 690.) || has("确认", 120., 400., 1180., 690.)
+        || has("支援编队", 410., 585., 620., 675.)
+    {
+        return Blocked;
+    }
     let has_terminal = boxes
         .iter()
         .any(|b| center_in(b, 950.0, 0.0, 1280.0, 120.0) && (b.text.contains("终端") || b.text.to_ascii_lowercase().contains("terminal")));
     let has_menu = boxes
         .iter()
         .any(|b| center_in(b, 1020.0, 560.0, 1280.0, 720.0) && b.text.contains("菜单"));
-    has_terminal && has_menu
+    if has_terminal && has_menu { Terminal } else { Other }
+}
+
+pub fn is_home_screen(boxes: &[OcrBox]) -> bool {
+    login_surface(boxes) == LoginSurface::Terminal
 }
 
 fn find_modal_close_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
@@ -267,7 +349,30 @@ pub fn switch_account_in_game<F: FnMut(String)>(
     device: &mut dyn DeviceIo,
     target_nickname: &str,
     cancel: Option<&AtomicBool>,
+    log: F,
+) -> Result<AccountSwitchResult, String> {
+    switch_cached(device, target_nickname, cancel, log, false)
+}
+
+/// Verify the restored SDK session twice, or recheck the selected history row before login.
+pub fn switch_verified_account(
+    device: &mut dyn DeviceIo,
+    target: &str,
+) -> Result<AccountSwitchResult, String> {
+    switch_cached(device, target, None, |_| {}, true)
+}
+
+fn selected_account_matches(boxes: &[OcrBox], target: &str) -> bool {
+    let names = list_cached_account_names(boxes);
+    matches!(names.as_slice(), [(name, (_, 255..=355))] if name == target)
+}
+
+fn switch_cached<F: FnMut(String)>(
+    device: &mut dyn DeviceIo,
+    target_nickname: &str,
+    cancel: Option<&AtomicBool>,
     mut log: F,
+    verify: bool,
 ) -> Result<AccountSwitchResult, String> {
     let target = target_nickname.trim();
     if target.is_empty() {
@@ -281,8 +386,15 @@ pub fn switch_account_in_game<F: FnMut(String)>(
     let mut myroom_scrolls = 0usize;
     let mut dropdown_scrolls = 0usize;
     let mut seen_names: Vec<String> = Vec::new();
+    let mut previous_welcome = false;
+    let mut restored = false;
+    let mut previous_surface = LoginSurface::Other;
+    let started = std::time::Instant::now();
 
-    for step in 0..45usize {
+    for step in 0..(if verify { 360 } else { 45 }) {
+        if verify && started.elapsed() >= Duration::from_secs(120) {
+            break;
+        }
         if cancelled(cancel) {
             return Err("账号切换已取消".into());
         }
@@ -293,8 +405,33 @@ pub fn switch_account_in_game<F: FnMut(String)>(
             return Err("检测到登录密码/短信/验证码界面，已安全停机，请手动完成登录后再试".into());
         }
 
+        if verify {
+            let matches = welcome_matches(&boxes, target);
+            let repeated = matches && previous_welcome;
+            previous_welcome = matches;
+            if matches {
+                restored |= repeated;
+                previous_surface = LoginSurface::Other;
+                thread::sleep(Duration::from_millis(120));
+                continue;
+            }
+            if (restored || clicked_login) && find_welcome_switch_button(&boxes).is_some() {
+                return Err("欢迎条与目标账号不一致".into());
+            }
+            if restored && is_login_history_modal(&boxes) {
+                return Err("已恢复的登录会话失效".into());
+            }
+        }
+
+        // Resolve the known pre-login screen before the generic reward-card classifier.
+        if !clicked_login && !restored && is_startup_prompt(&boxes) {
+            device.tap(640, 420).map_err(|e| e.to_string())?;
+            thread::sleep(Duration::from_millis(300));
+            continue;
+        }
+
         // Refuse to abort an active battle mid-turn.
-        if !clicked_login {
+        if !clicked_login && !restored {
             if let Some(hit) = classify_ocr_boxes(&boxes, fgo_detect::SCREEN_PRIORITY) {
                 if matches!(
                     hit.screen,
@@ -308,15 +445,47 @@ pub fn switch_account_in_game<F: FnMut(String)>(
             }
         }
 
-        // After tapping `登录`, wait until we enter Terminal (dismissing routine login/notice modals).
-        if clicked_login {
+        if verify && selected_target && is_login_history_modal(&boxes)
+            && find_modal_login_button(&boxes).is_some()
+            && !selected_account_matches(&boxes, target)
+        {
+            return Err("无法确认登录记录中已选的账号".into());
+        }
+
+        // Only a verified session may dismiss notices or advance past the title.
+        if clicked_login || restored {
+            if verify {
+                let surface = login_surface(&boxes);
+                let stable = previous_surface == surface;
+                previous_surface = surface;
+                match surface {
+                    LoginSurface::Close(x, y) if stable => {
+                        device.tap(x, y).map_err(|e| e.to_string())?;
+                        previous_surface = LoginSurface::Other;
+                        thread::sleep(Duration::from_millis(1100));
+                        continue;
+                    }
+                    LoginSurface::Terminal if stable => {}
+                    LoginSurface::Other if boxes.iter().any(|b| {
+                        b.text.trim() == "点击屏幕" && center_in(b, 420., 500., 860., 690.)
+                    }) => {
+                        device.tap(640, 420).map_err(|e| e.to_string())?;
+                        thread::sleep(Duration::from_millis(1600));
+                        continue;
+                    }
+                    _ => {
+                        thread::sleep(Duration::from_millis(400));
+                        continue;
+                    }
+                }
+            }
             if is_home_screen(&boxes) {
                 log(format!("[ACCOUNT] 已成功切换至账号 '{target}' 并进入终端"));
                 return Ok(AccountSwitchResult {
                     target_account: target.to_string(),
-                    switched_in_game: true,
+                    switched_in_game: clicked_login,
                     entered_home: true,
-                    detail: format!("已切换至 {target}"),
+                    detail: format!("已核实 {target}"),
                 });
             }
             if is_login_history_modal(&boxes) {
@@ -419,6 +588,11 @@ pub fn switch_account_in_game<F: FnMut(String)>(
         }
 
         // Handle title / loading tap prompt while navigating to login modal.
+        if verify && is_title_or_tap_prompt(&boxes) {
+            // Do not sleep through a short SDK toast or enter an unverified account.
+            thread::sleep(Duration::from_millis(150));
+            continue;
+        }
         if is_title_or_tap_prompt(&boxes) {
             log(format!("[ACCOUNT] 步骤 {step}: 点击加载提示进入标题弹窗"));
             let _ = device.tap(640, 420);
@@ -463,7 +637,7 @@ pub fn switch_account_in_game<F: FnMut(String)>(
             }
         }
 
-        thread::sleep(Duration::from_millis(1200));
+        thread::sleep(Duration::from_millis(if verify { 200 } else { 1200 }));
     }
 
     Err("切换账号超时：未能在限定步数内完成进入终端".into())
@@ -482,6 +656,71 @@ mod tests {
             y1,
             score: 0.99,
         }
+    }
+
+    #[test]
+    fn startup_biography_and_battle_reward_share_a_prompt() {
+        let mut frame = vec![bx("请点击游戏界面", 500., 650., 780., 696.)];
+        assert!(!is_startup_prompt(&frame));
+        frame.push(bx("从者", 590., 25., 690., 67.));
+        assert!(!is_startup_prompt(&frame));
+        frame.push(bx("介绍正文", 200., 180., 830., 210.));
+        assert!(is_startup_prompt(&frame));
+        frame[1].text = "小贴士".into();
+        assert!(is_startup_prompt(&frame));
+        for reject in ["战斗结果", "下一步", "获得的战利品", "登录记录", "安全验证"] {
+            frame.push(bx(reject, 520., 180., 730., 240.));
+            assert!(!is_startup_prompt(&frame));
+            frame.pop();
+        }
+    }
+
+    #[test]
+    fn welcome_requires_one_exact_identity_and_sdk_controls() {
+        let mut toast = vec![bx("甲·A 欢迎回来", 120., 28., 420., 62.)];
+        assert!(!welcome_matches(&toast, "甲·A"));
+        toast.push(bx("与切换账号", 1070., 28., 1170., 62.));
+        assert!(welcome_matches(&toast, "甲·A"));
+        for wrong in ["甲", "甲A", "甲·a", "乙", ""] {
+            assert!(!welcome_matches(&toast, wrong));
+        }
+        for other in ["乙 欢迎回来", "甲·A 欢迎回来", "短信登录", "安全验证"] {
+            toast.push(bx(other, 470., 20., 750., 65.));
+            assert!(!welcome_matches(&toast, "甲·A"));
+            toast.pop();
+        }
+    }
+
+    #[test]
+    fn friend_points_dialog_precedes_background_terminal() {
+        let mut frame = vec![
+            bx("终端", 1170., 10., 1274., 52.),
+            bx("菜单", 1140., 631., 1232., 677.),
+        ];
+        assert!(is_home_screen(&frame));
+        frame.push(bx("友情点数", 570., 20., 710., 62.));
+        assert!(!is_home_screen(&frame));
+        frame.push(bx("支援编队", 460., 600., 572., 648.));
+        assert_eq!(login_surface(&frame), LoginSurface::Blocked);
+        frame.push(bx("关闭", 230., 600., 312., 648.));
+        assert_eq!(login_surface(&frame), LoginSurface::Close(271, 624));
+        frame.push(bx("安全验证", 550., 300., 700., 340.));
+        assert_eq!(login_surface(&frame), LoginSurface::Blocked);
+    }
+
+    #[test]
+    fn only_close_confirmed_login_notices() {
+        let mut notice = vec![bx("游戏公告", 560., 15., 720., 59.)];
+        assert_eq!(login_surface(&notice), LoginSurface::Blocked);
+        notice.push(bx("公告", 280., 520., 354., 566.));
+        assert_eq!(login_surface(&notice), LoginSurface::Close(1244, 36));
+        let mut guide = vec![
+            bx("游玩指引", 30., 160., 156., 204.),
+            bx("最新情报", 30., 236., 156., 280.),
+        ];
+        assert_eq!(login_surface(&guide), LoginSurface::Blocked);
+        guide.push(bx("查找攻略", 30., 313., 156., 357.));
+        assert_eq!(login_surface(&guide), LoginSurface::Close(1244, 36));
     }
 
     #[test]
@@ -510,6 +749,9 @@ mod tests {
             bx("切换其他账号", 560.0, 452.0, 720.0, 488.0),
         ];
         assert!(is_login_history_modal(&collapsed));
+        assert!(selected_account_matches(&collapsed, "主账号Alpha"));
+        assert!(!selected_account_matches(&collapsed, "小号Beta"));
+        assert!(!selected_account_matches(&collapsed, "主账号"));
         assert!(!is_login_dropdown_expanded(&collapsed));
         assert_eq!(find_modal_login_button(&collapsed), Some((640, 402)));
         let toggle = find_login_history_dropdown_toggle(&collapsed).unwrap();

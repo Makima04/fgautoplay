@@ -13,6 +13,23 @@ impl SceneRunner {
         device: &mut dyn DeviceIo,
     ) -> Result<(String, Option<(i32, i32)>, Option<String>, String), fgo_device::DeviceError> {
         let farm_target = self.farm_target();
+        if self.unattended_farm {
+            let stop = if crate::is_credential_or_captcha_screen(ocr_boxes)
+                || crate::is_login_history_modal(ocr_boxes)
+                || matches!(screen, Screen::Home | Screen::StoryMap | Screen::ChaldeaGate)
+            {
+                Some("farm_route_lost")
+            } else if self.quests_completed >= farm_target
+                && matches!(screen, Screen::Support | Screen::Formation | Screen::BattleSkill | Screen::BattleCommand)
+            {
+                Some("farm_unexpected_restart")
+            } else {
+                None
+            };
+            if let Some(reason) = stop {
+                return Ok((reason.into(), None, Some(reason.into()), String::new()));
+            }
+        }
         if self.invalid_script {
             return Ok(("invalid_script".into(), None, Some("invalid_script".into()), String::new()));
         }
@@ -1984,7 +2001,9 @@ impl SceneRunner {
                         return Ok(("wait".into(), None, None, "quest_fadein_wait".into()));
                     }
                     let kw = self.config.farm_quest_keyword.trim();
-                    let target = if let Some(stage @ 1..=7) = duel_stage(kw) {
+                    let target = if let Some(limit) = self.farm_ap_limit {
+                        crate::ocr_screen::verified_farm_card(ocr_boxes, kw, limit)
+                    } else if let Some(stage @ 1..=7) = duel_stage(kw) {
                         let hd = self.active_hd_frame.as_ref().unwrap_or(frame);
                         let boxes = ocr_roi_logical(hd, 480, 100, 1245, 615, 2);
                         scan_grand_duel_cards(&boxes).cleared_stages[usize::from(stage - 1)]
