@@ -9,6 +9,7 @@ impl SceneRunner {
             self.home_scrolls = 0;
             self.home_scroll.reset();
             self.home_scroll_settling = false;
+            self.home_uncompleted_fallback_used = false;
         }
         if screen != Screen::ChaldeaGate {
             self.chaldea_cool = 0;
@@ -157,6 +158,7 @@ impl SceneRunner {
             }
             self.policy.reset();
             self.battle_turn = 0;
+            self.battle_speed_toggled = false;
             self.skills_done = false;
             self.skills_planned = false;
             self.skill_replan_done = false;
@@ -194,6 +196,7 @@ impl SceneRunner {
             self.backline_np.clear();
             self.pre_attack_hougu_ready = None;
             self.turn_sealed_np = [false; 3];
+            self.last_turn_np_slots.clear();
             self.pre_seal_cmd_cards.clear();
             self.peeking_cards = false;
             self.peek_attempted_this_turn = false;
@@ -212,6 +215,7 @@ impl SceneRunner {
         if !in_fight {
             self.policy.reset();
             self.battle_turn = 0;
+            self.battle_speed_toggled = false;
             self.skills_done = false;
             self.skills_planned = false;
             self.skill_replan_done = false;
@@ -248,6 +252,7 @@ impl SceneRunner {
             }
             self.pre_attack_hougu_ready = None;
             self.turn_sealed_np = [false; 3];
+            self.last_turn_np_slots.clear();
             self.pre_seal_cmd_cards.clear();
             self.peeking_cards = false;
             self.peek_attempted_this_turn = false;

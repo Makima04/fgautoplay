@@ -2,7 +2,7 @@
 //! modal resolution, cooldown synchronization, and command-card selection.
 
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use fgo_battle::{
     BattleVision, CePassiveEffect, ServantRuntimeStats, SkillAction, SkillKind, UNKNOWN,
@@ -23,7 +23,10 @@ use crate::ops::SettleStatus;
 use crate::vision_ocr::{ocr_int_roi, ocr_roi};
 
 const ATTACK_RETRY_AFTER: u32 = 3;
-const COMMAND_BACK_POS: (i32, i32) = (1150, 658);
+pub(super) const COMMAND_BACK_POS: (i32, i32) = (1150, 658);
+/// Logical 1280x720 center of the top-right `战斗速度` pill on `BattleCommand`.
+/// Verified on real game frames (`x=1086..1184, y=34..100`).
+const BATTLE_SPEED_POS: (i32, i32) = (1135, 62);
 const ORDER_CHANGE_FRONT_POS: [(i32, i32); 3] = [(140, 360), (340, 360), (540, 360)];
 const ORDER_CHANGE_BACK_POS: [(i32, i32); 3] = [(740, 360), (940, 360), (1140, 360)];
 const ORDER_CHANGE_CONFIRM_POS: (i32, i32) = (640, 629);
@@ -314,6 +317,7 @@ impl SceneRunner {
             if self.config.peek_cards_before_skills
                 && !self.peek_attempted_this_turn
                 && any_skill_ready
+                && self.policy.needs_hand_peek_before_skills(self.battle_turn)
             {
                 self.pre_attack_hougu_ready = Some(self.detect.is_hougu_ready(frame));
                 self.capture_card_field(frame);
@@ -750,11 +754,15 @@ impl SceneRunner {
         Ok(("attack".into(), Some(pos), None, detail))
     }
 
-    fn scan_and_record_sealed_np_slots(&mut self, frame: &RgbImage) {
+    pub(super) fn scan_and_record_sealed_np_slots(&mut self, frame: &RgbImage) {
         let ready_mask = self.pre_attack_hougu_ready;
         let live_ready = self.detect.is_hougu_ready(frame);
+        let has_known_frontline = self.field_servants.iter().any(|&id| id > 0);
         let mut ready_slots = Vec::with_capacity(3);
         for i in 0..3 {
+            if has_known_frontline && self.field_servants[i] == 0 {
+                continue;
+            }
             if !self.turn_sealed_np[i] && (ready_mask.is_none_or(|r| r[i]) || live_ready[i]) {
                 ready_slots.push(i);
             }
@@ -821,6 +829,30 @@ impl SceneRunner {
                     None,
                     format!("card_flyout_settle_wait(t={wait_ticks} mad={mad:.1})"),
                 ));
+            }
+        }
+        // Auto-enable 2x battle speed once per battle when the top-right `战斗速度` icon
+        // clearly shows a single `▶` (1x) triangle. Already-2x (`▶▶`) locks the guard
+        // without tapping; occluded/unrecognized frames do not block card selection.
+        if !self.battle_speed_toggled && !self.config.dry_run {
+            match detect_battle_speed(frame) {
+                BattleSpeedState::Normal1x => {
+                    self.battle_speed_toggled = true;
+                    device.tap(BATTLE_SPEED_POS.0, BATTLE_SPEED_POS.1)?;
+                    if self.config.card_wait_ms > 0 {
+                        thread::sleep(Duration::from_millis(180));
+                    }
+                    return Ok((
+                        "enable_2x_speed".into(),
+                        Some(BATTLE_SPEED_POS),
+                        None,
+                        "battle_speed=1x->2x".into(),
+                    ));
+                }
+                BattleSpeedState::Fast2x => {
+                    self.battle_speed_toggled = true;
+                }
+                BattleSpeedState::Unknown => {}
             }
         }
         // Stage 2 (single-pass OCR + cached vision): cards are visually settled.
@@ -980,11 +1012,31 @@ impl SceneRunner {
             self.pre_seal_cmd_cards.clear();
         }
         let target = self.policy.target();
-        if !recovering_from_np_seal && target >= 0 && (target as usize) < ENEMY_KEYS.len() {
+        let live_enemy_hp = [
+            vision.get_enemy_hp(0),
+            vision.get_enemy_hp(1),
+            vision.get_enemy_hp(2),
+        ];
+        let live_enemy_count = live_enemy_hp.iter().filter(|&&h| h > 0).count();
+        let quest_wave_single =
+            self.current_wave_is_single_enemy(stage, stage_total, live_enemy_hp);
+        let same_wave_prev_single = self.last_turn_stage == stage
+            && self.last_turn_enemy_hp.iter().filter(|&&h| h > 0).count() == 1
+            && live_enemy_count == 1;
+        let skip_target_tap = live_enemy_count <= 1 && (quest_wave_single || same_wave_prev_single);
+        let card_wait_ms = self.config.card_wait_ms;
+        let mut card_sleep_ms = 0.0;
+        if !skip_target_tap
+            && !recovering_from_np_seal
+            && target >= 0
+            && (target as usize) < ENEMY_KEYS.len()
+        {
             if let Some(pos) = key_pos(ENEMY_KEYS[target as usize]) {
                 device.tap(pos.0, pos.1)?;
-                if self.config.card_wait_ms > 0 {
-                    thread::sleep(Duration::from_millis(self.config.card_wait_ms));
+                if card_wait_ms > 0 {
+                    let st = Instant::now();
+                    thread::sleep(Duration::from_millis(card_wait_ms));
+                    card_sleep_ms += st.elapsed().as_secs_f64() * 1000.0;
                 }
             }
         }
@@ -994,14 +1046,17 @@ impl SceneRunner {
             if let Some(pos) = key_pos(&s) {
                 device.tap(pos.0, pos.1)?;
                 last = Some(pos);
-                if self.config.card_wait_ms > 0 {
-                    thread::sleep(Duration::from_millis(self.config.card_wait_ms));
+                if card_wait_ms > 0 {
+                    let st = Instant::now();
+                    thread::sleep(Duration::from_millis(card_wait_ms));
+                    card_sleep_ms += st.elapsed().as_secs_f64() * 1000.0;
                 }
             }
         }
         let selected: String = self.pre_seal_cmd_cards.iter().copied()
             .filter(|_| recovering_from_np_seal).chain(tap_keys.iter().copied()).take(3).collect();
         self.policy.cards_dispatched(&vision, &selected, target);
+        self.tick_sleep_ms += card_sleep_ms;
         let plan_summary = self.policy.plan_summary();
         if let Some(ref p) = plan_summary {
             self.last_turn_stage = stage;
@@ -1194,7 +1249,9 @@ impl SceneRunner {
         device: &mut dyn DeviceIo,
     ) -> Result<Option<(String, Option<(i32, i32)>, Option<String>, String)>, fgo_device::DeviceError>
     {
+        let ot = Instant::now();
         let boxes = ocr_roi(frame, 260, 115, 1020, 245, 1);
+        self.tick_ocr_ms += ot.elapsed().as_secs_f64() * 1000.0;
         let text: String = boxes.iter().map(|b| b.text.as_str()).collect();
         let is_oc_banner = text.contains("首发成员")
             || text.contains("候补成员")
@@ -1220,15 +1277,15 @@ impl SceneRunner {
                     let b_pos = ORDER_CHANGE_BACK_POS[back_idx.min(2)];
                     device.tap(f_pos.0, f_pos.1)?;
                     if self.config.skill_wait_ms > 0 {
-                        thread::sleep(Duration::from_millis(260));
+                        self.sleep_ms_tracked(self.config.skill_wait_ms.min(200));
                     }
                     device.tap(b_pos.0, b_pos.1)?;
                     if self.config.skill_wait_ms > 0 {
-                        thread::sleep(Duration::from_millis(260));
+                        self.sleep_ms_tracked(self.config.skill_wait_ms.min(200));
                     }
                     device.tap(ORDER_CHANGE_CONFIRM_POS.0, ORDER_CHANGE_CONFIRM_POS.1)?;
                     if self.config.skill_wait_ms > 0 {
-                        thread::sleep(Duration::from_millis(self.config.skill_wait_ms.max(1200)));
+                        self.sleep_ms_tracked(self.config.skill_wait_ms.min(900).max(600));
                     }
                     self.apply_order_change_swap(front_idx, back_idx);
                     let oc_skill = self
@@ -1274,7 +1331,7 @@ impl SceneRunner {
             );
             device.tap(pos.0, pos.1)?;
             if self.config.skill_wait_ms > 0 {
-                thread::sleep(Duration::from_millis(self.config.skill_wait_ms));
+                self.sleep_ms_tracked(self.config.skill_wait_ms.min(350));
             }
             return Ok(Some((
                 "skill_select_ally".into(),
@@ -1350,7 +1407,7 @@ impl SceneRunner {
             let pos = key_pos("SKILL_CONFIRM").unwrap_or((853, 427));
             device.tap(pos.0, pos.1)?;
             if self.config.skill_wait_ms > 0 {
-                thread::sleep(Duration::from_millis(450));
+                self.sleep_ms_tracked(self.config.skill_wait_ms.min(280));
             }
             let cd_info = parsed_cd.map(|c| format!(" cd={c}")).unwrap_or_default();
             let form_info = verified_form
@@ -1472,43 +1529,6 @@ pub(super) fn detect_sealed_np_slots(boxes: &[crate::vision_ocr::OcrBox]) -> [bo
     sealed
 }
 
-/// Detect already-selected normal command cards (`'1'..='5'`) from `行动一`/`行动二` badges
-/// so recovery taps never deselect a card that was already picked.
-pub(super) fn detect_selected_cmd_cards(boxes: &[crate::vision_ocr::OcrBox]) -> Vec<char> {
-    const CARD_CENTERS: [(char, f64); 5] = [
-        ('1', 185.0),
-        ('2', 399.0),
-        ('3', 649.0),
-        ('4', 875.0),
-        ('5', 1101.0),
-    ];
-    let mut selected = Vec::new();
-    for b in boxes {
-        let t = b.text.trim();
-        if !(t.contains("行动一")
-            || t.contains("行动二")
-            || t.contains("行动1")
-            || t.contains("行动2"))
-        {
-            continue;
-        }
-        let cx = 0.5 * (b.x0 + b.x1);
-        let cy = 0.5 * (b.y0 + b.y1);
-        if !(320.0..=620.0).contains(&cy) {
-            continue;
-        }
-        if let Some((ch, _)) = CARD_CENTERS
-            .iter()
-            .min_by(|a, b| (a.1 - cx).abs().total_cmp(&(b.1 - cx).abs()))
-        {
-            if !selected.contains(ch) {
-                selected.push(*ch);
-            }
-        }
-    }
-    selected
-}
-
 /// Compute the logical 1280×720 tap coordinate for FGO's `请选择对象` modal.
 ///
 /// FGO dynamically centers ally portraits based on the number of living frontline servants:
@@ -1566,9 +1586,152 @@ pub(super) fn resolve_ally_modal_tap(
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum BattleSpeedState {
+    Normal1x,
+    Fast2x,
+    Unknown,
+}
+
+/// Detect 1x (`▶`) vs 2x (`▶▶`) battle speed from the top-right `战斗速度` button on
+/// `BattleCommand`, sampling in logical `1280x720` coordinates (`x=1095..1176, y=44..76`).
+pub(crate) fn detect_battle_speed(frame: &RgbImage) -> BattleSpeedState {
+    const ROI_X0: usize = 1095;
+    const ROI_Y0: usize = 44;
+    const ROI_W: usize = 81;
+    const ROI_H: usize = 32;
+
+    let (fw, fh) = frame.dimensions();
+    if fw < 320 || fh < 180 {
+        return BattleSpeedState::Unknown;
+    }
+    let sx = (fw as f64) / 1280.0;
+    let sy = (fh as f64) / 720.0;
+
+    let mut luma = [[0.0f64; ROI_W]; ROI_H];
+    let mut sat = [[0.0f64; ROI_W]; ROI_H];
+    let mut bg_samples = Vec::with_capacity(ROI_H * 23);
+    let mut max_luma = 0.0f64;
+
+    for dy in 0..ROI_H {
+        let py = (((ROI_Y0 + dy) as f64) * sy).round().clamp(0.0, (fh - 1) as f64) as u32;
+        for dx in 0..ROI_W {
+            let px = (((ROI_X0 + dx) as f64) * sx).round().clamp(0.0, (fw - 1) as f64) as u32;
+            let p = frame.get_pixel(px, py).0;
+            let r = p[0] as f64;
+            let g = p[1] as f64;
+            let b = p[2] as f64;
+            let l = 0.299 * r + 0.587 * g + 0.114 * b;
+            let s = r.max(g).max(b) - r.min(g).min(b);
+            luma[dy][dx] = l;
+            sat[dy][dx] = s;
+            if dx < 12 || dx >= 70 {
+                bg_samples.push(l);
+            } else if l > max_luma {
+                max_luma = l;
+            }
+        }
+    }
+
+    bg_samples.sort_by(|a, b| a.total_cmp(b));
+    let bg_luma = bg_samples[bg_samples.len() / 2];
+    let contrast = max_luma - bg_luma;
+    if contrast < 45.0 {
+        return BattleSpeedState::Unknown;
+    }
+    let thresh = (bg_luma + 0.45 * contrast).max(bg_luma + 30.0);
+
+    let mut col_counts = [0usize; ROI_W];
+    for dx in 0..ROI_W {
+        let mut cnt = 0usize;
+        for dy in 0..ROI_H {
+            if luma[dy][dx] >= thresh && sat[dy][dx] < 50.0 {
+                cnt += 1;
+            }
+        }
+        col_counts[dx] = cnt;
+    }
+
+    // Count valid right-pointing white triangles (`▶`) inside the pill icon area.
+    let mut triangles = 0usize;
+    let mut dx = 0usize;
+    while dx < ROI_W {
+        if col_counts[dx] < 3 {
+            dx += 1;
+            continue;
+        }
+        let start = dx;
+        let mut peak = 0usize;
+        let mut area = 0usize;
+        while dx < ROI_W && col_counts[dx] >= 3 {
+            peak = peak.max(col_counts[dx]);
+            area += col_counts[dx];
+            dx += 1;
+        }
+        let end = dx - 1;
+        let width = end - start + 1;
+        let lx0 = ROI_X0 + start;
+        let lx1 = ROI_X0 + end;
+        if lx0 < 1105 || lx1 > 1168 {
+            continue;
+        }
+        if !(12..=26).contains(&width) || !(16..=30).contains(&peak) || !(120..=420).contains(&area)
+        {
+            continue;
+        }
+        let mid = start + width / 2;
+        let left_sum: usize = col_counts[start..mid].iter().sum();
+        let right_sum: usize = col_counts[mid..=end].iter().sum();
+        if left_sum > right_sum {
+            triangles += 1;
+        }
+    }
+
+    match triangles {
+        0 => BattleSpeedState::Unknown,
+        1 => BattleSpeedState::Normal1x,
+        _ => BattleSpeedState::Fast2x,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn detects_2x_and_1x_battle_speed_from_real_game_frames() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let cmd_720 = root.join("artifacts/regression/1796484661_unknown/frame.png");
+        if cmd_720.is_file() {
+            let mut img = image::open(&cmd_720).expect("open real 720p cmd frame").to_rgb8();
+            assert_eq!(detect_battle_speed(&img), BattleSpeedState::Fast2x);
+
+            // Mask out the right triangle (`x=1138..1162, y=46..74`) with pill background color
+            // to simulate a 1x (`▶`) speed icon on the exact same real game frame.
+            let bg = *img.get_pixel(1100, 60);
+            for y in 46..75 {
+                for x in 1138..1163 {
+                    img.put_pixel(x, y, bg);
+                }
+            }
+            assert_eq!(detect_battle_speed(&img), BattleSpeedState::Normal1x);
+        }
+
+        let cmd_1080 = root.join("artifacts/raw/24_tutorial_spotlight_command_cards.png");
+        if cmd_1080.is_file() {
+            let img = image::open(&cmd_1080).expect("open dimmed 1080p cmd frame").to_rgb8();
+            assert_eq!(detect_battle_speed(&img), BattleSpeedState::Fast2x);
+        }
+
+        let skill_frame = root.join("artifacts/recordings/20261209_094055_manual/frames/kf_cmd_0003.png");
+        if skill_frame.is_file() {
+            let img = image::open(&skill_frame).expect("open skill frame").to_rgb8();
+            assert_eq!(detect_battle_speed(&img), BattleSpeedState::Unknown);
+        }
+
+        let blank = RgbImage::new(1280, 720);
+        assert_eq!(detect_battle_speed(&blank), BattleSpeedState::Unknown);
+    }
 
     #[test]
     fn resolves_two_servant_and_one_servant_ally_modal_layouts_and_fallbacks() {

@@ -418,6 +418,7 @@ impl SceneRunner {
             }
             self.pre_attack_hougu_ready = None;
             self.turn_sealed_np = [false; 3];
+            self.last_turn_np_slots.clear();
             self.pre_seal_cmd_cards.clear();
             self.post_skill_hud_wait_ticks = 0;
             self.turn_opened = true;
@@ -448,7 +449,8 @@ impl SceneRunner {
         match screen {
             Screen::ApEmpty => {
                 if self.config.refill_limit.is_some_and(|n| self.apples_used() >= n)
-                    || (self.config.nav_mode == QuestNavMode::FreeFarm && farm_target > 0
+                    || (matches!(self.config.nav_mode, QuestNavMode::FreeFarm | QuestNavMode::GrandDuel)
+                        && farm_target > 0
                         && self.quests_completed >= farm_target)
                 {
                     return Ok(("ap_limit".into(), None, Some("ap_limit".into()), String::new()));
@@ -524,15 +526,16 @@ impl SceneRunner {
                         format!("ocr_dialog_box_full {preview}"),
                     ));
                 }
-                if ocr_reason == Some("ocr_dialog_repeat")
-                    && (self.config.nav_mode == QuestNavMode::FreeFarm
-                        || (self.config.repeat_quest
-                            && self.config.nav_mode == QuestNavMode::MainStory))
-                {
-                    if self.config.nav_mode == QuestNavMode::FreeFarm
-                        && farm_target > 0
-                        && self.quests_completed >= farm_target
-                    {
+                let repeat_active = self.config.nav_mode == QuestNavMode::FreeFarm
+                    || (self.config.nav_mode == QuestNavMode::GrandDuel && farm_target > 0)
+                    || (self.config.repeat_quest
+                        && self.config.nav_mode == QuestNavMode::MainStory);
+                if ocr_reason == Some("ocr_dialog_repeat") && repeat_active {
+                    let capped_mode = matches!(
+                        self.config.nav_mode,
+                        QuestNavMode::FreeFarm | QuestNavMode::GrandDuel
+                    );
+                    if capped_mode && farm_target > 0 && self.quests_completed >= farm_target {
                         let close_tap = ocr_boxes
                             .iter()
                             .find(|b| {
@@ -587,11 +590,13 @@ impl SceneRunner {
                         device.before_sortie("repeat_quest")?;
                         device.tap(repeat_tap.0, repeat_tap.1)?;
                     }
-                    let detail = if self.config.nav_mode == QuestNavMode::FreeFarm {
-                        format!(
-                            "free_farm_repeat runs={}/{}",
-                            self.quests_completed, farm_target
-                        )
+                    let detail = if capped_mode {
+                        let tag = if self.config.nav_mode == QuestNavMode::GrandDuel {
+                            "grand_duel_repeat"
+                        } else {
+                            "free_farm_repeat"
+                        };
+                        format!("{tag} runs={}/{}", self.quests_completed, farm_target)
                     } else {
                         "ocr_dialog_repeat_continue".into()
                     };
@@ -975,8 +980,9 @@ impl SceneRunner {
                         ));
                     }
                     // Escape hatch: if the game is still sitting on `BattleCommand` >= 8 ticks
-                    // after `select_card` (e.g. a sealed NP popup was dismissed by tap #2 or a
-                    // tap was dropped), bounce back to `AwaitingCommand` to finish selecting cards.
+                    // after `select_card` (e.g. a sealed NP popup was dismissed or a tap was
+                    // dropped), tap `◀ 返回` to clear all selected cards and re-enter via `ATTACK`
+                    // rather than guessing partial `行动一`/`行动二` selections from noisy OCR.
                     if self.streak >= 8
                         && !ocr_boxes.is_empty()
                         && has_command_back_button(ocr_boxes)
@@ -993,20 +999,21 @@ impl SceneRunner {
                                 self.turn_sealed_np[i] = true;
                             }
                         }
-                        for ch in self::battle_exec::detect_selected_cmd_cards(ocr_boxes) {
-                            if !self.pre_seal_cmd_cards.contains(&ch) {
-                                self.pre_seal_cmd_cards.push(ch);
-                            }
-                        }
-                        self.state = FlowState::InBattle(BattlePhase::AwaitingCommand);
+                        self.last_turn_np_slots.clear();
+                        self.pre_seal_cmd_cards.clear();
+                        self.turn_opened = true;
+                        self.skills_done = false;
+                        self.skills_planned = true;
+                        self.pending_skills.clear();
+                        self.peek_attempted_this_turn = true;
+                        self.state = FlowState::InBattle(BattlePhase::SkillPlanning);
+                        let pos = self::battle_exec::COMMAND_BACK_POS;
+                        device.tap(pos.0, pos.1)?;
                         return Ok((
                             "recover_battle_command".into(),
+                            Some(pos),
                             None,
-                            None,
-                            format!(
-                                "sealed={:?} selected={:?}",
-                                self.turn_sealed_np, self.pre_seal_cmd_cards
-                            ),
+                            format!("tap_back={pos:?} sealed={:?}", self.turn_sealed_np),
                         ));
                     }
                     return Ok(("wait".into(), None, None, String::new()));
@@ -1105,91 +1112,127 @@ impl SceneRunner {
                     ));
                 }
 
-                // Chaldea Gate mode: navigate straight to `迦勒底之门` without touching `story_progress`.
-                if self.config.nav_mode == QuestNavMode::ChaldeaGate {
-                    let mut gate_pos = find_chaldea_gate_in_home_ocr(ocr_boxes);
-                    let mut roi_boxes: Vec<OcrBox> = Vec::new();
-                    if gate_pos.is_none() {
-                        let (rx0, ry0, rx1, ry1) = HOME_CHAPTER_LIST_ROI;
-                        roi_boxes = ocr_roi(frame, rx0, ry0, rx1, ry1, 1);
-                        gate_pos = find_chaldea_gate_in_home_ocr(&roi_boxes);
-                        if gate_pos.is_none() {
-                            let roi_2x = ocr_roi(frame, rx0, ry0, rx1, ry1, 2);
-                            gate_pos = find_chaldea_gate_in_home_ocr(&roi_2x);
-                            if roi_boxes.is_empty() {
-                                roi_boxes = roi_2x;
+                // Exhaustive mode-driven Home routing: non-MainStory modes must NEVER fall
+                // through to `MainStory` (`tmpl_chapter_next` / story progress).
+                match self.config.nav_mode {
+                    QuestNavMode::ChaldeaGate | QuestNavMode::GrandDuel => {
+                        let (action_name, reason_tag, finder, dir_fn, default_dir): (
+                            &str,
+                            &str,
+                            fn(&[OcrBox]) -> Option<(i32, i32)>,
+                            fn(&[OcrBox]) -> Option<bool>,
+                            ScrollDir,
+                        ) = if self.config.nav_mode == QuestNavMode::ChaldeaGate {
+                            (
+                                "open_chaldea_gate",
+                                "ocr_chaldea_gate",
+                                find_chaldea_gate_in_home_ocr,
+                                home_scroll_prefers_up_for_chaldea_gate,
+                                ScrollDir::Up,
+                            )
+                        } else {
+                            (
+                                "open_grand_duel",
+                                "ocr_grand_duel_banner",
+                                find_grand_duel_in_home_ocr,
+                                home_scroll_prefers_up_for_grand_duel,
+                                ScrollDir::Down,
+                            )
+                        };
+                        let mut target_pos = finder(ocr_boxes);
+                        let mut roi_boxes: Vec<OcrBox> = Vec::new();
+                        if target_pos.is_none() {
+                            let (rx0, ry0, rx1, ry1) = HOME_CHAPTER_LIST_ROI;
+                            roi_boxes = ocr_roi(frame, rx0, ry0, rx1, ry1, 1);
+                            target_pos = finder(&roi_boxes);
+                            if target_pos.is_none() {
+                                let roi_2x = ocr_roi(frame, rx0, ry0, rx1, ry1, 2);
+                                target_pos = finder(&roi_2x);
+                                if roi_boxes.is_empty() {
+                                    roi_boxes = roi_2x;
+                                }
                             }
+                        }
+                        if let Some(pos) = target_pos {
+                            self.home_scroll.reset();
+                            self.home_cool = TAP_COOLDOWN;
+                            device.tap(pos.0, pos.1)?;
+                            return Ok((
+                                action_name.into(),
+                                Some(pos),
+                                None,
+                                reason_tag.into(),
+                            ));
+                        } else if self.streak < 2 {
+                            return Ok(("wait".into(), None, None, String::new()));
+                        } else if self.streak < HOME_STUCK_AFTER {
+                            let ref_boxes = if !roi_boxes.is_empty() {
+                                &roi_boxes
+                            } else {
+                                ocr_boxes
+                            };
+                            let dir_hint = dir_fn(ref_boxes)
+                                .map(|up| if up { ScrollDir::Up } else { ScrollDir::Down });
+                            match self.home_scroll.next_action(
+                                frame,
+                                ref_boxes,
+                                dir_hint,
+                                default_dir,
+                            ) {
+                                ScrollDecision::Swipe {
+                                    dir,
+                                    from,
+                                    to,
+                                    duration_ms,
+                                    step,
+                                    max_steps,
+                                    flipped_at_edge,
+                                } => {
+                                    device.swipe(from.0, from.1, to.0, to.1, duration_ms)?;
+                                    self.home_scrolls = step;
+                                    self.home_cool = 1;
+                                    self.home_scroll_settling = true;
+                                    let edge_tag = if flipped_at_edge { " edge_flip" } else { "" };
+                                    return Ok((
+                                        "home_scroll".into(),
+                                        None,
+                                        None,
+                                        format!(
+                                            "{reason_tag} dir={} scroll={step}/{max_steps}{edge_tag}",
+                                            dir.as_str()
+                                        ),
+                                    ));
+                                }
+                                ScrollDecision::Exhausted { .. } => {
+                                    let preview = summarize_ocr_boxes(ref_boxes, 12);
+                                    return Ok((
+                                        "home_stuck".into(),
+                                        None,
+                                        Some("home_stuck".into()),
+                                        preview,
+                                    ));
+                                }
+                            }
+                        } else {
+                            let preview = summarize_ocr_boxes(ocr_boxes, 12);
+                            return Ok((
+                                "home_stuck".into(),
+                                None,
+                                Some("home_stuck".into()),
+                                preview,
+                            ));
                         }
                     }
-                    if let Some(pos) = gate_pos {
-                        self.home_scroll.reset();
-                        self.home_cool = TAP_COOLDOWN;
-                        device.tap(pos.0, pos.1)?;
-                        return Ok((
-                            "open_chaldea_gate".into(),
-                            Some(pos),
-                            None,
-                            "ocr_chaldea_gate".into(),
-                        ));
-                    } else if self.streak < 2 {
-                        return Ok(("wait".into(), None, None, String::new()));
-                    } else if self.streak < HOME_STUCK_AFTER {
-                        let ref_boxes = if !roi_boxes.is_empty() {
-                            &roi_boxes
-                        } else {
-                            ocr_boxes
-                        };
-                        let dir_hint = home_scroll_prefers_up_for_chaldea_gate(ref_boxes)
-                            .map(|up| if up { ScrollDir::Up } else { ScrollDir::Down });
-                        match self.home_scroll.next_action(
-                            frame,
-                            ref_boxes,
-                            dir_hint,
-                            ScrollDir::Up,
-                        ) {
-                            ScrollDecision::Swipe {
-                                dir,
-                                from,
-                                to,
-                                duration_ms,
-                                step,
-                                max_steps,
-                                flipped_at_edge,
-                            } => {
-                                device.swipe(from.0, from.1, to.0, to.1, duration_ms)?;
-                                self.home_scrolls = step;
-                                self.home_cool = 1;
-                                self.home_scroll_settling = true;
-                                let edge_tag = if flipped_at_edge { " edge_flip" } else { "" };
-                                return Ok((
-                                    "home_scroll".into(),
-                                    None,
-                                    None,
-                                    format!(
-                                        "chaldea_gate dir={} scroll={step}/{max_steps}{edge_tag}",
-                                        dir.as_str()
-                                    ),
-                                ));
-                            }
-                            ScrollDecision::Exhausted { .. } => {
-                                let preview = summarize_ocr_boxes(ref_boxes, 12);
-                                return Ok((
-                                    "home_stuck".into(),
-                                    None,
-                                    Some("home_stuck".into()),
-                                    preview,
-                                ));
-                            }
-                        }
-                    } else {
+                    QuestNavMode::FreeFarm => {
                         let preview = summarize_ocr_boxes(ocr_boxes, 12);
                         return Ok((
-                            "home_stuck".into(),
+                            "home_farm_requires_route".into(),
                             None,
-                            Some("home_stuck".into()),
+                            Some("home_farm_requires_route".into()),
                             preview,
                         ));
                     }
+                    QuestNavMode::MainStory => {}
                 }
 
                 // Lookup target in right-side chapter list: full-frame OCR first, then focused
@@ -1217,11 +1260,20 @@ impl SceneRunner {
                     }
                 }
 
+                let chapter_banner_tap = |badge_x: i32, badge_y: i32| {
+                    let tx = if badge_x >= 960 {
+                        (badge_x - CHAPTER_TAP_DX).max(720)
+                    } else {
+                        (badge_x + CHAPTER_TAP_DX).min(1180)
+                    };
+                    let ty = (badge_y + CHAPTER_TAP_DY).min(LOGIC_HEIGHT as i32 - 1);
+                    (tx, ty)
+                };
+
                 if let Some((x, y)) = chapter_next {
                     self.home_scroll.reset();
                     self.home_cool = TAP_COOLDOWN;
-                    let tx = (x + CHAPTER_TAP_DX).min(1180);
-                    let ty = (y + CHAPTER_TAP_DY).min(LOGIC_HEIGHT as i32 - 1);
+                    let (tx, ty) = chapter_banner_tap(x, y);
                     device.tap(tx, ty)?;
                     Ok((
                         "open_chapter".into(),
@@ -1246,11 +1298,11 @@ impl SceneRunner {
                 {
                     self.home_scroll.reset();
                     self.home_cool = TAP_COOLDOWN;
-                    let ty = (y + CHAPTER_TAP_DY).min(LOGIC_HEIGHT as i32 - 1);
-                    device.tap(x, ty)?;
+                    let (tx, ty) = chapter_banner_tap(x, y);
+                    device.tap(tx, ty)?;
                     Ok((
                         "open_chapter".into(),
-                        Some((x, ty)),
+                        Some((tx, ty)),
                         None,
                         format!("tmpl_chapter_next=({x},{y})"),
                     ))
@@ -1311,6 +1363,30 @@ impl SceneRunner {
                             ))
                         }
                         ScrollDecision::Exhausted { .. } => {
+                            let ref_for_fallback = if !roi_boxes.is_empty() {
+                                &roi_boxes
+                            } else {
+                                ocr_boxes
+                            };
+                            if !self.home_uncompleted_fallback_used {
+                                if let Some((pos, label)) =
+                                    find_uncompleted_main_chapter_in_home_ocr(ref_for_fallback)
+                                        .or_else(|| {
+                                            find_uncompleted_main_chapter_in_home_ocr(ocr_boxes)
+                                        })
+                                {
+                                    self.home_uncompleted_fallback_used = true;
+                                    self.home_scroll.reset();
+                                    self.home_cool = TAP_COOLDOWN;
+                                    device.tap(pos.0, pos.1)?;
+                                    return Ok((
+                                        "open_chapter".into(),
+                                        Some(pos),
+                                        None,
+                                        format!("ocr_chapter_uncompleted={label}"),
+                                    ));
+                                }
+                            }
                             let right_boxes: Vec<OcrBox> = if !roi_boxes.is_empty() {
                                 roi_boxes
                             } else {
@@ -1488,7 +1564,10 @@ impl SceneRunner {
             }
             Screen::StoryMap => {
                 self.phase_advanced_this_quest = false;
-                if self.config.nav_mode == QuestNavMode::ChaldeaGate {
+                if matches!(
+                    self.config.nav_mode,
+                    QuestNavMode::ChaldeaGate | QuestNavMode::GrandDuel | QuestNavMode::FreeFarm
+                ) {
                     if self.streak == 1 {
                         return Ok(("wait".into(), None, None, "map_fadein_wait".into()));
                     }
@@ -1497,21 +1576,28 @@ impl SceneRunner {
                         return Ok(("wait".into(), None, None, String::new()));
                     }
                     self.map_cool = TAP_COOLDOWN;
-                    if let Some(pos) = find_goto_interlude_button(ocr_boxes) {
-                        device.tap(pos.0, pos.1)?;
-                        return Ok((
-                            "chaldea_map_goto_interlude".into(),
-                            Some(pos),
-                            None,
-                            "goto=前往幕间物语".into(),
-                        ));
+                    if self.config.nav_mode == QuestNavMode::ChaldeaGate {
+                        if let Some(pos) = find_goto_interlude_button(ocr_boxes) {
+                            device.tap(pos.0, pos.1)?;
+                            return Ok((
+                                "chaldea_map_goto_interlude".into(),
+                                Some(pos),
+                                None,
+                                "goto=前往幕间物语".into(),
+                            ));
+                        }
                     }
                     let pos = ocr_tap
                         .or_else(|| find_map_exit_in_ocr(ocr_boxes))
                         .unwrap_or(MAP_EXIT_FALLBACK);
                     device.tap(pos.0, pos.1)?;
+                    let action = if self.config.nav_mode == QuestNavMode::ChaldeaGate {
+                        "chaldea_map_exit"
+                    } else {
+                        "map_exit_to_home"
+                    };
                     return Ok((
-                        "chaldea_map_exit".into(),
+                        action.into(),
                         Some(pos),
                         None,
                         format!("exit={pos:?}"),
@@ -1852,6 +1938,14 @@ impl SceneRunner {
                 }
                 if self.config.nav_mode == QuestNavMode::GrandDuel {
                     self.active_quest_is_main = false;
+                    if farm_target > 0 && self.quests_completed >= farm_target {
+                        return Ok((
+                            "farm_runs_completed".into(),
+                            None,
+                            Some("farm_runs_completed".into()),
+                            format!("runs={}/{}", self.quests_completed, farm_target),
+                        ));
+                    }
                     const MAX_QUEST_ATTEMPTS: u32 = 4;
                     if self.quest_cool > 0 {
                         self.quest_cool -= 1;
@@ -1859,6 +1953,50 @@ impl SceneRunner {
                     }
                     if self.streak == 1 {
                         return Ok(("wait".into(), None, None, "quest_fadein_wait".into()));
+                    }
+                    if ocr_reason == Some("ocr_grand_duel_hub") {
+                        let kw = self.config.farm_quest_keyword.trim();
+                        match grand_duel_hub_class_action(ocr_boxes, kw) {
+                            GrandDuelHubAction::Enter(pos) => {
+                                self.quest_cool = TAP_COOLDOWN;
+                                device.tap(pos.0, pos.1)?;
+                                return Ok((
+                                    "grand_duel_enter".into(),
+                                    Some(pos),
+                                    None,
+                                    format!("hub_enter kw='{kw}'"),
+                                ));
+                            }
+                            GrandDuelHubAction::TapCard(pos) => {
+                                self.quest_cool = TAP_COOLDOWN;
+                                device.tap(pos.0, pos.1)?;
+                                return Ok((
+                                    "grand_duel_select_class".into(),
+                                    Some(pos),
+                                    None,
+                                    format!("hub_card kw='{kw}'"),
+                                ));
+                            }
+                            GrandDuelHubAction::ScrollCarousel => {
+                                if self.farm_list_scrolls >= 8 {
+                                    return Ok((
+                                        "grand_duel_class_not_found".into(),
+                                        None,
+                                        Some("grand_duel_class_not_found".into()),
+                                        format!("kw='{kw}'"),
+                                    ));
+                                }
+                                self.farm_list_scrolls += 1;
+                                self.quest_cool = 2;
+                                device.swipe(245, 500, 245, 210, 320)?;
+                                return Ok((
+                                    "grand_duel_hub_scroll".into(),
+                                    None,
+                                    None,
+                                    format!("kw='{kw}' scroll={}/8", self.farm_list_scrolls),
+                                ));
+                            }
+                        }
                     }
                     // Focused 2× ROI OCR strictly on the right-hand quest card list (`x=480..1245, y=100..615`)
                     // using native HD frames when available so small digits (`通关次数 0/1`), `新!`, and
@@ -1871,13 +2009,49 @@ impl SceneRunner {
                         &roi_boxes
                     };
                     let scan = scan_grand_duel_cards(card_boxes);
-                    if scan.cleared_vii.is_some() || (self.confirmed_duel_stage == Some(7) && self.quest_counted_this_clear) {
-                        return Ok(("grand_duel_all_cleared".into(), None, Some("grand_duel_all_cleared".into()), "VII confirmed".into()));
+                    let repeat_mode = farm_target > 0;
+                    let explicit_stage =
+                        duel_stage(&self.config.farm_quest_keyword).filter(|s| (1..=7).contains(s));
+                    if !repeat_mode
+                        && (scan.cleared_vii.is_some()
+                            || (self.confirmed_duel_stage == Some(7)
+                                && self.quest_counted_this_clear))
+                    {
+                        return Ok((
+                            "grand_duel_all_cleared".into(),
+                            None,
+                            Some("grand_duel_all_cleared".into()),
+                            "VII confirmed".into(),
+                        ));
                     }
                     if scan.has_locked_progression {
                         self.grand_duel_saw_locked = true;
                     }
-                    if let Some((x, y)) = scan.target_tap {
+                    let repeat_target: Option<((i32, i32), String, Option<u8>)> = if repeat_mode {
+                        if let Some(stage) = explicit_stage {
+                            if let Some(pos) = scan.cleared_stages[usize::from(stage - 1)] {
+                                Some((pos, format!("repeat_stage_{stage}"), Some(stage)))
+                            } else if duel_stage(&scan.target_label) == Some(stage) {
+                                scan.target_tap
+                                    .map(|pos| (pos, scan.target_label.clone(), Some(stage)))
+                            } else {
+                                None
+                            }
+                        } else if let Some(pos) = scan.target_tap {
+                            Some((
+                                pos,
+                                scan.target_label.clone(),
+                                duel_stage(&scan.target_label),
+                            ))
+                        } else {
+                            scan.cleared_vii
+                                .map(|pos| (pos, "repeat_VII".into(), Some(7)))
+                        }
+                    } else {
+                        scan.target_tap
+                            .map(|pos| (pos, scan.target_label.clone(), duel_stage(&scan.target_label)))
+                    };
+                    if let Some(((x, y), label, stage)) = repeat_target {
                         if self.quest_tap_attempts >= MAX_QUEST_ATTEMPTS {
                             return Ok((
                                 "quest_stuck".into(),
@@ -1885,7 +2059,7 @@ impl SceneRunner {
                                 Some("quest_stuck".into()),
                                 format!(
                                     "grand_duel target='{}' attempts={}",
-                                    scan.target_label, self.quest_tap_attempts
+                                    label, self.quest_tap_attempts
                                 ),
                             ));
                         }
@@ -1896,7 +2070,7 @@ impl SceneRunner {
                             _ => (x.clamp(620, 1080), (y - 16).clamp(135, 560)),
                         };
                         self.quest_tap_attempts += 1;
-                        self.requested_duel_stage = duel_stage(&scan.target_label);
+                        self.requested_duel_stage = stage;
                         self.grand_duel_scroll.reset();
                         self.grand_duel_saw_locked = false;
                         self.quest_cool = TAP_COOLDOWN;
@@ -1906,9 +2080,10 @@ impl SceneRunner {
                             Some((tx, ty)),
                             None,
                             format!(
-                                "grand_duel target='{}' cleared={} attempt={}/{}",
-                                scan.target_label,
+                                "grand_duel target='{}' runs={}/{} attempt={}/{}",
+                                label,
                                 self.quests_completed,
+                                farm_target,
                                 self.quest_tap_attempts,
                                 MAX_QUEST_ATTEMPTS
                             ),
@@ -2579,6 +2754,24 @@ impl SceneRunner {
                     }
                     if is_bottom_right_next {
                         self.result_next_cool = 2;
+                    }
+                    // Safe center burst for repetitive Master Mission progress popups
+                    // (`ocr_result_mission`): taps twice with 100ms gap before re-running full OCR,
+                    // strictly excluding bottom-right `下一步` coordinates (`SAK-32`).
+                    if ocr_reason == Some("ocr_result_mission")
+                        && !is_bottom_right_next
+                        && self.config.card_wait_ms > 0
+                        && !self.config.dry_run
+                    {
+                        device.tap(p.0, p.1)?;
+                        self.sleep_ms_tracked(100);
+                        device.tap(p.0, p.1)?;
+                        return Ok((
+                            "tap_through".into(),
+                            Some(p),
+                            None,
+                            format!("ocr_result_mission(burst=2){final_dmg_suffix}"),
+                        ));
                     }
                     device.tap(p.0, p.1)?;
                     return Ok((

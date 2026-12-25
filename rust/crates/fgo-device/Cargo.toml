@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+zeroize = "1"
 fast_image_resize = "6.2"
 image.workspace = true
 serde.workspace = true

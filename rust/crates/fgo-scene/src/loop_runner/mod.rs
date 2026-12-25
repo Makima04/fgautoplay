@@ -37,8 +37,9 @@ use crate::fsm::{BattlePhase, ChaldeaGateScope, FlowState, PostBattlePhase, Ques
 use crate::liveness::{LivenessReport, LivenessTracker, MAX_ACTIVE_CUTSCENE_TICKS};
 use crate::ocr_rois::{OcrRoiConfig, read_battle_numeric_hud_batched};
 use crate::ocr_screen::{
-    classify_ocr_with_frame, duel_challenge, duel_stage, find_farm_quest_card_in_ocr, find_goto_interlude_button,
-    find_servant_detail_close_tap, has_command_back_button, has_top_left_menu_button,
+    GrandDuelHubAction, classify_ocr_with_frame, duel_challenge, duel_stage,
+    find_farm_quest_card_in_ocr, find_goto_interlude_button, find_servant_detail_close_tap,
+    grand_duel_hub_class_action, has_command_back_button, has_top_left_menu_button,
     is_loading_or_battle_transition, scan_grand_duel_cards, summarize_ocr_boxes,
     tier2_5_rois_for_state,
 };
@@ -62,10 +63,13 @@ pub use self::battle_exec::parse_skill_modal_cooldown;
 pub use self::battle_vision::parse_total_damage_from_ocr;
 pub use self::map_nav::{
     chaldea_gate_scroll_prefers_up, find_chaldea_category_banner, find_chaldea_gate_in_home_ocr,
-    find_chapter_next_in_ocr, find_home_exit_in_ocr, find_home_menu_close_in_ocr,
-    find_latest_record_in_ocr, find_map_exit_in_ocr, find_map_quest_badges, find_next_arrow_in_ocr,
-    find_next_arrow_in_ocr_filtered, home_scroll_prefers_up_for_chaldea_gate, in_solomon_sidebar,
-    is_solomon_raid_map, map_node_tap_y, pick_badged_spot_from_boxes, pick_map_node_from_boxes,
+    find_chapter_next_in_ocr, find_grand_duel_in_home_ocr, find_home_banner_in_ocr,
+    find_home_exit_in_ocr, find_home_menu_close_in_ocr, find_latest_record_in_ocr,
+    find_map_exit_in_ocr, find_map_quest_badges, find_next_arrow_in_ocr,
+    find_next_arrow_in_ocr_filtered, find_uncompleted_main_chapter_in_home_ocr,
+    home_scroll_prefers_up_for_chaldea_gate,
+    home_scroll_prefers_up_for_grand_duel, in_solomon_sidebar, is_solomon_raid_map, map_node_tap_y,
+    pick_badged_spot_from_boxes, pick_map_node_from_boxes,
 };
 
 pub const DEFAULT_INTERVAL_MS: u64 = 450;
@@ -121,8 +125,11 @@ fn default_skill_wait_ms() -> u64 {
 }
 
 fn default_card_wait_ms() -> u64 {
-    220
+    120
 }
+
+const MIN_FAST_INTERVAL_MS: u64 = 120;
+const NAV_POLL_INTERVAL_MS: u64 = 200;
 
 fn default_use_lookahead() -> bool {
     true
@@ -222,6 +229,70 @@ impl Default for SceneConfig {
     }
 }
 
+/// Per-tick wall-clock timing breakdown (milliseconds) for diagnosing latency spikes.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct TickTimings {
+    pub capture_ms: f64,
+    pub ocr_ms: f64,
+    pub logic_ms: f64,
+    pub tap_ms: f64,
+    pub sleep_ms: f64,
+}
+
+impl TickTimings {
+    pub fn accounted_ms(self) -> f64 {
+        self.capture_ms + self.ocr_ms + self.tap_ms + self.sleep_ms
+    }
+}
+
+struct TimedDevice<'a> {
+    inner: &'a mut dyn DeviceIo,
+    tap_ms: f64,
+}
+
+impl<'a> TimedDevice<'a> {
+    fn new(inner: &'a mut dyn DeviceIo) -> Self {
+        Self { inner, tap_ms: 0.0 }
+    }
+}
+
+impl DeviceIo for TimedDevice<'_> {
+    fn screenshot(&mut self) -> Result<RgbImage, fgo_device::DeviceError> {
+        self.inner.screenshot()
+    }
+    fn screenshot_pair(&mut self) -> Result<(RgbImage, Option<RgbImage>), fgo_device::DeviceError> {
+        self.inner.screenshot_pair()
+    }
+    fn tap(&mut self, lx: i32, ly: i32) -> Result<(), fgo_device::DeviceError> {
+        let t = Instant::now();
+        let res = self.inner.tap(lx, ly);
+        self.tap_ms += t.elapsed().as_secs_f64() * 1000.0;
+        res
+    }
+    fn swipe(
+        &mut self,
+        x1: i32,
+        y1: i32,
+        x2: i32,
+        y2: i32,
+        duration_ms: u32,
+    ) -> Result<(), fgo_device::DeviceError> {
+        let t = Instant::now();
+        let res = self.inner.swipe(x1, y1, x2, y2, duration_ms);
+        self.tap_ms += t.elapsed().as_secs_f64() * 1000.0;
+        res
+    }
+    fn before_sortie(&mut self, kind: &str) -> Result<(), fgo_device::DeviceError> {
+        self.inner.before_sortie(kind)
+    }
+    fn input_text_ascii(&mut self, text: &str) -> Result<(), fgo_device::DeviceError> {
+        self.inner.input_text_ascii(text)
+    }
+    fn reconnect(&mut self) -> Result<(), fgo_device::DeviceError> {
+        self.inner.reconnect()
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct TickResult {
     pub n: u32,
@@ -232,6 +303,7 @@ pub struct TickResult {
     pub tap: Option<(i32, i32)>,
     pub score: Option<f64>,
     pub elapsed_ms: f64,
+    pub timings: TickTimings,
     pub stop: Option<String>,
     pub battle_turn: u32,
     pub quests_completed: u32,
@@ -312,8 +384,14 @@ pub struct SceneRunner {
     pub(super) streak: u32,
     pub(super) unknown_streak: u32,
     pub(super) loading_streak: u32,
+    pub(super) unknown_budget_ms: u64,
+    pub(super) loading_budget_ms: u64,
+    pub(super) last_poll_interval_ms: u64,
+    pub(super) tick_sleep_ms: f64,
+    pub(super) tick_ocr_ms: f64,
     pub(super) device_errors: u32,
     pub(super) battle_turn: u32,
+    pub(super) battle_speed_toggled: bool,
     pub(super) skills_done: bool,
     pub(super) turn_opened: bool,
     pub(super) seen_setup: bool,
@@ -321,6 +399,7 @@ pub struct SceneRunner {
     pub(super) home_scrolls: u32,
     pub(super) home_scroll: ScrollListOp,
     pub(super) home_scroll_settling: bool,
+    pub(super) home_uncompleted_fallback_used: bool,
     pub(super) chaldea_cool: u32,
     pub(super) chaldea_scrolls: u32,
     pub(super) chaldea_scroll: ScrollListOp,
@@ -433,6 +512,7 @@ impl SceneRunner {
         };
 
         let apple_policy = config.apple_policy;
+        let initial_interval_ms = config.interval_ms;
         Self {
             detect,
             policy,
@@ -502,8 +582,14 @@ impl SceneRunner {
             streak: 0,
             unknown_streak: 0,
             loading_streak: 0,
+            unknown_budget_ms: 0,
+            loading_budget_ms: 0,
+            last_poll_interval_ms: initial_interval_ms,
+            tick_sleep_ms: 0.0,
+            tick_ocr_ms: 0.0,
             device_errors: 0,
             battle_turn: 0,
+            battle_speed_toggled: false,
             skills_done: false,
             turn_opened: false,
             seen_setup: false,
@@ -511,6 +597,7 @@ impl SceneRunner {
             home_scrolls: 0,
             home_scroll: ScrollListOp::new(ScrollListConfig::home_banner_list()),
             home_scroll_settling: false,
+            home_uncompleted_fallback_used: false,
             chaldea_cool: 0,
             chaldea_scrolls: 0,
             chaldea_scroll: ScrollListOp::new(ScrollListConfig::chaldea_gate()),
@@ -657,6 +744,14 @@ impl SceneRunner {
         self
     }
 
+    /// Attach an in-memory `StoryProgressTracker` without reading or writing any local
+    /// `story_progress.json` file (used by member-runner orders so local `default` state
+    /// is never overwritten).
+    pub fn with_story_progress_in_memory(mut self, quests_dir: &std::path::Path) -> Self {
+        self.story_progress = StoryProgressTracker::load(quests_dir, None);
+        self
+    }
+
     pub fn is_dry_run(&self) -> bool {
         self.config.dry_run
     }
@@ -699,6 +794,57 @@ impl SceneRunner {
     }
 
 
+    pub(super) fn sleep_ms_tracked(&mut self, ms: u64) {
+        if ms > 0 {
+            let t = Instant::now();
+            std::thread::sleep(std::time::Duration::from_millis(ms));
+            self.tick_sleep_ms += t.elapsed().as_secs_f64() * 1000.0;
+        }
+    }
+
+    /// Adaptive polling interval derived from the current FSM state and last tick outcome.
+    /// Keeps long battle animations at `config.interval_ms` (low CPU) while accelerating
+    /// short transitions, card flyouts, skill modals, and post-battle tap-throughs.
+    pub fn next_poll_interval_ms(&self, tick: &TickResult) -> u64 {
+        let base = self.config.interval_ms;
+        if base <= MIN_FAST_INTERVAL_MS {
+            return base;
+        }
+        if matches!(self.state, FlowState::InBattle(BattlePhase::Animating))
+            && tick.screen == Screen::Unknown
+            && tick.act == "wait"
+        {
+            return base;
+        }
+        let is_fast_phase = matches!(
+            self.state,
+            FlowState::InBattle(BattlePhase::AwaitingCommand | BattlePhase::SkillDispatching)
+                | FlowState::PostBattle(PostBattlePhase::ResultTap)
+        ) || tick.screen == Screen::Loading
+            || tick.detail.starts_with("battle_fadein_wait")
+            || matches!(
+                tick.act.as_str(),
+                "peek_cards"
+                    | "peek_cards_back"
+                    | "attack"
+                    | "skill_confirm"
+                    | "skill_select_ally"
+                    | "dispatch_skill"
+                    | "dispatch_master_skill"
+                    | "dispatch_order_change"
+                    | "order_change_confirm"
+                    | "tap_through"
+                    | "skip"
+                    | "confirm"
+                    | "story_choice"
+            );
+        if is_fast_phase {
+            base.min(MIN_FAST_INTERVAL_MS)
+        } else {
+            base.min(NAV_POLL_INTERVAL_MS)
+        }
+    }
+
     fn record_screen(&mut self, screen: Screen) {
         self.n += 1;
         if self.last_screen == Some(screen) {
@@ -711,7 +857,10 @@ impl SceneRunner {
 
     pub fn tick(&mut self, device: &mut dyn DeviceIo) -> (TickResult, Option<RgbImage>) {
         let t0 = Instant::now();
+        self.tick_sleep_ms = 0.0;
+        self.tick_ocr_ms = 0.0;
         self.active_battle_hud_ocr = None;
+        let cap_t0 = Instant::now();
         let (frame, hd_frame) = match device.screenshot_pair() {
             Ok(pair) => {
                 self.device_errors = 0;
@@ -722,6 +871,7 @@ impl SceneRunner {
                 return (self.handle_device_error(device, &err.to_string(), t0), None);
             }
         };
+        let capture_ms = cap_t0.elapsed().as_secs_f64() * 1000.0;
 
         let allowed = self.state.allowed_screens();
         let mut screen = Screen::Unknown;
@@ -807,7 +957,9 @@ impl SceneRunner {
         {
             let diag = fgo_detect::cardstrip::diagnose_command_cards(&frame);
             if diag.has_strip || diag.dense_slots >= 3 {
+                let ot = Instant::now();
                 let br_boxes = ocr_roi_logical(&frame, 1050, 620, 1280, 720, 1);
+                self.tick_ocr_ms += ot.elapsed().as_secs_f64() * 1000.0;
                 if has_command_back_button(&br_boxes) {
                     screen = Screen::BattleCommand;
                     ocr_reason = Some("anchor_cmd_back");
@@ -820,7 +972,9 @@ impl SceneRunner {
         // skipping irrelevant background HUD/artwork; misses fall through cleanly to Tier 3.
         if screen == Screen::Unknown && run_heavy_probes {
             if let Some(rois) = tier2_5_rois_for_state(self.state) {
+                let ot = Instant::now();
                 let scoped_boxes = ocr_rois_logical_batched(&frame, rois);
+                self.tick_ocr_ms += ot.elapsed().as_secs_f64() * 1000.0;
                 if let Some(hit) = classify_ocr_with_frame(
                     &scoped_boxes,
                     allowed,
@@ -839,7 +993,9 @@ impl SceneRunner {
         // Tier 3: Full-frame 720p Vision OCR fallback for all text-bearing screens, modals, and
         // semantic `BattleCommand` fallback (hd_frame remains reserved for small-font HUD/Support OCR).
         if screen == Screen::Unknown && run_heavy_probes {
+            let ot = Instant::now();
             ocr_boxes = ocr_image_logical(&frame);
+            self.tick_ocr_ms += ot.elapsed().as_secs_f64() * 1000.0;
             if let Some(hit) = classify_ocr_with_frame(
                 &ocr_boxes,
                 allowed,
@@ -916,8 +1072,12 @@ impl SceneRunner {
             self.tutorial_tap_idx = 0;
         }
         // Stop screens evaluated before actions.
+        let step_ms = self.last_poll_interval_ms.max(1);
+        let budget_for = |limit: u32| (limit as u64).saturating_mul(self.config.interval_ms.max(1));
         let mut stop = if screen == Screen::Movie {
             self.loading_streak = 0;
+            self.loading_budget_ms = 0;
+            self.unknown_budget_ms = 0;
             self.unknown_streak = self.liveness.static_streak();
             let stop_limit = self.state.unknown_stop_limit(self.config.unknown_limit);
             if self.liveness.should_stop(stop_limit) {
@@ -929,13 +1089,15 @@ impl SceneRunner {
             self.liveness.reset();
             self.last_liveness = None;
             self.unknown_streak = 0;
+            self.unknown_budget_ms = 0;
             self.loading_streak += 1;
+            self.loading_budget_ms = self.loading_budget_ms.saturating_add(step_ms);
             if self.state != FlowState::Init
                 && self.streak.max(self.loading_streak) >= self.state.unknown_resync_threshold()
             {
                 self.state = FlowState::Init;
             }
-            if self.loading_streak >= LOADING_STOP_LIMIT {
+            if self.loading_budget_ms >= budget_for(LOADING_STOP_LIMIT) {
                 Some("unknown_limit".to_string())
             } else {
                 None
@@ -945,6 +1107,8 @@ impl SceneRunner {
                 self.advance_unknown_counters(&ocr_boxes)
             } else {
                 self.loading_streak = 0;
+                self.loading_budget_ms = 0;
+                self.unknown_budget_ms = 0;
                 self.unknown_streak = self.liveness.static_streak();
                 if self.state != FlowState::Init
                     && self.unknown_streak >= self.state.unknown_resync_threshold()
@@ -963,6 +1127,8 @@ impl SceneRunner {
             self.last_liveness = None;
             self.unknown_streak = 0;
             self.loading_streak = 0;
+            self.unknown_budget_ms = 0;
+            self.loading_budget_ms = 0;
             self.state = self.state.on_screen(screen);
             match screen {
                 Screen::ApEmpty if self.config.apple_policy == ApplePolicy::Stop => {
@@ -976,6 +1142,7 @@ impl SceneRunner {
         let mut act_name = "wait".to_string();
         let mut tap_pos = None;
         let mut detail = String::new();
+        let mut tap_ms = 0.0;
 
         // Fade-in debounce: on the very first BattleSkill frame of a turn, if the `attack` probe
         // score is elevated (> 0.03, e.g. 0.0485 during fade-in), wait 1 tick for skill icons to
@@ -994,7 +1161,11 @@ impl SceneRunner {
             }
             if stop.is_none() {
                 self.active_hd_frame = hd_frame;
-                match self.apply(screen, &frame, &ocr_boxes, ocr_tap, ocr_reason, device) {
+                let mut timed = TimedDevice::new(device);
+                let apply_res =
+                    self.apply(screen, &frame, &ocr_boxes, ocr_tap, ocr_reason, &mut timed);
+                tap_ms = timed.tap_ms;
+                match apply_res {
                     Ok((name, pos, act_stop, act_detail)) => {
                         act_name = name;
                         tap_pos = pos;
@@ -1129,49 +1300,63 @@ impl SceneRunner {
         } else {
             None
         };
-        (
-            TickResult {
-                n: self.n,
-                state: self.state.label().to_string(),
-                screen,
-                streak: self.streak,
-                act: act_name,
-                tap: tap_pos,
-                score,
-                elapsed_ms,
-                stop,
-                battle_turn: self.battle_turn,
-                quests_completed: self.quests_completed,
-                battle_hud,
-                plan_summary,
-                story_progress: self.story_progress.summary_label(),
-                detail,
-                auto_filled_support: self.pending_auto_filled_support.take(),
-            },
-            Some(frame),
-        )
+        let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        let timings = TickTimings {
+            capture_ms,
+            ocr_ms: self.tick_ocr_ms,
+            tap_ms,
+            sleep_ms: self.tick_sleep_ms,
+            logic_ms: (elapsed_ms - capture_ms - self.tick_ocr_ms - tap_ms - self.tick_sleep_ms)
+                .max(0.0),
+        };
+        let tick = TickResult {
+            n: self.n,
+            state: self.state.label().to_string(),
+            screen,
+            streak: self.streak,
+            act: act_name,
+            tap: tap_pos,
+            score,
+            elapsed_ms,
+            timings,
+            stop,
+            battle_turn: self.battle_turn,
+            quests_completed: self.quests_completed,
+            battle_hud,
+            plan_summary,
+            story_progress: self.story_progress.summary_label(),
+            detail,
+            auto_filled_support: self.pending_auto_filled_support.take(),
+        };
+        self.last_poll_interval_ms = self.next_poll_interval_ms(&tick);
+        (tick, Some(frame))
     }
 
     pub(super) fn advance_unknown_counters(&mut self, ocr_boxes: &[OcrBox]) -> Option<String> {
+        let step_ms = self.last_poll_interval_ms.max(1);
+        let budget_for = |limit: u32| (limit as u64).saturating_mul(self.config.interval_ms.max(1));
         // `Battle:Anim` already carries a dedicated `>= 200`-tick headroom; never let
         // persistent battle-HUD keywords (e.g. `充能`) reset `unknown_streak` there.
         if !matches!(self.state, FlowState::InBattle(BattlePhase::Animating))
             && is_loading_or_battle_transition(ocr_boxes)
         {
             self.loading_streak += 1;
+            self.loading_budget_ms = self.loading_budget_ms.saturating_add(step_ms);
             self.unknown_streak = 0;
+            self.unknown_budget_ms = 0;
             if self.state != FlowState::Init
                 && self.streak.max(self.unknown_streak + self.loading_streak)
                     >= self.state.unknown_resync_threshold()
             {
                 self.state = FlowState::Init;
             }
-            if self.loading_streak >= LOADING_STOP_LIMIT {
+            if self.loading_budget_ms >= budget_for(LOADING_STOP_LIMIT) {
                 return Some("unknown_limit".to_string());
             }
             return None;
         }
         self.unknown_streak += 1;
+        self.unknown_budget_ms = self.unknown_budget_ms.saturating_add(step_ms);
         if self.state != FlowState::Init
             && self.streak.max(self.unknown_streak + self.loading_streak)
                 >= self.state.unknown_resync_threshold()
@@ -1179,7 +1364,7 @@ impl SceneRunner {
             self.state = FlowState::Init;
         }
         let stop_limit = self.state.unknown_stop_limit(self.config.unknown_limit);
-        if self.unknown_streak >= stop_limit {
+        if self.unknown_budget_ms >= budget_for(stop_limit) {
             Some("unknown_limit".to_string())
         } else {
             None
@@ -1215,6 +1400,7 @@ impl SceneRunner {
             tap: None,
             score: None,
             elapsed_ms: t0.elapsed().as_secs_f64() * 1000.0,
+            timings: TickTimings::default(),
             stop,
             battle_turn: self.battle_turn,
             quests_completed: self.quests_completed,

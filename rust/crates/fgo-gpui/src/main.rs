@@ -6,6 +6,9 @@
 mod config;
 mod dispatch_client;
 mod input;
+mod member_runner;
+mod secret_store;
+mod server_client;
 mod servants;
 mod theme;
 mod viewport;
@@ -47,6 +50,11 @@ use crate::dispatch_client::{
     order_state_label, read_local_live_admin_token, should_reset_on_mode_change, validate_alias,
 };
 use crate::input::{TextInput, TextInputChanged};
+use crate::member_runner::{MemberRunnerConfig, MemberRunnerHandle};
+use crate::server_client::{
+    IssuedResp, MemberKeyResp, MemberMeResp, ServerClient, ServiceType, SrvAdminOverview,
+    SrvMemberAction, format_daily_quests_spec, parse_daily_quests_spec,
+};
 use crate::theme::{
     accent_amber, accent_blue, accent_green, accent_purple, accent_red, ahoge_gold, amber_bg,
     badge, bg_accent_tint, bg_canvas, bg_chrome, bg_elevated, bg_hover, bg_surface, border_divider,
@@ -57,6 +65,7 @@ use crate::theme::{
 use crate::viewport::{VideoViewport, ViewportTapEvent};
 use crate::worker::{
     AppEvent, AutoRaiseLiveState, CeBombLiveState, EventChannels, IdlePreviewHandle,
+    MemberOrderLiveState,
     bind_frame_wakeup, compact_transport_badge, export_stream_regression_pack, open_in_finder,
     spawn_account_switch_worker, spawn_auto_raise_worker, spawn_ce_bomb_worker,
     spawn_dex_scan_worker, spawn_idle_preview, spawn_manual_recorder,
@@ -150,6 +159,162 @@ impl Tab {
 enum DispatchSubTab {
     Orders,
     Accounts,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum DispatchMode {
+    Server,
+    LegacyLocal,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ServerRole {
+    Member,
+    Admin,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ServerAdminSubTab {
+    Orders,
+    Members,
+}
+
+struct ServerPanelState {
+    mode: DispatchMode,
+    role: ServerRole,
+    subtab: ServerAdminSubTab,
+    url: String,
+    admin_user: String,
+    admin_pass: String,
+    admin_token: String,
+    admin_name: String,
+    member_token: String,
+    member_key_saved: bool,
+    issue_count: u32,
+    issue_note: String,
+    issue_quest: String,
+    issue_service_type: Option<ServiceType>,
+    issue_runs: u32,
+    issue_alias: String,
+    issue_monthly_days: u32,
+    issue_monthly_reset_hour: u32,
+    issue_monthly_login: bool,
+    issue_monthly_presents: bool,
+    issue_monthly_missions: bool,
+    issue_daily_spec: String,
+    editing_order_id: Option<String>,
+    editing_service_type: Option<ServiceType>,
+    edit_paused: bool,
+    edit_login: bool,
+    edit_presents: bool,
+    edit_missions: bool,
+    edit_days: u32,
+    edit_reset_hour: u32,
+    edit_runs: u32,
+    edit_alias: String,
+    edit_quest: String,
+    edit_daily_spec: String,
+    new_member_name: String,
+    new_member_conc: i32,
+    filter: String,
+    page: u32,
+    epoch: u64,
+    busy: bool,
+    poll_running: bool,
+    error: Option<String>,
+    overview: Option<SrvAdminOverview>,
+    issued: Option<IssuedResp>,
+    shown_member_key: Option<MemberKeyResp>,
+    member_me: Option<MemberMeResp>,
+    confirm_release_id: Option<String>,
+    confirm_delete_id: Option<String>,
+    confirm_live_runner: bool,
+    local_busy_flag: Arc<AtomicBool>,
+    worker_proc: Option<MemberRunnerHandle>,
+    worker_gen: u64,
+    worker_logs: VecDeque<String>,
+    active_order: Option<MemberOrderLiveState>,
+}
+
+impl Default for ServerPanelState {
+    fn default() -> Self {
+        Self {
+            mode: DispatchMode::Server,
+            role: ServerRole::Admin,
+            subtab: ServerAdminSubTab::Orders,
+            url: LIVE_DISPATCH_URL.to_string(),
+            admin_user: String::new(),
+            admin_pass: String::new(),
+            admin_token: String::new(),
+            admin_name: String::new(),
+            member_token: String::new(),
+            member_key_saved: false,
+            issue_count: 1,
+            issue_note: String::new(),
+            issue_quest: String::new(),
+            issue_service_type: None,
+            issue_runs: 1,
+            issue_alias: String::new(),
+            issue_monthly_days: 30,
+            issue_monthly_reset_hour: 4,
+            issue_monthly_login: true,
+            issue_monthly_presents: true,
+            issue_monthly_missions: true,
+            issue_daily_spec: String::new(),
+            editing_order_id: None,
+            editing_service_type: None,
+            edit_paused: false,
+            edit_login: true,
+            edit_presents: true,
+            edit_missions: true,
+            edit_days: 30,
+            edit_reset_hour: 4,
+            edit_runs: 1,
+            edit_alias: String::new(),
+            edit_quest: String::new(),
+            edit_daily_spec: String::new(),
+            new_member_name: String::new(),
+            new_member_conc: 1,
+            filter: String::new(),
+            page: 0,
+            epoch: 0,
+            busy: false,
+            poll_running: false,
+            error: None,
+            overview: None,
+            issued: None,
+            shown_member_key: None,
+            member_me: None,
+            confirm_release_id: None,
+            confirm_delete_id: None,
+            confirm_live_runner: false,
+            local_busy_flag: Arc::new(AtomicBool::new(false)),
+            worker_proc: None,
+            worker_gen: 0,
+            worker_logs: VecDeque::new(),
+            active_order: None,
+        }
+    }
+}
+
+impl ServerPanelState {
+    fn push_worker_line(&mut self, line: String) {
+        if self.worker_logs.len() >= 80 {
+            self.worker_logs.pop_front();
+        }
+        self.worker_logs.push_back(line);
+    }
+
+    fn clear_admin_session(&mut self) {
+        self.epoch = self.epoch.wrapping_add(1);
+        self.admin_token.clear();
+        self.admin_name.clear();
+        self.overview = None;
+        self.issued = None;
+        self.shown_member_key = None;
+        self.confirm_release_id = None;
+        self.busy = false;
+    }
 }
 
 struct DispatchState {
@@ -340,7 +505,23 @@ struct FgoGpuiApp {
     dispatch_count_input: Entity<TextInput>,
     dispatch_alias_input: Entity<TextInput>,
     dispatch_nickname_input: Entity<TextInput>,
+    srv_url_input: Entity<TextInput>,
+    srv_admin_user_input: Entity<TextInput>,
+    srv_admin_pass_input: Entity<TextInput>,
+    srv_member_key_input: Entity<TextInput>,
+    srv_issue_note_input: Entity<TextInput>,
+    srv_issue_quest_input: Entity<TextInput>,
+    srv_issue_runs_input: Entity<TextInput>,
+    srv_issue_alias_input: Entity<TextInput>,
+    srv_issue_daily_input: Entity<TextInput>,
+    srv_issue_count_input: Entity<TextInput>,
+    srv_edit_alias_input: Entity<TextInput>,
+    srv_edit_quest_input: Entity<TextInput>,
+    srv_edit_runs_input: Entity<TextInput>,
+    srv_edit_daily_input: Entity<TextInput>,
+    srv_member_name_input: Entity<TextInput>,
     dispatch: DispatchState,
+    srv: ServerPanelState,
     _subscriptions: Vec<Subscription>,
 
     // Auto-Raise & Support visual servant picker filters
@@ -601,6 +782,47 @@ impl FgoGpuiApp {
         let dispatch_nickname_input = cx.new(|cx| {
             TextInput::new("", "登录记录中显示的完整 B 站昵称", cx)
         });
+        let saved_member_token = secret_store::load_member_token().unwrap_or_default();
+        let member_key_saved = !saved_member_token.is_empty();
+        let srv_url_init = settings.srv_url.clone();
+        let srv_init = ServerPanelState {
+            role: if settings.srv_role_member {
+                ServerRole::Member
+            } else {
+                ServerRole::Admin
+            },
+            url: srv_url_init.clone(),
+            member_token: saved_member_token.clone(),
+            member_key_saved,
+            ..ServerPanelState::default()
+        };
+
+        let srv_url_input = cx.new(|cx| {
+            TextInput::new(srv_url_init, "https://... 或 http://127.0.0.1:8732", cx)
+        });
+        let srv_admin_user_input = cx.new(|cx| TextInput::new("", "管理员账号名", cx));
+        let srv_admin_pass_input = cx.new(|cx| {
+            TextInput::new("", "管理员密码（仅存内存）", cx).with_masked(true)
+        });
+        let srv_member_key_input = cx.new(|cx| {
+            TextInput::new(
+                saved_member_token,
+                "粘贴管理员发放的成员密钥（加密存入系统钥匙串）",
+                cx,
+            )
+            .with_masked(true)
+        });
+        let srv_issue_note_input = cx.new(|cx| TextInput::new("", "备注（如 player_a，可选）", cx));
+        let srv_issue_quest_input = cx.new(|cx| TextInput::new("", "关卡名 / 目标章节", cx));
+        let srv_issue_runs_input = cx.new(|cx| TextInput::new("1", "次数/天数", cx));
+        let srv_issue_alias_input = cx.new(|cx| TextInput::new("", "本地账号别名（可选）", cx));
+        let srv_issue_daily_input = cx.new(|cx| TextInput::new("", "每日刷本：关卡*次数; 关卡2*2", cx));
+        let srv_issue_count_input = cx.new(|cx| TextInput::new("1", "数量", cx));
+        let srv_edit_alias_input = cx.new(|cx| TextInput::new("", "本地账号别名（留空清除）", cx));
+        let srv_edit_quest_input = cx.new(|cx| TextInput::new("", "关卡名 / 目标章节", cx));
+        let srv_edit_runs_input = cx.new(|cx| TextInput::new("30", "天数/次数", cx));
+        let srv_edit_daily_input = cx.new(|cx| TextInput::new("", "每日刷本：关卡*次数; 关卡2*2", cx));
+        let srv_member_name_input = cx.new(|cx| TextInput::new("", "成员名（如 mac-mini-01）", cx));
 
         let mut subscriptions = Vec::new();
         subscriptions.push(cx.subscribe(
@@ -724,6 +946,129 @@ impl FgoGpuiApp {
                 cx.notify();
             },
         ));
+        subscriptions.push(cx.subscribe(
+            &srv_url_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.url = ev.0.clone();
+                this.settings.srv_url = ev.0.clone();
+                this.save_settings();
+                this.srv.error = None;
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_admin_user_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.admin_user = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_admin_pass_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.admin_pass = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_member_key_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.member_token = ev.0.trim().to_string();
+                this.srv.error = None;
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_issue_note_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.issue_note = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_issue_quest_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.issue_quest = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_issue_runs_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                if let Ok(n) = ev.0.trim().parse::<u32>() {
+                    if this.srv.issue_service_type == Some(ServiceType::MonthlyLoop) {
+                        this.srv.issue_monthly_days = n.clamp(1, 365);
+                    } else {
+                        this.srv.issue_runs = n.clamp(1, 999);
+                    }
+                }
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_issue_alias_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.issue_alias = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_issue_daily_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.issue_daily_spec = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_edit_alias_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.edit_alias = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_edit_quest_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.edit_quest = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_edit_runs_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                if let Ok(n) = ev.0.trim().parse::<u32>() {
+                    if this.srv.editing_service_type == Some(ServiceType::MonthlyLoop) {
+                        this.srv.edit_days = n.clamp(1, 365);
+                    } else {
+                        this.srv.edit_runs = n.clamp(1, 999);
+                    }
+                }
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_edit_daily_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.edit_daily_spec = ev.0.clone();
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_issue_count_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                if let Ok(n) = ev.0.trim().parse::<u32>() {
+                    this.srv.issue_count = n.clamp(1, 100);
+                }
+                cx.notify();
+            },
+        ));
+        subscriptions.push(cx.subscribe(
+            &srv_member_name_input,
+            |this, _inp, ev: &TextInputChanged, cx| {
+                this.srv.new_member_name = ev.0.clone();
+                cx.notify();
+            },
+        ));
 
         let mut app = Self {
             root,
@@ -757,7 +1102,23 @@ impl FgoGpuiApp {
             dispatch_count_input,
             dispatch_alias_input,
             dispatch_nickname_input,
+            srv_url_input,
+            srv_admin_user_input,
+            srv_admin_pass_input,
+            srv_member_key_input,
+            srv_issue_note_input,
+            srv_issue_quest_input,
+            srv_issue_runs_input,
+            srv_issue_alias_input,
+            srv_issue_daily_input,
+            srv_issue_count_input,
+            srv_edit_alias_input,
+            srv_edit_quest_input,
+            srv_edit_runs_input,
+            srv_edit_daily_input,
+            srv_member_name_input,
             dispatch: DispatchState::default(),
+            srv: srv_init,
             _subscriptions: subscriptions,
             ar_only_dex: false,
             ar_rarity: RarityFilter::Star5,
@@ -809,10 +1170,21 @@ impl FgoGpuiApp {
         app
     }
 
-    fn is_running(&self) -> bool {
+    fn is_local_running(&self) -> bool {
         self.worker_running
             .as_ref()
             .is_some_and(|flag| flag.load(Ordering::SeqCst))
+    }
+
+    fn is_member_busy(&self) -> bool {
+        self.srv
+            .worker_proc
+            .as_ref()
+            .is_some_and(|h| h.busy.load(Ordering::SeqCst))
+    }
+
+    fn is_running(&self) -> bool {
+        self.is_local_running() || self.is_member_busy()
     }
 
     fn is_recording(&self) -> bool {
@@ -937,10 +1309,19 @@ impl FgoGpuiApp {
     }
 
     fn stop_active_worker(&mut self) {
-        if let Some(flag) = &self.worker_running {
-            flag.store(false, Ordering::SeqCst);
+        if self.is_local_running() {
+            if let Some(flag) = &self.worker_running {
+                flag.store(false, Ordering::SeqCst);
+            }
+            self.push_log("[UI] 已发送停止信号，等待当前动作安全收尾...".into());
+        } else if self.is_member_busy() {
+            if let Some(proc) = &self.srv.worker_proc {
+                proc.stop();
+            }
+            self.push_log("[UI] 已发送下线停止信号，正在安全停止成员接单...".into());
+        } else {
+            self.push_log("[UI] 当前无运行中的任务。".into());
         }
-        self.push_log("[UI] 已发送停止信号，等待当前动作安全收尾...".into());
     }
 
     fn start_scene(
@@ -1296,6 +1677,7 @@ impl FgoGpuiApp {
                 self.update_preview_visibility(cx);
                 if visible {
                     self.ensure_dispatch_poll(cx);
+                    self.ensure_server_poll(cx);
                 }
             }
             AppEvent::Preview { active, result } => {
@@ -1328,17 +1710,20 @@ impl FgoGpuiApp {
                 self.transport_label = label;
             }
             AppEvent::Tick(tick) => {
-                if let Some(reason) = &tick.stop {
-                    self.last_stop_reason = Some(reason.clone());
-                }
-                if let Some(sup) = tick.auto_filled_support.clone() {
-                    if self.settings.farm_support_servant.trim().is_empty() {
-                        self.settings.farm_support_servant = sup.clone();
-                        self.farm_support_input.update(cx, |inp, cx| {
-                            inp.set_value(sup.clone(), cx);
-                        });
-                        self.save_settings();
-                        self.status_toast = Some(format!("已自动锁定周回助战: {sup}"));
+                let member_order_active = self.is_member_busy() || self.srv.active_order.is_some();
+                if !member_order_active {
+                    if let Some(reason) = &tick.stop {
+                        self.last_stop_reason = Some(reason.clone());
+                    }
+                    if let Some(sup) = tick.auto_filled_support.clone() {
+                        if self.settings.farm_support_servant.trim().is_empty() {
+                            self.settings.farm_support_servant = sup.clone();
+                            self.farm_support_input.update(cx, |inp, cx| {
+                                inp.set_value(sup.clone(), cx);
+                            });
+                            self.save_settings();
+                            self.status_toast = Some(format!("已自动锁定周回助战: {sup}"));
+                        }
                     }
                 }
                 let in_battle = tick.state.starts_with("Battle") || tick.battle_turn > 0;
@@ -1626,6 +2011,147 @@ impl FgoGpuiApp {
                     self.disconnect_dispatch(None, cx);
                 }
             }
+            AppEvent::SrvAdminLogin { gen, result } => {
+                if gen != self.srv.epoch {
+                    return;
+                }
+                self.srv.busy = false;
+                self.srv.admin_pass.clear();
+                self.srv_admin_pass_input.update(cx, |i, cx| i.set_value("", cx));
+                match result {
+                    Ok(resp) => {
+                        self.srv.admin_token = resp.token;
+                        self.srv.admin_name = resp.username;
+                        self.srv.error = None;
+                        self.status_toast = Some(format!("管理员 {} 已登录", self.srv.admin_name));
+                        self.refresh_server_admin(cx);
+                        self.ensure_server_poll(cx);
+                    }
+                    Err(e) => self.srv.error = Some(e.msg()),
+                }
+            }
+            AppEvent::SrvAdminOverview { gen, result } => {
+                if gen != self.srv.epoch {
+                    return;
+                }
+                self.srv.busy = false;
+                match result {
+                    Ok(ov) => {
+                        self.srv.overview = Some(ov);
+                        self.srv.error = None;
+                    }
+                    Err(e) => {
+                        if e.is_unauth() {
+                            self.srv.clear_admin_session();
+                        }
+                        self.srv.error = Some(e.msg());
+                    }
+                }
+            }
+            AppEvent::SrvAdminIssued { gen, result } => {
+                if gen != self.srv.epoch {
+                    return;
+                }
+                self.srv.busy = false;
+                match result {
+                    Ok(resp) => {
+                        let n = resp.codes.len();
+                        self.srv.issued = Some(resp);
+                        self.srv.error = None;
+                        self.srv.page = 0;
+                        self.status_toast = Some(format!("已生成 {n} 张兑换码"));
+                        self.refresh_server_admin(cx);
+                    }
+                    Err(e) => self.srv.error = Some(e.msg()),
+                }
+            }
+            AppEvent::SrvAdminMemberDone { gen, result } => {
+                if gen != self.srv.epoch {
+                    return;
+                }
+                self.srv.busy = false;
+                match result {
+                    Ok(maybe_key) => {
+                        self.srv.error = None;
+                        if let Some(k) = maybe_key {
+                            self.srv.new_member_name.clear();
+                            self.srv_member_name_input.update(cx, |i, cx| i.set_value("", cx));
+                            self.srv.shown_member_key = Some(k);
+                        }
+                        self.status_toast = Some("成员状态已更新".into());
+                        self.refresh_server_admin(cx);
+                    }
+                    Err(e) => self.srv.error = Some(e.msg()),
+                }
+            }
+            AppEvent::SrvAdminOpDone { gen, label, result } => {
+                if gen != self.srv.epoch {
+                    return;
+                }
+                self.srv.busy = false;
+                self.srv.confirm_release_id = None;
+                self.srv.confirm_delete_id = None;
+                match result {
+                    Ok(_) => {
+                        if label == "订单配置已更新" {
+                            self.srv.editing_order_id = None;
+                            self.srv.editing_service_type = None;
+                        }
+                        self.srv.error = None;
+                        self.status_toast = Some(label.to_string());
+                        self.refresh_server_admin(cx);
+                    }
+                    Err(e) => self.srv.error = Some(e.msg()),
+                }
+            }
+            AppEvent::SrvMemberMe { gen, result } => {
+                if gen != self.srv.epoch {
+                    return;
+                }
+                self.srv.busy = false;
+                match result {
+                    Ok(me) => {
+                        self.srv.member_me = Some(me);
+                        self.srv.error = None;
+                        self.ensure_server_poll(cx);
+                    }
+                    Err(e) => {
+                        if e.is_unauth() {
+                            self.srv.member_me = None;
+                        }
+                        self.srv.error = Some(e.msg());
+                    }
+                }
+            }
+            AppEvent::SrvMemberOrder { gen, state } => {
+                if gen == self.srv.worker_gen {
+                    if state.is_none() {
+                        self.last_tick = None;
+                        self.cached_battle_hud_tick = None;
+                        self.cached_plan_tick = None;
+                    }
+                    self.srv.active_order = state;
+                }
+            }
+            AppEvent::SrvWorkerLine { gen, line } => {
+                if gen == self.srv.worker_gen {
+                    self.push_log(format!("[成员] {line}"));
+                    self.srv.push_worker_line(line);
+                }
+            }
+            AppEvent::SrvWorkerExited { gen, code } => {
+                if gen == self.srv.worker_gen {
+                    self.srv.worker_proc = None;
+                    self.srv.active_order = None;
+                    self.last_tick = None;
+                    self.cached_battle_hud_tick = None;
+                    self.cached_plan_tick = None;
+                    self.srv.push_worker_line(match code {
+                        Some(c) => format!("[成员接单线程已退出，状态码 {c}]"),
+                        None => "[成员接单线程已退出]".into(),
+                    });
+                }
+            }
             AppEvent::Log(line) => {
                 self.push_log(line);
             }
@@ -1654,6 +2180,7 @@ impl FgoGpuiApp {
         self.update_preview_visibility(cx);
         if tab == Tab::Dispatch {
             self.ensure_dispatch_poll(cx);
+            self.ensure_server_poll(cx);
         }
     }
 
@@ -1702,13 +2229,18 @@ impl FgoGpuiApp {
 
 impl Render for FgoGpuiApp {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let local = self
+            .worker_running
+            .as_ref()
+            .is_some_and(|flag| flag.load(Ordering::SeqCst));
+        self.srv.local_busy_flag.store(local, Ordering::Relaxed);
         let body = match self.active_tab {
             Tab::Dashboard => self.render_dashboard(cx),
             Tab::Pipeline => self.render_pipeline(cx),
             Tab::AutoRaise => self.render_auto_raise(cx),
             Tab::CeBomb => self.render_ce_bomb(cx),
             Tab::Replay => self.render_replay(cx),
-            Tab::Dispatch => self.render_dispatch(cx),
+            Tab::Dispatch => self.render_dispatch_hub(cx),
             Tab::Config => self.render_config(cx),
             Tab::Logs => self.render_logs(cx),
         };

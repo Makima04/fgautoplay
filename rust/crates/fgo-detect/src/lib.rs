@@ -518,4 +518,63 @@ mod tests {
             assert_eq!(detect.classify(&im), Screen::BattleCommand);
         }
     }
+
+    #[test]
+    fn masked_chapter_next_matches_all_five_home_crests_and_rejects_non_home() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let assets = root.join("assets/cn");
+        if !assets.is_dir() {
+            return;
+        }
+        let detect = Detect::from_dir(&assets);
+        let tmpl = detect.template("chapter_next").expect("chapter_next template missing");
+        assert!(tmpl.mask.is_some(), "chapter_next must carry a foreground alpha mask");
+
+        let cases = [
+            ("artifacts/raw/01_home.png", (768, 621)),
+            ("artifacts/raw/02_chapter.png", (768, 277)),
+            ("artifacts/raw/32_login_shop_home.png", (1102, 449)),
+            ("artifacts/raw/home_grand_duel.png", (1104, 153)),
+            ("artifacts/raw/33_home_septem_next.png", (1102, 480)),
+        ];
+        for (rel, (ex, ey)) in cases {
+            let raw = image::open(root.join(rel)).expect(rel).to_rgb8();
+            let logical = if raw.dimensions() == (1280, 720) {
+                raw
+            } else {
+                image::imageops::resize(&raw, 1280, 720, image::imageops::FilterType::Triangle)
+            };
+            let t0 = std::time::Instant::now();
+            let hit = detect.hit(&logical, "chapter_next");
+            let dt = t0.elapsed();
+            let (cx, cy) = hit.center.expect("missing center");
+            assert!(
+                hit.found() && (cx - ex).abs() <= 4 && (cy - ey).abs() <= 4,
+                "{rel}: score={:.4} thresh={} center=({cx},{cy}) expected=({ex},{ey}) dt={dt:?}",
+                hit.score,
+                hit.threshold
+            );
+            eprintln!("chapter_next {rel}: score={:.4} center=({cx},{cy}) dt={dt:?}", hit.score);
+        }
+
+        for rel in [
+            "artifacts/raw/08_support.png",
+            "artifacts/raw/10_attack.png",
+            "artifacts/raw/11_result.png",
+        ] {
+            let raw = image::open(root.join(rel)).expect(rel).to_rgb8();
+            let logical = if raw.dimensions() == (1280, 720) {
+                raw
+            } else {
+                image::imageops::resize(&raw, 1280, 720, image::imageops::FilterType::Triangle)
+            };
+            let hit = detect.hit(&logical, "chapter_next");
+            assert!(
+                !hit.found(),
+                "false positive on {rel}: score={:.4} center={:?}",
+                hit.score,
+                hit.center
+            );
+        }
+    }
 }

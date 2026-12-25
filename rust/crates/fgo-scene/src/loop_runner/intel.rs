@@ -13,14 +13,44 @@ impl SceneRunner {
                 return cached;
             }
         }
+        let ot = Instant::now();
         let hud = read_battle_numeric_hud_batched(
             frame,
             &self.ocr_rois,
             self.config.numeric_ocr_mode,
             include_bottom_hud,
         );
+        self.tick_ocr_ms += ot.elapsed().as_secs_f64() * 1000.0;
         self.active_battle_hud_ocr = Some(hud);
         hud
+    }
+
+    /// Returns true only when quest intel (verified against the live battle) confirms that
+    /// `current_stage` is a single-enemy wave.
+    pub(super) fn current_wave_is_single_enemy(
+        &self,
+        current_stage: i32,
+        stage_total: i32,
+        current_enemy_hp: [i32; 3],
+    ) -> bool {
+        let key = self.active_quest_intel_key();
+        let Some(rec) = self.quest_intel.find_record(&key) else {
+            return false;
+        };
+        if stage_total > 0 && rec.total_waves > 0 && rec.total_waves != stage_total {
+            return false;
+        }
+        let cur_max = current_enemy_hp.iter().copied().filter(|&hp| hp > 0).max().unwrap_or(0);
+        if let Some(w) = rec.waves.get(&current_stage) {
+            if w.enemy_count != 1 {
+                return false;
+            }
+            if cur_max > 0 && w.max_hp > 0 && (cur_max as f64) > (w.max_hp as f64) * 2.5 {
+                return false;
+            }
+            return true;
+        }
+        false
     }
 
     pub(super) fn update_calibration_from_last_turn(

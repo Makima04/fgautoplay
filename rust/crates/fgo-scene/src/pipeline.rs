@@ -14,7 +14,7 @@ use fgo_device::DeviceIo;
 use image::RgbImage;
 use serde::{Deserialize, Serialize};
 
-use crate::loop_runner::{SceneRunner, TickResult};
+use crate::loop_runner::{SceneRunner, TickResult, TickTimings};
 use crate::operation::{ApplePolicy, GotoScreenOp, OperationGuard, OperationRoundResult};
 use crate::run_record::{RunRecordStore, now_unix_secs};
 use crate::screen_graph::{NavScreen, classify_nav_screen};
@@ -485,6 +485,7 @@ impl PipelineRunner {
             tap,
             score: None,
             elapsed_ms,
+            timings: TickTimings::default(),
             stop,
             battle_turn: 0,
             quests_completed: 0,

@@ -449,7 +449,7 @@ impl QuestIntelBank {
             .map(|(_, rec)| rec)
     }
 
-    fn find_record(&self, quest_key: &str) -> Option<&QuestRecord> {
+    pub(crate) fn find_record(&self, quest_key: &str) -> Option<&QuestRecord> {
         if !is_cacheable_quest_key(quest_key) {
             return None;
         }

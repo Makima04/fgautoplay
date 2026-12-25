@@ -464,6 +464,108 @@ pub(super) fn match_grand_duel_quest_detail(boxes: &[OcrBox], full_text: &str) -
     None
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GrandDuelHubAction {
+    Enter((i32, i32)),
+    TapCard((i32, i32)),
+    ScrollCarousel,
+}
+
+fn alpha_lower(s: &str) -> String {
+    s.chars()
+        .filter(char::is_ascii_alphabetic)
+        .map(|c| c.to_ascii_lowercase())
+        .collect()
+}
+
+fn parse_duel_hub_class(keyword: &str) -> Option<(&'static str, &'static str)> {
+    let lower = alpha_lower(keyword);
+    const CLASSES: &[(&str, &str)] = &[
+        ("saber", "剑士"),
+        ("archer", "弓兵"),
+        ("lancer", "枪兵"),
+        ("rider", "骑兵"),
+        ("caster", "魔术师"),
+        ("assassin", "暗匿者"),
+        ("berserker", "狂战士"),
+        ("extra", "特殊"),
+    ];
+    CLASSES
+        .iter()
+        .copied()
+        .find(|(en, zh)| lower.contains(en) || keyword.contains(zh))
+}
+
+fn find_grand_duel_hub_enter(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    boxes.iter().find_map(|b| {
+        if !in_rect(b, 860.0, 470.0, 1210.0, 625.0) {
+            return None;
+        }
+        let t = b.text.trim();
+        let a = alpha_lower(t);
+        if t == "挑战" || a.contains("entertheduel") || a == "duel" {
+            Some(box_center(b))
+        } else {
+            None
+        }
+    })
+}
+
+/// Match the `冠位戴冠战` class-carousel hub screen (` 返回` + top-right `冠位戴冠战` + bottom-right `挑战`).
+pub(super) fn match_grand_duel_hub(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if contains_any(
+        full_text,
+        &[
+            "助战选择",
+            "队伍编成",
+            "战斗结果",
+            "获得的战利品",
+            "与从者的牵绊",
+            "冠位钻研战",
+            "冠位解放战",
+            "冠位认定战",
+        ],
+    ) || is_chaldea_gate_menu(boxes)
+    {
+        return None;
+    }
+    let has_back = find_exact_button(boxes, 0.0, 0.0, 240.0, 100.0, &["返回"]).is_some();
+    let hdr = top_right_header_text(boxes);
+    let has_header = hdr.contains("冠位戴冠") || alpha_lower(&hdr).contains("grandduel");
+    let enter_tap = find_grand_duel_hub_enter(boxes)?;
+    if has_back && has_header {
+        return Some(OcrScreenHit::new(
+            Screen::QuestDetail,
+            Some(enter_tap),
+            "ocr_grand_duel_hub",
+        ));
+    }
+    None
+}
+
+/// Decide whether to enter the selected Grand Duel class, tap a visible sibling card on the
+/// left carousel, or scroll the carousel when `keyword` specifies a different class.
+pub fn grand_duel_hub_class_action(boxes: &[OcrBox], keyword: &str) -> GrandDuelHubAction {
+    let enter = find_grand_duel_hub_enter(boxes).unwrap_or((1015, 570));
+    let Some((en, zh)) = parse_duel_hub_class(keyword) else {
+        return GrandDuelHubAction::Enter(enter);
+    };
+    let matches_band = |y0: f64, y1: f64| -> bool {
+        let band_text = joined_text_in(boxes, 20.0, y0, 460.0, y1);
+        alpha_lower(&band_text).contains(en) || band_text.contains(zh)
+    };
+    if matches_band(270.0, 445.0) {
+        return GrandDuelHubAction::Enter(enter);
+    }
+    if matches_band(120.0, 269.0) {
+        return GrandDuelHubAction::TapCard((245, 200));
+    }
+    if matches_band(446.0, 610.0) {
+        return GrandDuelHubAction::TapCard((245, 525));
+    }
+    GrandDuelHubAction::ScrollCarousel
+}
+
 /// Locate the `◀ 前往幕间物语` quick-return button at top-left below `关闭` (`x: 0..240, y: 90..200`)
 /// shown when arriving at a Singularity spot via `前往故事的舞台` (Quick Link).
 pub fn find_goto_interlude_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {

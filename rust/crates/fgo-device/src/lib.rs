@@ -1,4 +1,5 @@
 pub mod adb;
+pub mod app_lifecycle;
 pub mod h264_annexb;
 pub mod keymap;
 pub mod scrcpy;
@@ -8,7 +9,14 @@ pub mod viewport;
 #[cfg(target_os = "macos")]
 pub mod vt;
 
-pub use adb::{AdbDevice, DeviceError, DeviceIo, parse_raw_screencap, resolve_adb_binary};
+pub use adb::{
+    AdbDevice, DeviceError, DeviceIo, encode_android_input_text, list_online_adb_serials,
+    parse_adb_devices, parse_raw_screencap, pick_best_adb_serial, resolve_adb_binary,
+};
+pub use app_lifecycle::{
+    FGO_CN_PACKAGE, force_stop_package, is_package_focused, launch_package, restart_package,
+    validate_android_package,
+};
 pub use keymap::{ALLY_KEYS, ENEMY_KEYS, LOGIC_HEIGHT, LOGIC_WIDTH, SKILL_KEYS, key_pos};
 pub use scrcpy::{
     ScrcpyDecoderKind, ScrcpyDevice, ScrcpyFrameStream, VideoProfile, resolve_ffmpeg_binary,

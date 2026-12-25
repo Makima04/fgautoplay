@@ -19,8 +19,8 @@ pub(crate) use duel_title::read_duel_stage;
 mod tests;
 
 pub use self::chaldea::{
-    GrandDuelScan, find_farm_quest_card_in_ocr, find_goto_interlude_button, verified_farm_card,
-    scan_grand_duel_cards,
+    GrandDuelHubAction, GrandDuelScan, find_farm_quest_card_in_ocr, find_goto_interlude_button,
+    grand_duel_hub_class_action, scan_grand_duel_cards, verified_farm_card,
 };
 pub(crate) use self::chaldea::{
     duel_challenge, duel_stage, is_chaldea_gate_menu, is_daily_quest_list_header,
@@ -29,7 +29,7 @@ pub(crate) use self::chaldea::{
 use self::chaldea::{
     match_chaldea_empty_spot, match_chaldea_gate_menu, match_chaldea_quest_detail,
     match_chaldea_story_map, match_free_farm_empty_spot, match_free_farm_quest_detail,
-    match_grand_duel_quest_detail, rankup_list,
+    match_grand_duel_hub, match_grand_duel_quest_detail, rankup_list,
 };
 use self::dialog::{has_friend_limit_modal, match_dialog};
 #[cfg(test)]
@@ -334,11 +334,18 @@ pub(crate) fn classify_ocr_with_frame(
 
     let full_text: String = boxes.iter().map(|b| b.text.trim()).collect();
 
+    // An illustrated help sheet can contain a whole AP or quest UI in its example.
+    // Never let text from that example drive an action behind the sheet.
+    if is_explanation_sheet(boxes) {
+        if !allowed.contains(&Screen::Banner) {
+            return None;
+        }
+        let pos = frame.and_then(fgo_detect::find_banner_close)?;
+        return Some(OcrScreenHit::new(Screen::Banner, Some(pos), "ocr_banner_tutorial"));
+    }
+
     // Never misclassify in-battle skill/status modals as generic Dialog/Result.
-    let is_battle_modal = contains_any(
-        &full_text,
-        &["技能使用", "使用技能", "请选择对象", "状态数值", "状态变化", "宝具详细"],
-    );
+    let is_battle_modal = contains_any(&full_text, BATTLE_MODAL_TERMS);
 
     let rankup = (nav_mode == QuestNavMode::ChaldeaGate && is_rankup_list_header(boxes))
         .then(|| rankup_list(boxes, frame));
@@ -352,12 +359,13 @@ pub(crate) fn classify_ocr_with_frame(
             Screen::ApEmpty => match_ap_empty(boxes, &full_text),
             Screen::FriendRequest if !is_battle_modal => match_friend_request(boxes, &full_text),
             Screen::Dialog => match_tutorial_spotlight(boxes, &full_text, frame).or_else(|| {
-                (!is_battle_modal)
+                (!is_battle_modal && !is_interrupted_battle_prompt(boxes))
                     .then(|| match_dialog(boxes, &full_text, state.dialog_scope()))
                     .flatten()
             }),
             Screen::Banner if !is_battle_modal => match_banner(boxes, &full_text, frame),
             Screen::Story => match_story(boxes),
+            Screen::BattleSkill => match_battle_skill(boxes, is_battle_modal),
             Screen::Support => match_support(boxes),
             Screen::Formation => match_formation(boxes),
             Screen::ChaldeaGate if nav_mode == QuestNavMode::ChaldeaGate && !is_battle_modal => {
@@ -367,8 +375,10 @@ pub(crate) fn classify_ocr_with_frame(
                 QuestNavMode::MainStory => match_quest_detail(boxes),
                 QuestNavMode::ChaldeaGate => match_chaldea_quest_detail(boxes, &full_text, rankup),
                 QuestNavMode::FreeFarm => match_free_farm_quest_detail(boxes, &full_text)
-                    .or_else(|| match_grand_duel_quest_detail(boxes, &full_text)),
-                QuestNavMode::GrandDuel => match_grand_duel_quest_detail(boxes, &full_text),
+                    .or_else(|| match_grand_duel_quest_detail(boxes, &full_text))
+                    .or_else(|| match_grand_duel_hub(boxes, &full_text)),
+                QuestNavMode::GrandDuel => match_grand_duel_quest_detail(boxes, &full_text)
+                    .or_else(|| match_grand_duel_hub(boxes, &full_text)),
             },
             Screen::EmptySpot if !is_battle_modal => match nav_mode {
                 QuestNavMode::MainStory => match_empty_spot(boxes, &full_text),
@@ -379,7 +389,12 @@ pub(crate) fn classify_ocr_with_frame(
             Screen::BattleCommand if !is_battle_modal => match_battle_command(boxes, &full_text),
             Screen::Defeat => match_defeat(boxes),
             Screen::Result if !is_battle_modal => match_result(boxes),
-            Screen::StoryMap if nav_mode == QuestNavMode::ChaldeaGate && !is_battle_modal => {
+            Screen::StoryMap
+                if matches!(
+                    nav_mode,
+                    QuestNavMode::ChaldeaGate | QuestNavMode::GrandDuel | QuestNavMode::FreeFarm
+                ) && !is_battle_modal =>
+            {
                 match_chaldea_story_map(boxes, &full_text)
             }
             Screen::Loading if !is_battle_modal => match_loading(boxes, &full_text),
@@ -388,6 +403,103 @@ pub(crate) fn classify_ocr_with_frame(
         if hit.is_some() {
             return hit;
         }
+    }
+    None
+}
+
+/// Battle-only modals that must map to `Screen::BattleSkill` (never generic `Dialog`/`Result`).
+pub const BATTLE_MODAL_TERMS: &[&str] = &[
+    "技能使用",
+    "使用技能",
+    "请选择对象",
+    "状态数值",
+    "状态变化",
+    "宝具详细",
+];
+
+/// Right-side `BattleSkill` HUD text anchor shared by `ocr_screen` and `battle_recorder`.
+/// Visible only on `BattleSkill` (hidden during `BattleCommand`, `BattleAnim`, and menus).
+pub fn has_battle_skill_hud_text(text: &str) -> bool {
+    contains_any(text, &["御主", "主技能", "战斗菜单", "斗菜单"])
+}
+
+/// Full-frame OCR check for `BattleSkill`'s right-side `战斗菜单` / `御主技能` buttons.
+pub fn has_battle_skill_hud_ocr(boxes: &[OcrBox]) -> bool {
+    let text = joined_text_in(boxes, 1080.0, 160.0, 1280.0, 460.0);
+    has_battle_skill_hud_text(&text)
+}
+
+/// Detect FGO's cold-relaunch mid-battle recovery confirmation dialog (`尚在战斗中。是否继续之前战斗？`
+/// or legacy `是否继续中断的战斗？`), tolerating Vision's `入`→`人` serif glyph confusion (`不进人`/`进人`).
+/// Kept strictly separate from `Screen::Dialog` auto-confirm rules so background title prompts never
+/// hijack it and callers can explicitly verify the no-AP-loss guarantee before declining.
+pub fn is_interrupted_battle_prompt(boxes: &[OcrBox]) -> bool {
+    if crate::account_switch::is_credential_or_captcha_screen(boxes)
+        || crate::account_switch::is_login_history_modal(boxes)
+    {
+        return false;
+    }
+    let body = joined_text_in(boxes, 220.0, 140.0, 1060.0, 480.0);
+    let has_prompt = contains_any(
+        &body,
+        &[
+            "尚在战斗中",
+            "是否继续之前战斗",
+            "继续之前战斗",
+            "中断的战斗",
+            "中断战斗",
+            "从上次中断",
+        ],
+    ) || (body.contains("中断") && body.contains("战斗") && body.contains("继续"));
+    if !has_prompt {
+        return false;
+    }
+    let has_yes = boxes.iter().any(|b| {
+        in_rect(b, 600.0, 400.0, 1080.0, 680.0)
+            && matches!(b.text.trim(), "是" | "继续" | "再战" | "进入" | "进人")
+    });
+    let has_no = boxes.iter().any(|b| {
+        in_rect(b, 200.0, 400.0, 660.0, 680.0)
+            && matches!(b.text.trim(), "否" | "放弃" | "结束" | "不进入" | "不进人")
+    });
+    has_yes && has_no
+}
+
+/// Locate the left `不进入` button (`不进人` under Vision serif OCR) on the interrupted-battle
+/// dialog, ONLY when the dialog body explicitly states `不会消耗` (AP/items/QP refunded).
+pub fn find_interrupted_battle_decline_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    if !is_interrupted_battle_prompt(boxes) {
+        return None;
+    }
+    let body = joined_text_in(boxes, 220.0, 160.0, 1060.0, 480.0);
+    if !contains_any(&body, &["不会消耗", "不消耗"]) {
+        return None;
+    }
+    find_exact_button(
+        boxes,
+        200.0,
+        400.0,
+        660.0,
+        680.0,
+        &["不进入", "不进人", "否"],
+    )
+    .map(box_center)
+}
+
+fn match_battle_skill(boxes: &[OcrBox], is_battle_modal: bool) -> Option<OcrScreenHit> {
+    if is_battle_modal {
+        return Some(OcrScreenHit::new(
+            Screen::BattleSkill,
+            None,
+            "ocr_battle_modal",
+        ));
+    }
+    if !has_top_left_menu_button(boxes) && has_battle_skill_hud_ocr(boxes) {
+        return Some(OcrScreenHit::new(
+            Screen::BattleSkill,
+            None,
+            "ocr_battle_skill_hud",
+        ));
     }
     None
 }
@@ -578,7 +690,124 @@ fn match_network(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
     Some(OcrScreenHit::new(Screen::Network, tap, "ocr_network"))
 }
 
+/// Illustrated CN help sheets have a parchment headline (`y: 38..108`, centered or left-aligned)
+/// and explanatory prose (`>= 3` lines or `>= 2` lines paired with a guide headline / `※` note).
+/// The body or inset example screenshot may mention items, AP costs, or small sample buttons
+/// without offering real interactive actions.
+pub(crate) fn is_explanation_sheet(boxes: &[OcrBox]) -> bool {
+    let title = joined_text_in(boxes, 80., 38., 1020., 108.);
+    let body = joined_text_in(boxes, 220., 120., 1240., 640.);
+    if title.chars().count() < 5 || !contains_any(&body, &["可以", "能够", "道具", "获得", "进行"]) {
+        return false;
+    }
+    if contains_any(
+        &title,
+        &[
+            "行动力回复", "行动力恢复", "补充行动力", "恢复行动力", "AP回复", "AP恢复",
+            "纪念活动", "限定任务", "战斗场次", "敌方单位", "好友数", "关注数",
+            "助战选择", "队伍编成", "战斗结果", "获得的战利品",
+        ],
+    ) {
+        return false;
+    }
+    let prose_count = boxes
+        .iter()
+        .filter(|b| in_rect(b, 220., 120., 1240., 640.) && b.text.chars().count() >= 8)
+        .count();
+    let has_guide_marker = title.starts_with("关于")
+        || title.ends_with('是')
+        || contains_any(&title, &["是什么", "说明", "介绍", "指南", "方法", "教程"])
+        || body.contains('※');
+    let has_prose = prose_count >= 3 || (prose_count >= 2 && has_guide_marker);
+    let has_real_close_btn = boxes.iter().any(|b| {
+        b.text.trim() == "关闭"
+            && (in_rect(b, 460., 450., 820., 690.) || in_rect(b, 0., 0., 220., 100.))
+    });
+    has_prose
+        && !has_real_close_btn
+        && !boxes.iter().any(|b| {
+            matches!(
+                b.text.trim(),
+                "取消"
+                    | "确认"
+                    | "决定"
+                    | "是"
+                    | "否"
+                    | "交换"
+                    | "登录"
+                    | "同意"
+                    | "开始任务"
+                    | "结束"
+                    | "申请好友"
+                    | "下一步"
+            ) || contains_any(
+                &b.text,
+                &[
+                    "验证码", "安全验证", "密码", "登录记录", "是否执行", "持有数", "消耗数",
+                    "购买", "充值", "好友申请", "申请好友", "提供助战", "提供支援",
+                ],
+            )
+        })
+}
+
+/// Safe single-button centered informational notice modal (e.g. Bronze Sapling exchange notice)
+/// with explanatory prose and one centered `关闭` button, no competing actions, and no
+/// credential/AP-consumption/purchase terms.
+pub(crate) fn info_notice_close_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    const FORBIDDEN_ANY: &[&str] = &[
+        "验证码", "安全验证", "密码", "登录记录", "短信", "扫码", "注销", "清除缓存",
+        "协议", "隐私", "绑定", "购买", "充值", "消费", "消耗数", "持有数", "是否执行",
+        "更新", "下载", "维护", "客服", "战斗结果", "助战选择", "队伍编成", "开始任务",
+        "登录奖励", "友情点数", "支援编队",
+    ];
+    if boxes
+        .iter()
+        .any(|b| FORBIDDEN_ANY.iter().any(|kw| b.text.contains(kw)))
+    {
+        return None;
+    }
+    let header = joined_text_in(boxes, 260., 0., 1020., 200.);
+    if contains_any(
+        &header,
+        &["行动力回复", "行动力恢复", "补充行动力", "恢复行动力", "AP回复", "AP恢复"],
+    ) {
+        return None;
+    }
+    let has_competing_action = boxes.iter().any(|b| {
+        in_rect(b, 120., 400., 1180., 690.)
+            && matches!(
+                b.text.trim(),
+                "取消" | "否" | "确认" | "决定" | "同意" | "是" | "登录" | "交换" | "开始任务"
+            )
+    });
+    if has_competing_action {
+        return None;
+    }
+    let body = joined_text_in(boxes, 200., 150., 1080., 460.);
+    if !contains_any(&body, &["可以", "能够", "兑换", "获得", "使用", "功能", "说明", "开放"]) {
+        return None;
+    }
+    let prose_lines = boxes
+        .iter()
+        .filter(|b| in_rect(b, 200., 150., 1080., 460.) && b.text.trim().chars().count() >= 6)
+        .count();
+    if prose_lines < 2 {
+        return None;
+    }
+    let mut closes = boxes
+        .iter()
+        .filter(|b| b.text.trim() == "关闭" && in_rect(b, 420., 450., 860., 660.));
+    let btn = closes.next()?;
+    if closes.next().is_some() {
+        return None;
+    }
+    Some(box_center(btn))
+}
+
 fn match_ap_empty(boxes: &[OcrBox], full_text: &str) -> Option<OcrScreenHit> {
+    if info_notice_close_button(boxes).is_some() {
+        return None;
+    }
     let header = joined_text_in(boxes, 260.0, 0.0, 1020.0, 220.0);
     if contains_any(
         &header,
@@ -1116,6 +1345,11 @@ fn match_defeat(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
 }
 
 fn match_result(boxes: &[OcrBox]) -> Option<OcrScreenHit> {
+    if crate::account_switch::is_startup_prompt(boxes)
+        || crate::account_switch::is_title_screen(boxes)
+    {
+        return None;
+    }
     let next_tap = find_box_in(boxes, 900.0, 560.0, 1260.0, 710.0, &["下一步"]).map(box_center);
 
     let top_center = joined_text_in(boxes, 440.0, 0.0, 860.0, 130.0);

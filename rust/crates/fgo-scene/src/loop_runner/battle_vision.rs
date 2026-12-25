@@ -450,18 +450,19 @@ impl<'a> BattleVision for FrameBattleVision<'a> {
             let pixel_ready = self.detect.is_hougu_ready(self.frame);
             std::array::from_fn(|i| self.get_field_servant_np(i) >= 100 || pixel_ready[i])
         };
+        let has_known_frontline = self.field_servants.iter().any(|&id| id > 0);
         // Always apply per-turn sealed-NP blacklist; on `BattleCommand` frames that have NOT
         // already been scanned by `scan_and_record_sealed_np_slots`, run cached NP-seal checks.
         if self.on_command_screen && !self.np_seal_scanned {
             let sealed = self.is_hougu_sealed();
             for i in 0..3 {
-                if sealed[i] {
+                if sealed[i] || (has_known_frontline && self.field_servants[i] == 0) {
                     out[i] = false;
                 }
             }
         } else {
             for i in 0..3 {
-                if self.turn_sealed_np[i] {
+                if self.turn_sealed_np[i] || (has_known_frontline && self.field_servants[i] == 0) {
                     out[i] = false;
                 }
             }

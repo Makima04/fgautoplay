@@ -4,6 +4,7 @@ pub mod battle_recorder;
 mod card_owner;
 pub mod cn_field;
 pub mod ce_bomb;
+pub mod ephemeral_login;
 mod field_identity;
 pub mod formation;
 pub mod fsm;
@@ -34,6 +35,13 @@ pub use account_switch::{
     find_saved_account_row, find_welcome_switch_button, is_credential_or_captcha_screen,
     is_login_dropdown_expanded, is_login_history_modal, list_cached_account_names,
     switch_account_in_game,
+};
+pub use ephemeral_login::{
+    EphemeralLoginInput, LoginEvent, find_agreement_checkbox, find_agreement_confirm_button,
+    find_get_sms_button, find_password_account_field, find_password_login_tab,
+    find_password_secret_field, find_sdk_submit_button, find_sms_code_field, find_sms_login_tab,
+    find_sms_phone_field, find_switch_other_account_button, is_bilibili_password_form,
+    is_bilibili_sms_form, is_captcha_challenge, login_with_ephemeral_credentials,
 };
 pub use auto_raise::{
     AutoRaiseConfig, AutoRaiseOp, AutoRaiseStage, AutoRaiseStopReason, AutoRaiseTarget, EnhanceDb,
@@ -67,7 +75,7 @@ pub use liveness::{
 };
 pub use loop_runner::{
     DEFAULT_DEVICE_ERROR_LIMIT, DEFAULT_INTERVAL_MS, DEFAULT_MAX_TURNS, DEFAULT_UNKNOWN_LIMIT,
-    SceneConfig, SceneRunner, TickResult,
+    SceneConfig, SceneRunner, TickResult, TickTimings,
 };
 pub use mystic_code::{
     MasterEquipPanel, MysticCodeScanResult, equip_mystic_code_from_formation,

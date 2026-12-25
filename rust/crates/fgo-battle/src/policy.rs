@@ -445,6 +445,11 @@ pub trait BattlePolicy: Send {
     /// Stage only the sequence actually dispatched. A later command retry replaces it.
     fn cards_dispatched(&mut self, _vision: &dyn BattleVision, _keys: &str, _target: i32) {}
     fn requires_script(&self) -> bool { false }
+    /// Whether this policy benefits from peeking at the dealt command hand before casting skills.
+    /// Policies executing a fixed turn with no skills return `false` to skip the round-trip.
+    fn needs_hand_peek_before_skills(&self, _turn: u32) -> bool {
+        true
+    }
     fn take_stop(&mut self) -> Option<String> {
         None
     }

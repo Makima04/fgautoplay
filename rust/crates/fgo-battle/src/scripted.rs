@@ -578,6 +578,24 @@ impl BattlePolicy for ScriptedFallbackPolicy {
         !self.fallback_this_turn && self.active_turn.is_some()
     }
 
+    fn needs_hand_peek_before_skills(&self, _turn: u32) -> bool {
+        if self.fallback_this_turn {
+            return true;
+        }
+        match self.active_turn.as_ref() {
+            Some(t) => t.actions.iter().any(|a| {
+                matches!(
+                    a,
+                    ExternalAction::ServantSkill { .. }
+                        | ExternalAction::MasterSkill { .. }
+                        | ExternalAction::OrderChange { .. }
+                        | ExternalAction::CommandSpellNp { .. }
+                )
+            }),
+            None => true,
+        }
+    }
+
     fn cards_dispatched(&mut self, vision: &dyn BattleVision, keys: &str, target: i32) {
         self.fallback.cards_dispatched(vision, keys, target);
         self.last_summary = self.fallback.plan_summary().map(|mut s| {
@@ -926,5 +944,35 @@ mod tests {
         assert_eq!(sup_hint.skill_single_ally, [Some(false), Some(true), Some(true)]);
         assert!(profile_matches_script_hint(castoria, &sup_hint));
         assert!(!profile_matches_script_hint(aesc, &sup_hint));
+    }
+
+    #[test]
+    fn scripted_empty_skill_turn_skips_hand_peek() {
+        use crate::lookahead::LookaheadPolicy;
+        let script = parse_battle_script("a4,6").expect("valid script");
+        let mut policy = ScriptedFallbackPolicy::new(script, Box::new(LookaheadPolicy::new()));
+        let v1 = MockVision {
+            stage: 1,
+            stage_total: 1,
+            servants: [284, 150, 385],
+            np_ready: [false, false, true],
+            skill_ready: [[true; 3]; 3],
+            enemy_hp: [500_000, 0, 0],
+            ..Default::default()
+        };
+        policy.begin_turn(&v1, 1);
+        assert!(
+            policy.needs_hand_peek_before_skills(1),
+            "turn with scripted skill 'a' must allow peeking"
+        );
+        policy.begin_turn(&v1, 2);
+        assert!(
+            !policy.needs_hand_peek_before_skills(2),
+            "turn with empty scripted skills ('6') must skip peeking"
+        );
+        // Once past the end of script, fallback is active -> peeking allowed again.
+        policy.begin_turn(&v1, 3);
+        assert!(policy.is_fallback_active());
+        assert!(policy.needs_hand_peek_before_skills(3));
     }
 }

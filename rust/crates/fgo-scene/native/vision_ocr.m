@@ -58,6 +58,9 @@ static char *fgo_vision_ocr_impl(
         CGImageRelease(cg_image);
 
         NSMutableArray *out = [NSMutableArray array];
+        if (!ok && error) {
+            fprintf(stderr, "[fgo-vision-ocr] performRequests failed: %s\n", error.description.UTF8String);
+        }
         if (ok && request.results) {
             for (VNRecognizedTextObservation *obs in request.results) {
                 NSArray<VNRecognizedText *> *cands = [obs topCandidates:1];

@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, mpsc};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use async_channel::Sender;
 use fgo_detect::{Detect, SCREEN_PRIORITY};
@@ -26,7 +26,7 @@ use fgo_scene::{
     CeTemplateBank, EnhanceDb, LiveRecorderEvent, LiveRecordingConfig, OcrRoiConfig,
     OperationRoundResult, PipelineConfig, PipelineRunner, QuestNavMode, RecordedBattleSession,
     RegressionMeta, RosterCache, RunRecordStore, SceneConfig, SceneRunner, SupportConfig,
-    TickResult, export_regression_pack, ocr_image, ocr_screen::classify_ocr_boxes_for_mode,
+    TickResult, TickTimings, export_regression_pack, ocr_image, ocr_screen::classify_ocr_boxes_for_mode,
     reconstruct_and_analyze_session, render_markdown_report, scan_owned_mystic_codes_with_cancel,
     scan_servant_dex, spawn_live_recorder, switch_account_in_game,
 };
@@ -77,6 +77,19 @@ impl Default for CeBombLiveState {
             last_detail: String::new(),
         }
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MemberOrderLiveState {
+    pub order_id: String,
+    pub service_type: String,
+    pub service_label: String,
+    pub quest: String,
+    pub phase: String,
+    pub done: u32,
+    pub runs: u32,
+    pub battles_cleared: u32,
+    pub story_progress: String,
 }
 
 impl Default for AutoRaiseLiveState {
@@ -168,6 +181,43 @@ pub enum AppEvent {
         mode: crate::dispatch_client::DispatchLaunchMode,
         code: Option<i32>,
     },
+    SrvAdminLogin {
+        gen: u64,
+        result: Result<crate::server_client::AdminLoginResp, crate::server_client::ServerErr>,
+    },
+    SrvAdminOverview {
+        gen: u64,
+        result: Result<crate::server_client::SrvAdminOverview, crate::server_client::ServerErr>,
+    },
+    SrvAdminIssued {
+        gen: u64,
+        result: Result<crate::server_client::IssuedResp, crate::server_client::ServerErr>,
+    },
+    SrvAdminMemberDone {
+        gen: u64,
+        result: Result<Option<crate::server_client::MemberKeyResp>, crate::server_client::ServerErr>,
+    },
+    SrvAdminOpDone {
+        gen: u64,
+        label: &'static str,
+        result: Result<String, crate::server_client::ServerErr>,
+    },
+    SrvMemberMe {
+        gen: u64,
+        result: Result<crate::server_client::MemberMeResp, crate::server_client::ServerErr>,
+    },
+    SrvMemberOrder {
+        gen: u64,
+        state: Option<MemberOrderLiveState>,
+    },
+    SrvWorkerLine {
+        gen: u64,
+        line: String,
+    },
+    SrvWorkerExited {
+        gen: u64,
+        code: Option<i32>,
+    },
     Log(String),
     WorkerStopped(String),
 }
@@ -198,7 +248,7 @@ impl IdlePreviewHandle {
     }
 }
 
-fn open_rotating_log(root: &Path) -> (PathBuf, PathBuf, Option<fs::File>) {
+pub(crate) fn open_rotating_log(root: &Path) -> (PathBuf, PathBuf, Option<fs::File>) {
     let log_dir = root.join("logs");
     let _ = fs::create_dir_all(&log_dir);
     let log_path = log_dir.join("latest.log");
@@ -239,7 +289,7 @@ fn state_label_cn(state: &str) -> &str {
     }
 }
 
-fn screen_label_cn(screen: fgo_detect::Screen) -> &'static str {
+pub(crate) fn screen_label_cn(screen: fgo_detect::Screen) -> &'static str {
     use fgo_detect::Screen;
     match screen {
         Screen::Network => "网络重连",
@@ -281,6 +331,7 @@ fn act_label_cn(act: &str) -> &str {
         "scroll_support" => "下滑助战",
         "refresh_support" => "刷新助战",
         "start_quest" => "出击",
+        "enable_2x_speed" => "开启2倍速",
         "select_cards" => "选卡",
         "use_skill" => "放技能",
         "use_master_skill" => "御主技能",
@@ -320,13 +371,37 @@ fn stop_reason_cn(reason: &str) -> String {
     }
 }
 
-fn should_suppress_wait_tick(tick: &TickResult) -> bool {
+pub(crate) fn should_suppress_wait_tick(tick: &TickResult) -> bool {
     tick.stop.is_none()
         && tick.streak > 1
         && matches!(tick.act.as_str(), "wait" | "loading_wait")
 }
 
-fn format_tick_log_cn(tick: &TickResult) -> String {
+pub(crate) fn format_cst_clock_ms() -> String {
+    let dur = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let total_secs = dur.as_secs().saturating_add(8 * 3600);
+    let rem = total_secs % 86_400;
+    let hh = rem / 3600;
+    let mm = (rem % 3600) / 60;
+    let ss = rem % 60;
+    let ms = dur.subsec_millis();
+    format!("{hh:02}:{mm:02}:{ss:02}.{ms:03}")
+}
+
+fn format_timings_suffix(t: TickTimings, elapsed_ms: f64) -> String {
+    if elapsed_ms < 100.0 && t.accounted_ms() < 50.0 {
+        return String::new();
+    }
+    format!(
+        " | t(cap={:.0} ocr={:.0} tap={:.0} slp={:.0} log={:.0})",
+        t.capture_ms, t.ocr_ms, t.tap_ms, t.sleep_ms, t.logic_ms
+    )
+}
+
+pub(crate) fn format_tick_log_cn(tick: &TickResult) -> String {
+    let ts = format_cst_clock_ms();
     let tap_part = tick
         .tap
         .map(|(x, y)| format!(" 点击=({x},{y})"))
@@ -341,8 +416,9 @@ fn format_tick_log_cn(tick: &TickResult) -> String {
     } else {
         format!(" | {}", tick.detail)
     };
+    let timings_part = format_timings_suffix(tick.timings, tick.elapsed_ms);
     format!(
-        "[T{:03}] [{}] {:<6} 动作={}{} 回合={} 耗时={:.0}ms{}{}",
+        "{ts} [T{:03}] [{}] {:<6} 动作={}{} 回合={} 耗时={:.0}ms{}{}{}",
         tick.n,
         state_label_cn(&tick.state),
         screen_label_cn(tick.screen),
@@ -351,7 +427,8 @@ fn format_tick_log_cn(tick: &TickResult) -> String {
         tick.battle_turn,
         tick.elapsed_ms,
         stop_part,
-        detail_part
+        detail_part,
+        timings_part
     )
 }
 
@@ -642,6 +719,8 @@ pub fn spawn_scene_worker(
         let mut stop_reason = "手动停止".to_string();
         let mut recent_logs: VecDeque<String> = VecDeque::with_capacity(24);
         let mut suppressed_waits: u32 = 0;
+        let mut suppressed_wait_ms: f64 = 0.0;
+        let mut suppressed_sleep_ms: u64 = 0;
 
         while running_bg.load(Ordering::SeqCst) {
             let (tick, frame, pipe_done) = if let Some(pr) = pipeline_runner.as_mut() {
@@ -650,29 +729,45 @@ pub fn spawn_scene_worker(
                 let (t, f) = runner.tick(device.as_mut());
                 (t, f, None)
             };
+            let next_sleep_ms = runner.next_poll_interval_ms(&tick);
 
             if should_suppress_wait_tick(&tick) {
                 suppressed_waits += 1;
+                suppressed_wait_ms += tick.elapsed_ms;
+                suppressed_sleep_ms = suppressed_sleep_ms.saturating_add(next_sleep_ms);
                 if suppressed_waits % 15 == 0 {
                     emit_log(
                         &mut log_file,
                         &events.data,
                         format!(
-                            "[等待中] 已连续等待 {} 帧 ({}, 耗时={:.0}ms)",
+                            "{} [等待中] 已连续等待 {} 帧 ({}, 耗时={:.0}ms, 累计处理={:.1}s/休眠={:.1}s)",
+                            format_cst_clock_ms(),
                             suppressed_waits,
                             screen_label_cn(tick.screen),
-                            tick.elapsed_ms
+                            tick.elapsed_ms,
+                            suppressed_wait_ms / 1000.0,
+                            suppressed_sleep_ms as f64 / 1000.0
                         ),
                     );
                 }
             } else {
                 if suppressed_waits > 0 {
+                    let tot_s = (suppressed_wait_ms + suppressed_sleep_ms as f64) / 1000.0;
                     emit_log(
                         &mut log_file,
                         &events.data,
-                        format!("[等待结束] 共略过 {} 帧重复等待", suppressed_waits),
+                        format!(
+                            "{} [等待结束] 共略过 {} 帧重复等待 (处理={:.1}s, 休眠={:.1}s, 合计={:.1}s)",
+                            format_cst_clock_ms(),
+                            suppressed_waits,
+                            suppressed_wait_ms / 1000.0,
+                            suppressed_sleep_ms as f64 / 1000.0,
+                            tot_s
+                        ),
                     );
                     suppressed_waits = 0;
+                    suppressed_wait_ms = 0.0;
+                    suppressed_sleep_ms = 0;
                 }
                 let log_line = format_tick_log_cn(&tick);
                 if recent_logs.len() >= 20 {
@@ -743,7 +838,7 @@ pub fn spawn_scene_worker(
                 stop_reason = stop_reason_cn(&reason);
                 break;
             }
-            thread::sleep(Duration::from_millis(scene_cfg.interval_ms));
+            thread::sleep(Duration::from_millis(next_sleep_ms));
         }
 
         running_bg.store(false, Ordering::SeqCst);
@@ -1649,6 +1744,7 @@ mod tests {
             tap: None,
             score: None,
             elapsed_ms: 42.0,
+            timings: TickTimings::default(),
             stop: None,
             battle_turn: 0,
             quests_completed: 0,
@@ -1669,6 +1765,7 @@ mod tests {
             tap: Some((100, 200)),
             score: None,
             elapsed_ms: 55.0,
+            timings: TickTimings::default(),
             stop: None,
             battle_turn: 1,
             quests_completed: 0,
@@ -1684,5 +1781,21 @@ mod tests {
         assert!(line.contains("技能阶段"));
         assert!(line.contains("动作=放技能 点击=(100,200)"));
         assert!(line.contains("礼装切换=极地用迦勒底制服"));
+        // Verify CST HH:MM:SS.mmm timestamp prefix is present.
+        assert!(
+            line.len() > 13 && line.as_bytes()[2] == b':' && line.as_bytes()[5] == b':' && line.as_bytes()[8] == b'.',
+            "expected HH:MM:SS.mmm prefix, got: {line}"
+        );
+        let timed_line = format_timings_suffix(
+            TickTimings {
+                capture_ms: 12.0,
+                ocr_ms: 85.0,
+                tap_ms: 40.0,
+                sleep_ms: 120.0,
+                logic_ms: 3.0,
+            },
+            260.0,
+        );
+        assert!(timed_line.contains("t(cap=12 ocr=85 tap=40 slp=120 log=3)"));
     }
 }

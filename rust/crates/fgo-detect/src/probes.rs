@@ -63,7 +63,7 @@ pub const PROBES: &[Probe] = &[
     Probe::screen_probe("quest", Rect::new(500, 80, 1280, 400), Screen::QuestDetail, DEFAULT_THRESHOLD, true),
     Probe::screen_probe("map", Rect::new(30, 0, 220, 90), Screen::StoryMap, DEFAULT_THRESHOLD, true),
     Probe::screen_probe("home", Rect::new(40, 0, 220, 90), Screen::Home, DEFAULT_THRESHOLD, true),
-    Probe::locator("chapter_next", Rect::new(480, 80, 1280, 720), 0.19),
+    Probe::locator("chapter_next", Rect::new(480, 80, 1280, 720), 0.08),
     Probe::locator("next_node", Rect::new(40, 70, 1260, 520), 0.26),
 ];
 

@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+zeroize = "1"
 async-channel = "2.3"
 fgo-detect = { path = "../fgo-detect" }
 fgo-device = { path = "../fgo-device" }
@@ -13,7 +14,8 @@ gpui = "0.2.2"
 image.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+uuid = { version = "1", features = ["v4", "serde"] }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 

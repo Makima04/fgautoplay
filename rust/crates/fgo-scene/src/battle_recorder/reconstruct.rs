@@ -640,10 +640,7 @@ pub fn classify_pre_tap_frame(
 pub fn is_battle_skill_hud_ocr(frame: &RgbImage) -> bool {
     let boxes = ocr_roi(frame, 1110, 190, 1275, 430, 2);
     let text: String = boxes.iter().map(|b| b.text.trim()).collect();
-    text.contains("御主")
-        || text.contains("主技能")
-        || text.contains("战斗菜单")
-        || text.contains("斗菜单")
+    crate::ocr_screen::has_battle_skill_hud_text(&text)
 }
 
 /// Hard OCR anchor for `BattleCommand`'s bottom-right `◀ 返回` button.

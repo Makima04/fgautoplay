@@ -940,6 +940,108 @@ pub fn find_chapter_next_in_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
     })
 }
 
+/// Tier-3 structural fallback on `Home`: when both the `下一个` badge (OCR + masked template)
+/// and `story_progress` chapter-name match fail after scrolling exhausts, pick the topmost
+/// fully visible, uncompleted main-story chapter banner in the right column.
+///
+/// Explicitly excludes:
+/// - `迦勒底之门`, `冠位戴冠战`, and rotating promo/event banners (`举办期间`/`活动时间`/`剩余`/`开幕`/`应援`);
+/// - already-cleared banners showing `-完成-` (`完成`) in their vertical band `[cy - 45, cy + 125]`;
+/// - bottom-edge clipped banners (`cy > 565`), where `-完成-` may be scrolled out of view.
+pub fn find_uncompleted_main_chapter_in_home_ocr(boxes: &[OcrBox]) -> Option<((i32, i32), String)> {
+    const MAIN_MARKERS: &[&str] = &[
+        "特异点",
+        "亚种特异点",
+        "终局特异点",
+        "Lostbelt",
+        "异闻带",
+        "奏章",
+        "OrdealCall",
+        "终章",
+        "永久冻土",
+        "无间冰焰",
+        "人智统合",
+        "创世灭亡",
+        "人类裁决",
+        "不可逆废弃",
+    ];
+    const BAD_SELF: &[&str] = &[
+        "迦勒底之门",
+        "ChaldeaGate",
+        "冠位戴冠",
+        "GrandDuel",
+        "限时活动",
+        "举办期间",
+        "活动时间",
+        "剩余",
+        "开幕",
+        "应援",
+        "完成",
+        "前往最新记录",
+        "添加小助手",
+        "领取见面礼",
+        "活动报酬",
+        "交换道具",
+        "菜单",
+        "游玩最多可得",
+    ];
+    const BAD_BAND: &[&str] = &["完成", "举办期间", "活动时间", "开幕", "领取见面礼", "限时活动"];
+
+    let compact = |s: &str| -> String {
+        s.chars()
+            .filter(|c| !c.is_whitespace() && !matches!(c, '·' | '•' | '-' | '—' | '–'))
+            .collect()
+    };
+
+    let mut best: Option<(i32, (i32, i32), String)> = None;
+    for b in boxes {
+        let cx = 0.5 * (b.x0 + b.x1);
+        let cy = 0.5 * (b.y0 + b.y1);
+        if cx < 620.0 || !(115.0..=565.0).contains(&cy) {
+            continue;
+        }
+        let text = compact(&b.text);
+        if text.is_empty() || BAD_SELF.iter().any(|k| text.contains(k)) {
+            continue;
+        }
+        let lower = text.to_ascii_lowercase();
+        let is_main = MAIN_MARKERS
+            .iter()
+            .any(|m| text.contains(m) || lower.contains(&m.to_ascii_lowercase()));
+        if !is_main {
+            continue;
+        }
+        let band_bad = boxes.iter().any(|other| {
+            let ocx = 0.5 * (other.x0 + other.x1);
+            let ocy = 0.5 * (other.y0 + other.y1);
+            if ocx < 600.0 || ocy > cy + 125.0 {
+                return false;
+            }
+            let ot = compact(&other.text);
+            // A `-完成-` badge sits at the bottom of its own banner (~80..120px below its top header),
+            // never above the next banner's header; keep promo checks slightly wider vertically.
+            if ot.contains("完成") && ocy >= cy - 5.0 {
+                return true;
+            }
+            ocy >= cy - 45.0 && BAD_BAND.iter().any(|k| *k != "完成" && ot.contains(k))
+        });
+        if band_bad {
+            continue;
+        }
+        let tap_x = (cx as i32).clamp(760, 1060);
+        let tap_y = if text.contains("特异点") || text.contains("亚种") {
+            (cy.round() as i32 + 45).clamp(160, 560)
+        } else {
+            (cy.round() as i32).clamp(160, 560)
+        };
+        let key_y = cy.round() as i32;
+        if best.as_ref().is_none_or(|(by, _, _)| key_y < *by) {
+            best = Some((key_y, (tap_x, tap_y), b.text.trim().to_string()));
+        }
+    }
+    best.map(|(_, pos, label)| (pos, label))
+}
+
 /// Locate the bottom-right "前往最新记录" button on `Home` to jump back to the latest main chapter.
 pub fn find_latest_record_in_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
     boxes.iter().find_map(|b| {
@@ -984,18 +1086,25 @@ pub fn find_map_exit_in_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
     })
 }
 
-/// Locate the `迦勒底之门` / `Chaldea Gate` banner in the right chapter list on `Home`.
-/// Keeps the tap safely above the bottom-right `菜单` button (`y <= 575`).
-pub fn find_chaldea_gate_in_home_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+/// Locate a specific right-hand banner on `Home` (safe band `x >= 480, y: 95..585`,
+/// clamped safely above the bottom-right `菜单` button).
+pub fn find_home_banner_in_ocr(
+    boxes: &[OcrBox],
+    zh_keywords: &[&str],
+    en_keywords_lower: &[&str],
+    exclude: &[&str],
+) -> Option<(i32, i32)> {
     boxes.iter().find_map(|b| {
         let t = b.text.trim();
+        if exclude.iter().any(|bad| t.contains(bad)) {
+            return None;
+        }
         let lower = t.to_ascii_lowercase();
         let cx = 0.5 * (b.x0 + b.x1);
         let cy = 0.5 * (b.y0 + b.y1);
-        if cx >= 480.0
-            && (95.0..=575.0).contains(&cy)
-            && (t.contains("迦勒底之门") || lower.contains("chaldea gate"))
-        {
+        let matched = zh_keywords.iter().any(|k| t.contains(k))
+            || en_keywords_lower.iter().any(|k| lower.contains(k));
+        if cx >= 480.0 && (95.0..=585.0).contains(&cy) && matched {
             Some(((cx as i32).clamp(680, 1080), (cy as i32).clamp(115, 560)))
         } else {
             None
@@ -1003,10 +1112,26 @@ pub fn find_chaldea_gate_in_home_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
     })
 }
 
+/// Locate the `迦勒底之门` / `Chaldea Gate` banner in the right chapter list on `Home`.
+pub fn find_chaldea_gate_in_home_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    find_home_banner_in_ocr(boxes, &["迦勒底之门"], &["chaldea gate"], &[])
+}
+
+/// Locate the `冠位戴冠战` / `Grand Duel` banner in the right chapter list on `Home`.
+pub fn find_grand_duel_in_home_ocr(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    find_home_banner_in_ocr(
+        boxes,
+        &["冠位戴冠"],
+        &["grand duel"],
+        &["活动", "说明", "公告", "举办期间"],
+    )
+}
+
 /// Infer whether `Home`'s right list should scroll UP (`Some(true)`, drag top->bottom) or DOWN
 /// (`Some(false)`, drag bottom->top) to bring `迦勒底之门` into view.
 pub fn home_scroll_prefers_up_for_chaldea_gate(boxes: &[OcrBox]) -> Option<bool> {
     const BELOW_GATE: &[&str] = &[
+        "冠位戴冠",
         "主线记录",
         "主线物语",
         "Lostbelt",
@@ -1023,7 +1148,6 @@ pub fn home_scroll_prefers_up_for_chaldea_gate(boxes: &[OcrBox]) -> Option<bool>
         "不可逆废弃",
     ];
     const ABOVE_GATE: &[&str] = &[
-        "冠位戴冠战",
         "限时活动",
         "命运冠位战牌",
         "活动举办时间",
@@ -1044,6 +1168,52 @@ pub fn home_scroll_prefers_up_for_chaldea_gate(boxes: &[OcrBox]) -> Option<bool>
     if right
         .iter()
         .any(|t| ABOVE_GATE.iter().any(|k| t.contains(k)))
+    {
+        return Some(false);
+    }
+    None
+}
+
+/// Infer whether `Home`'s right list should scroll UP (`Some(true)`) or DOWN (`Some(false)`)
+/// to bring `冠位戴冠战` (sits below `迦勒底之门` and above `Ordeal Call` / `主线记录`) into view.
+pub fn home_scroll_prefers_up_for_grand_duel(boxes: &[OcrBox]) -> Option<bool> {
+    const BELOW_DUEL: &[&str] = &[
+        "主线记录",
+        "主线物语",
+        "Lostbelt",
+        "Ordeal Call",
+        "奏章",
+        "特异点",
+        "亚种",
+        "序/2018",
+        "永久冻土",
+        "无间冰焰",
+        "人智统合",
+        "创世灭亡",
+        "人类裁决",
+        "不可逆废弃",
+    ];
+    const ABOVE_DUEL: &[&str] = &[
+        "迦勒底之门",
+        "Chaldea Gate",
+        "限时活动",
+        "举办期间",
+        "终章",
+    ];
+    let right: Vec<&str> = boxes
+        .iter()
+        .filter(|b| 0.5 * (b.x0 + b.x1) >= 460.0 && (80.0..=640.0).contains(&b.cy()))
+        .map(|b| b.text.trim())
+        .collect();
+    if right
+        .iter()
+        .any(|t| BELOW_DUEL.iter().any(|k| t.contains(k)))
+    {
+        return Some(true);
+    }
+    if right
+        .iter()
+        .any(|t| ABOVE_DUEL.iter().any(|k| t.contains(k)))
     {
         return Some(false);
     }
@@ -1436,4 +1606,83 @@ pub fn pick_badged_spot_from_boxes(
         }
     }
     best.map(|(_, pos, name)| (pos, name))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vision_ocr::ocr_image_logical;
+
+    fn bx(text: &str, x0: f64, y0: f64, x1: f64, y1: f64) -> OcrBox {
+        OcrBox {
+            text: text.into(),
+            x0,
+            y0,
+            x1,
+            y1,
+            score: 0.99,
+        }
+    }
+
+    #[test]
+    fn uncompleted_main_chapter_skips_completed_promo_grand_duel_and_clipped_cards() {
+        // Synthetic cleared chapter above an uncompleted one, plus promo carousel and clipped bottom card.
+        let boxes = vec![
+            bx("终章", 820.0, 120.0, 910.0, 165.0),
+            bx("开幕", 980.0, 120.0, 1080.0, 165.0),
+            bx("迦勒底之门", 760.0, 225.0, 980.0, 270.0),
+            bx("冠位戴冠战", 760.0, 310.0, 990.0, 360.0),
+            bx("第一特异点", 1040.0, 355.0, 1160.0, 385.0),
+            bx("-完成-", 680.0, 445.0, 770.0, 475.0),
+            bx("第二特异点", 670.0, 470.0, 795.0, 495.0),
+            bx("特异点F", 670.0, 610.0, 770.0, 640.0),
+            // Left HUD mission text mentioning 剩余 / 第2部 must not suppress right-side cards.
+            bx("剩余 7日", 480.0, 495.0, 560.0, 520.0),
+        ];
+        let hit = find_uncompleted_main_chapter_in_home_ocr(&boxes).expect("expected septem");
+        assert_eq!(hit.1, "第二特异点");
+        assert!((760..=1060).contains(&hit.0.0));
+        assert!((510..=555).contains(&hit.0.1));
+
+        // When only cleared chapters, Chaldea Gate, and Grand Duel remain visible -> None.
+        let only_bad = vec![
+            bx("迦勒底之门", 760.0, 225.0, 980.0, 270.0),
+            bx("冠位戴冠战", 760.0, 310.0, 990.0, 360.0),
+            bx("第一特异点", 1040.0, 390.0, 1160.0, 420.0),
+            bx("-完成-", 680.0, 490.0, 770.0, 520.0),
+        ];
+        assert_eq!(find_uncompleted_main_chapter_in_home_ocr(&only_bad), None);
+    }
+
+    #[test]
+    fn uncompleted_main_chapter_regression_on_real_home_fixtures() {
+        let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let cases = [
+            ("artifacts/raw/33_home_septem_next.png", "特异点"),
+            ("artifacts/raw/32_login_shop_home.png", "特异点"),
+            ("artifacts/raw/home_grand_duel.png", "终"),
+            ("artifacts/raw/02_chapter.png", "第五特异点"),
+        ];
+        for (rel, expected_sub) in cases {
+            let p = root.join(rel);
+            if !p.is_file() {
+                continue;
+            }
+            let raw = image::open(&p).expect(rel).to_rgb8();
+            let logical = if raw.dimensions() == (1280, 720) {
+                raw
+            } else {
+                image::imageops::resize(&raw, 1280, 720, image::imageops::FilterType::Triangle)
+            };
+            let boxes = ocr_image_logical(&logical);
+            let hit = find_uncompleted_main_chapter_in_home_ocr(&boxes)
+                .unwrap_or_else(|| panic!("expected uncompleted main chapter on {rel}"));
+            let compact: String = hit.1.chars().filter(|c| !c.is_whitespace()).collect();
+            assert!(
+                compact.contains(expected_sub),
+                "{rel}: got {hit:?}, expected substring {expected_sub}"
+            );
+            eprintln!("tier3_home {rel}: {hit:?}");
+        }
+    }
 }

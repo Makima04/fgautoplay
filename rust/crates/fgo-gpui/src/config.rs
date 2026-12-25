@@ -33,6 +33,8 @@ pub struct UiSettings {
     pub farm_support_servant: String,
     pub farm_max_runs: u32,
     pub battle_script: String,
+    pub srv_url: String,
+    pub srv_role_member: bool,
 }
 
 impl Default for UiSettings {
@@ -59,6 +61,8 @@ impl Default for UiSettings {
             farm_support_servant: String::new(),
             farm_max_runs: 1,
             battle_script: String::new(),
+            srv_url: "http://127.0.0.1:8732".to_string(),
+            srv_role_member: false,
         }
     }
 }
@@ -115,5 +119,17 @@ mod tests {
         let json = serde_json::to_string(&custom).unwrap();
         let decoded: UiSettings = serde_json::from_str(&json).unwrap();
         assert!(!decoded.use_hybrid_scrcpy);
+    }
+
+    #[test]
+    fn srv_runner_settings_round_trip_without_member_token() {
+        let mut s = UiSettings::default();
+        s.srv_url = "https://fgo.example.com".into();
+        s.srv_role_member = true;
+        let json = serde_json::to_string(&s).unwrap();
+        assert!(!json.contains("member_token"));
+        let decoded: UiSettings = serde_json::from_str(&json).unwrap();
+        assert_eq!(decoded.srv_url, "https://fgo.example.com");
+        assert!(decoded.srv_role_member);
     }
 }

@@ -49,7 +49,51 @@ pub trait DeviceIo: Send {
     fn before_sortie(&mut self, _kind: &str) -> Result<(), DeviceError> {
         Ok(())
     }
+    /// Type printable ASCII text into the currently focused Android input field.
+    /// Implementations MUST NOT log the supplied text (used for ephemeral login inputs).
+    fn input_text_ascii(&mut self, _text: &str) -> Result<(), DeviceError> {
+        Err(DeviceError::Command(
+            "text input unsupported on this device".into(),
+        ))
+    }
+    /// Cold-restart an Android package (`am force-stop` followed by launcher `am start`).
+    fn restart_app(&mut self, _package: &str) -> Result<(), DeviceError> {
+        Err(DeviceError::Command(
+            "app restart unsupported on this device".into(),
+        ))
+    }
     fn reconnect(&mut self) -> Result<(), DeviceError>;
+}
+
+/// Encode printable ASCII for `adb shell input text` using Android POSIX single-quoting
+/// and `%s` space encoding so shell metacharacters (`&`, `$`, `'`, `;`, `?`, `!`, `\`)
+/// cannot be interpreted or truncated by `/system/bin/sh`.
+/// Never echoes the secret in error messages.
+pub fn encode_android_input_text(text: &str) -> Result<String, DeviceError> {
+    if text.is_empty() {
+        return Err(DeviceError::Command("input text cannot be empty".into()));
+    }
+    if text.contains("%s") {
+        return Err(DeviceError::Command(
+            "input text contains reserved Android %s sequence".into(),
+        ));
+    }
+    if !text.bytes().all(|b| (0x20..=0x7e).contains(&b)) {
+        return Err(DeviceError::Command(
+            "input text must contain printable ASCII only".into(),
+        ));
+    }
+    let mut out = String::with_capacity(text.len() * 4 + 2);
+    out.push('\'');
+    for ch in text.chars() {
+        match ch {
+            ' ' => out.push_str("%s"),
+            '\'' => out.push_str("'\\''"),
+            _ => out.push(ch),
+        }
+    }
+    out.push('\'');
+    Ok(out)
 }
 
 /// Parse uncompressed Android `screencap` (without `-p`) output into an `RgbImage`.
@@ -106,6 +150,10 @@ impl AdbDevice {
             reconnect_delay: Duration::from_millis(DEFAULT_RECONNECT_DELAY_MS),
             raw_supported: None,
         }
+    }
+
+    pub fn adb_binary(&self) -> &Path {
+        &self.adb_bin
     }
 
     pub fn serial(&self) -> &str {
@@ -245,7 +293,9 @@ impl DeviceIo for AdbDevice {
     }
 
     fn tap(&mut self, lx: i32, ly: i32) -> Result<(), DeviceError> {
-        let vp = self.viewport.unwrap_or_else(|| Viewport::from_frame(1280, 720));
+        let vp = self
+            .viewport
+            .unwrap_or_else(|| Viewport::from_frame(1280, 720));
         let (dx, dy) = vp.to_device(lx as f64, ly as f64);
         let sx = dx.to_string();
         let sy = dy.to_string();
@@ -268,7 +318,9 @@ impl DeviceIo for AdbDevice {
         y2: i32,
         duration_ms: u32,
     ) -> Result<(), DeviceError> {
-        let vp = self.viewport.unwrap_or_else(|| Viewport::from_frame(1280, 720));
+        let vp = self
+            .viewport
+            .unwrap_or_else(|| Viewport::from_frame(1280, 720));
         let (dx1, dy1) = vp.to_device(x1 as f64, y1 as f64);
         let (dx2, dy2) = vp.to_device(x2 as f64, y2 as f64);
         let args = [
@@ -291,6 +343,36 @@ impl DeviceIo for AdbDevice {
             Err(e) => Err(e),
         }
     }
+
+    fn input_text_ascii(&mut self, text: &str) -> Result<(), DeviceError> {
+        use std::io::Write;
+        use std::process::Stdio;
+        // Keep credentials out of host argv. A failed write may already have typed
+        // part of the input, so never automatically replay it after reconnecting.
+        let encoded = zeroize::Zeroizing::new(encode_android_input_text(text)?);
+        let mut child = Command::new(&self.adb_bin)
+            .args(["-s", &self.serial, "shell", "-T", "sh"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()?;
+        let mut stdin = child.stdin.take().expect("piped stdin");
+        let sent = stdin
+            .write_all(b"input text ")
+            .and_then(|_| stdin.write_all(encoded.as_bytes()))
+            .and_then(|_| stdin.write_all(b"\n"));
+        drop(stdin);
+        drop(encoded);
+        let status = child.wait()?;
+        if sent.is_err() || !status.success() {
+            return Err(DeviceError::Command("text input failed".into()));
+        }
+        Ok(())
+    }
+
+    fn restart_app(&mut self, package: &str) -> Result<(), DeviceError> {
+        crate::app_lifecycle::restart_package(&self.adb_bin, &self.serial, package)
+    }
 }
 
 pub fn resolve_adb_binary(project_root: Option<&Path>) -> PathBuf {
@@ -305,6 +387,59 @@ pub fn resolve_adb_binary(project_root: Option<&Path>) -> PathBuf {
         return cwd_bundled;
     }
     PathBuf::from("adb")
+}
+
+/// Parse `adb devices` stdout and return serials currently in the `device` (online) state.
+pub fn parse_adb_devices(output: &str) -> Vec<String> {
+    let mut serials = Vec::new();
+    for line in output.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with("List of devices") || trimmed.starts_with('*')
+        {
+            continue;
+        }
+        let mut parts = trimmed.split_whitespace();
+        let (Some(serial), Some(state)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        if state == "device" && !serials.iter().any(|s: &String| s == serial) {
+            serials.push(serial.to_string());
+        }
+    }
+    serials
+}
+
+/// Query connected online ADB serials (`state == "device"`), returning an empty vec on failure.
+pub fn list_online_adb_serials(project_root: Option<&Path>) -> Vec<String> {
+    let adb = resolve_adb_binary(project_root);
+    let Ok(out) = Command::new(adb).arg("devices").output() else {
+        return Vec::new();
+    };
+    if !out.status.success() {
+        return Vec::new();
+    }
+    parse_adb_devices(&String::from_utf8_lossy(&out.stdout))
+}
+
+/// Choose the best online ADB serial: prefer `preferred` if currently online,
+/// otherwise prefer `127.0.0.1:5555`, loopback/emulator serials, then the first online device.
+pub fn pick_best_adb_serial(online: &[String], preferred: Option<&str>) -> Option<String> {
+    let pref = preferred.map(str::trim).filter(|s| !s.is_empty());
+    if let Some(p) = pref {
+        if online.iter().any(|s| s == p) {
+            return Some(p.to_string());
+        }
+    }
+    if online.iter().any(|s| s == "127.0.0.1:5555") {
+        return Some("127.0.0.1:5555".to_string());
+    }
+    if let Some(local) = online
+        .iter()
+        .find(|s| s.starts_with("127.0.0.1:") || s.starts_with("emulator-"))
+    {
+        return Some(local.clone());
+    }
+    online.first().cloned()
 }
 
 #[cfg(test)]
@@ -328,5 +463,48 @@ mod tests {
             assert_eq!(img.dimensions(), (2, 2));
             assert_eq!(img.get_pixel(0, 0).0, [10, 20, 30]);
         }
+    }
+
+    #[test]
+    fn encodes_android_input_text_safely() {
+        assert_eq!(
+            encode_android_input_text("P@ss'&$;!?\\ 1").unwrap(),
+            "'P@ss'\\''&$;!?\\%s1'"
+        );
+        assert!(encode_android_input_text("").is_err());
+        assert!(encode_android_input_text("abc\ndef").is_err());
+        assert!(encode_android_input_text("中文密码").is_err());
+        assert!(encode_android_input_text("bad%spass").is_err());
+    }
+
+    #[test]
+    fn parses_online_adb_devices_and_prefers_local_emulator() {
+        let out = "\
+* daemon started successfully
+List of devices attached
+offline-dev\toffline
+unauth-dev\tunauthorized
+usb-phone\tdevice
+127.0.0.1:5565\tdevice
+127.0.0.1:5555\tdevice
+";
+        let online = parse_adb_devices(out);
+        assert_eq!(
+            online,
+            vec!["usb-phone", "127.0.0.1:5565", "127.0.0.1:5555"]
+        );
+        assert_eq!(
+            pick_best_adb_serial(&online, Some("127.0.0.1:5565")).as_deref(),
+            Some("127.0.0.1:5565")
+        );
+        assert_eq!(
+            pick_best_adb_serial(&online, Some("missing:5555")).as_deref(),
+            Some("127.0.0.1:5555")
+        );
+        assert_eq!(
+            pick_best_adb_serial(&["usb-phone".to_string()], None).as_deref(),
+            Some("usb-phone")
+        );
+        assert!(pick_best_adb_serial(&[], None).is_none());
     }
 }

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>成员工作台 · FGO Server</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:15px/1.55 system-ui,"PingFang SC",sans-serif;color:#182944;background:#f3f6fb;--blue:#185ad6;--muted:#60748e;--line:#dce4ef}
+body{margin:0}header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:min(920px,92%);margin:auto}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .wrap{min-height:66px;padding:12px 0}a{color:var(--blue);text-decoration:none;font-size:14px;font-weight:550}
+main{padding:32px 0 60px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:16px}
+input,button{font:inherit;border-radius:9px;border:1px solid #cbd7e6;padding:10px 14px}
+input{width:100%;margin-top:8px}button{cursor:pointer;font-weight:600;background:#fff}
+button.primary{background:var(--blue);color:#fff;border-color:transparent;margin-top:14px;width:100%}
+.tag{display:inline-flex;padding:3px 9px;border-radius:20px;font-size:12px;background:#edf3fa;color:#435873}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px;text-align:left}
+th,td{padding:10px;border-bottom:1px solid #e7edf5}.mono{font-family:ui-monospace,monospace;font-size:12px;color:#556d88}
+.error{color:#b5342a;margin-top:10px;font-size:14px}
+</style>
+<header><div class="wrap row"><strong>FGO Server · 成员工作台</strong><div class="row"><a href="/">兑换页</a><button id="out" hidden>退出</button></div></div></header>
+<main class="wrap">
+  <form id="login" class="card">
+    <h1>成员密钥登录</h1>
+    <p style="color:#60748e;font-size:14px">输入管理员为你签发的成员密钥，查看本人接单状态。实际接单执行请在 <code>FGA</code> 桌面端（「委托调度 → 多成员服务端 → 成员端」）填入同一密钥。</p>
+    <input id="key" type="password" required placeholder="粘贴成员密钥" autocomplete="off">
+    <div id="err" class="error"></div>
+    <button class="primary" type="submit">进入工作台</button>
+  </form>
+  <section id="panel" class="card" hidden>
+    <div class="row"><h2 id="title" style="margin:0"></h2><span class="tag" id="conc"></span></div>
+    <table><thead><tr><th>时间</th><th>业务类型 / 摘要</th><th>状态</th><th>进度</th><th>订单编号</th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const st={queued:'排队中',running:'执行中',completed:'已完成',review:'待核查',closed:'已关闭'};
+const unitByType={main_story:'阶段',main_and_free:'阶段',free_quest:'场',grand_duel:'次',monthly_loop:'天'};
+let timer;
+function showLogin(msg){
+  clearTimeout(timer);
+  el('panel').hidden=el('out').hidden=true;
+  el('login').hidden=false;
+  el('err').textContent=msg||'';
+}
+async function load(silentAuth=false){
+  clearTimeout(timer);
+  try{
+    const r=await fetch('/api/member/me',{credentials:'same-origin'});
+    if(r.status===401){showLogin(silentAuth?'':'成员密钥无效或已被吊销。');return}
+    if(!r.ok){el('err').textContent='请求失败 ('+r.status+')';timer=setTimeout(()=>load(false),5000);return}
+    const d=await r.json();
+    el('title').textContent='成员：'+d.name;el('conc').textContent='最大并发 '+d.max_concurrency;
+    const frag=document.createDocumentFragment();
+    for(const o of d.orders){
+      const tr=document.createElement('tr');
+      const unit=unitByType[o.service_type]||'次';
+      const desc=[o.service_label,o.service_summary||o.quest,o.run_date?'执行日:'+o.run_date:'',o.note].filter(Boolean).join(' · ')||'—';
+      for(const v of [o.time?new Date(o.time*1000).toLocaleString('zh-CN',{hour12:false}):'—',desc,st[o.state]||o.state,`${o.done}/${o.runs} ${unit}`,o.id]){
+        const td=tr.insertCell();td.textContent=v;if(td.cellIndex===4)td.className='mono';
+      }
+      frag.append(tr);
+    }
+    el('rows').replaceChildren(frag);el('err').textContent='';
+    el('login').hidden=true;el('panel').hidden=el('out').hidden=false;
+    timer=setTimeout(()=>load(false),5000);
+  }catch(e){el('err').textContent='无法连接服务端。';timer=setTimeout(()=>load(false),5000)}
+}
+el('login').onsubmit=async e=>{
+  e.preventDefault();el('err').textContent='';
+  const key=el('key').value.trim();el('key').value='';
+  try{
+    const r=await fetch('/api/member/session',{method:'POST',credentials:'same-origin',headers:{'X-Requested-With':'fgo-member','Content-Type':'application/json'},body:JSON.stringify({key})});
+    if(r.status===429){el('err').textContent='失败次数过多，请稍后再试。';return}
+    if(!r.ok){el('err').textContent='成员密钥无效或已被吊销。';return}
+    await load(false);
+  }catch{el('err').textContent='无法连接服务端。'}
+};
+el('out').onclick=async()=>{
+  try{await fetch('/api/member/logout',{method:'POST',credentials:'same-origin',headers:{'X-Requested-With':'fgo-member'}})}catch{}
+  showLogin('');
+};
+load(true);
+</script>
+</html>

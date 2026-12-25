@@ -247,6 +247,97 @@ impl FgoGpuiApp {
     }
 
     fn render_mission_sidebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(order) = &self.srv.active_order {
+            let short_id = &order.order_id[..order.order_id.len().min(8)];
+            let is_main = order.service_type == "main_story";
+            let badge_label = if is_main {
+                format!("成员 · 主线 · 已通{}场", order.battles_cleared)
+            } else {
+                format!("成员 · {} {}/{}", order.service_label, order.done, order.runs)
+            };
+            let (mission_outer, mut mission_body) = comic_banded_card(
+                "当前作业",
+                bg_accent_tint(),
+                accent_blue(),
+                Some(badge(badge_label, bg_surface(), accent_blue())),
+            );
+            mission_body = mission_body
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .text_xs()
+                        .child(
+                            div()
+                                .font_weight(FontWeight::BOLD)
+                                .text_color(text_primary())
+                                .child(format!("{} · 订单 {short_id}", order.service_label)),
+                        )
+                        .child(
+                            div()
+                                .text_color(accent_blue())
+                                .font_weight(FontWeight::BOLD)
+                                .child(order.phase.clone()),
+                        ),
+                );
+            if is_main {
+                let story_line = if order.story_progress.trim().is_empty()
+                    || order.story_progress.contains("未锚定")
+                {
+                    "进入主线地图或关卡详情后自动同步章节进度".to_string()
+                } else {
+                    order.story_progress.clone()
+                };
+                mission_body = mission_body
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(text_secondary())
+                            .child(format!("实时进度: {story_line}")),
+                    )
+                    .child(
+                        div()
+                            .text_xs()
+                            .text_color(text_secondary())
+                            .child(format!("本单已通关: {} 场", order.battles_cleared)),
+                    );
+            } else {
+                if !order.quest.trim().is_empty() {
+                    mission_body = mission_body.child(
+                        div()
+                            .text_xs()
+                            .text_color(text_secondary())
+                            .child(format!("目标关卡: {}", order.quest)),
+                    );
+                }
+                mission_body = mission_body.child(
+                    div()
+                        .text_xs()
+                        .text_color(text_secondary())
+                        .child(format!("完成进度: {} / {} 场", order.done, order.runs)),
+                );
+            }
+            mission_body = mission_body.child(
+                div()
+                    .text_xs()
+                    .text_color(text_muted())
+                    .child("正在执行成员委托，本地 default 进度已隔离保护"),
+            );
+
+            return div()
+                .id("mission-sidebar")
+                .w(px(352.0))
+                .flex_shrink_0()
+                .h_full()
+                .overflow_y_scroll()
+                .flex()
+                .flex_col()
+                .gap(px(12.0))
+                .child(mission_outer.child(mission_body).flex_shrink_0())
+                .child(self.render_battle_hud_card());
+        }
+
         let mode = self.settings.nav_mode;
 
         let mode_row = div()

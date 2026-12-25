@@ -222,6 +222,8 @@ impl FgoGpuiApp {
 
         let (pill_label, pill_bg, pill_fg) = if recording {
             ("手打录制中", red_bg(), accent_red())
+        } else if running && !self.is_local_running() && self.is_member_busy() {
+            ("成员接单中", bg_accent_tint(), accent_blue())
         } else if running {
             match self.run_kind {
                 RunKind::Pipeline => ("一条龙运行中", green_bg(), accent_green()),
@@ -256,6 +258,9 @@ impl FgoGpuiApp {
                 t.screen.as_str(),
                 t.elapsed_ms
             )
+        } else if let Some(order) = &self.srv.active_order {
+            let short_id = &order.order_id[..order.order_id.len().min(8)];
+            format!("成员订单 {short_id} · {}", order.phase)
         } else {
             format!(
                 "账号: {} · {}",

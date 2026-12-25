@@ -6,6 +6,7 @@ license.workspace = true
 build = "build.rs"
 
 [dependencies]
+zeroize = "1"
 fgo-battle = { path = "../fgo-battle" }
 fgo-detect = { path = "../fgo-detect" }
 fgo-device = { path = "../fgo-device" }

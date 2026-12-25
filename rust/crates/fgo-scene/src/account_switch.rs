@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::Duration;
 
-use fgo_device::{DeviceError, DeviceIo};
+use fgo_device::DeviceIo;
 
 use crate::ocr_screen::classify_ocr_boxes;
 use crate::screen_graph::{NavScreen, ScreenGraph, classify_nav_screen};
@@ -57,6 +57,8 @@ pub fn is_credential_or_captcha_screen(boxes: &[OcrBox]) -> bool {
     const TERMS: &[&str] = &[
         "短信登录",
         "密码登录",
+        "账号密码",
+        "账号密码登录",
         "输入密码",
         "请输入密码",
         "手机号",
@@ -70,6 +72,7 @@ pub fn is_credential_or_captcha_screen(boxes: &[OcrBox]) -> bool {
         "点击依次",
         "登录/注册",
         "账号注册",
+        "注册账号",
     ];
     boxes
         .iter()
@@ -219,32 +222,66 @@ pub fn find_saved_account_row(boxes: &[OcrBox], target_nickname: &str) -> Option
         .map(|(_, pos)| pos)
 }
 
+/// True on the FGO CN title screen (`区服选择` bottom-right or `清除缓存` bottom-left).
+/// Distinct from post-battle `Result` cards even though both show `请点击游戏界面`.
+pub fn is_title_screen(boxes: &[OcrBox]) -> bool {
+    boxes.iter().any(|b| {
+        let t = b.text.trim();
+        (t.contains("区服选择") && center_in(b, 980.0, 500.0, 1280.0, 720.0))
+            || (t.contains("清除缓存") && center_in(b, 0.0, 500.0, 320.0, 720.0))
+    })
+}
+
 /// True on loading-tip or title screens where tapping center safely advances without hitting
 /// `清除缓存` (bottom-left) or `区服选择` (bottom-right).
 pub fn is_title_or_tap_prompt(boxes: &[OcrBox]) -> bool {
-    boxes.iter().any(|b| {
-        let t = b.text.trim();
-        t.contains("请点击游戏界面")
-            || t.contains("点击屏幕")
-            || (t.contains("区服选择") && center_in(b, 980.0, 500.0, 1280.0, 720.0))
-    })
+    is_title_screen(boxes)
+        || boxes.iter().any(|b| {
+            let t = b.text.trim();
+            t.contains("请点击游戏界面") || t.contains("点击屏幕")
+        })
 }
 
 /// The bottom prompt alone also appears after battle. Only a loading tip or
 /// biography with its own header and body can advance before authentication.
 pub fn is_startup_prompt(boxes: &[OcrBox]) -> bool {
-    if !boxes.iter().any(|b| {
-        b.text.trim() == "请点击游戏界面" && center_in(b, 420., 610., 860., 720.)
-    }) || is_credential_or_captcha_screen(boxes) || is_login_history_modal(boxes)
+    let has_prompt = boxes.iter().any(|b| {
+        let t = b.text.trim();
+        center_in(b, 300., 540., 980., 720.)
+            && (t.contains("请点击游戏界面") || t.contains("点击游戏界面"))
+    });
+    if !has_prompt
+        || is_credential_or_captcha_screen(boxes)
+        || is_login_history_modal(boxes)
         || boxes.iter().any(|b| {
-            ["战斗结果", "战利品", "与从者的牵绊", "获得经验值", "下一步", "撤退", "续关"]
-                .iter().any(|s| b.text.contains(s))
+            [
+                "战斗结果",
+                "战利品",
+                "与从者的牵绊",
+                "获得经验值",
+                "下一步",
+                "撤退",
+                "续关",
+                "好友申请",
+                "Order Complete",
+                "Lostbelt Complete",
+                "奠基复原",
+                "宝具已强化",
+                "技能已强化",
+                "习得新技能",
+            ]
+            .iter()
+            .any(|s| b.text.contains(s))
         })
     {
         return false;
     }
+    // Real 1280x720 game coordinates: `从者`/`小贴士`/`游戏提示` sits at y ≈ 20..75, `职阶：...` at y ≈ 120..155.
     let heading = boxes.iter().any(|b| {
-        center_in(b, 440., 0., 840., 100.) && matches!(b.text.trim(), "从者" | "小贴士" | "游戏提示")
+        center_in(b, 440., 0., 840., 110.) && matches!(b.text.trim(), "从者" | "小贴士" | "游戏提示")
+    }) || boxes.iter().any(|b| {
+        let t = b.text.trim();
+        center_in(b, 420., 100., 860., 190.) && (t.starts_with("职阶：") || t.starts_with("职阶:"))
     });
     let body = boxes.iter().any(|b| {
         center_in(b, 160., 155., 1120., 580.) && !b.text.trim().is_empty()
@@ -267,7 +304,7 @@ fn welcome_matches(boxes: &[OcrBox], target: &str) -> bool {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum LoginSurface {
+pub(crate) enum LoginSurface {
     Blocked,
     Close(i32, i32),
     Terminal,
@@ -277,9 +314,19 @@ enum LoginSurface {
 // The terminal HUD remains visible underneath the friend-point dialog.
 // A partially recognized dialog must block navigation even without a close button.
 fn login_surface(boxes: &[OcrBox]) -> LoginSurface {
+    login_surface_with_frame(boxes, None)
+}
+
+pub(crate) fn login_surface_with_frame(boxes: &[OcrBox], frame: Option<&image::RgbImage>) -> LoginSurface {
     use LoginSurface::*;
     if is_credential_or_captcha_screen(boxes) || is_login_history_modal(boxes) {
         return Blocked;
+    }
+    if crate::ocr_screen::is_explanation_sheet(boxes) {
+        return match frame.and_then(fgo_detect::find_banner_close) {
+            Some((x, y)) => Close(x, y),
+            None => Blocked,
+        };
     }
     let has = |label: &str, x, y, right, bottom| boxes.iter().any(|b| {
         b.text.trim() == label && center_in(b, x, y, right, bottom)
@@ -308,18 +355,43 @@ fn login_surface(boxes: &[OcrBox]) -> LoginSurface {
     if let Some(close) = login_reward_close_button(boxes) {
         return Close(close.0, close.1);
     }
+    if let Some(close) = crate::ocr_screen::info_notice_close_button(boxes) {
+        return Close(close.0, close.1);
+    }
     if has("关闭", 120., 400., 1180., 690.) || has("确认", 120., 400., 1180., 690.)
         || has("支援编队", 410., 585., 620., 675.)
     {
         return Blocked;
     }
+    let has_top_left_back_or_close = boxes.iter().any(|b| {
+        center_in(b, 0.0, 0.0, 220.0, 100.0)
+            && (b.text.contains("返回") || b.text.contains("关闭"))
+    });
     let has_terminal = boxes
         .iter()
         .any(|b| center_in(b, 950.0, 0.0, 1280.0, 120.0) && (b.text.contains("终端") || b.text.to_ascii_lowercase().contains("terminal")));
+    let has_shop_home = boxes.iter().any(|b| {
+        center_in(b, 1020.0, 0.0, 1280.0, 120.0)
+            && (b.text.contains("交换道具") || b.text.eq_ignore_ascii_case("shop"))
+    }) && (boxes
+        .iter()
+        .any(|b| center_in(b, 0.0, 0.0, 220.0, 100.0) && b.text.contains("通知"))
+        || boxes.iter().any(|b| {
+            center_in(b, 140.0, 560.0, 420.0, 720.0)
+                && (b.text.contains("行动力") || b.text.contains("等级") || b.text.contains("等級"))
+        })
+        || boxes.iter().any(|b| {
+            center_in(b, 500.0, 160.0, 1240.0, 700.0)
+                && (b.text.contains("迦勒底之门") || b.text.contains("特异点") || b.text.contains("主线物语"))
+        }));
     let has_menu = boxes
         .iter()
         .any(|b| center_in(b, 1020.0, 560.0, 1280.0, 720.0) && b.text.contains("菜单"));
-    if has_terminal && has_menu { Terminal } else { Other }
+    if has_menu && !has_top_left_back_or_close && (has_terminal || has_shop_home) {
+        Terminal
+    } else {
+        Other
+    }
 }
 
 // Match any safe CN post-login reward popup (连续登录奖励 / 累计登录奖励 / 特别登录奖励, etc.)
@@ -371,6 +443,15 @@ pub fn is_home_screen(boxes: &[OcrBox]) -> bool {
     login_surface(boxes) == LoginSurface::Terminal
 }
 
+/// Safe close button coordinate for known post-login overlays (`游戏公告`, `游玩指引`, `友情点数`,
+/// `登录奖励`). Returns `None` on login/CAPTCHA modals, unknown overlays, or Terminal.
+pub fn find_safe_login_overlay_close(boxes: &[OcrBox]) -> Option<(i32, i32)> {
+    match login_surface(boxes) {
+        LoginSurface::Close(x, y) => Some((x, y)),
+        _ => None,
+    }
+}
+
 fn find_modal_close_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
     boxes.iter().find_map(|b| {
         let t = b.text.trim();
@@ -384,11 +465,6 @@ fn find_modal_close_button(boxes: &[OcrBox]) -> Option<(i32, i32)> {
 
 fn cancelled(flag: Option<&AtomicBool>) -> bool {
     flag.is_some_and(|f| !f.load(Ordering::SeqCst))
-}
-
-fn capture_boxes(device: &mut dyn DeviceIo) -> Result<Vec<OcrBox>, DeviceError> {
-    let frame = device.screenshot()?;
-    Ok(ocr_image_logical(&frame))
 }
 
 /// Execute the full in-game Bilibili cached-account switch workflow:
@@ -449,7 +525,8 @@ fn switch_cached<F: FnMut(String)>(
         if cancelled(cancel) {
             return Err("账号切换已取消".into());
         }
-        let boxes = capture_boxes(device).map_err(|e| format!("截图失败: {e}"))?;
+        let frame = device.screenshot().map_err(|e| format!("截图失败: {e}"))?;
+        let boxes = ocr_image_logical(&frame);
 
         // Hard safety gate: never touch credentials, SMS, QR, or anti-bot verification.
         if is_credential_or_captcha_screen(&boxes) {
@@ -481,22 +558,36 @@ fn switch_cached<F: FnMut(String)>(
             continue;
         }
 
-        // Refuse to abort an active battle mid-turn.
+        // Refuse to abort an active battle mid-turn, but safely advance already-finished
+        // post-battle settlement (`Result` / `FriendRequest`) so account switching can proceed.
         if !clicked_login && !restored {
             if let Some(hit) = classify_ocr_boxes(&boxes, fgo_detect::SCREEN_PRIORITY) {
-                if matches!(
-                    hit.screen,
+                match hit.screen {
                     fgo_detect::Screen::BattleSkill
-                        | fgo_detect::Screen::BattleCommand
-                        | fgo_detect::Screen::Result
-                        | fgo_detect::Screen::Defeat
-                ) {
-                    return Err("当前处于战斗或结算界面，请先返回主界面再切换账号".into());
+                    | fgo_detect::Screen::BattleCommand
+                    | fgo_detect::Screen::Defeat => {
+                        return Err("当前处于战斗界面，请先完成战斗再切换账号".into());
+                    }
+                    fgo_detect::Screen::Result => {
+                        let (x, y) = hit.tap.unwrap_or((640, 400));
+                        log(format!("[ACCOUNT] 步骤 {step}: 推进战后结算页 ({x},{y})"));
+                        device.tap(x, y).map_err(|e| format!("推进结算页失败: {e}"))?;
+                        thread::sleep(Duration::from_millis(900));
+                        continue;
+                    }
+                    fgo_detect::Screen::FriendRequest => {
+                        let (x, y) = hit.tap.unwrap_or((330, 610));
+                        log(format!("[ACCOUNT] 步骤 {step}: 跳过战后好友申请 ({x},{y})"));
+                        device.tap(x, y).map_err(|e| format!("跳过好友申请失败: {e}"))?;
+                        thread::sleep(Duration::from_millis(900));
+                        continue;
+                    }
+                    _ => {}
                 }
             }
             // When FGO is already logged in behind a notice/reward dialog (no welcome toast),
             // dismiss the verified safe overlay so ScreenGraph can reach My Room -> login history.
-            let surface = login_surface(&boxes);
+            let surface = login_surface_with_frame(&boxes, Some(&frame));
             if let LoginSurface::Close(x, y) = surface {
                 let stable = previous_surface == surface;
                 previous_surface = surface;
@@ -523,7 +614,7 @@ fn switch_cached<F: FnMut(String)>(
         // Only a verified session may dismiss notices or advance past the title.
         if clicked_login || restored {
             if verify {
-                let surface = login_surface(&boxes);
+                let surface = login_surface_with_frame(&boxes, Some(&frame));
                 let stable = previous_surface == surface;
                 previous_surface = surface;
                 match surface {
@@ -741,6 +832,16 @@ mod tests {
             assert!(!is_startup_prompt(&frame));
             frame.pop();
         }
+
+        // Real 1280x720 servant bio where the gold header is missed or bottom prompt has glowing echo.
+        let pulsing_bio = vec![
+            bx("暗之高扬斯卡娅", 510., 80., 770., 115.),
+            bx("职阶：降临者", 555., 120., 725., 155.),
+            bx("在异闻带：BeastIV的封神时，", 320., 185., 820., 220.),
+            bx("请请点击游戏界面面", 470., 645., 810., 695.),
+        ];
+        assert!(is_startup_prompt(&pulsing_bio));
+        assert!(classify_ocr_boxes(&pulsing_bio, fgo_detect::SCREEN_PRIORITY).is_none());
     }
 
     #[test]

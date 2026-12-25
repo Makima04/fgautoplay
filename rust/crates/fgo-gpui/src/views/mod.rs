@@ -8,4 +8,5 @@ mod tab_dispatch;
 mod tab_logs;
 mod tab_pipeline;
 mod tab_replay;
+mod tab_server;
 mod ui_chrome;

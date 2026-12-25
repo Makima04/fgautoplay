@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理员后台 · FGO Server</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:14.5px/1.55 system-ui,"PingFang SC",sans-serif;color:#182944;background:#f3f6fb;--blue:#185ad6;--muted:#60748e;--line:#dce4ef}
+body{margin:0}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{width:min(1180px,94%);margin:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .wrap{min-height:66px;padding:12px 0}
+a{color:var(--blue);text-decoration:none;font-size:14px;font-weight:550}
+main{padding:28px 0 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 6px 20px #18396006;margin-top:16px}
+#gate{max-width:440px;margin:80px auto;padding:30px}
+h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:17px}h3{font-size:15px}p,small{color:var(--muted);font-size:13px;margin-top:4px}
+label{display:block;font-weight:600;font-size:13.5px}
+input,select,button{font:inherit;border-radius:8px;border:1px solid #cbd7e6;padding:9px 12px;background:#fff}
+label input[type=text],label input[type=number],label input[type=password],label input:not([type]),label select{display:block;width:100%;margin-top:6px}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-weight:500;cursor:pointer;margin-right:16px}
+label.chk input{width:auto;margin:0}
+button{cursor:pointer;font-weight:600;white-space:nowrap}
+button:hover{background:#f0f5ff}
+button.primary{background:var(--blue);color:#fff;border-color:transparent}
+button.danger{color:#b5342a;border-color:#efc2be;background:#fff7f6}
+button.compact{padding:6px 10px;font-size:13px}
+nav{display:flex;gap:12px;margin-top:14px;border-bottom:1px solid var(--line);padding-bottom:8px}
+nav button[aria-pressed=true]{background:#e8f1ff;color:var(--blue);border-color:#9fc0f7}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:24px;margin-top:2px}
+.gridTop{display:grid;grid-template-columns:1.2fr 1fr 1fr 110px;gap:12px;align-items:end;margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-top:12px}
+.gridM{display:grid;grid-template-columns:1fr 140px auto;gap:12px;align-items:end;margin-top:14px}
+.cfgBox{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px;background:#f9fbfe}
+.dqRow{display:grid;grid-template-columns:1fr 110px 1fr auto;gap:8px;margin-top:8px;align-items:center}
+.table{overflow:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid #e7edf5;vertical-align:top}
+th{background:#f7f9fc;color:#556d88;white-space:nowrap}
+.mono{font-family:ui-monospace,monospace;font-size:12px;color:#415670;word-break:break-all}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:12px;background:#edf3fa;color:#435873;white-space:nowrap}
+.ok{background:#e1f7ef;color:#08745b}.warn{background:#fff1e6;color:#a74609}.bad{background:#fdeceb;color:#b5342a}.run{background:#e8f0ff;color:#1357c3}.q{background:#f1eaff;color:#6741ac}
+.keybox{background:#f3f7ff;border:1px solid #b8d3ff;border-radius:10px;padding:14px;margin-top:14px}
+.error{color:#b5342a;margin-top:10px;font-size:13.5px}
+.error:empty{display:none}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#122e52;color:#fff;padding:10px 18px;border-radius:10px}
+@media(max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}.gridTop,.grid2,.gridM,.dqRow{grid-template-columns:1fr}}
+</style>
+<header><div class="wrap row">
+  <strong>FGO Server · 管理员后台</strong>
+  <div class="row"><a href="/" target="_blank">免登录兑换页 ↗</a><a href="/member" target="_blank">成员页 ↗</a><button class="compact" id="logout" hidden>退出登录</button></div>
+</div></header>
+<main class="wrap">
+  <form id="gate" class="card" autocomplete="off">
+    <h1>管理员登录</h1>
+    <p>本机首次启动默认账号与密码为 <code>admin</code> / <code>admin</code>；登录后可在「账号与密码」修改。公网部署请使用 <code>fgo-server init-admin</code> 创建强密码。</p>
+    <label style="margin-top:16px">账号名<input id="user" required autocomplete="username"></label>
+    <label style="margin-top:12px">密码<input id="pass" type="password" required autocomplete="current-password"></label>
+    <div class="error" id="loginErr"></div>
+    <button class="primary" style="width:100%;margin-top:16px" type="submit">登录</button>
+  </form>
+
+  <div id="desk" hidden>
+    <div class="row"><h1>调度总览</h1><span class="tag ok" id="who"></span></div>
+    <nav>
+      <button id="tabOrders" aria-pressed="true">兑换码与订单</button>
+      <button id="tabMembers" aria-pressed="false">成员与密钥</button>
+      <button id="tabAccount" aria-pressed="false">账号与密码</button>
+    </nav>
+    <div id="defaultWarn" class="keybox" style="background:#fff7e6;border-color:#f2c97d" hidden>
+      <div class="row">
+        <span style="color:#8a4f00">当前正在使用默认管理员账号/密码（<code>admin</code> / <code>admin</code>），请尽快修改。</span>
+        <button class="compact" id="goAccountBtn" type="button">立即修改</button>
+      </div>
+    </div>
+    <div class="error" id="deskErr"></div>
+
+    <div id="ordersPane">
+      <div class="stats">
+        <div class="stat"><small>未使用</small><b id="cUnused">0</b></div>
+        <div class="stat"><small>排队中</small><b id="cQueued">0</b></div>
+        <div class="stat"><small>执行中</small><b id="cRunning">0</b></div>
+        <div class="stat"><small>待核查</small><b id="cReview" style="color:#b5342a">0</b></div>
+        <div class="stat"><small>已完成</small><b id="cDone" style="color:#08745b">0</b></div>
+      </div>
+
+      <section class="card">
+        <h2>批量生成兑换码（必选业务类型）</h2>
+        <p>业务类型与参数在发码时强绑定，客户在兑换页只读查看并确认提交；「每月周回」支持后续随时修改每日任务配置。</p>
+        <form id="issueForm">
+          <div class="gridTop">
+            <label>业务类型（必选）
+              <select id="serviceType" required>
+                <option value="" selected disabled>— 请必选业务类型 —</option>
+                <option value="main_story">主线通关</option>
+                <option value="free_quest">自由本</option>
+                <option value="main_and_free">主线通关+自由</option>
+                <option value="grand_duel">戴冠战次数</option>
+                <option value="monthly_loop">每月周回</option>
+              </select>
+            </label>
+            <label>备注（可选）<input id="note" maxlength="64" placeholder="例如 player_a"></label>
+            <label>账号别名（可选，不存密码）<input id="alias" maxlength="64" placeholder="例如 cached_main"></label>
+            <label>数量<input id="count" type="number" min="1" max="100" value="1" required></label>
+          </div>
+          <div id="issueCfg" class="cfgBox" hidden></div>
+          <div class="row" style="margin-top:14px;justify-content:flex-end">
+            <button class="primary" type="submit">生成绑定兑换码</button>
+          </div>
+        </form>
+        <div id="issuedBox" class="keybox" hidden>
+          <div class="row"><strong id="issuedTitle"></strong><div class="row"><button class="compact" id="copyIssued" type="button">复制全部兑换码</button><button class="compact" id="hideIssued" type="button">收起</button></div></div>
+          <div id="issuedList" class="mono" style="margin-top:8px;max-height:180px;overflow:auto"></div>
+        </div>
+      </section>
+
+      <section id="editCard" class="card" hidden>
+        <div class="row">
+          <h2 id="editTitle">修改订单配置</h2>
+          <button class="compact" id="cancelEdit" type="button">取消</button>
+        </div>
+        <p id="editHint"></p>
+        <form id="editForm">
+          <div class="grid2">
+            <label>账号别名（留空则清除）<input id="editAlias" maxlength="64" placeholder="本地已缓存账号别名"></label>
+            <div style="padding-top:22px"><label class="chk"><input id="editPaused" type="checkbox"> 暂停后续调度</label></div>
+          </div>
+          <div id="editCfg" class="cfgBox"></div>
+          <div class="row" style="margin-top:14px;justify-content:flex-end">
+            <button class="primary" type="submit">保存配置（后续排期生效）</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <h2>订单与自动分配</h2>
+          <div class="row">
+            <select id="filter"><option value="">全部状态</option><option value="unused">未使用</option><option value="queued">排队中</option><option value="running">执行中</option><option value="review">待核查</option><option value="completed">已完成</option><option value="closed">已关闭</option></select>
+            <button class="compact" id="refreshBtn" type="button">刷新</button>
+          </div>
+        </div>
+        <div class="table">
+          <table><thead><tr><th>时间</th><th>业务类型 / 配置摘要</th><th>状态</th><th>进度</th><th>执行成员</th><th>订单编号 / 兑换码（仅管理员可见）</th><th>操作</th></tr></thead><tbody id="orderRows"></tbody></table>
+        </div>
+        <div class="row" style="margin-top:12px"><small id="pageInfo"></small><div class="row"><button class="compact" id="prev">上一页</button><button class="compact" id="next">下一页</button></div></div>
+      </section>
+    </div>
+
+    <div id="membersPane" hidden>
+      <section class="card">
+        <h2>添加脚本成员并生成密钥</h2>
+        <p>每个成员拥有独立密钥（数据库仅存 SHA-256 摘要），由成员在 <code>FGA</code> 桌面端填入接入接单。</p>
+        <form id="memberForm" class="gridM">
+          <label>成员名称<input id="mName" required maxlength="64" placeholder="例如 mac-mini-01"></label>
+          <label>最大并发槽位<input id="mConc" type="number" min="1" max="8" value="1" required></label>
+          <button class="primary" type="submit">创建成员</button>
+        </form>
+        <div id="memberKeyBox" class="keybox" hidden>
+          <div class="row"><strong id="memberKeyTitle"></strong><div class="row"><button class="compact" id="copyMemberKey" type="button">复制密钥</button><button class="compact" id="hideMemberKey" type="button">我已保存，收起</button></div></div>
+          <p class="mono" id="memberKeyVal" style="margin-top:6px"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row"><h2>成员在线与空闲状态</h2><small>30 秒内有心跳视为在线</small></div>
+        <div class="table">
+          <table><thead><tr><th>成员</th><th>状态</th><th>在线 / 空闲</th><th>槽位（空闲 / 并发上限）</th><th>执行中 / 待核查</th><th>最近心跳</th><th>操作</th></tr></thead><tbody id="memberRows"></tbody></table>
+        </div>
+      </section>
+    </div>
+
+    <div id="accountPane" hidden>
+      <section class="card" style="max-width:520px">
+        <h2>修改管理员用户名与密码</h2>
+        <p>修改前需验证当前密码；修改密码后要求至少 8 位，并会自动下线其他已登录会话。</p>
+        <form id="accountForm" autocomplete="off" style="margin-top:14px">
+          <label>当前密码<input id="curPass" type="password" required autocomplete="current-password"></label>
+          <label style="margin-top:12px">新用户名（留空表示不修改）<input id="newUser" maxlength="64" autocomplete="username" placeholder="留空保持当前用户名"></label>
+          <label style="margin-top:12px">新密码（留空表示不修改，至少 8 位）<input id="newPass" type="password" minlength="8" maxlength="256" autocomplete="new-password" placeholder="至少 8 位"></label>
+          <label style="margin-top:12px">确认新密码<input id="newPass2" type="password" minlength="8" maxlength="256" autocomplete="new-password" placeholder="再次输入新密码"></label>
+          <div class="error" id="acctErr"></div>
+          <button class="primary" type="submit" style="margin-top:14px">保存修改</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<div id="toast" hidden></div>
+<script>
+const el=id=>document.getElementById(id);
+const stLabel={unused:'未使用',queued:'排队中',running:'执行中',completed:'已完成',review:'待核查',closed:'已关闭',skipped:'已跳过'};
+const stCls={unused:'',queued:'q',running:'run',completed:'ok',review:'bad',closed:''};
+const phLabel={queued:'排队',boot:'启动',login:'登录',navigate:'导航',sortie:'已出击',completed:'完成'};
+const unitByType={main_story:'阶段',main_and_free:'阶段',free_quest:'场',grand_duel:'次',monthly_loop:'天'};
+let page=0,timer,toastTimer,lastCodes=[],lastMemberKey='',editingOrder=null;
+function toast(m){clearTimeout(toastTimer);el('toast').textContent=m;el('toast').hidden=false;toastTimer=setTimeout(()=>el('toast').hidden=true,2200)}
+function copyText(t){navigator.clipboard?.writeText(t).then(()=>toast('已复制')).catch(()=>toast('请手动复制'))}
+function tdText(tr,t,cls){const td=tr.insertCell();td.textContent=t;if(cls)td.className=cls;return td}
+function makeField(labelText,input){const lb=document.createElement('label');lb.textContent=labelText;lb.append(input);return lb}
+function makeInput(type,opts={}){
+  const i=document.createElement('input');i.type=type;
+  for(const [k,v] of Object.entries(opts)){if(v!==undefined&&v!==null)i[k]=v}
+  return i;
+}
+function makeCheckbox(text,checked){
+  const lb=document.createElement('label');lb.className='chk';
+  const i=document.createElement('input');i.type='checkbox';i.checked=Boolean(checked);
+  lb.append(i,document.createTextNode(text));return {lb,input:i};
+}
+function renderCfgFields(container,prefix,svcType,cfg={}){
+  container.replaceChildren();
+  if(!svcType){container.hidden=true;return}
+  container.hidden=false;
+  const g=document.createElement('div');g.className='grid2';
+  if(svcType==='main_story'){
+    g.append(makeField('目标章节（可选，留空推至最新）',makeInput('text',{id:prefix+'_chapter',maxLength:80,value:cfg.target_chapter||'',placeholder:'如 2.7 / 奏章I'})));
+    g.append(makeField('补充说明（可选）',makeInput('text',{id:prefix+'_extra',maxLength:120,value:cfg.extra_note||''})));
+    container.append(g);
+  }else if(svcType==='free_quest'){
+    g.append(makeField('目标自由本名称（必填）',makeInput('text',{id:prefix+'_quest',maxLength:80,required:true,value:cfg.quest||'',placeholder:'例如 打开宝物库之门 极级'})));
+    g.append(makeField('刷本次数（1–999，必填）',makeInput('number',{id:prefix+'_runs',min:1,max:999,required:true,value:cfg.runs||1})));
+    container.append(g);
+    const extra=document.createElement('div');extra.style.marginTop='10px';
+    extra.append(makeField('补充说明（可选）',makeInput('text',{id:prefix+'_extra',maxLength:120,value:cfg.extra_note||''})));
+    container.append(extra);
+  }else if(svcType==='main_and_free'){
+    g.append(makeField('主线目标章节（可选）',makeInput('text',{id:prefix+'_chapter',maxLength:80,value:cfg.target_chapter||'',placeholder:'留空推至最新'})));
+    g.append(makeField('自由本范围（可选）',makeInput('text',{id:prefix+'_free_scope',maxLength:80,value:cfg.free_scope||'',placeholder:'如 全部 / 第1部'})));
+    container.append(g);
+    const extra=document.createElement('div');extra.style.marginTop='10px';
+    extra.append(makeField('补充说明（可选）',makeInput('text',{id:prefix+'_extra',maxLength:120,value:cfg.extra_note||''})));
+    container.append(extra);
+  }else if(svcType==='grand_duel'){
+    g.append(makeField('戴冠战次数（1–999，必填）',makeInput('number',{id:prefix+'_runs',min:1,max:999,required:true,value:cfg.runs||1})));
+    g.append(makeField('指定戴冠战说明（可选）',makeInput('text',{id:prefix+'_quest',maxLength:80,value:cfg.quest||'',placeholder:'如 冠位戴冠战 Caster'})));
+    container.append(g);
+    const extra=document.createElement('div');extra.style.marginTop='10px';
+    extra.append(makeField('补充说明（可选）',makeInput('text',{id:prefix+'_extra',maxLength:120,value:cfg.extra_note||''})));
+    container.append(extra);
+  }else if(svcType==='monthly_loop'){
+    g.append(makeField('持续天数（1–365，默认 30）',makeInput('number',{id:prefix+'_days',min:1,max:365,required:true,value:cfg.duration_days||30})));
+    g.append(makeField('每日重置时间（北京时间 0–23 点）',makeInput('number',{id:prefix+'_reset',min:0,max:23,required:true,value:cfg.reset_hour??4})));
+    container.append(g);
+    const chkWrap=document.createElement('div');chkWrap.style.marginTop='12px';
+    const c1=makeCheckbox('每日登录',cfg.claim_login!==false);c1.input.id=prefix+'_login';
+    const c2=makeCheckbox('领取礼物箱奖励',cfg.claim_presents!==false);c2.input.id=prefix+'_presents';
+    const c3=makeCheckbox('完成御主任务',cfg.claim_missions!==false);c3.input.id=prefix+'_missions';
+    chkWrap.append(c1.lb,c2.lb,c3.lb);
+    container.append(chkWrap);
+    const dqTitle=document.createElement('div');dqTitle.className='row';dqTitle.style.marginTop='14px';
+    const h=document.createElement('h3');h.textContent='每日刷本列表（可随时增删修改）';
+    const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='compact';addBtn.textContent='+ 添加副本';
+    const dqList=document.createElement('div');dqList.id=prefix+'_dq_list';
+    const addRow=(item={quest:'',runs:1,note:''})=>{
+      const r=document.createElement('div');r.className='dqRow';
+      const q=makeInput('text',{maxLength:80,placeholder:'副本名，如 打开宝物库之门 极级',value:item.quest||''});
+      const n=makeInput('number',{min:1,max:99,value:item.runs||1});
+      const nt=makeInput('text',{maxLength:64,placeholder:'备注（可选）',value:item.note||''});
+      const del=document.createElement('button');del.type='button';del.className='compact danger';del.textContent='删除';
+      del.onclick=()=>r.remove();
+      r.append(q,n,nt,del);dqList.append(r);
+    };
+    addBtn.onclick=()=>{if(dqList.children.length<10)addRow()};
+    dqTitle.append(h,addBtn);container.append(dqTitle,dqList);
+    const existing=Array.isArray(cfg.daily_quests)?cfg.daily_quests:[];
+    for(const q of existing)addRow(q);
+    const extra=document.createElement('div');extra.style.marginTop='10px';
+    extra.append(makeField('补充说明（可选）',makeInput('text',{id:prefix+'_extra',maxLength:120,value:cfg.extra_note||''})));
+    container.append(extra);
+  }
+}
+function readCfgFields(prefix,svcType){
+  const val=id=>{const n=el(prefix+'_'+id);return n?n.value.trim():''};
+  const cfg={};
+  const extra=val('extra');if(extra)cfg.extra_note=extra;
+  if(svcType==='main_story'){
+    const ch=val('chapter');if(ch)cfg.target_chapter=ch;
+  }else if(svcType==='free_quest'){
+    const q=val('quest');if(!q)throw Error('请填写目标自由本名称。');
+    const r=Number(val('runs'));if(!(r>=1&&r<=999))throw Error('自由本刷本次数需在 1–999 之间。');
+    cfg.quest=q;cfg.runs=r;
+  }else if(svcType==='main_and_free'){
+    const ch=val('chapter');if(ch)cfg.target_chapter=ch;
+    const sc=val('free_scope');if(sc)cfg.free_scope=sc;
+  }else if(svcType==='grand_duel'){
+    const r=Number(val('runs'));if(!(r>=1&&r<=999))throw Error('戴冠战次数需在 1–999 之间。');
+    cfg.runs=r;
+    const q=val('quest');if(q)cfg.quest=q;
+  }else if(svcType==='monthly_loop'){
+    const days=Number(val('days'));if(!(days>=1&&days<=365))throw Error('持续天数需在 1–365 之间。');
+    const reset=Number(val('reset'));if(!(reset>=0&&reset<=23))throw Error('每日重置时间需在 0–23 之间。');
+    const daily=[];
+    for(const row of el(prefix+'_dq_list').children){
+      const inputs=row.querySelectorAll('input');
+      const quest=inputs[0].value.trim();
+      const runs=Number(inputs[1].value);
+      const note=inputs[2].value.trim();
+      if(!quest)throw Error('每日刷本名称不能为空（若不需要请删除该行）。');
+      if(!(runs>=1&&runs<=99))throw Error('每个每日副本的次数需在 1–99 之间。');
+      daily.push(note?{quest,runs,note}:{quest,runs});
+    }
+    cfg.duration_days=days;
+    cfg.reset_hour=reset;
+    cfg.claim_login=el(prefix+'_login').checked;
+    cfg.claim_presents=el(prefix+'_presents').checked;
+    cfg.claim_missions=el(prefix+'_missions').checked;
+    cfg.daily_quests=daily;
+  }
+  return cfg;
+}
+async function api(path,body){
+  const headers={'X-Requested-With':'fgo-admin',...(body?{'Content-Type':'application/json'}:{})};
+  const r=await fetch('/api/admin/'+path,{method:body?'POST':'GET',credentials:'same-origin',headers,body:body?JSON.stringify(body):undefined});
+  if(r.status===401)throw Object.assign(Error('登录已失效或账号密码错误。'),{auth:true});
+  if(r.status===429)throw Error('失败次数过多，请稍后再试。');
+  if(r.status===409)throw Error('操作冲突：可能重名、可能已扣 AP 或订单状态已变化。');
+  if(r.status===400)throw Error('参数无效：请检查必填业务类型、次数范围与副本名称。');
+  if(!r.ok)throw Error('请求失败 ('+r.status+')');
+  return r.status===204?null:r.json();
+}
+function logoutUI(msg){
+  clearTimeout(timer);page=0;lastCodes=[];lastMemberKey='';editingOrder=null;
+  el('desk').hidden=el('logout').hidden=true;el('gate').hidden=false;
+  el('issuedBox').hidden=el('memberKeyBox').hidden=el('editCard').hidden=true;
+  el('pass').value='';el('loginErr').textContent=msg||'';el('deskErr').textContent='';
+}
+function switchTab(which){
+  el('ordersPane').hidden=which!=='orders';
+  el('membersPane').hidden=which!=='members';
+  el('accountPane').hidden=which!=='account';
+  el('tabOrders').setAttribute('aria-pressed',which==='orders'?'true':'false');
+  el('tabMembers').setAttribute('aria-pressed',which==='members'?'true':'false');
+  el('tabAccount').setAttribute('aria-pressed',which==='account'?'true':'false');
+}
+el('tabOrders').onclick=()=>switchTab('orders');
+el('tabMembers').onclick=()=>switchTab('members');
+el('tabAccount').onclick=()=>switchTab('account');
+el('goAccountBtn').onclick=()=>switchTab('account');
+el('serviceType').onchange=()=>renderCfgFields(el('issueCfg'),'iss',el('serviceType').value,{});
+el('cancelEdit').onclick=()=>{editingOrder=null;el('editCard').hidden=true};
+
+function openEdit(o){
+  editingOrder=o;
+  el('editTitle').textContent=`修改配置：${o.service_label}（ID: ${o.id.slice(0,8)}…）`;
+  el('editHint').textContent=o.service_type==='monthly_loop'
+    ?'修改将立即生效于后续尚未领取的每日任务；正在执行中的当日任务保持原有快照不受影响。'
+    :'未开始执行的订单可在此调整绑定参数。';
+  el('editAlias').value=o.account_alias||'';
+  el('editPaused').checked=Boolean(o.paused);
+  renderCfgFields(el('editCfg'),'edt',o.service_type,o.service_config||{});
+  el('editCard').hidden=false;
+  el('editCard').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderMembers(list){
+  const frag=document.createDocumentFragment();
+  for(const m of list){
+    const tr=document.createElement('tr');
+    tdText(tr,m.name).style.fontWeight='700';
+    const st=tr.insertCell();const b=document.createElement('span');
+    b.className='tag '+(m.status==='enabled'?'ok':'bad');b.textContent=m.status==='enabled'?'启用':'已吊销';st.append(b);
+    const live=tr.insertCell();const lb=document.createElement('span');
+    lb.className='tag '+(m.idle?'ok':m.online?'run':'warn');lb.textContent=m.idle?'在线 · 空闲':m.online?'在线 · 忙碌':'离线';live.append(lb);
+    tdText(tr,`${m.idle_slots} / ${m.max_concurrency}`);
+    tdText(tr,`${m.running_orders} / ${m.review_orders}`);
+    tdText(tr,m.seconds===null?'从未连接':`${m.seconds} 秒前`);
+    const act=tr.insertCell();act.style.whiteSpace='nowrap';
+    const reset=document.createElement('button');reset.className='compact';reset.textContent='重置密钥';
+    reset.onclick=async()=>{
+      if(!confirm(`重置「${m.name}」的密钥？旧密钥将立即失效。`))return;
+      try{const d=await api('members',{action:'reset_key',id:m.id});showMemberKey(m.name+'（已重置）',d.key)}catch(e){el('deskErr').textContent=e.message}
+    };
+    const toggle=document.createElement('button');toggle.className='compact '+(m.status==='enabled'?'danger':'');toggle.style.marginLeft='6px';
+    toggle.textContent=m.status==='enabled'?'吊销':'启用';
+    toggle.onclick=async()=>{
+      const next=m.status==='enabled'?'revoked':'enabled';
+      try{await api('members',{action:'set_status',id:m.id,status:next});await refresh()}catch(e){el('deskErr').textContent=e.message}
+    };
+    act.append(reset,toggle);frag.append(tr);
+  }
+  el('memberRows').replaceChildren(frag);
+}
+function showMemberKey(label,key){
+  lastMemberKey=key;el('memberKeyTitle').textContent='成员密钥：'+label+'（仅此一次显示）';
+  el('memberKeyVal').textContent=key;el('memberKeyBox').hidden=false;
+}
+function renderOrders(data){
+  const c=data.counts;
+  el('cUnused').textContent=c.unused;el('cQueued').textContent=c.queued;el('cRunning').textContent=c.running;el('cReview').textContent=c.review;el('cDone').textContent=c.completed;
+  const frag=document.createDocumentFragment();
+  for(const o of data.orders){
+    const tr=document.createElement('tr');
+    tdText(tr,o.time?new Date(o.time*1000).toLocaleString('zh-CN',{hour12:false}):'—');
+    const svcTd=tr.insertCell();
+    const svcTag=document.createElement('span');svcTag.className='tag run';svcTag.textContent=o.service_label||o.service_type;svcTd.append(svcTag);
+    if(o.paused){const pt=document.createElement('span');pt.className='tag warn';pt.style.marginLeft='4px';pt.textContent='已暂停';svcTd.append(pt)}
+    const sum=document.createElement('div');sum.style.marginTop='4px';sum.textContent=o.service_summary||o.quest||'—';svcTd.append(sum);
+    if(o.note||o.account_alias){
+      const sub=document.createElement('small');
+      sub.textContent=[o.note?'备注:'+o.note:'',o.account_alias?'账号:'+o.account_alias:''].filter(Boolean).join(' · ');
+      svcTd.append(sub);
+    }
+    if(o.latest_run&&o.latest_run.run_date){
+      const lr=document.createElement('small');lr.style.display='block';
+      lr.textContent=`最近日 ${o.latest_run.run_date}：${stLabel[o.latest_run.state]||o.latest_run.state}`;
+      svcTd.append(lr);
+    }
+    const stTd=tr.insertCell();const tag=document.createElement('span');tag.className='tag '+(stCls[o.state]||'');tag.textContent=stLabel[o.state]||o.state;stTd.append(tag);
+    if(o.state==='running'||o.state==='review'){
+      const p=document.createElement('span');p.className='tag '+(o.ap_committed?'bad':'');p.style.marginLeft='4px';p.textContent=phLabel[o.phase]||o.phase;stTd.append(p);
+    }
+    const unit=unitByType[o.service_type]||'次';
+    tdText(tr,`${o.done} / ${o.runs} ${unit}`);
+    tdText(tr,o.member?`${o.member}${o.instance?' · '+o.instance:''}`:'待自动分配');
+    const idTd=tr.insertCell();
+    const oid=document.createElement('div');oid.className='mono';oid.textContent='ID: '+o.id;idTd.append(oid);
+    if(o.code){
+      const cd=document.createElement('div');cd.className='mono';cd.style.color='#185ad6';cd.textContent='码: '+o.code+' ';
+      const cp=document.createElement('button');cp.className='compact';cp.textContent='复制码';cp.onclick=()=>copyText(o.code);
+      cd.append(cp);idTd.append(cd);
+    }
+    if(o.ap_committed){const w=document.createElement('div');w.style.color='#b5342a';w.textContent='可能已扣 AP';idTd.append(w)}
+    if(o.login_missing){const w=document.createElement('div');w.style.color='#b5342a';w.textContent='请先在兑换页凭原码补录登录信息';idTd.append(w)}
+    if(o.reason){const r=document.createElement('div');r.style.color='#a74609';r.textContent=o.reason;idTd.append(r)}
+    const op=tr.insertCell();op.style.whiteSpace='nowrap';
+    const editable=o.service_type==='monthly_loop'
+      ?(o.state!=='completed'&&o.state!=='closed')
+      :(o.state==='unused'||o.state==='queued');
+    if(editable){
+      const ed=document.createElement('button');ed.className='compact';ed.textContent=o.service_type==='monthly_loop'?'修改周回配置':'修改配置';
+      ed.onclick=()=>openEdit(o);op.append(ed);
+    }
+    if(o.state==='review'){
+      const cl=document.createElement('button');cl.className='compact danger';cl.style.marginLeft='6px';cl.textContent='关闭核查';
+      cl.onclick=async()=>{
+        if(!confirm('确认关闭且不再重放？'))return;
+        try{await api('release',{id:o.id});toast('已关闭');await refresh()}catch(e){el('deskErr').textContent=e.message}
+      };op.append(cl);
+    }
+    if(o.state!=='running'){
+      const dl=document.createElement('button');dl.className='compact danger';if(op.childNodes.length)dl.style.marginLeft='6px';dl.textContent='删除';
+      dl.onclick=async()=>{
+        const tip=o.service_type==='monthly_loop'
+          ?'确认永久删除该「每月周回」订单及其全部每日执行记录？此操作不可恢复。'
+          :'确认永久删除该订单及兑换码？此操作不可恢复。';
+        if(!confirm(tip))return;
+        try{await api('delete',{id:o.id});toast('已删除');await refresh()}catch(e){el('deskErr').textContent=e.message}
+      };op.append(dl);
+    }
+    frag.append(tr);
+  }
+  el('orderRows').replaceChildren(frag);
+  el('pageInfo').textContent=`第 ${page+1} 页 · 每 5 秒刷新 · 已关闭 ${c.closed}`;
+  el('prev').disabled=page===0;el('next').disabled=!data.more;
+}
+async function refresh(silentAuth=false){
+  clearTimeout(timer);
+  try{
+    const qs=new URLSearchParams({page,...(el('filter').value?{state:el('filter').value}:{})});
+    const d=await api('overview?'+qs);
+    el('who').textContent='管理员：'+d.admin;
+    el('defaultWarn').hidden=!d.must_change_password;
+    renderMembers(d.members);renderOrders(d);el('deskErr').textContent='';
+    el('gate').hidden=true;el('desk').hidden=el('logout').hidden=false;
+    timer=setTimeout(()=>refresh(false),5000);
+  }catch(e){if(e.auth)logoutUI(silentAuth?'':e.message);else{el('deskErr').textContent=e.message;timer=setTimeout(()=>refresh(false),5000)}}
+}
+el('gate').onsubmit=async e=>{
+  e.preventDefault();el('loginErr').textContent='';
+  try{
+    const r=await fetch('/api/admin/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:el('user').value.trim(),password:el('pass').value})});
+    if(r.status===429)throw Error('失败次数过多，请稍后再试。');
+    if(!r.ok)throw Error('账号名或密码错误。');
+    await r.json();el('pass').value='';await refresh(false);
+  }catch(err){el('loginErr').textContent=err.message}
+};
+el('logout').onclick=async()=>{try{await api('logout',{})}catch{}logoutUI()};
+el('filter').onchange=()=>{page=0;refresh()};el('refreshBtn').onclick=refresh;
+el('prev').onclick=()=>{if(page>0){page--;refresh()}};el('next').onclick=()=>{page++;refresh()};
+el('issueForm').onsubmit=async e=>{
+  e.preventDefault();el('deskErr').textContent='';
+  try{
+    const st=el('serviceType').value;
+    if(!st)throw Error('请先必选业务类型。');
+    const service_config=readCfgFields('iss',st);
+    const d=await api('issue',{
+      count:Number(el('count').value),
+      service_type:st,
+      service_config,
+      note:el('note').value.trim()||null,
+      account_alias:el('alias').value.trim()||null,
+    });
+    lastCodes=d.codes.map(x=>x.code);
+    el('issuedTitle').textContent=`已生成 ${d.codes.length} 张【${d.service_label}】兑换码`;
+    el('issuedList').replaceChildren(...d.codes.map(x=>{const div=document.createElement('div');div.textContent=`${x.code}   (ID: ${x.id})`;return div}));
+    el('issuedBox').hidden=false;page=0;await refresh();
+  }catch(err){el('deskErr').textContent=err.message}
+};
+el('editForm').onsubmit=async e=>{
+  e.preventDefault();el('deskErr').textContent='';
+  if(!editingOrder)return;
+  try{
+    const service_config=readCfgFields('edt',editingOrder.service_type);
+    await api('order-config',{
+      id:editingOrder.id,
+      service_config,
+      paused:el('editPaused').checked,
+      account_alias:el('editAlias').value.trim(),
+    });
+    editingOrder=null;el('editCard').hidden=true;
+    toast('配置已更新');await refresh();
+  }catch(err){el('deskErr').textContent=err.message}
+};
+el('copyIssued').onclick=()=>copyText(lastCodes.join('\n'));
+el('hideIssued').onclick=()=>{el('issuedBox').hidden=true;lastCodes=[]};
+el('memberForm').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    const d=await api('members',{action:'add',name:el('mName').value.trim(),max_concurrency:Number(el('mConc').value)});
+    el('mName').value='';showMemberKey(d.name,d.key);await refresh();
+  }catch(err){el('deskErr').textContent=err.message}
+};
+el('copyMemberKey').onclick=()=>copyText(lastMemberKey);
+el('hideMemberKey').onclick=()=>{el('memberKeyBox').hidden=true;lastMemberKey=''};
+el('accountForm').onsubmit=async e=>{
+  e.preventDefault();el('acctErr').textContent='';
+  const cur=el('curPass').value,nu=el('newUser').value.trim(),np=el('newPass').value,np2=el('newPass2').value;
+  if(!nu&&!np){el('acctErr').textContent='请至少填写新用户名或新密码。';return}
+  if(np&&np.length<8){el('acctErr').textContent='新密码至少 8 位。';return}
+  if(np!==np2){el('acctErr').textContent='两次输入的新密码不一致。';return}
+  const body={current_password:cur};
+  if(nu)body.new_username=nu;
+  if(np)body.new_password=np;
+  try{
+    const r=await fetch('/api/admin/account',{method:'POST',credentials:'same-origin',headers:{'X-Requested-With':'fgo-admin','Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===401){el('acctErr').textContent='当前密码错误（或登录已失效）。';return}
+    if(r.status===409){el('acctErr').textContent='该用户名已存在。';return}
+    if(r.status===400){el('acctErr').textContent='输入无效：新密码至少 8 位，且需实际修改用户名或密码。';return}
+    if(r.status===429){el('acctErr').textContent='错误次数过多，请稍后再试。';return}
+    if(!r.ok){el('acctErr').textContent='保存失败 ('+r.status+')';return}
+    const d=await r.json();
+    el('who').textContent='管理员：'+d.username;
+    el('defaultWarn').hidden=!d.must_change_password;
+    el('curPass').value='';el('newUser').value='';el('newPass').value='';el('newPass2').value='';
+    toast(d.password_changed?'账号与密码已更新（其他会话已下线）':'用户名已更新');
+  }catch(err){el('acctErr').textContent=err.message}
+};
+refresh(true);
+</script>
+</html>
